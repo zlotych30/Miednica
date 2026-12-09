@@ -3,6 +3,665 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konkurs na Najładniejszą Choinkę 2026 - Edycja OSRS</title>
+    <!-- Czcionka pixel-art zbliżona do RuneScape -->
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --osrs-bg: #1b1712;
+            --osrs-panel: #3e3529;
+            --osrs-panel-dark: #2b241b;
+            --osrs-border-light: #6e604f;
+            --osrs-border-dark: #1d1812;
+            --osrs-yellow: #ffff00;
+            --osrs-orange: #ff981f;
+            --osrs-green: #00ff00;
+            --osrs-hp-green: #00b300;
+            --osrs-hp-red: #b30000;
+            --discord-blurple: #5865F2;
+            --discord-hover: #4752C4;
+            --text-light: #e8e0d5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--osrs-bg);
+            background-image: radial-gradient(circle at top, #2c241b 0%, #14110d 100%);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            padding-bottom: 60px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Płótno z padającym śniegiem w tle */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Klasyczny cień tekstu jak w OSRS */
+        .osrs-text {
+            font-family: 'Silkscreen', monospace;
+            text-shadow: 2px 2px 0px #000000;
+            letter-spacing: 0.5px;
+        }
+
+        /* Ramka w stylu interfejsu OSRS */
+        .osrs-box {
+            background-color: var(--osrs-panel);
+            border-top: 3px solid var(--osrs-border-light);
+            border-left: 3px solid var(--osrs-border-light);
+            border-right: 3px solid var(--osrs-border-dark);
+            border-bottom: 3px solid var(--osrs-border-dark);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+        }
+
+        header {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 35px 20px;
+            background: linear-gradient(180deg, #13100c 0%, #2a2219 100%);
+            border-bottom: 4px solid var(--osrs-border-light);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .title-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            color: var(--osrs-yellow);
+        }
+
+        header p {
+            color: var(--osrs-orange);
+            max-width: 650px;
+            margin: 0 auto 22px auto;
+            font-size: 0.95rem;
+        }
+
+        .pixel-icon {
+            width: 42px;
+            height: 42px;
+            image-rendering: pixelated;
+            filter: drop-shadow(2px 3px 0px #000);
+        }
+
+        .auth-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background-color: var(--osrs-panel-dark);
+            padding: 10px 20px;
+            border: 2px solid var(--osrs-border-light);
+            border-radius: 4px;
+        }
+
+        .btn-discord {
+            background-color: var(--discord-blurple);
+            color: white;
+            border: 2px solid #7983f5;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 1px 1px 0 #000;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-discord:hover {
+            background-color: var(--discord-hover);
+            transform: translateY(-1px);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--osrs-yellow);
+        }
+
+        .btn-logout {
+            background: var(--osrs-panel);
+            border: 2px solid var(--osrs-border-light);
+            color: var(--osrs-orange);
+            padding: 4px 10px;
+            cursor: pointer;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.75rem;
+        }
+
+        .btn-logout:hover {
+            color: var(--osrs-yellow);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 25px 20px;
+        }
+
+        .login-notice {
+            background-color: var(--osrs-panel-dark);
+            border: 2px solid var(--osrs-orange);
+            color: var(--osrs-yellow);
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 28px;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Wyróżnienie aktualnego lidera złotą ramką OSRS */
+        .card.leader {
+            border-top: 3px solid var(--osrs-yellow);
+            border-left: 3px solid var(--osrs-yellow);
+            border-right: 3px solid #997a00;
+            border-bottom: 3px solid #997a00;
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.2);
+        }
+
+        .leader-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(20, 16, 12, 0.9);
+            border: 2px solid var(--osrs-yellow);
+            color: var(--osrs-yellow);
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 3;
+        }
+
+        .card img.tree-photo {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background-color: #14110d;
+            border-bottom: 3px solid var(--osrs-border-dark);
+        }
+
+        .card-body {
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            color: var(--osrs-yellow);
+            margin-bottom: 4px;
+        }
+
+        .card-author {
+            font-size: 0.85rem;
+            color: var(--osrs-orange);
+            margin-bottom: 16px;
+        }
+
+        .vote-section {
+            margin-top: auto;
+        }
+
+        /* Pasek postępu stylizowany na OSRS Hitpoints Bar */
+        .hp-bar-container {
+            background-color: var(--osrs-hp-red);
+            border: 2px solid #000000;
+            height: 16px;
+            width: 100%;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .hp-bar-fill {
+            background-color: var(--osrs-hp-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .vote-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            color: var(--text-light);
+        }
+
+        .btn-vote {
+            width: 100%;
+            padding: 12px;
+            background-color: #5c4d3c;
+            border-top: 2px solid #8c775e;
+            border-left: 2px solid #8c775e;
+            border-right: 2px solid #261f18;
+            border-bottom: 2px solid #261f18;
+            color: var(--osrs-yellow);
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.85rem;
+            text-shadow: 2px 2px 0 #000;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .btn-vote:hover:not(:disabled) {
+            background-color: #6e5c48;
+            color: #ffffff;
+        }
+
+        .btn-vote:disabled {
+            background-color: #2b241b;
+            border-color: #1d1812;
+            color: #7a6e60;
+            cursor: not-allowed;
+        }
+
+        .btn-vote.voted {
+            background-color: #1e5928;
+            border-top-color: #349644;
+            border-left-color: #349644;
+            color: var(--osrs-green);
+        }
+
+        footer {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            margin-top: 40px;
+            color: #8c7d6b;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Płótno z delikatnie padającym śniegiem -->
+    <canvas id="snowCanvas"></canvas>
+
+    <header>
+        <div class="title-wrapper">
+            <!-- Pixel-art Santa Hat (SVG) -->
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="2" width="4" height="2" fill="#d91e18"/>
+                <rect x="4" y="4" width="7" height="2" fill="#d91e18"/>
+                <rect x="11" y="5" width="3" height="3" fill="#ffffff"/>
+                <rect x="3" y="6" width="8" height="3" fill="#d91e18"/>
+                <rect x="2" y="9" width="10" height="2" fill="#b01510"/>
+                <rect x="1" y="11" width="12" height="3" fill="#ffffff"/>
+                <rect x="2" y="13" width="10" height="1" fill="#dcdcdc"/>
+            </svg>
+
+            <h1 class="osrs-text">Konkurs na Najładniejszą Choinkę</h1>
+
+            <!-- Pixel-art Red Partyhat (SVG) -->
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="5" width="1" height="2" fill="#ff1a1a"/>
+                <rect x="7" y="4" width="2" height="3" fill="#ff1a1a"/>
+                <rect x="13" y="5" width="1" height="2" fill="#ff1a1a"/>
+                <rect x="2" y="7" width="3" height="2" fill="#e60000"/>
+                <rect x="6" y="7" width="4" height="2" fill="#e60000"/>
+                <rect x="11" y="7" width="3" height="2" fill="#e60000"/>
+                <rect x="2" y="9" width="12" height="3" fill="#cc0000"/>
+                <rect x="2" y="12" width="12" height="1" fill="#990000"/>
+            </svg>
+        </div>
+
+        <p class="osrs-text">Zaloguj się przez Discord, aby oddać swój głos w świątecznym evencie!</p>
+        <div class="auth-bar" id="authContainer"></div>
+    </header>
+
+    <div class="container">
+        <div id="loginNotice" class="login-notice osrs-text" style="display: none;">
+            [!] Musisz być zalogowany przez Discord, aby oddać głos.
+        </div>
+
+        <div class="grid" id="treesGrid">
+            <p class="osrs-text" style="text-align: center; grid-column: 1 / -1; color: var(--osrs-yellow);">
+                Ładowanie danych z bazy...
+            </p>
+        </div>
+    </div>
+
+    <footer class="osrs-text">
+        Wesołych Świąt • Niech RNG będzie po Twojej stronie!
+    </footer>
+
+    <script>
+        // ============================================================
+        // WKLEJ TUTAJ SWOJE CLIENT ID Z DISCORD DEVELOPER PORTAL:
+        const DISCORD_CLIENT_ID = "WKLEJ_TUTAJ_SWOJE_CLIENT_ID";
+        // ============================================================
+        
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+        let trees = [];
+        let currentUser = JSON.parse(sessionStorage.getItem('discordUser')) || null;
+        let accessToken = sessionStorage.getItem('discordToken') || null;
+        let votedTreeId = null;
+
+        // Ikona korony / złotego Partyhata dla lidera konkursu
+        const partyhatBadgeSvg = `
+            <svg width="18" height="18" viewBox="0 0 16 16" style="image-rendering: pixelated;">
+                <rect x="2" y="5" width="1" height="2" fill="#ffff00"/>
+                <rect x="7" y="4" width="2" height="3" fill="#ffff00"/>
+                <rect x="13" y="5" width="1" height="2" fill="#ffff00"/>
+                <rect x="2" y="7" width="3" height="2" fill="#e6e600"/>
+                <rect x="6" y="7" width="4" height="2" fill="#e6e600"/>
+                <rect x="11" y="7" width="3" height="2" fill="#e6e600"/>
+                <rect x="2" y="9" width="12" height="3" fill="#cccc00"/>
+            </svg>
+        `;
+
+        // Ikona Christmas Cracker obok przycisku głosowania
+        const crackerSvg = `
+            <svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align: middle; margin-right: 6px; image-rendering: pixelated;">
+                <rect x="2" y="6" width="2" height="4" fill="#ff3333"/>
+                <rect x="4" y="7" width="1" height="2" fill="#ffff00"/>
+                <rect x="5" y="5" width="6" height="6" fill="#ff3333"/>
+                <rect x="7" y="5" width="2" height="6" fill="#ffff00"/>
+                <rect x="11" y="7" width="1" height="2" fill="#ffff00"/>
+                <rect x="12" y="6" width="2" height="4" fill="#ff3333"/>
+            </svg>
+        `;
+
+        async function handleDiscordCallback() {
+            const fragment = new URLSearchParams(window.location.hash.slice(1));
+            const token = fragment.get('access_token');
+
+            if (token) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+                accessToken = token;
+                sessionStorage.setItem('discordToken', token);
+
+                const response = await fetch('https://discord.com/api/users/@me', {
+                    headers: { authorization: `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    currentUser = {
+                        id: userData.id,
+                        username: userData.global_name || userData.username,
+                        avatar: userData.avatar 
+                            ? `https://cdn.discordapp.com/avatars/${userData.id}/${userData.avatar}.png`
+                            : `https://cdn.discordapp.com/embed/avatars/0.png`
+                    };
+                    sessionStorage.setItem('discordUser', JSON.stringify(currentUser));
+                }
+            }
+        }
+
+        async function checkUserVoteStatus() {
+            if (!accessToken) return;
+            try {
+                const res = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accessToken })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    votedTreeId = data.votedTreeId;
+                }
+            } catch (e) {
+                console.error("Błąd sprawdzania statusu głosu:", e);
+            }
+        }
+
+        function loginWithDiscord() {
+            if (DISCORD_CLIENT_ID === "WKLEJ_TUTAJ_SWOJE_CLIENT_ID") {
+                alert("Wpisz swoje DISCORD_CLIENT_ID w pliku public/index.html!");
+                return;
+            }
+            const scope = encodeURIComponent("identify");
+            const redirect = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redirect}&response_type=token&scope=${scope}`;
+        }
+
+        function logout() {
+            currentUser = null;
+            accessToken = null;
+            votedTreeId = null;
+            sessionStorage.clear();
+            renderAuth();
+            renderTrees();
+        }
+
+        function renderAuth() {
+            const authContainer = document.getElementById('authContainer');
+            const loginNotice = document.getElementById('loginNotice');
+
+            if (currentUser) {
+                loginNotice.style.display = 'none';
+                authContainer.innerHTML = `
+                    <div class="user-profile">
+                        <img src="${currentUser.avatar}" alt="Avatar" class="user-avatar">
+                        <span class="osrs-text" style="color: var(--osrs-green); font-size: 0.85rem;">
+                            Gracz: ${currentUser.username}
+                        </span>
+                        <button class="btn-logout" onclick="logout()">Wyloguj</button>
+                    </div>
+                `;
+            } else {
+                loginNotice.style.display = 'block';
+                authContainer.innerHTML = `
+                    <button class="btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
+                `;
+            }
+        }
+
+        async function fetchTrees() {
+            try {
+                const res = await fetch('/api/trees');
+                trees = await res.json();
+                renderTrees();
+            } catch (err) {
+                document.getElementById('treesGrid').innerHTML = "<p class='osrs-text'>Błąd połączenia z bazą danych.</p>";
+            }
+        }
+
+        function renderTrees() {
+            const grid = document.getElementById('treesGrid');
+            grid.innerHTML = '';
+
+            const totalVotes = trees.reduce((sum, tree) => sum + tree.votes, 0);
+            const maxVotes = trees.length > 0 ? Math.max(...trees.map(t => t.votes)) : 0;
+
+            trees.forEach(tree => {
+                const percentage = totalVotes === 0 ? 0 : Math.round((tree.votes / totalVotes) * 100);
+                const isVotedForThis = votedTreeId === tree.id;
+                const hasVoted = Boolean(votedTreeId);
+                const isLeader = maxVotes > 0 && tree.votes === maxVotes;
+
+                let buttonHtml = `${crackerSvg} Zagłosuj`;
+                let buttonClass = "btn-vote";
+                let isDisabled = false;
+
+                if (!currentUser) {
+                    buttonHtml = "Zaloguj się, aby głosować";
+                    isDisabled = true;
+                } else if (isVotedForThis) {
+                    buttonHtml = "✓ Twój głos (Oddany)";
+                    buttonClass += " voted";
+                    isDisabled = true;
+                } else if (hasVoted) {
+                    buttonHtml = "Głos już oddany";
+                    isDisabled = true;
+                }
+
+                const card = document.createElement('div');
+                card.className = `card osrs-box ${isLeader ? 'leader' : ''}`;
+                card.innerHTML = `
+                    ${isLeader ? `<div class="leader-badge osrs-text">${partyhatBadgeSvg} Lider</div>` : ''}
+                    <img class="tree-photo" src="${tree.image}" alt="${tree.name}">
+                    <div class="card-body">
+                        <div>
+                            <h2 class="card-title osrs-text">${tree.name}</h2>
+                            <p class="card-author osrs-text">Autor: ${tree.author}</p>
+                        </div>
+                        <div class="vote-section">
+                            <div class="hp-bar-container">
+                                <div class="hp-bar-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="vote-stats osrs-text">
+                                <span>Głosy: <strong style="color: var(--osrs-yellow);">${tree.votes}</strong></span>
+                                <span>${percentage}%</span>
+                            </div>
+                            <button class="${buttonClass}" onclick="vote(${tree.id})" ${isDisabled ? 'disabled' : ''}>
+                                ${buttonHtml}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function vote(treeId) {
+            if (!currentUser || !accessToken) return;
+
+            const buttons = document.querySelectorAll('.btn-vote');
+            buttons.forEach(b => b.disabled = true);
+
+            try {
+                const res = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ treeId, accessToken })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.error || "Nie udało się oddać głosu.");
+                    if (data.votedTreeId) votedTreeId = data.votedTreeId;
+                } else {
+                    votedTreeId = data.votedTreeId;
+                }
+                
+                await fetchTrees();
+            } catch (err) {
+                alert("Błąd sieci podczas głosowania.");
+                renderTrees();
+            }
+        }
+
+        // ==========================================
+        // ANIMACJA DELIKATNIE PADAJĄCEGO ŚNIEGU
+        // ==========================================
+        function initSnow() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            // Tworzymy 65 delikatnych, pikselowych płatków śniegu
+            const flakes = Array.from({ length: 65 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.random() < 0.5 ? 2 : 3, // Kwadratowe piksele jak w OSRS
+                speedY: 0.4 + Math.random() * 0.8,
+                speedX: (Math.random() - 0.5) * 0.4,
+                opacity: 0.35 + Math.random() * 0.45
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                
+                flakes.forEach(flake => {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                    ctx.fillRect(Math.floor(flake.x), Math.floor(flake.y), flake.size, flake.size);
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX;
+
+                    if (flake.y > height) {
+                        flake.y = -5;
+                        flake.x = Math.random() * width;
+                    }
+                    if (flake.x > width) flake.x = 0;
+                    if (flake.x < 0) flake.x = width;
+                });
+
+                requestAnimationFrame(drawSnow);
+            }
+
+            drawSnow();
+        }
+
+        // Start aplikacji
+        (async function init() {
+            initSnow();
+            await handleDiscordCallback();
+            renderAuth();
+            await checkUserVoteStatus();
+            await fetchTrees();
+        })();
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Konkurs na Najładniejszą Choinkę 2026</title>
     <style>
         :root {
