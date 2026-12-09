@@ -62,36 +62,97 @@ export default {
       }
     }
 
-    // 3. PANEL ADMINA: Weryfikacja, dodawanie i usuwanie choinek (/api/admin/trees)
+    // 3. CZAT OSRS: Pobieranie i wysyłanie wiadomości (/api/chat)
+    if (url.pathname === "/api/chat") {
+      // Pobierz ostatnie 40 wiadomości (GET)
+      if (request.method === "GET") {
+        try {
+          const { results } = await env.DB.prepare(
+            "SELECT id, username, content, created_at FROM messages ORDER BY id DESC LIMIT 40"
+          ).all();
+          // Odwracamy kolejność, aby najnowsze były na dole jak w OSRS
+          return Response.json(results.reverse());
+        } catch (err) {
+          return Response.json({ error: err.message }, { status: 500 });
+        }
+      }
+
+      // Wyślij nową wiadomość (POST)
+      if (request.method === "POST") {
+        try {
+          const { content, accessToken } = await request.json();
+
+          if (!accessToken) {
+            return Response.json({ error: "Zaloguj się przez Discord, aby pisać na czacie!" }, { status: 401 });
+          }
+
+          const cleanText = (content || "").trim();
+          if (!cleanText || cleanText.length > 140) {
+            return Response.json({ error: "Wiadomość musi mieć od 1 do 140 znaków." }, { status: 400 });
+          }
+
+          // Weryfikacja użytkownika w Discord API
+          const discordRes = await fetch("https://discord.com/api/users/@me", {
+            headers: { Authorization: `Bearer ${accessToken}` }
+          });
+
+          if (!discordRes.ok) {
+            return Response.json({ error: "Sesja Discord wygasła. Zaloguj się ponownie." }, { status: 401 });
+          }
+
+          const discordUser = await discordRes.json();
+          const username = discordUser.global_name || discordUser.username;
+
+          // Prosty anty-spam (blokada wysyłania częściej niż co 3 sekundy)
+          const lastMsg = await env.DB.prepare(
+            "SELECT created_at FROM messages WHERE discord_id = ? ORDER BY id DESC LIMIT 1"
+          ).bind(discordUser.id).first();
+
+          if (lastMsg) {
+            const lastTime = new Date(lastMsg.created_at + "Z").getTime();
+            if (Date.now() - lastTime < 3000) {
+              return Response.json({ error: "Piszesz za szybko! Odczekaj 3 sekundy." }, { status: 429 });
+            }
+          }
+
+          await env.DB.prepare(
+            "INSERT INTO messages (discord_id, username, content) VALUES (?, ?, ?)"
+          ).bind(discordUser.id, username, cleanText).run();
+
+          return Response.json({ success: true });
+        } catch (err) {
+          return Response.json({ error: "Błąd czatu: " + err.message }, { status: 500 });
+        }
+      }
+    }
+
+    // 4. PANEL ADMINA: Weryfikacja, dodawanie i usuwanie choinek (/api/admin/trees)
     if (url.pathname === "/api/admin/trees") {
       const authHeader = request.headers.get("Authorization") || "";
       const sentPassword = authHeader.replace("Bearer ", "");
       const serverPassword = env.ADMIN_PASSWORD;
 
-      // Diagnostyka hasła
       if (!serverPassword) {
         return Response.json({
-          error: "BŁĄD KONFIGURACJI: Worker nie widzi zmiennej ADMIN_PASSWORD. Dodaj ją w Settings -> Variables and Secrets (Runtime) i kliknij Deploy!"
+          error: "BŁĄD KONFIGURACJI: Worker nie widzi zmiennej ADMIN_PASSWORD."
         }, { status: 500 });
       }
 
       if (sentPassword !== serverPassword) {
         return Response.json({
-          error: `BŁĄD HASŁA: Wpisane hasło (${sentPassword.length} znaków) nie zgadza się z hasłem zapisanym w Cloudflare (${serverPassword.length} znaków). Sprawdź czy nie ma spacji lub literówki.`
+          error: "Nieprawidłowe hasło administratora!"
         }, { status: 401 });
       }
 
-      // Test samego połączenia i hasła (GET)
       if (request.method === "GET") {
-        return Response.json({ success: true, message: "Autoryzacja poprawna! Hasło zgadza się z serwerem." });
+        return Response.json({ success: true, message: "Autoryzacja poprawna!" });
       }
 
-      // Dodawanie nowej choinki (POST)
       if (request.method === "POST") {
         try {
           const { name, author, image } = await request.json();
           if (!name || !author || !image) {
-            return Response.json({ error: "Wypełnij wszystkie pola (nazwa, autor, link do zdjęcia)." }, { status: 400 });
+            return Response.json({ error: "Wypełnij wszystkie pola." }, { status: 400 });
           }
 
           await env.DB.prepare(
@@ -104,13 +165,10 @@ export default {
         }
       }
 
-      // Usuwanie choinki i powiązanych głosów (DELETE)
       if (request.method === "DELETE") {
         try {
           const { id } = await request.json();
-          if (!id) {
-            return Response.json({ error: "Brak ID choinki." }, { status: 400 });
-          }
+          if (!id) return Response.json({ error: "Brak ID choinki." }, { status: 400 });
 
           await env.DB.batch([
             env.DB.prepare("DELETE FROM votes WHERE tree_id = ?").bind(id),
@@ -124,13 +182,13 @@ export default {
       }
     }
 
-    // 4. Przekierowanie czystego adresu /admin na plik public/admin.html
+    // 5. Przekierowanie /admin na public/admin.html
     if (url.pathname === "/admin") {
       const adminUrl = new URL("/admin.html", url.origin);
       return env.ASSETS.fetch(new Request(adminUrl, request));
     }
 
-    // 5. Wszystkie inne żądania kieruj do plików statycznych (public/)
+    // 6. Pliki statyczne
     return env.ASSETS.fetch(request);
   }
 };
