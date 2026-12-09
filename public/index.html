@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konkurs na Najładniejszą Choinkę 2026</title>
+    <style>
+        :root {
+            --bg-color: #0b251c;
+            --card-bg: #13382b;
+            --accent-gold: #e5b84b;
+            --accent-red: #c93b3b;
+            --discord-blurple: #5865F2;
+            --discord-hover: #4752C4;
+            --text-light: #f4f7f5;
+            --text-muted: #a3bfb4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+
+        header {
+            text-align: center;
+            padding: 35px 20px;
+            background: linear-gradient(180deg, #071913 0%, var(--bg-color) 100%);
+            border-bottom: 2px solid var(--accent-gold);
+        }
+
+        header h1 {
+            font-size: 2.3rem;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 20px auto;
+        }
+
+        .auth-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background-color: rgba(0, 0, 0, 0.35);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-discord {
+            background-color: var(--discord-blurple);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-discord:hover {
+            background-color: var(--discord-hover);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-gold);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .login-notice {
+            background-color: rgba(88, 101, 242, 0.15);
+            border: 1px solid var(--discord-blurple);
+            color: #d8dcff;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(229, 184, 75, 0.2);
+        }
+
+        .card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background-color: #071913;
+        }
+
+        .card-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--accent-gold);
+            margin-bottom: 5px;
+        }
+
+        .card-author {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .vote-section {
+            margin-top: auto;
+        }
+
+        .progress-container {
+            background-color: #071913;
+            border-radius: 20px;
+            height: 12px;
+            width: 100%;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--accent-gold);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .vote-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+        }
+
+        .btn-vote {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--accent-red);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-vote:hover:not(:disabled) {
+            background-color: #a82e2e;
+        }
+
+        .btn-vote:disabled {
+            background-color: #3b594e;
+            color: #8fa89f;
+            cursor: not-allowed;
+        }
+
+        .btn-vote.voted {
+            background-color: #2e8b57;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎄 Konkurs na Najładniejszą Choinkę 🎄</h1>
+        <p>Zaloguj się przez Discord, aby oddać swój głos w bazie konkursu!</p>
+        <div class="auth-bar" id="authContainer"></div>
+    </header>
+
+    <div class="container">
+        <div id="loginNotice" class="login-notice" style="display: none;">
+            🔒 Musisz być zalogowany przez <strong>Discord</strong>, aby móc zagłosować.
+        </div>
+
+        <div class="grid" id="treesGrid">
+            <p style="text-align: center; grid-column: 1 / -1;">Ładowanie choinek z bazy Cloudflare...</p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // WKLEJ TUTAJ SWOJE CLIENT ID Z DISCORD DEVELOPER PORTAL:
+        const DISCORD_CLIENT_ID = "1580246850521272352";
+        // ============================================================
+        
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+        let trees = [];
+        let currentUser = JSON.parse(sessionStorage.getItem('discordUser')) || null;
+        let accessToken = sessionStorage.getItem('discordToken') || null;
+        let votedTreeId = null;
+
+        async function handleDiscordCallback() {
+            const fragment = new URLSearchParams(window.location.hash.slice(1));
+            const token = fragment.get('access_token');
+
+            if (token) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+                accessToken = token;
+                sessionStorage.setItem('discordToken', token);
+
+                const response = await fetch('https://discord.com/api/users/@me', {
+                    headers: { authorization: `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    currentUser = {
+                        id: userData.id,
+                        username: userData.global_name || userData.username,
+                        avatar: userData.avatar 
+                            ? `https://cdn.discordapp.com/avatars/${userData.id}/${userData.avatar}.png`
+                            : `https://cdn.discordapp.com/embed/avatars/0.png`
+                    };
+                    sessionStorage.setItem('discordUser', JSON.stringify(currentUser));
+                }
+            }
+        }
+
+        async function checkUserVoteStatus() {
+            if (!accessToken) return;
+            try {
+                const res = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accessToken })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    votedTreeId = data.votedTreeId;
+                }
+            } catch (e) {
+                console.error("Nie udało się sprawdzić statusu głosu:", e);
+            }
+        }
+
+        function loginWithDiscord() {
+            if (DISCORD_CLIENT_ID === "WKLEJ_TUTAJ_SWOJE_CLIENT_ID") {
+                alert("Wpisz swoje DISCORD_CLIENT_ID w pliku index.html!");
+                return;
+            }
+            const scope = encodeURIComponent("identify");
+            const redirect = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redirect}&response_type=token&scope=${scope}`;
+        }
+
+        function logout() {
+            currentUser = null;
+            accessToken = null;
+            votedTreeId = null;
+            sessionStorage.clear();
+            renderAuth();
+            renderTrees();
+        }
+
+        function renderAuth() {
+            const authContainer = document.getElementById('authContainer');
+            const loginNotice = document.getElementById('loginNotice');
+
+            if (currentUser) {
+                loginNotice.style.display = 'none';
+                authContainer.innerHTML = `
+                    <div class="user-profile">
+                        <img src="${currentUser.avatar}" alt="Avatar" class="user-avatar">
+                        <span>Zalogowano jako: <strong>${currentUser.username}</strong></span>
+                        <button class="btn-logout" onclick="logout()">Wyloguj</button>
+                    </div>
+                `;
+            } else {
+                loginNotice.style.display = 'block';
+                authContainer.innerHTML = `
+                    <button class="btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
+                `;
+            }
+        }
+
+        async function fetchTrees() {
+            try {
+                const res = await fetch('/api/trees');
+                trees = await res.json();
+                renderTrees();
+            } catch (err) {
+                document.getElementById('treesGrid').innerHTML = "<p>Błąd połączenia z bazą danych.</p>";
+            }
+        }
+
+        function renderTrees() {
+            const grid = document.getElementById('treesGrid');
+            grid.innerHTML = '';
+
+            const totalVotes = trees.reduce((sum, tree) => sum + tree.votes, 0);
+
+            trees.forEach(tree => {
+                const percentage = totalVotes === 0 ? 0 : Math.round((tree.votes / totalVotes) * 100);
+                const isVotedForThis = votedTreeId === tree.id;
+                const hasVoted = Boolean(votedTreeId);
+
+                let buttonText = "Zagłosuj na tę choinkę";
+                let buttonClass = "btn-vote";
+                let isDisabled = false;
+
+                if (!currentUser) {
+                    buttonText = "Zaloguj się, aby zagłosować";
+                    isDisabled = true;
+                } else if (isVotedForThis) {
+                    buttonText = "✓ Twój głos";
+                    buttonClass += " voted";
+                    isDisabled = true;
+                } else if (hasVoted) {
+                    buttonText = "Głos już oddany";
+                    isDisabled = true;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${tree.image}" alt="${tree.name}">
+                    <div class="card-body">
+                        <div>
+                            <h2 class="card-title">${tree.name}</h2>
+                            <p class="card-author">Zgłaszający: ${tree.author}</p>
+                        </div>
+                        <div class="vote-section">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="vote-stats">
+                                <span>Głosy: <strong>${tree.votes}</strong></span>
+                                <span>${percentage}%</span>
+                            </div>
+                            <button class="${buttonClass}" onclick="vote(${tree.id})" ${isDisabled ? 'disabled' : ''}>
+                                ${buttonText}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function vote(treeId) {
+            if (!currentUser || !accessToken) return;
+
+            const buttons = document.querySelectorAll('.btn-vote');
+            buttons.forEach(b => b.disabled = true);
+
+            try {
+                const res = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ treeId, accessToken })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.error || "Nie udało się oddać głosu.");
+                    if (data.votedTreeId) votedTreeId = data.votedTreeId;
+                } else {
+                    votedTreeId = data.votedTreeId;
+                }
+                
+                await fetchTrees();
+            } catch (err) {
+                alert("Błąd sieci podczas głosowania.");
+                renderTrees();
+            }
+        }
+
+        (async function init() {
+            await handleDiscordCallback();
+            renderAuth();
+            await checkUserVoteStatus();
+            await fetchTrees();
+        })();
+    </script>
+</body>
+</html>
