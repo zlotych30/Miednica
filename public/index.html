@@ -36,7 +36,7 @@
             color: var(--text-light);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             line-height: 1.6;
-            padding-bottom: 180px; /* Dopasowane miejsce na mniejszy czat OSRS na dole */
+            padding-bottom: 180px;
             min-height: 100vh;
             position: relative;
             overflow-x: hidden;
@@ -313,15 +313,15 @@
         }
 
         /* =========================================================
-           OLDSCHOOL RUNESCAPE CHATBOX (ZMNIEJSZONY O 75%)
+           OLDSCHOOL RUNESCAPE CHATBOX (Z MOŻLIWOŚCIĄ ZMIANY ROZMIARU)
            ========================================================= */
         .osrs-chat-wrapper {
             position: fixed;
             bottom: 10px;
             left: 50%;
             transform: translateX(-50%);
-            width: 90%;
-            max-width: 360px;
+            width: 360px;
+            max-width: 95vw;
             z-index: 50;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9);
             border: 3px solid #3e3529;
@@ -334,29 +334,55 @@
                 transparent 2px,
                 transparent 4px
             );
+            user-select: none;
         }
 
         .osrs-chat-wrapper.minimized .osrs-chat-body,
-        .osrs-chat-wrapper.minimized .osrs-chat-input-row {
+        .osrs-chat-wrapper.minimized .osrs-chat-input-row,
+        .osrs-chat-wrapper.minimized .chat-resize-handle {
             display: none;
+        }
+
+        /* Uchwyt w prawym górnym rogu do przeciągania rozmiaru */
+        .chat-resize-handle {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 16px;
+            height: 16px;
+            background-color: #6e604f;
+            border: 2px solid #1d1812;
+            cursor: nesw-resize;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+            touch-action: none;
+        }
+
+        .chat-resize-handle::after {
+            content: "⤢";
+            color: var(--osrs-yellow);
+            font-size: 10px;
+            line-height: 1;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .chat-resize-handle:hover {
+            background-color: #8c775e;
         }
 
         .osrs-chat-header {
             background-color: #494034;
             border-bottom: 2px solid #2b241b;
-            padding: 3px 8px;
+            padding: 3px 16px 3px 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-size: 0.65rem;
             color: var(--osrs-yellow);
             cursor: pointer;
-        }
-
-        .osrs-chat-hint {
-            color: #cbbba0;
-            font-size: 0.6rem;
-            font-family: monospace;
         }
 
         .osrs-chat-body {
@@ -368,9 +394,9 @@
             line-height: 1.35;
             color: #000000;
             border-bottom: 2px solid #8a795d;
+            user-select: text;
         }
 
-        /* Pasek przewijania w stylu OSRS */
         .osrs-chat-body::-webkit-scrollbar {
             width: 10px;
         }
@@ -393,7 +419,6 @@
             font-weight: bold;
         }
 
-        /* Klasyczny niebieski kolor czatu publicznego w OSRS */
         .chat-msg-text {
             color: #0000ff;
         }
@@ -452,6 +477,7 @@
             font-size: 0.68rem;
             color: #0000ff;
             outline: none;
+            user-select: text;
         }
 
         .chat-input::placeholder {
@@ -473,7 +499,6 @@
             cursor: not-allowed;
         }
 
-        /* Dolne zakładki OSRS (All, Game, Public, Clan) */
         .osrs-chat-tabs {
             display: flex;
             background-color: #3e3529;
@@ -550,6 +575,8 @@
 
     <!-- CZAT W STYLU OLDSCHOOL RUNESCAPE -->
     <div class="osrs-chat-wrapper" id="osrsChat">
+        <div class="chat-resize-handle" id="chatResizeHandle" title="Przeciągnij, aby zmienić rozmiar czatu (podwójne kliknięcie resetuje)"></div>
+        
         <div class="osrs-chat-header osrs-text" onclick="toggleChat()">
             <span>💬 Public Chat</span>
             <span id="chatToggleText">[Zwiń ▼]</span>
@@ -698,7 +725,6 @@
                         <button class="btn-logout" onclick="logout()">Wyloguj</button>
                     </div>
                 `;
-                // Odblokowanie czatu OSRS
                 chatUserLabel.textContent = `${currentUser.username}:`;
                 chatInput.disabled = false;
                 chatInput.placeholder = "Napisz wiadomość (np. wave:Super!)...";
@@ -708,7 +734,6 @@
                 authContainer.innerHTML = `
                     <button class="btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
                 `;
-                // Zablokowanie czatu OSRS dla niezalogowanych
                 chatUserLabel.textContent = "Gość:";
                 chatInput.disabled = true;
                 chatInput.placeholder = "Zaloguj się przez Discord...";
@@ -813,6 +838,91 @@
         }
 
         // ==========================================
+        // ZMIANA ROZMIARU CZATU MYSZKĄ / DOTYKIEM
+        // ==========================================
+        function initChatResize() {
+            const chatWrapper = document.getElementById('osrsChat');
+            const chatBody = document.getElementById('chatMessages');
+            const handle = document.getElementById('chatResizeHandle');
+
+            // Wczytaj zapisany rozmiar użytkownika (jeśli istnieje)
+            const savedSize = JSON.parse(localStorage.getItem('osrsChatSize'));
+            if (savedSize) {
+                if (savedSize.width) chatWrapper.style.width = savedSize.width + 'px';
+                if (savedSize.height) chatBody.style.height = savedSize.height + 'px';
+            }
+
+            let isResizing = false;
+            let startX = 0;
+            let startY = 0;
+            let startWidth = 0;
+            let startHeight = 0;
+
+            function onPointerDown(e) {
+                e.stopPropagation();
+                isResizing = true;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                startX = clientX;
+                startY = clientY;
+                startWidth = chatWrapper.offsetWidth;
+                startHeight = chatBody.offsetHeight;
+
+                document.body.style.cursor = 'nesw-resize';
+            }
+
+            function onPointerMove(e) {
+                if (!isResizing) return;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                // Ponieważ czat jest wyśrodkowany (transform: translateX(-50%)),
+                // przesunięcie prawej krawędzi o dx rozszerza okno o 2 * dx
+                const dx = clientX - startX;
+                const dy = startY - clientY; // Ruch myszą w górę zwiększa wysokość
+
+                const minWidth = 260;
+                const maxWidth = Math.min(window.innerWidth * 0.95, 900);
+                const minHeight = 50;
+                const maxHeight = Math.min(window.innerHeight * 0.65, 500);
+
+                const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + dx * 2));
+                const newHeight = Math.max(minHeight, Math.min(maxHeight, startHeight + dy));
+
+                chatWrapper.style.width = newWidth + 'px';
+                chatBody.style.height = newHeight + 'px';
+            }
+
+            function onPointerUp() {
+                if (!isResizing) return;
+                isResizing = false;
+                document.body.style.cursor = '';
+
+                localStorage.setItem('osrsChatSize', JSON.stringify({
+                    width: chatWrapper.offsetWidth,
+                    height: chatBody.offsetHeight
+                }));
+            }
+
+            // Podwójne kliknięcie w uchwyt przywraca domyślny rozmiar
+            handle.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                chatWrapper.style.width = '360px';
+                chatBody.style.height = '80px';
+                localStorage.removeItem('osrsChatSize');
+            });
+
+            handle.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+
+            handle.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('touchend', onPointerUp);
+        }
+
+        // ==========================================
         // LOGIKA CZATU OSRS (EFEKTY + ODŚWIEŻANIE)
         // ==========================================
         function escapeHtml(text) {
@@ -826,7 +936,6 @@
             let classes = ['chat-msg-text'];
             let inlineStyle = '';
 
-            // Obsługa przedrostków OSRS: wave:, flash1:, glow1:, red:, green:, cyan:, purple:
             const prefixes = [
                 { prefix: 'wave:', className: 'osrs-wave' },
                 { prefix: 'flash1:', className: 'osrs-flash1' },
@@ -972,6 +1081,7 @@
         // Start aplikacji
         (async function init() {
             initSnow();
+            initChatResize();
             await handleDiscordCallback();
             renderAuth();
             await checkUserVoteStatus();
