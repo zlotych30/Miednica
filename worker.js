@@ -193,3 +193,34 @@ export default {
 
           return Response.json({ success: true });
         } catch (err) {
+          return Response.json({ error: err.message }, { status: 500 });
+        }
+      }
+
+      if (request.method === "DELETE") {
+        try {
+          const { id } = await request.json();
+          if (!id) return Response.json({ error: "Brak ID choinki." }, { status: 400 });
+
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM votes WHERE tree_id = ?").bind(id),
+            env.DB.prepare("DELETE FROM trees WHERE id = ?").bind(id)
+          ]);
+
+          return Response.json({ success: true });
+        } catch (err) {
+          return Response.json({ error: err.message }, { status: 500 });
+        }
+      }
+    }
+
+    // 6. Przekierowanie /admin na public/admin.html
+    if (url.pathname === "/admin") {
+      const adminUrl = new URL("/admin.html", url.origin);
+      return env.ASSETS.fetch(new Request(adminUrl, request));
+    }
+
+    // 7. Pliki statyczne
+    return env.ASSETS.fetch(request);
+  }
+};
