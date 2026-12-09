@@ -62,13 +62,28 @@ export default {
       }
     }
 
-    // 3. PANEL ADMINA: Dodawanie i usuwanie choinek (/api/admin/trees)
+    // 3. PANEL ADMINA: Weryfikacja, dodawanie i usuwanie choinek (/api/admin/trees)
     if (url.pathname === "/api/admin/trees") {
-      const authHeader = request.headers.get("Authorization");
-      
-      // Weryfikacja hasła z Cloudflare Secrets
-      if (!env.ADMIN_PASSWORD || authHeader !== `Bearer ${env.ADMIN_PASSWORD}`) {
-        return Response.json({ error: "Nieprawidłowe hasło administratora!" }, { status: 401 });
+      const authHeader = request.headers.get("Authorization") || "";
+      const sentPassword = authHeader.replace("Bearer ", "");
+      const serverPassword = env.ADMIN_PASSWORD;
+
+      // Diagnostyka hasła
+      if (!serverPassword) {
+        return Response.json({
+          error: "BŁĄD KONFIGURACJI: Worker nie widzi zmiennej ADMIN_PASSWORD. Dodaj ją w Settings -> Variables and Secrets (Runtime) i kliknij Deploy!"
+        }, { status: 500 });
+      }
+
+      if (sentPassword !== serverPassword) {
+        return Response.json({
+          error: `BŁĄD HASŁA: Wpisane hasło (${sentPassword.length} znaków) nie zgadza się z hasłem zapisanym w Cloudflare (${serverPassword.length} znaków). Sprawdź czy nie ma spacji lub literówki.`
+        }, { status: 401 });
+      }
+
+      // Test samego połączenia i hasła (GET)
+      if (request.method === "GET") {
+        return Response.json({ success: true, message: "Autoryzacja poprawna! Hasło zgadza się z serwerem." });
       }
 
       // Dodawanie nowej choinki (POST)
