@@ -103,6 +103,11 @@
             border-color: var(--accent-gold);
         }
 
+        .auth-row {
+            display: flex;
+            gap: 10px;
+        }
+
         .btn {
             padding: 12px 24px;
             border: none;
@@ -111,6 +116,7 @@
             font-size: 1rem;
             cursor: pointer;
             transition: opacity 0.2s;
+            white-space: nowrap;
         }
 
         .btn:hover {
@@ -123,11 +129,36 @@
             width: 100%;
         }
 
+        .btn-test {
+            background-color: #2c6e58;
+            color: white;
+        }
+
         .btn-delete {
             background-color: var(--accent-red);
             color: white;
             padding: 8px 14px;
             font-size: 0.85rem;
+        }
+
+        .diag-box {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+            background-color: #071913;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .diag-error {
+            border-left-color: var(--accent-red);
+            color: #ff9999;
+        }
+
+        .diag-ok {
+            border-left-color: #2e8b57;
+            color: #8ce6b0;
         }
 
         .tree-list {
@@ -178,13 +209,17 @@
             <a href="/" class="back-link">← Wróć na stronę konkursu</a>
         </header>
 
-        <!-- Pole na hasło -->
+        <!-- Pole na hasło i diagnostykę -->
         <div class="box">
-            <h2>🔐 Autoryzacja</h2>
+            <h2>🔐 Autoryzacja i Diagnostyka</h2>
             <div class="form-group">
                 <label for="adminPass">Hasło administratora (ustawione jako ADMIN_PASSWORD w Cloudflare):</label>
-                <input type="password" id="adminPass" placeholder="Wpisz hasło administratora...">
+                <div class="auth-row">
+                    <input type="password" id="adminPass" placeholder="Wpisz hasło administratora...">
+                    <button class="btn btn-test" onclick="testAuth()">Sprawdź hasło</button>
+                </div>
             </div>
+            <div id="diagResult" class="diag-box"></div>
         </div>
 
         <!-- Formularz dodawania nowej choinki -->
@@ -215,12 +250,55 @@
     </div>
 
     <script>
-        // Zapamiętywanie wpisanego hasła w bieżącej sesji przeglądarki
         const passInput = document.getElementById('adminPass');
+        const diagResult = document.getElementById('diagResult');
+
         passInput.value = sessionStorage.getItem('adminPass') || '';
         passInput.addEventListener('input', () => {
             sessionStorage.setItem('adminPass', passInput.value);
         });
+
+        function showDiag(message, isError = false) {
+            diagResult.style.display = 'block';
+            diagResult.className = 'diag-box ' + (isError ? 'diag-error' : 'diag-ok');
+            diagResult.textContent = message;
+        }
+
+        async function testAuth() {
+            const password = passInput.value;
+            if (!password) {
+                showDiag("Wpisz najpierw hasło w pole powyżej.", true);
+                return;
+            }
+
+            showDiag("Sprawdzanie połączenia z serwerem...");
+
+            try {
+                const res = await fetch('/api/admin/trees', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${password}`
+                    }
+                });
+
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    showDiag(`Serwer zwrócił nieoczekiwaną odpowiedź (Status ${res.status}): ${text.slice(0, 150)}`, true);
+                    return;
+                }
+
+                if (!res.ok) {
+                    showDiag(`[Status ${res.status}] ${data.error || "Błąd autoryzacji."}`, true);
+                } else {
+                    showDiag(`✓ ${data.message}`, false);
+                }
+            } catch (err) {
+                showDiag("Błąd sieci: " + err.message, true);
+            }
+        }
 
         async function loadTrees() {
             const list = document.getElementById('adminTreeList');
@@ -255,13 +333,13 @@
         }
 
         async function addTree() {
-            const password = passInput.value.trim();
+            const password = passInput.value;
             const name = document.getElementById('treeName').value.trim();
             const author = document.getElementById('treeAuthor').value.trim();
             const image = document.getElementById('treeImg').value.trim();
 
             if (!password) {
-                alert("Wpisz najpierw hasło administratora w polu na górze!");
+                showDiag("Wpisz najpierw hasło administratora w polu na górze!", true);
                 passInput.focus();
                 return;
             }
@@ -284,23 +362,24 @@
                 const data = await res.json();
 
                 if (!res.ok) {
-                    alert("Błąd: " + (data.error || "Nie udało się dodać choinki."));
+                    showDiag(`[Status ${res.status}] ${data.error || "Nie udało się dodać choinki."}`, true);
                     return;
                 }
 
+                showDiag("✓ Choinka została dodana do bazy!", false);
                 document.getElementById('treeName').value = '';
                 document.getElementById('treeAuthor').value = '';
                 document.getElementById('treeImg').value = '';
                 await loadTrees();
             } catch (err) {
-                alert("Błąd połączenia z serwerem.");
+                showDiag("Błąd połączenia z serwerem: " + err.message, true);
             }
         }
 
         async function deleteTree(id, name) {
-            const password = passInput.value.trim();
+            const password = passInput.value;
             if (!password) {
-                alert("Wpisz najpierw hasło administratora w polu na górze!");
+                showDiag("Wpisz najpierw hasło administratora w polu na górze!", true);
                 passInput.focus();
                 return;
             }
@@ -322,13 +401,14 @@
                 const data = await res.json();
 
                 if (!res.ok) {
-                    alert("Błąd: " + (data.error || "Nie udało się usunąć choinki."));
+                    showDiag(`[Status ${res.status}] ${data.error || "Nie udało się usunąć choinki."}`, true);
                     return;
                 }
 
+                showDiag(`✓ Choinka "${name}" została usunięta.`, false);
                 await loadTrees();
             } catch (err) {
-                alert("Błąd połączenia z serwerem.");
+                showDiag("Błąd połączenia z serwerem: " + err.message, true);
             }
         }
 
