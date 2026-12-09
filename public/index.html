@@ -36,7 +36,7 @@
             color: var(--text-light);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             line-height: 1.6;
-            padding-bottom: 180px;
+            padding-bottom: 240px;
             min-height: 100vh;
             position: relative;
             overflow-x: hidden;
@@ -84,13 +84,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 15px;
+            gap: 14px;
             flex-wrap: wrap;
             margin-bottom: 10px;
         }
 
         header h1 {
-            font-size: 1.9rem;
+            font-size: 1.85rem;
             color: var(--osrs-yellow);
         }
 
@@ -106,6 +106,54 @@
             height: 42px;
             image-rendering: pixelated;
             filter: drop-shadow(2px 3px 0px #000);
+            transition: transform 0.2s ease;
+        }
+
+        .pixel-icon:hover {
+            transform: scale(1.15) rotate(-4deg);
+        }
+
+        .boss-side-deco {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+            opacity: 0.85;
+            animation: bossFloat 3.5s ease-in-out infinite;
+        }
+
+        .boss-side-left { left: 16px; }
+        .boss-side-right { right: 16px; animation-delay: 1.7s; }
+
+        .boss-side-deco svg {
+            width: 64px;
+            height: 64px;
+            image-rendering: pixelated;
+            filter: drop-shadow(3px 4px 0px #000);
+        }
+
+        .boss-side-tag {
+            background-color: rgba(20, 16, 12, 0.85);
+            border: 1px solid var(--osrs-border-light);
+            color: var(--osrs-orange);
+            font-size: 0.6rem;
+            padding: 2px 6px;
+        }
+
+        @keyframes bossFloat {
+            0%, 100% { transform: translateY(-50%) translateY(0px); }
+            50% { transform: translateY(-50%) translateY(-8px); }
+        }
+
+        @media (max-width: 1280px) {
+            .boss-side-deco {
+                display: none;
+            }
         }
 
         .auth-bar {
@@ -119,10 +167,32 @@
         }
 
         /* =========================================================
-           OKIENKO EKWIPUNKU OSRS - TWISTED BOW PRICE TRACKER
+           RZĄD OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE TRACKER
            ========================================================= */
+        .osrs-ge-row {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(220px, 1fr));
+            gap: 14px;
+            width: 100%;
+            max-width: 1120px;
+        }
+
+        @media (max-width: 1024px) {
+            .osrs-ge-row {
+                grid-template-columns: repeat(2, minmax(220px, 1fr));
+                max-width: 680px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .osrs-ge-row {
+                grid-template-columns: 1fr;
+                max-width: 340px;
+            }
+        }
+
         .osrs-inventory-widget {
-            margin-top: 18px;
             background-color: #3e3529;
             background-image: 
                 radial-gradient(rgba(0, 0, 0, 0.15) 1px, transparent 0),
@@ -135,10 +205,10 @@
             outline: 2px solid #000000;
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
             width: 100%;
-            max-width: 340px;
             text-align: left;
             text-decoration: none;
-            display: block;
+            display: flex;
+            flex-direction: column;
             transition: transform 0.15s, border-color 0.15s;
         }
 
@@ -155,7 +225,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.68rem;
+            font-size: 0.65rem;
             color: var(--osrs-orange);
         }
 
@@ -180,15 +250,16 @@
         }
 
         .osrs-inv-content {
-            padding: 10px 12px;
+            padding: 10px 10px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            flex: 1;
         }
 
         .osrs-inv-slot {
-            width: 54px;
-            height: 54px;
+            width: 52px;
+            height: 52px;
             flex-shrink: 0;
             background-color: #2b241b;
             border-top: 2px solid #1d1812;
@@ -201,15 +272,24 @@
             position: relative;
         }
 
+        .osrs-inv-sprite {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            image-rendering: pixelated;
+            filter: drop-shadow(2px 2px 0px #000000);
+        }
+
         .osrs-inv-stack {
             position: absolute;
             top: 2px;
             left: 3px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.6rem;
+            font-size: 0.58rem;
             color: var(--osrs-green);
             text-shadow: 1px 1px 0 #000;
             line-height: 1;
+            z-index: 2;
         }
 
         .osrs-inv-details {
@@ -219,22 +299,29 @@
 
         .osrs-inv-item-name {
             color: var(--osrs-orange);
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             margin-bottom: 3px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 4px;
+        }
+
+        .osrs-inv-item-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .osrs-inv-price-main {
             color: var(--osrs-green);
-            font-size: 0.92rem;
+            font-size: 0.85rem;
             line-height: 1.25;
         }
 
         .osrs-inv-price-sub {
             color: var(--osrs-yellow);
-            font-size: 0.65rem;
+            font-size: 0.62rem;
             margin-top: 2px;
             opacity: 0.9;
         }
@@ -434,6 +521,149 @@
             border-top-color: #349644;
             border-left-color: #349644;
             color: var(--osrs-green);
+        }
+
+        /* =========================================================
+           INTERAKTYWNY CHODZĄCY BOSS OSRS (TZTOK-JAD NAD CZATEM)
+           ========================================================= */
+        .walking-boss-arena {
+            position: fixed;
+            bottom: 155px;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            pointer-events: none;
+            z-index: 65; /* Zawsze NAD oknem czatu */
+        }
+
+        .walking-boss {
+            position: absolute;
+            bottom: 4px;
+            left: 120px;
+            width: 76px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: auto;
+            cursor: crosshair;
+            user-select: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .boss-nameplate {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.58rem;
+            color: var(--osrs-yellow);
+            text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+            white-space: nowrap;
+            margin-bottom: 2px;
+        }
+
+        .boss-hp-bar {
+            width: 64px;
+            height: 7px;
+            background-color: #b30000;
+            border: 1px solid #000000;
+            margin-bottom: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+        }
+
+        .boss-hp-fill {
+            width: 100%;
+            height: 100%;
+            background-color: #00cc00;
+            transition: width 0.15s ease-out;
+        }
+
+        .boss-sprite-wrap {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .boss-sprite-svg {
+            width: 68px;
+            height: 68px;
+            image-rendering: pixelated;
+            filter: drop-shadow(2px 4px 0px rgba(0, 0, 0, 0.9));
+            transition: transform 0.08s ease;
+        }
+
+        .walking-boss.walking .boss-sprite-svg {
+            animation: jadStep 0.36s steps(2) infinite;
+        }
+
+        @keyframes jadStep {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .walking-boss.facing-left .boss-sprite-wrap {
+            transform: scaleX(-1);
+        }
+
+        .walking-boss.hit-flash .boss-sprite-svg {
+            filter: drop-shadow(0 0 8px #ff2200) brightness(1.6) sepia(1) hue-rotate(-50deg) saturate(5);
+        }
+
+        .walking-boss.dead {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px) rotate(12deg);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        /* Klasyczny OSRS Hitsplat (czerwony dla obrażeń, niebieski dla 0) */
+        .osrs-hitsplat {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 1px 1px 0 #000000;
+            pointer-events: none;
+            z-index: 20;
+            animation: hitsplatPop 0.95s ease-out forwards;
+        }
+
+        .osrs-hitsplat svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            z-index: -1;
+        }
+
+        @keyframes hitsplatPop {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 4px) scale(0.6);
+            }
+            18% {
+                opacity: 1;
+                transform: translate(-50%, -6px) scale(1.12);
+            }
+            75% {
+                opacity: 1;
+                transform: translate(-50%, -14px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -22px) scale(0.95);
+            }
         }
 
         /* =========================================================
@@ -653,9 +883,60 @@
 
     <canvas id="snowCanvas"></canvas>
 
+    <!-- BOCZNE PIXEL-ARTOWE BOSSY OSRS -->
+    <div class="boss-side-deco boss-side-left" title="Zulrah (Lvl 725)">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="1" width="4" height="2" fill="#2e8b57"/>
+            <rect x="4" y="3" width="8" height="3" fill="#3cb371"/>
+            <rect x="3" y="4" width="1" height="2" fill="#ff981f"/>
+            <rect x="12" y="4" width="1" height="2" fill="#ff981f"/>
+            <rect x="5" y="4" width="2" height="1" fill="#ffff00"/>
+            <rect x="9" y="4" width="2" height="1" fill="#ffff00"/>
+            <rect x="5" y="6" width="6" height="2" fill="#1e5938"/>
+            <rect x="6" y="7" width="1" height="2" fill="#ffffff"/>
+            <rect x="9" y="7" width="1" height="2" fill="#ffffff"/>
+            <rect x="4" y="9" width="8" height="3" fill="#2e8b57"/>
+            <rect x="3" y="12" width="10" height="2" fill="#1e5938"/>
+            <rect x="5" y="14" width="6" height="1" fill="#143d26"/>
+        </svg>
+        <span class="boss-side-tag osrs-text">Zulrah</span>
+    </div>
+
+    <div class="boss-side-deco boss-side-right" title="General Graardor (Lvl 624)">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="2" height="2" fill="#e8e0d5"/>
+            <rect x="12" y="2" width="2" height="2" fill="#e8e0d5"/>
+            <rect x="5" y="2" width="6" height="4" fill="#6b7a5e"/>
+            <rect x="6" y="3" width="1" height="1" fill="#ff2200"/>
+            <rect x="9" y="3" width="1" height="1" fill="#ff2200"/>
+            <rect x="2" y="5" width="12" height="5" fill="#556349"/>
+            <rect x="2" y="5" width="3" height="2" fill="#8c775e"/>
+            <rect x="11" y="5" width="3" height="2" fill="#8c775e"/>
+            <rect x="4" y="10" width="8" height="2" fill="#4a3520"/>
+            <rect x="4" y="12" width="3" height="3" fill="#556349"/>
+            <rect x="9" y="12" width="3" height="3" fill="#556349"/>
+        </svg>
+        <span class="boss-side-tag osrs-text">Graardor</span>
+    </div>
+
     <header>
         <div class="title-wrapper">
-            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <!-- Pixel-art TzTok-Jad -->
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="TzTok-Jad (Lvl 702)">
+                <rect x="2" y="2" width="2" height="3" fill="#ff981f"/>
+                <rect x="12" y="2" width="2" height="3" fill="#ff981f"/>
+                <rect x="5" y="3" width="6" height="2" fill="#b31b1b"/>
+                <rect x="3" y="5" width="10" height="5" fill="#8f1111"/>
+                <rect x="5" y="6" width="2" height="2" fill="#ffff00"/>
+                <rect x="9" y="6" width="2" height="2" fill="#ffff00"/>
+                <rect x="4" y="9" width="8" height="2" fill="#ff6600"/>
+                <rect x="5" y="11" width="6" height="3" fill="#590a0a"/>
+                <rect x="6" y="11" width="1" height="2" fill="#ffffff"/>
+                <rect x="9" y="11" width="1" height="2" fill="#ffffff"/>
+            </svg>
+
+            <!-- Pixel-art Santa Hat -->
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Santa Hat">
                 <rect x="6" y="2" width="4" height="2" fill="#d91e18"/>
                 <rect x="4" y="4" width="7" height="2" fill="#d91e18"/>
                 <rect x="11" y="5" width="3" height="3" fill="#ffffff"/>
@@ -667,7 +948,8 @@
 
             <h1 class="osrs-text">Konkurs na Najładniejszą Choinkę</h1>
 
-            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <!-- Pixel-art Red Partyhat -->
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Red Partyhat">
                 <rect x="2" y="5" width="1" height="2" fill="#ff1a1a"/>
                 <rect x="7" y="4" width="2" height="3" fill="#ff1a1a"/>
                 <rect x="13" y="5" width="1" height="2" fill="#ff1a1a"/>
@@ -677,58 +959,146 @@
                 <rect x="2" y="9" width="12" height="3" fill="#cc0000"/>
                 <rect x="2" y="12" width="12" height="1" fill="#990000"/>
             </svg>
+
+            <!-- Pixel-art Vorkath -->
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Vorkath (Lvl 732)">
+                <rect x="2" y="2" width="2" height="4" fill="#d9e6f2"/>
+                <rect x="12" y="2" width="2" height="4" fill="#d9e6f2"/>
+                <rect x="4" y="4" width="8" height="3" fill="#2b6cb0"/>
+                <rect x="3" y="7" width="10" height="4" fill="#3182ce"/>
+                <rect x="5" y="7" width="2" height="2" fill="#00ffff"/>
+                <rect x="9" y="7" width="2" height="2" fill="#00ffff"/>
+                <rect x="5" y="11" width="6" height="3" fill="#1a365d"/>
+                <rect x="6" y="12" width="1" height="2" fill="#ffffff"/>
+                <rect x="9" y="12" width="1" height="2" fill="#ffffff"/>
+            </svg>
         </div>
 
         <p class="osrs-text">Zaloguj się przez Discord, aby oddać głos i pisać na czacie!</p>
         <div class="auth-bar" id="authContainer"></div>
 
-        <!-- OKIENKO EKWIPUNKU OSRS - TWISTED BOW PRICE -->
-        <a href="https://prices.runescape.wiki/osrs/item/20997" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Kliknij, aby otworzyć wykres Twisted bow na OSRS Wiki">
-            <div class="osrs-inv-topbar osrs-text">
-                <span class="osrs-inv-tab-icon">
-                    <svg width="13" height="13" viewBox="0 0 16 16" style="image-rendering: pixelated;">
-                        <rect x="5" y="1" width="6" height="2" fill="#8c5828"/>
-                        <rect x="3" y="3" width="10" height="11" fill="#a66a32"/>
-                        <rect x="4" y="7" width="8" height="2" fill="#593616"/>
-                        <rect x="7" y="6" width="2" height="4" fill="#ffff00"/>
-                    </svg>
-                    Inventory • GE Live
-                </span>
-                <span><span class="osrs-inv-live-dot"></span> LIVE</span>
-            </div>
-
-            <div class="osrs-inv-content">
-                <div class="osrs-inv-slot">
-                    <span class="osrs-inv-stack" id="tbowStackLabel">...</span>
-                    <svg width="38" height="38" viewBox="0 0 16 16" style="image-rendering: pixelated; filter: drop-shadow(1px 2px 0 #000);">
-                        <rect x="11" y="2" width="1" height="12" fill="#dcdcdc"/>
-                        <rect x="9" y="1" width="2" height="1" fill="#63d471"/>
-                        <rect x="7" y="2" width="2" height="1" fill="#234d20"/>
-                        <rect x="5" y="3" width="2" height="1" fill="#36802d"/>
-                        <rect x="4" y="4" width="1" height="2" fill="#1b3b18"/>
-                        <rect x="3" y="6" width="1" height="4" fill="#234d20"/>
-                        <rect x="4" y="10" width="1" height="2" fill="#1b3b18"/>
-                        <rect x="5" y="12" width="2" height="1" fill="#36802d"/>
-                        <rect x="7" y="13" width="2" height="1" fill="#234d20"/>
-                        <rect x="9" y="14" width="2" height="1" fill="#63d471"/>
-                        <rect x="3" y="7" width="2" height="2" fill="#63d471"/>
-                    </svg>
+        <!-- RZĄD 4 OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE -->
+        <div class="osrs-ge-row">
+            <!-- 1. Twisted bow (20997) -->
+            <a href="https://prices.runescape.wiki/osrs/item/20997" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Twisted bow (ID: 20997)">
+                <div class="osrs-inv-topbar osrs-text">
+                    <span class="osrs-inv-tab-icon">
+                        <svg width="12" height="12" viewBox="0 0 16 16" style="image-rendering: pixelated;">
+                            <rect x="5" y="1" width="6" height="2" fill="#8c5828"/>
+                            <rect x="3" y="3" width="10" height="11" fill="#a66a32"/>
+                            <rect x="4" y="7" width="8" height="2" fill="#593616"/>
+                            <rect x="7" y="6" width="2" height="4" fill="#ffff00"/>
+                        </svg>
+                        GE Live
+                    </span>
+                    <span><span class="osrs-inv-live-dot"></span> LIVE</span>
                 </div>
-
-                <div class="osrs-inv-details osrs-text">
-                    <div class="osrs-inv-item-name">
-                        <span>Twisted bow</span>
-                        <span style="font-size: 0.6rem; color: #a89984;">ID:20997</span>
+                <div class="osrs-inv-content">
+                    <div class="osrs-inv-slot">
+                        <span class="osrs-inv-stack" id="stack-20997">...</span>
+                        <img class="osrs-inv-sprite" id="img-20997" src="https://oldschool.runescape.wiki/images/Twisted_bow.png" alt="Twisted bow">
                     </div>
-                    <div class="osrs-inv-price-main" id="tbowHighPrice">
-                        Ładowanie...
-                    </div>
-                    <div class="osrs-inv-price-sub" id="tbowLowPrice">
-                        Pobieranie z OSRS Wiki...
+                    <div class="osrs-inv-details osrs-text">
+                        <div class="osrs-inv-item-name">
+                            <span class="osrs-inv-item-title">Twisted bow</span>
+                            <span style="font-size: 0.56rem; color: #a89984;">20997</span>
+                        </div>
+                        <div class="osrs-inv-price-main" id="high-20997">Ładowanie...</div>
+                        <div class="osrs-inv-price-sub" id="low-20997">OSRS Wiki...</div>
                     </div>
                 </div>
-            </div>
-        </a>
+            </a>
+
+            <!-- 2. Scythe of vitur (22486) -->
+            <a href="https://prices.runescape.wiki/osrs/item/22486" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Scythe of vitur (ID: 22486)">
+                <div class="osrs-inv-topbar osrs-text">
+                    <span class="osrs-inv-tab-icon">
+                        <svg width="12" height="12" viewBox="0 0 16 16" style="image-rendering: pixelated;">
+                            <rect x="5" y="1" width="6" height="2" fill="#8c5828"/>
+                            <rect x="3" y="3" width="10" height="11" fill="#a66a32"/>
+                            <rect x="4" y="7" width="8" height="2" fill="#593616"/>
+                            <rect x="7" y="6" width="2" height="4" fill="#ffff00"/>
+                        </svg>
+                        GE Live
+                    </span>
+                    <span><span class="osrs-inv-live-dot"></span> LIVE</span>
+                </div>
+                <div class="osrs-inv-content">
+                    <div class="osrs-inv-slot">
+                        <span class="osrs-inv-stack" id="stack-22486">...</span>
+                        <img class="osrs-inv-sprite" id="img-22486" src="https://oldschool.runescape.wiki/images/Scythe_of_vitur.png" alt="Scythe of vitur">
+                    </div>
+                    <div class="osrs-inv-details osrs-text">
+                        <div class="osrs-inv-item-name">
+                            <span class="osrs-inv-item-title">Scythe of vitur</span>
+                            <span style="font-size: 0.56rem; color: #a89984;">22486</span>
+                        </div>
+                        <div class="osrs-inv-price-main" id="high-22486">Ładowanie...</div>
+                        <div class="osrs-inv-price-sub" id="low-22486">OSRS Wiki...</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 3. Tumeken's shadow (27277) -->
+            <a href="https://prices.runescape.wiki/osrs/item/27277" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Tumeken's shadow (ID: 27277)">
+                <div class="osrs-inv-topbar osrs-text">
+                    <span class="osrs-inv-tab-icon">
+                        <svg width="12" height="12" viewBox="0 0 16 16" style="image-rendering: pixelated;">
+                            <rect x="5" y="1" width="6" height="2" fill="#8c5828"/>
+                            <rect x="3" y="3" width="10" height="11" fill="#a66a32"/>
+                            <rect x="4" y="7" width="8" height="2" fill="#593616"/>
+                            <rect x="7" y="6" width="2" height="4" fill="#ffff00"/>
+                        </svg>
+                        GE Live
+                    </span>
+                    <span><span class="osrs-inv-live-dot"></span> LIVE</span>
+                </div>
+                <div class="osrs-inv-content">
+                    <div class="osrs-inv-slot">
+                        <span class="osrs-inv-stack" id="stack-27277">...</span>
+                        <img class="osrs-inv-sprite" id="img-27277" src="https://oldschool.runescape.wiki/images/Tumeken%27s_shadow.png" alt="Tumeken's shadow">
+                    </div>
+                    <div class="osrs-inv-details osrs-text">
+                        <div class="osrs-inv-item-name">
+                            <span class="osrs-inv-item-title">Tumeken's shadow</span>
+                            <span style="font-size: 0.56rem; color: #a89984;">27277</span>
+                        </div>
+                        <div class="osrs-inv-price-main" id="high-27277">Ładowanie...</div>
+                        <div class="osrs-inv-price-sub" id="low-27277">OSRS Wiki...</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 4. Obligator (34717) -->
+            <a href="https://prices.runescape.wiki/osrs/item/34717" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Obligator (ID: 34717)">
+                <div class="osrs-inv-topbar osrs-text">
+                    <span class="osrs-inv-tab-icon">
+                        <svg width="12" height="12" viewBox="0 0 16 16" style="image-rendering: pixelated;">
+                            <rect x="5" y="1" width="6" height="2" fill="#8c5828"/>
+                            <rect x="3" y="3" width="10" height="11" fill="#a66a32"/>
+                            <rect x="4" y="7" width="8" height="2" fill="#593616"/>
+                            <rect x="7" y="6" width="2" height="4" fill="#ffff00"/>
+                        </svg>
+                        GE Live
+                    </span>
+                    <span><span class="osrs-inv-live-dot"></span> LIVE</span>
+                </div>
+                <div class="osrs-inv-content">
+                    <div class="osrs-inv-slot">
+                        <span class="osrs-inv-stack" id="stack-34717">...</span>
+                        <img class="osrs-inv-sprite" id="img-34717" src="https://oldschool.runescape.wiki/images/Obligator.png" alt="Obligator">
+                    </div>
+                    <div class="osrs-inv-details osrs-text">
+                        <div class="osrs-inv-item-name">
+                            <span class="osrs-inv-item-title">Obligator</span>
+                            <span style="font-size: 0.56rem; color: #a89984;">34717</span>
+                        </div>
+                        <div class="osrs-inv-price-main" id="high-34717">Ładowanie...</div>
+                        <div class="osrs-inv-price-sub" id="low-34717">OSRS Wiki...</div>
+                    </div>
+                </div>
+            </a>
+        </div>
     </header>
 
     <div class="container">
@@ -740,6 +1110,43 @@
             <p class="osrs-text" style="text-align: center; grid-column: 1 / -1; color: var(--osrs-yellow);">
                 Ładowanie danych z bazy...
             </p>
+        </div>
+    </div>
+
+    <!-- CHODZĄCY INTERAKTYWNY BOSS TZTOK-JAD NAD OKNEM CZATU -->
+    <div class="walking-boss-arena" id="bossArena">
+        <div class="walking-boss walking" id="walkingBoss" title="Kliknij, aby zaatakować TzTok-Jada!">
+            <div class="boss-nameplate" id="bossNameplate">TzTok-Jad (lvl-702)</div>
+            <div class="boss-hp-bar">
+                <div class="boss-hp-fill" id="bossHpFill"></div>
+            </div>
+            <div class="boss-sprite-wrap" id="bossSpriteWrap">
+                <svg class="boss-sprite-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="2" width="2" height="5" fill="#ff981f"/>
+                    <rect x="4" y="6" width="2" height="3" fill="#ff6600"/>
+                    <rect x="19" y="2" width="2" height="5" fill="#ff981f"/>
+                    <rect x="18" y="6" width="2" height="3" fill="#ff6600"/>
+                    <rect x="7" y="4" width="10" height="3" fill="#b31b1b"/>
+                    <rect x="6" y="7" width="12" height="6" fill="#8f1111"/>
+                    <rect x="8" y="8" width="2" height="2" fill="#ffff00"/>
+                    <rect x="14" y="8" width="2" height="2" fill="#ffff00"/>
+                    <rect x="7" y="11" width="10" height="2" fill="#ff6600"/>
+                    <rect x="8" y="11" width="1" height="2" fill="#ffffff"/>
+                    <rect x="11" y="11" width="2" height="2" fill="#ffffff"/>
+                    <rect x="15" y="11" width="1" height="2" fill="#ffffff"/>
+                    <rect x="4" y="13" width="16" height="6" fill="#6e0d0d"/>
+                    <rect x="7" y="14" width="10" height="4" fill="#ff4500"/>
+                    <rect x="8" y="15" width="8" height="2" fill="#ffae00"/>
+                    <rect x="2" y="13" width="3" height="5" fill="#8f1111"/>
+                    <rect x="1" y="17" width="3" height="2" fill="#ff981f"/>
+                    <rect x="19" y="13" width="3" height="5" fill="#8f1111"/>
+                    <rect x="20" y="17" width="3" height="2" fill="#ff981f"/>
+                    <rect x="5" y="19" width="5" height="4" fill="#4a0808"/>
+                    <rect x="4" y="22" width="6" height="2" fill="#ff6600"/>
+                    <rect x="14" y="19" width="5" height="4" fill="#4a0808"/>
+                    <rect x="14" y="22" width="6" height="2" fill="#ff6600"/>
+                </svg>
+            </div>
         </div>
     </div>
 
@@ -815,8 +1222,148 @@
         `;
 
         // ==========================================
-        // POBIERANIE CENY TWISTED BOW (OSRS WIKI)
+        // DOPASOWANIE POZYCJI ARENY BOSSA NAD CZATEM
         // ==========================================
+        function syncBossArenaPosition() {
+            const chat = document.getElementById('osrsChat');
+            const arena = document.getElementById('bossArena');
+            if (chat && arena) {
+                arena.style.bottom = (chat.offsetHeight + 12) + 'px';
+            }
+        }
+
+        // ==========================================
+        // CHODZĄCY BOSS TZTOK-JAD + HITSPLATY + HP
+        // ==========================================
+        function initWalkingBoss() {
+            const bossEl = document.getElementById('walkingBoss');
+            const hpFillEl = document.getElementById('bossHpFill');
+            const nameplateEl = document.getElementById('bossNameplate');
+            const spriteWrapEl = document.getElementById('bossSpriteWrap');
+
+            const MAX_HP = 250;
+            let currentHp = MAX_HP;
+            let isDead = false;
+
+            let posX = Math.max(40, Math.min(window.innerWidth - 120, window.innerWidth * 0.25));
+            let direction = 1;
+            let isPaused = false;
+            let pauseTimer = 0;
+
+            function updateHpBar() {
+                const pct = Math.max(0, (currentHp / MAX_HP) * 100);
+                hpFillEl.style.width = pct + '%';
+                nameplateEl.textContent = `TzTok-Jad (${currentHp}/${MAX_HP})`;
+            }
+
+            function spawnHitsplat(damage) {
+                const splat = document.createElement('div');
+                splat.className = 'osrs-hitsplat';
+                const fillColor = damage > 0 ? '#b30000' : '#1c54b2';
+                const borderColor = damage > 0 ? '#5c0000' : '#0d2959';
+
+                splat.innerHTML = `
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="8,0 11,3 15,2 13,6 16,8 13,10 15,14 11,13 8,16 5,13 1,14 3,10 0,8 3,6 1,2 5,3"
+                                 fill="${fillColor}" stroke="${borderColor}" stroke-width="1"/>
+                    </svg>
+                    <span>${damage}</span>
+                `;
+                spriteWrapEl.appendChild(splat);
+                setTimeout(() => splat.remove(), 950);
+            }
+
+            function respawnBoss() {
+                currentHp = MAX_HP;
+                isDead = false;
+                posX = 40 + Math.random() * Math.max(100, window.innerWidth - 160);
+                bossEl.style.left = posX + 'px';
+                updateHpBar();
+                bossEl.classList.remove('dead');
+            }
+
+            bossEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isDead) return;
+
+                const isMiss = Math.random() < 0.2;
+                const damage = isMiss ? 0 : Math.floor(Math.random() * 57) + 12;
+
+                currentHp = Math.max(0, currentHp - damage);
+                updateHpBar();
+                spawnHitsplat(damage);
+
+                bossEl.classList.remove('hit-flash');
+                void bossEl.offsetWidth;
+                bossEl.classList.add('hit-flash');
+                setTimeout(() => bossEl.classList.remove('hit-flash'), 180);
+
+                posX += direction * -14;
+                posX = Math.max(10, Math.min(window.innerWidth - 90, posX));
+                bossEl.style.left = posX + 'px';
+
+                if (currentHp <= 0) {
+                    isDead = true;
+                    bossEl.classList.add('dead');
+                    setTimeout(respawnBoss, 4000);
+                }
+            });
+
+            function tickWalk() {
+                if (!isDead) {
+                    if (isPaused) {
+                        pauseTimer--;
+                        if (pauseTimer <= 0) {
+                            isPaused = false;
+                            if (Math.random() < 0.45) direction *= -1;
+                            bossEl.classList.add('walking');
+                        }
+                    } else {
+                        posX += direction * 0.9;
+                        const maxX = Math.max(60, window.innerWidth - 95);
+
+                        if (posX <= 12) {
+                            posX = 12;
+                            direction = 1;
+                        } else if (posX >= maxX) {
+                            posX = maxX;
+                            direction = -1;
+                        }
+
+                        if (direction === -1) {
+                            bossEl.classList.add('facing-left');
+                        } else {
+                            bossEl.classList.remove('facing-left');
+                        }
+
+                        bossEl.style.left = posX + 'px';
+
+                        if (Math.random() < 0.006) {
+                            isPaused = true;
+                            pauseTimer = 50 + Math.floor(Math.random() * 90);
+                            bossEl.classList.remove('walking');
+                        }
+                    }
+                }
+                requestAnimationFrame(tickWalk);
+            }
+
+            updateHpBar();
+            syncBossArenaPosition();
+            window.addEventListener('resize', syncBossArenaPosition);
+            tickWalk();
+        }
+
+        // ==========================================
+        // POBIERANIE CEN PRZEDMIOTÓW GE (OSRS WIKI)
+        // ==========================================
+        const TRACKED_GE_ITEMS = [
+            { id: "20997", name: "Twisted bow" },
+            { id: "22486", name: "Scythe of vitur" },
+            { id: "27277", name: "Tumeken's shadow" },
+            { id: "34717", name: "Obligator" }
+        ];
+
         function formatOsrsGpShort(num) {
             if (!num) return "???";
             if (num >= 1_000_000_000) {
@@ -836,29 +1383,58 @@
             return num.toLocaleString('en-US') + " gp";
         }
 
-        async function fetchTwistedBowPrice() {
-            const highEl = document.getElementById('tbowHighPrice');
-            const lowEl = document.getElementById('tbowLowPrice');
-            const stackEl = document.getElementById('tbowStackLabel');
-
+        async function resolveOfficialItemIcons() {
             try {
-                const res = await fetch('/api/tbow-price');
-                if (!res.ok) throw new Error("Błąd API");
-                const data = await res.json();
+                const res = await fetch("https://prices.runescape.wiki/api/v1/osrs/mapping");
+                if (!res.ok) return;
+                const mapping = await res.json();
+                const targetIds = new Set(TRACKED_GE_ITEMS.map(i => Number(i.id)));
 
-                const displayPrice = data.high || data.low;
-                stackEl.textContent = formatOsrsGpShort(displayPrice);
-                highEl.textContent = formatExactGp(displayPrice);
-                
-                if (data.high && data.low) {
-                    lowEl.textContent = `Sell: ${formatOsrsGpShort(data.low)} gp`;
-                } else {
-                    lowEl.textContent = "OSRS Wiki Live";
+                for (const entry of mapping) {
+                    if (targetIds.has(entry.id) && entry.icon) {
+                        const imgEl = document.getElementById(`img-${entry.id}`);
+                        if (imgEl) {
+                            const fileName = encodeURIComponent(entry.icon.replace(/ /g, "_"));
+                            imgEl.src = `https://oldschool.runescape.wiki/images/${fileName}`;
+                        }
+                    }
+                }
+            } catch (e) {
+                // Zachowaj domyślne obrazki z atrybutów src
+            }
+        }
+
+        async function fetchGeItemPrices() {
+            try {
+                const res = await fetch('/api/ge-prices');
+                if (!res.ok) throw new Error("Błąd API");
+                const payload = await res.json();
+
+                for (const item of TRACKED_GE_ITEMS) {
+                    const data = payload?.data?.[item.id];
+                    const highEl = document.getElementById(`high-${item.id}`);
+                    const lowEl = document.getElementById(`low-${item.id}`);
+                    const stackEl = document.getElementById(`stack-${item.id}`);
+
+                    if (data && (data.high || data.low)) {
+                        const displayPrice = data.high || data.low;
+                        stackEl.textContent = formatOsrsGpShort(displayPrice);
+                        highEl.textContent = formatExactGp(displayPrice);
+                        lowEl.textContent = data.low
+                            ? `Sell: ${formatOsrsGpShort(data.low)} gp`
+                            : "OSRS Wiki Live";
+                    } else {
+                        stackEl.textContent = "N/A";
+                        highEl.textContent = "Brak ofert";
+                        lowEl.textContent = "OSRS Wiki Live";
+                    }
                 }
             } catch (err) {
-                stackEl.textContent = "ERR";
-                highEl.textContent = "Błąd ceny";
-                lowEl.textContent = "Kliknij, aby sprawdzić";
+                for (const item of TRACKED_GE_ITEMS) {
+                    document.getElementById(`stack-${item.id}`).textContent = "ERR";
+                    document.getElementById(`high-${item.id}`).textContent = "Błąd ceny";
+                    document.getElementById(`low-${item.id}`).textContent = "Kliknij, aby sprawdzić";
+                }
             }
         }
 
@@ -1059,7 +1635,6 @@
         // ZMIANA ROZMIARU CZATU MYSZKĄ / DOTYKIEM
         // ==========================================
         function initChatResize() {
-            // Usuń ewentualne duplikaty okien czatu
             const allChats = document.querySelectorAll('.osrs-chat-wrapper');
             if (allChats.length > 1) {
                 for (let i = 1; i < allChats.length; i++) {
@@ -1071,7 +1646,6 @@
             const chatBody = document.getElementById('chatMessages');
             const handle = document.getElementById('chatResizeHandle');
 
-            // Wczytaj zapisany rozmiar i upewnij się, że mieści się w bezpiecznych granicach
             try {
                 const savedSize = JSON.parse(localStorage.getItem('osrsChatSize'));
                 if (savedSize && typeof savedSize.width === 'number' && typeof savedSize.height === 'number') {
@@ -1083,6 +1657,8 @@
             } catch (e) {
                 localStorage.removeItem('osrsChatSize');
             }
+
+            syncBossArenaPosition();
 
             let isResizing = false;
             let startX = 0;
@@ -1122,6 +1698,7 @@
 
                 chatWrapper.style.width = newWidth + 'px';
                 chatBody.style.height = newHeight + 'px';
+                syncBossArenaPosition();
             }
 
             function onPointerUp() {
@@ -1140,6 +1717,7 @@
                 chatWrapper.style.width = '360px';
                 chatBody.style.height = '80px';
                 localStorage.removeItem('osrsChatSize');
+                syncBossArenaPosition();
             });
 
             handle.addEventListener('mousedown', onPointerDown);
@@ -1260,6 +1838,7 @@
             const toggleText = document.getElementById('chatToggleText');
             chat.classList.toggle('minimized');
             toggleText.textContent = chat.classList.contains('minimized') ? '[Rozwiń ▲]' : '[Zwiń ▼]';
+            syncBossArenaPosition();
         }
 
         // ==========================================
@@ -1311,7 +1890,9 @@
         (async function init() {
             initSnow();
             initChatResize();
-            fetchTwistedBowPrice();
+            initWalkingBoss();
+            resolveOfficialItemIcons();
+            fetchGeItemPrices();
             await handleDiscordCallback();
             renderAuth();
             await checkUserVoteStatus();
@@ -1319,7 +1900,7 @@
             await loadChatMessages(true);
 
             setInterval(() => loadChatMessages(false), 5000);
-            setInterval(fetchTwistedBowPrice, 60000);
+            setInterval(fetchGeItemPrices, 60000);
         })();
     </script>
 </body>
