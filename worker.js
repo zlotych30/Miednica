@@ -126,7 +126,6 @@ export default {
       try {
         const wikiRes = await fetch("https://prices.runescape.wiki/api/v1/osrs/latest?id=20997", {
           headers: {
-            // OSRS Wiki API wymaga opisowego User-Agenta
             "User-Agent": "KonkursChoinkowyOSRS/1.0 (contact: discord-bot)"
           },
           cf: {
