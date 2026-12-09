@@ -289,3 +289,1038 @@
 
         .container {
             position: relative;
+            z-index: 2;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 25px 20px;
+        }
+
+        .login-notice {
+            background-color: var(--osrs-panel-dark);
+            border: 2px solid var(--osrs-orange);
+            color: var(--osrs-yellow);
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 28px;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card.leader {
+            border-top: 3px solid var(--osrs-yellow);
+            border-left: 3px solid var(--osrs-yellow);
+            border-right: 3px solid #997a00;
+            border-bottom: 3px solid #997a00;
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.2);
+        }
+
+        .leader-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(20, 16, 12, 0.9);
+            border: 2px solid var(--osrs-yellow);
+            color: var(--osrs-yellow);
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 3;
+        }
+
+        .card img.tree-photo {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background-color: #14110d;
+            border-bottom: 3px solid var(--osrs-border-dark);
+        }
+
+        .card-body {
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            color: var(--osrs-yellow);
+            margin-bottom: 4px;
+        }
+
+        .card-author {
+            font-size: 0.85rem;
+            color: var(--osrs-orange);
+            margin-bottom: 16px;
+        }
+
+        .vote-section {
+            margin-top: auto;
+        }
+
+        .hp-bar-container {
+            background-color: var(--osrs-hp-red);
+            border: 2px solid #000000;
+            height: 16px;
+            width: 100%;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .hp-bar-fill {
+            background-color: var(--osrs-hp-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .vote-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            color: var(--text-light);
+        }
+
+        .btn-vote {
+            width: 100%;
+            padding: 12px;
+            background-color: #5c4d3c;
+            border-top: 2px solid #8c775e;
+            border-left: 2px solid #8c775e;
+            border-right: 2px solid #261f18;
+            border-bottom: 2px solid #261f18;
+            color: var(--osrs-yellow);
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.85rem;
+            text-shadow: 2px 2px 0 #000;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .btn-vote:hover:not(:disabled) {
+            background-color: #6e5c48;
+            color: #ffffff;
+        }
+
+        .btn-vote:disabled {
+            background-color: #2b241b;
+            border-color: #1d1812;
+            color: #7a6e60;
+            cursor: not-allowed;
+        }
+
+        .btn-vote.voted {
+            background-color: #1e5928;
+            border-top-color: #349644;
+            border-left-color: #349644;
+            color: var(--osrs-green);
+        }
+
+        /* =========================================================
+           OLDSCHOOL RUNESCAPE CHATBOX (Z MOŻLIWOŚCIĄ ZMIANY ROZMIARU)
+           ========================================================= */
+        .osrs-chat-wrapper {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 360px;
+            max-width: 95vw;
+            z-index: 50;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9);
+            border: 3px solid #3e3529;
+            outline: 2px solid #000;
+            background-color: var(--osrs-chat-bg);
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0.03) 0px,
+                rgba(0,0,0,0.03) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            user-select: none;
+        }
+
+        .osrs-chat-wrapper.minimized .osrs-chat-body,
+        .osrs-chat-wrapper.minimized .osrs-chat-input-row,
+        .osrs-chat-wrapper.minimized .chat-resize-handle {
+            display: none;
+        }
+
+        .chat-resize-handle {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 16px;
+            height: 16px;
+            background-color: #6e604f;
+            border: 2px solid #1d1812;
+            cursor: nesw-resize;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+            touch-action: none;
+        }
+
+        .chat-resize-handle::after {
+            content: "⤢";
+            color: var(--osrs-yellow);
+            font-size: 10px;
+            line-height: 1;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .chat-resize-handle:hover {
+            background-color: #8c775e;
+        }
+
+        .osrs-chat-header {
+            background-color: #494034;
+            border-bottom: 2px solid #2b241b;
+            padding: 3px 16px 3px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.65rem;
+            color: var(--osrs-yellow);
+            cursor: pointer;
+        }
+
+        .osrs-chat-body {
+            height: 80px;
+            overflow-y: auto;
+            padding: 5px 8px;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            line-height: 1.35;
+            color: #000000;
+            border-bottom: 2px solid #8a795d;
+            user-select: text;
+        }
+
+        .osrs-chat-body::-webkit-scrollbar {
+            width: 10px;
+        }
+        .osrs-chat-body::-webkit-scrollbar-track {
+            background: #9e8e72;
+            border-left: 1px solid #594b38;
+        }
+        .osrs-chat-body::-webkit-scrollbar-thumb {
+            background: #5c4e3c;
+            border: 1px solid #8c775e;
+        }
+
+        .chat-line {
+            margin-bottom: 2px;
+            word-break: break-word;
+        }
+
+        .chat-user {
+            color: #000000;
+            font-weight: bold;
+        }
+
+        .chat-msg-text {
+            color: #0000ff;
+        }
+
+        .osrs-wave {
+            display: inline-block;
+            animation: osrsWave 1.2s ease-in-out infinite;
+        }
+        @keyframes osrsWave {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2px); }
+        }
+
+        .osrs-flash1 {
+            animation: osrsFlash1 0.6s steps(1) infinite;
+        }
+        @keyframes osrsFlash1 {
+            0% { color: #ff0000; }
+            50% { color: #ffff00; text-shadow: 1px 1px 0 #000; }
+        }
+
+        .osrs-glow1 {
+            animation: osrsGlow1 2.5s linear infinite;
+            text-shadow: 1px 1px 0 #000;
+        }
+        @keyframes osrsGlow1 {
+            0% { color: #ff0000; }
+            25% { color: #ffff00; }
+            50% { color: #00ff00; }
+            75% { color: #00ffff; }
+            100% { color: #ff0000; }
+        }
+
+        .osrs-chat-input-row {
+            display: flex;
+            align-items: center;
+            padding: 3px 6px;
+            background-color: #b8a684;
+            gap: 5px;
+        }
+
+        .chat-prompt-name {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            color: #000000;
+            white-space: nowrap;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            color: #0000ff;
+            outline: none;
+            user-select: text;
+        }
+
+        .chat-input::placeholder {
+            color: #5c4e3c;
+        }
+
+        .chat-send-btn {
+            background-color: #494034;
+            color: var(--osrs-yellow);
+            border: 1px solid #2b241b;
+            padding: 2px 6px;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.65rem;
+            cursor: pointer;
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .osrs-chat-tabs {
+            display: flex;
+            background-color: #3e3529;
+            border-top: 2px solid #1d1812;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.6rem;
+        }
+
+        .osrs-tab {
+            flex: 1;
+            text-align: center;
+            padding: 2px 1px;
+            border-right: 1px solid #1d1812;
+            color: #ffffff;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .osrs-tab.active {
+            background-color: #594c3b;
+        }
+
+        .osrs-tab span {
+            display: block;
+            color: var(--osrs-green);
+            font-size: 0.55rem;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snowCanvas"></canvas>
+
+    <header>
+        <div class="title-wrapper">
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="2" width="4" height="2" fill="#d91e18"/>
+                <rect x="4" y="4" width="7" height="2" fill="#d91e18"/>
+                <rect x="11" y="5" width="3" height="3" fill="#ffffff"/>
+                <rect x="3" y="6" width="8" height="3" fill="#d91e18"/>
+                <rect x="2" y="9" width="10" height="2" fill="#b01510"/>
+                <rect x="1" y="11" width="12" height="3" fill="#ffffff"/>
+                <rect x="2" y="13" width="10" height="1" fill="#dcdcdc"/>
+            </svg>
+
+            <h1 class="osrs-text">Konkurs na Najładniejszą Choinkę</h1>
+
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="5" width="1" height="2" fill="#ff1a1a"/>
+                <rect x="7" y="4" width="2" height="3" fill="#ff1a1a"/>
+                <rect x="13" y="5" width="1" height="2" fill="#ff1a1a"/>
+                <rect x="2" y="7" width="3" height="2" fill="#e60000"/>
+                <rect x="6" y="7" width="4" height="2" fill="#e60000"/>
+                <rect x="11" y="7" width="3" height="2" fill="#e60000"/>
+                <rect x="2" y="9" width="12" height="3" fill="#cc0000"/>
+                <rect x="2" y="12" width="12" height="1" fill="#990000"/>
+            </svg>
+        </div>
+
+        <p class="osrs-text">Zaloguj się przez Discord, aby oddać głos i pisać na czacie!</p>
+        <div class="auth-bar" id="authContainer"></div>
+
+        <!-- OKIENKO EKWIPUNKU OSRS - TWISTED BOW PRICE -->
+        <a href="https://prices.runescape.wiki/osrs/item/20997" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Kliknij, aby otworzyć wykres Twisted bow na OSRS Wiki">
+            <div class="osrs-inv-topbar osrs-text">
+                <span class="osrs-inv-tab-icon">
+                    <svg width="13" height="13" viewBox="0 0 16 16" style="image-rendering: pixelated;">
+                        <rect x="5" y="1" width="6" height="2" fill="#8c5828"/>
+                        <rect x="3" y="3" width="10" height="11" fill="#a66a32"/>
+                        <rect x="4" y="7" width="8" height="2" fill="#593616"/>
+                        <rect x="7" y="6" width="2" height="4" fill="#ffff00"/>
+                    </svg>
+                    Inventory • GE Live
+                </span>
+                <span><span class="osrs-inv-live-dot"></span> LIVE</span>
+            </div>
+
+            <div class="osrs-inv-content">
+                <div class="osrs-inv-slot">
+                    <span class="osrs-inv-stack" id="tbowStackLabel">...</span>
+                    <svg width="38" height="38" viewBox="0 0 16 16" style="image-rendering: pixelated; filter: drop-shadow(1px 2px 0 #000);">
+                        <rect x="11" y="2" width="1" height="12" fill="#dcdcdc"/>
+                        <rect x="9" y="1" width="2" height="1" fill="#63d471"/>
+                        <rect x="7" y="2" width="2" height="1" fill="#234d20"/>
+                        <rect x="5" y="3" width="2" height="1" fill="#36802d"/>
+                        <rect x="4" y="4" width="1" height="2" fill="#1b3b18"/>
+                        <rect x="3" y="6" width="1" height="4" fill="#234d20"/>
+                        <rect x="4" y="10" width="1" height="2" fill="#1b3b18"/>
+                        <rect x="5" y="12" width="2" height="1" fill="#36802d"/>
+                        <rect x="7" y="13" width="2" height="1" fill="#234d20"/>
+                        <rect x="9" y="14" width="2" height="1" fill="#63d471"/>
+                        <rect x="3" y="7" width="2" height="2" fill="#63d471"/>
+                    </svg>
+                </div>
+
+                <div class="osrs-inv-details osrs-text">
+                    <div class="osrs-inv-item-name">
+                        <span>Twisted bow</span>
+                        <span style="font-size: 0.6rem; color: #a89984;">ID:20997</span>
+                    </div>
+                    <div class="osrs-inv-price-main" id="tbowHighPrice">
+                        Ładowanie...
+                    </div>
+                    <div class="osrs-inv-price-sub" id="tbowLowPrice">
+                        Pobieranie z OSRS Wiki...
+                    </div>
+                </div>
+            </div>
+        </a>
+    </header>
+
+    <div class="container">
+        <div id="loginNotice" class="login-notice osrs-text" style="display: none;">
+            [!] Musisz być zalogowany przez Discord, aby głosować i pisać na czacie.
+        </div>
+
+        <div class="grid" id="treesGrid">
+            <p class="osrs-text" style="text-align: center; grid-column: 1 / -1; color: var(--osrs-yellow);">
+                Ładowanie danych z bazy...
+            </p>
+        </div>
+    </div>
+
+    <!-- CZAT W STYLU OLDSCHOOL RUNESCAPE -->
+    <div class="osrs-chat-wrapper" id="osrsChat">
+        <div class="chat-resize-handle" id="chatResizeHandle" title="Przeciągnij, aby zmienić rozmiar czatu (podwójne kliknięcie resetuje)"></div>
+        
+        <div class="osrs-chat-header osrs-text" onclick="toggleChat()">
+            <span>💬 Public Chat</span>
+            <span id="chatToggleText">[Zwiń ▼]</span>
+        </div>
+        
+        <div class="osrs-chat-body" id="chatMessages">
+            <div class="chat-line">Łączenie z serwerem czatu...</div>
+        </div>
+
+        <form class="osrs-chat-input-row" onsubmit="sendChatMessage(event)">
+            <span class="chat-prompt-name" id="chatUserLabel">Gość:</span>
+            <input 
+                type="text" 
+                id="chatInput" 
+                class="chat-input" 
+                maxlength="140" 
+                placeholder="Zaloguj się przez Discord..." 
+                disabled
+            >
+            <button type="submit" id="chatSendBtn" class="chat-send-btn" disabled>Wyślij</button>
+        </form>
+
+        <div class="osrs-chat-tabs">
+            <div class="osrs-tab active">All</div>
+            <div class="osrs-tab">Game<span>On</span></div>
+            <div class="osrs-tab">Public<span>On</span></div>
+            <div class="osrs-tab">Private<span>On</span></div>
+            <div class="osrs-tab">Clan<span>On</span></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // WKLEJ TUTAJ SWOJE CLIENT ID Z DISCORD DEVELOPER PORTAL:
+        const DISCORD_CLIENT_ID = "1580246850521272352";
+        // ============================================================
+        
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+        let trees = [];
+        let currentUser = JSON.parse(sessionStorage.getItem('discordUser')) || null;
+        let accessToken = sessionStorage.getItem('discordToken') || null;
+        let votedTreeId = null;
+
+        const partyhatBadgeSvg = `
+            <svg width="18" height="18" viewBox="0 0 16 16" style="image-rendering: pixelated;">
+                <rect x="2" y="5" width="1" height="2" fill="#ffff00"/>
+                <rect x="7" y="4" width="2" height="3" fill="#ffff00"/>
+                <rect x="13" y="5" width="1" height="2" fill="#ffff00"/>
+                <rect x="2" y="7" width="3" height="2" fill="#e6e600"/>
+                <rect x="6" y="7" width="4" height="2" fill="#e6e600"/>
+                <rect x="11" y="7" width="3" height="2" fill="#e6e600"/>
+                <rect x="2" y="9" width="12" height="3" fill="#cccc00"/>
+            </svg>
+        `;
+
+        const crackerSvg = `
+            <svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align: middle; margin-right: 6px; image-rendering: pixelated;">
+                <rect x="2" y="6" width="2" height="4" fill="#ff3333"/>
+                <rect x="4" y="7" width="1" height="2" fill="#ffff00"/>
+                <rect x="5" y="5" width="6" height="6" fill="#ff3333"/>
+                <rect x="7" y="5" width="2" height="6" fill="#ffff00"/>
+                <rect x="11" y="7" width="1" height="2" fill="#ffff00"/>
+                <rect x="12" y="6" width="2" height="4" fill="#ff3333"/>
+            </svg>
+        `;
+
+        // ==========================================
+        // POBIERANIE CENY TWISTED BOW (OSRS WIKI)
+        // ==========================================
+        function formatOsrsGpShort(num) {
+            if (!num) return "???";
+            if (num >= 1_000_000_000) {
+                return (num / 1_000_000_000).toFixed(2) + "B";
+            }
+            if (num >= 10_000_000) {
+                return Math.floor(num / 1_000_000) + "M";
+            }
+            if (num >= 1_000_000) {
+                return (num / 1_000_000).toFixed(1) + "M";
+            }
+            return Math.floor(num / 1000) + "K";
+        }
+
+        function formatExactGp(num) {
+            if (!num) return "Brak danych";
+            return num.toLocaleString('en-US') + " gp";
+        }
+
+        async function fetchTwistedBowPrice() {
+            const highEl = document.getElementById('tbowHighPrice');
+            const lowEl = document.getElementById('tbowLowPrice');
+            const stackEl = document.getElementById('tbowStackLabel');
+
+            try {
+                const res = await fetch('/api/tbow-price');
+                if (!res.ok) throw new Error("Błąd API");
+                const data = await res.json();
+
+                const displayPrice = data.high || data.low;
+                stackEl.textContent = formatOsrsGpShort(displayPrice);
+                highEl.textContent = formatExactGp(displayPrice);
+                
+                if (data.high && data.low) {
+                    lowEl.textContent = `Sell: ${formatOsrsGpShort(data.low)} gp`;
+                } else {
+                    lowEl.textContent = "OSRS Wiki Live";
+                }
+            } catch (err) {
+                stackEl.textContent = "ERR";
+                highEl.textContent = "Błąd ceny";
+                lowEl.textContent = "Kliknij, aby sprawdzić";
+            }
+        }
+
+        async function handleDiscordCallback() {
+            const fragment = new URLSearchParams(window.location.hash.slice(1));
+            const token = fragment.get('access_token');
+
+            if (token) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+                accessToken = token;
+                sessionStorage.setItem('discordToken', token);
+
+                const response = await fetch('https://discord.com/api/users/@me', {
+                    headers: { authorization: `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    currentUser = {
+                        id: userData.id,
+                        username: userData.global_name || userData.username,
+                        avatar: userData.avatar 
+                            ? `https://cdn.discordapp.com/avatars/${userData.id}/${userData.avatar}.png`
+                            : `https://cdn.discordapp.com/embed/avatars/0.png`
+                    };
+                    sessionStorage.setItem('discordUser', JSON.stringify(currentUser));
+                }
+            }
+        }
+
+        async function checkUserVoteStatus() {
+            if (!accessToken) return;
+            try {
+                const res = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accessToken })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    votedTreeId = data.votedTreeId;
+                }
+            } catch (e) {
+                console.error("Błąd sprawdzania statusu głosu:", e);
+            }
+        }
+
+        function loginWithDiscord() {
+            if (DISCORD_CLIENT_ID === "WKLEJ_TUTAJ_SWOJE_CLIENT_ID") {
+                alert("Wpisz swoje DISCORD_CLIENT_ID w pliku public/index.html!");
+                return;
+            }
+            const scope = encodeURIComponent("identify");
+            const redirect = encodeURIComponent(REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redirect}&response_type=token&scope=${scope}`;
+        }
+
+        function logout() {
+            currentUser = null;
+            accessToken = null;
+            votedTreeId = null;
+            sessionStorage.clear();
+            renderAuth();
+            renderTrees();
+        }
+
+        function renderAuth() {
+            const authContainer = document.getElementById('authContainer');
+            const loginNotice = document.getElementById('loginNotice');
+            const chatInput = document.getElementById('chatInput');
+            const chatSendBtn = document.getElementById('chatSendBtn');
+            const chatUserLabel = document.getElementById('chatUserLabel');
+
+            if (currentUser) {
+                loginNotice.style.display = 'none';
+                authContainer.innerHTML = `
+                    <div class="user-profile">
+                        <img src="${currentUser.avatar}" alt="Avatar" class="user-avatar">
+                        <span class="osrs-text" style="color: var(--osrs-green); font-size: 0.85rem;">
+                            Gracz: ${currentUser.username}
+                        </span>
+                        <button class="btn-logout" onclick="logout()">Wyloguj</button>
+                    </div>
+                `;
+                chatUserLabel.textContent = `${currentUser.username}:`;
+                chatInput.disabled = false;
+                chatInput.placeholder = "Napisz wiadomość (np. wave:Super!)...";
+                chatSendBtn.disabled = false;
+            } else {
+                loginNotice.style.display = 'block';
+                authContainer.innerHTML = `
+                    <button class="btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
+                `;
+                chatUserLabel.textContent = "Gość:";
+                chatInput.disabled = true;
+                chatInput.placeholder = "Zaloguj się przez Discord...";
+                chatSendBtn.disabled = true;
+            }
+        }
+
+        async function fetchTrees() {
+            try {
+                const res = await fetch('/api/trees');
+                trees = await res.json();
+                renderTrees();
+            } catch (err) {
+                document.getElementById('treesGrid').innerHTML = "<p class='osrs-text'>Błąd połączenia z bazą danych.</p>";
+            }
+        }
+
+        function renderTrees() {
+            const grid = document.getElementById('treesGrid');
+            grid.innerHTML = '';
+
+            const totalVotes = trees.reduce((sum, tree) => sum + tree.votes, 0);
+            const maxVotes = trees.length > 0 ? Math.max(...trees.map(t => t.votes)) : 0;
+
+            trees.forEach(tree => {
+                const percentage = totalVotes === 0 ? 0 : Math.round((tree.votes / totalVotes) * 100);
+                const isVotedForThis = votedTreeId === tree.id;
+                const hasVoted = Boolean(votedTreeId);
+                const isLeader = maxVotes > 0 && tree.votes === maxVotes;
+
+                let buttonHtml = `${crackerSvg} Zagłosuj`;
+                let buttonClass = "btn-vote";
+                let isDisabled = false;
+
+                if (!currentUser) {
+                    buttonHtml = "Zaloguj się, aby głosować";
+                    isDisabled = true;
+                } else if (isVotedForThis) {
+                    buttonHtml = "✓ Twój głos (Oddany)";
+                    buttonClass += " voted";
+                    isDisabled = true;
+                } else if (hasVoted) {
+                    buttonHtml = "Głos już oddany";
+                    isDisabled = true;
+                }
+
+                const card = document.createElement('div');
+                card.className = `card osrs-box ${isLeader ? 'leader' : ''}`;
+                card.innerHTML = `
+                    ${isLeader ? `<div class="leader-badge osrs-text">${partyhatBadgeSvg} Lider</div>` : ''}
+                    <img class="tree-photo" src="${tree.image}" alt="${tree.name}">
+                    <div class="card-body">
+                        <div>
+                            <h2 class="card-title osrs-text">${tree.name}</h2>
+                            <p class="card-author osrs-text">Autor: ${tree.author}</p>
+                        </div>
+                        <div class="vote-section">
+                            <div class="hp-bar-container">
+                                <div class="hp-bar-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="vote-stats osrs-text">
+                                <span>Głosy: <strong style="color: var(--osrs-yellow);">${tree.votes}</strong></span>
+                                <span>${percentage}%</span>
+                            </div>
+                            <button class="${buttonClass}" onclick="vote(${tree.id})" ${isDisabled ? 'disabled' : ''}>
+                                ${buttonHtml}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function vote(treeId) {
+            if (!currentUser || !accessToken) return;
+
+            const buttons = document.querySelectorAll('.btn-vote');
+            buttons.forEach(b => b.disabled = true);
+
+            try {
+                const res = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ treeId, accessToken })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.error || "Nie udało się oddać głosu.");
+                    if (data.votedTreeId) votedTreeId = data.votedTreeId;
+                } else {
+                    votedTreeId = data.votedTreeId;
+                }
+                
+                await fetchTrees();
+            } catch (err) {
+                alert("Błąd sieci podczas głosowania.");
+                renderTrees();
+            }
+        }
+
+        // ==========================================
+        // ZMIANA ROZMIARU CZATU MYSZKĄ / DOTYKIEM
+        // ==========================================
+        function initChatResize() {
+            // Usuń ewentualne duplikaty okien czatu
+            const allChats = document.querySelectorAll('.osrs-chat-wrapper');
+            if (allChats.length > 1) {
+                for (let i = 1; i < allChats.length; i++) {
+                    allChats[i].remove();
+                }
+            }
+
+            const chatWrapper = document.getElementById('osrsChat');
+            const chatBody = document.getElementById('chatMessages');
+            const handle = document.getElementById('chatResizeHandle');
+
+            // Wczytaj zapisany rozmiar i upewnij się, że mieści się w bezpiecznych granicach
+            try {
+                const savedSize = JSON.parse(localStorage.getItem('osrsChatSize'));
+                if (savedSize && typeof savedSize.width === 'number' && typeof savedSize.height === 'number') {
+                    const safeWidth = Math.max(260, Math.min(window.innerWidth * 0.95, savedSize.width));
+                    const safeHeight = Math.max(50, Math.min(window.innerHeight * 0.65, savedSize.height));
+                    chatWrapper.style.width = safeWidth + 'px';
+                    chatBody.style.height = safeHeight + 'px';
+                }
+            } catch (e) {
+                localStorage.removeItem('osrsChatSize');
+            }
+
+            let isResizing = false;
+            let startX = 0;
+            let startY = 0;
+            let startWidth = 0;
+            let startHeight = 0;
+
+            function onPointerDown(e) {
+                e.stopPropagation();
+                isResizing = true;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                startX = clientX;
+                startY = clientY;
+                startWidth = chatWrapper.offsetWidth;
+                startHeight = chatBody.offsetHeight;
+
+                document.body.style.cursor = 'nesw-resize';
+            }
+
+            function onPointerMove(e) {
+                if (!isResizing) return;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                const dx = clientX - startX;
+                const dy = startY - clientY;
+
+                const minWidth = 260;
+                const maxWidth = Math.min(window.innerWidth * 0.95, 900);
+                const minHeight = 50;
+                const maxHeight = Math.min(window.innerHeight * 0.65, 500);
+
+                const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + dx * 2));
+                const newHeight = Math.max(minHeight, Math.min(maxHeight, startHeight + dy));
+
+                chatWrapper.style.width = newWidth + 'px';
+                chatBody.style.height = newHeight + 'px';
+            }
+
+            function onPointerUp() {
+                if (!isResizing) return;
+                isResizing = false;
+                document.body.style.cursor = '';
+
+                localStorage.setItem('osrsChatSize', JSON.stringify({
+                    width: chatWrapper.offsetWidth,
+                    height: chatBody.offsetHeight
+                }));
+            }
+
+            handle.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                chatWrapper.style.width = '360px';
+                chatBody.style.height = '80px';
+                localStorage.removeItem('osrsChatSize');
+            });
+
+            handle.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+
+            handle.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('touchend', onPointerUp);
+        }
+
+        // ==========================================
+        // LOGIKA CZATU OSRS (EFEKTY + ODŚWIEŻANIE)
+        // ==========================================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatOsrsText(rawText) {
+            let text = escapeHtml(rawText);
+            let classes = ['chat-msg-text'];
+            let inlineStyle = '';
+
+            const prefixes = [
+                { prefix: 'wave:', className: 'osrs-wave' },
+                { prefix: 'flash1:', className: 'osrs-flash1' },
+                { prefix: 'glow1:', className: 'osrs-glow1' },
+                { prefix: 'red:', style: 'color: #cc0000;' },
+                { prefix: 'green:', style: 'color: #007a00;' },
+                { prefix: 'cyan:', style: 'color: #007a7a;' },
+                { prefix: 'purple:', style: 'color: #6a0dad;' }
+            ];
+
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (const p of prefixes) {
+                    if (text.toLowerCase().startsWith(p.prefix)) {
+                        text = text.slice(p.prefix.length);
+                        if (p.className) classes.push(p.className);
+                        if (p.style) inlineStyle += p.style;
+                        changed = true;
+                    }
+                }
+            }
+
+            return `<span class="${classes.join(' ')}" style="${inlineStyle}">${text}</span>`;
+        }
+
+        let lastChatHash = '';
+
+        async function loadChatMessages(forceScroll = false) {
+            try {
+                const res = await fetch('/api/chat');
+                if (!res.ok) return;
+                const messages = await res.json();
+
+                const currentHash = JSON.stringify(messages);
+                if (currentHash === lastChatHash && !forceScroll) return;
+                lastChatHash = currentHash;
+
+                const box = document.getElementById('chatMessages');
+                const isAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 30;
+
+                box.innerHTML = messages.map(m => `
+                    <div class="chat-line">
+                        <span class="chat-user">${escapeHtml(m.username)}:</span> ${formatOsrsText(m.content)}
+                    </div>
+                `).join('');
+
+                if (isAtBottom || forceScroll) {
+                    box.scrollTop = box.scrollHeight;
+                }
+            } catch (e) {
+                console.error("Błąd odświeżania czatu:", e);
+            }
+        }
+
+        async function sendChatMessage(event) {
+            event.preventDefault();
+            if (!currentUser || !accessToken) return;
+
+            const input = document.getElementById('chatInput');
+            const btn = document.getElementById('chatSendBtn');
+            const content = input.value.trim();
+            if (!content) return;
+
+            input.disabled = true;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content, accessToken })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.error || "Nie udało się wysłać wiadomości.");
+                } else {
+                    input.value = '';
+                    await loadChatMessages(true);
+                }
+            } catch (e) {
+                alert("Błąd sieci podczas wysyłania wiadomości.");
+            } finally {
+                input.disabled = false;
+                btn.disabled = false;
+                input.focus();
+            }
+        }
+
+        function toggleChat() {
+            const chat = document.getElementById('osrsChat');
+            const toggleText = document.getElementById('chatToggleText');
+            chat.classList.toggle('minimized');
+            toggleText.textContent = chat.classList.contains('minimized') ? '[Rozwiń ▲]' : '[Zwiń ▼]';
+        }
+
+        // ==========================================
+        // ANIMACJA PADANIA ŚNIEGU
+        // ==========================================
+        function initSnow() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 65 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.random() < 0.5 ? 2 : 3,
+                speedY: 0.4 + Math.random() * 0.8,
+                speedX: (Math.random() - 0.5) * 0.4,
+                opacity: 0.35 + Math.random() * 0.45
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                flakes.forEach(flake => {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                    ctx.fillRect(Math.floor(flake.x), Math.floor(flake.y), flake.size, flake.size);
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX;
+
+                    if (flake.y > height) {
+                        flake.y = -5;
+                        flake.x = Math.random() * width;
+                    }
+                    if (flake.x > width) flake.x = 0;
+                    if (flake.x < 0) flake.x = width;
+                });
+                requestAnimationFrame(drawSnow);
+            }
+
+            drawSnow();
+        }
+
+        // Start aplikacji
+        (async function init() {
+            initSnow();
+            initChatResize();
+            fetchTwistedBowPrice();
+            await handleDiscordCallback();
+            renderAuth();
+            await checkUserVoteStatus();
+            await fetchTrees();
+            await loadChatMessages(true);
+
+            setInterval(() => loadChatMessages(false), 5000);
+            setInterval(fetchTwistedBowPrice, 60000);
+        })();
+    </script>
+</body>
+</html>
