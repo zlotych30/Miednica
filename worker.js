@@ -121,10 +121,10 @@ export default {
       }
     }
 
-    // 4. AKTUALNA CENA TWISTED BOW (ID: 20997) Z OSRS WIKI API
-    if (url.pathname === "/api/tbow-price" && request.method === "GET") {
+    // 4. AKTUALNE CENY PRZEDMIOTÓW GE Z OSRS WIKI API (20997, 22486, 27277, 34717)
+    if (url.pathname === "/api/ge-prices" && request.method === "GET") {
       try {
-        const wikiRes = await fetch("https://prices.runescape.wiki/api/v1/osrs/latest?id=20997", {
+        const wikiRes = await fetch("https://prices.runescape.wiki/api/v1/osrs/latest", {
           headers: {
             "User-Agent": "KonkursChoinkowyOSRS/1.0 (contact: discord-bot)"
           },
@@ -135,24 +135,20 @@ export default {
         });
 
         if (!wikiRes.ok) {
-          return Response.json({ error: "Błąd pobierania ceny z OSRS Wiki" }, { status: 502 });
+          return Response.json({ error: "Błąd pobierania cen z OSRS Wiki" }, { status: 502 });
         }
 
         const wikiData = await wikiRes.json();
-        const itemData = wikiData?.data?.["20997"];
+        const trackedIds = ["20997", "22486", "27277", "34717"];
+        const resultData = {};
 
-        if (!itemData) {
-          return Response.json({ error: "Brak danych dla przedmiotu 20997" }, { status: 404 });
+        for (const id of trackedIds) {
+          if (wikiData?.data?.[id]) {
+            resultData[id] = wikiData.data[id];
+          }
         }
 
-        return Response.json({
-          id: 20997,
-          name: "Twisted bow",
-          high: itemData.high,
-          highTime: itemData.highTime,
-          low: itemData.low,
-          lowTime: itemData.lowTime
-        }, {
+        return Response.json({ data: resultData }, {
           headers: {
             "Cache-Control": "public, max-age=60"
           }
@@ -197,34 +193,3 @@ export default {
 
           return Response.json({ success: true });
         } catch (err) {
-          return Response.json({ error: err.message }, { status: 500 });
-        }
-      }
-
-      if (request.method === "DELETE") {
-        try {
-          const { id } = await request.json();
-          if (!id) return Response.json({ error: "Brak ID choinki." }, { status: 400 });
-
-          await env.DB.batch([
-            env.DB.prepare("DELETE FROM votes WHERE tree_id = ?").bind(id),
-            env.DB.prepare("DELETE FROM trees WHERE id = ?").bind(id)
-          ]);
-
-          return Response.json({ success: true });
-        } catch (err) {
-          return Response.json({ error: err.message }, { status: 500 });
-        }
-      }
-    }
-
-    // 6. Przekierowanie /admin na public/admin.html
-    if (url.pathname === "/admin") {
-      const adminUrl = new URL("/admin.html", url.origin);
-      return env.ASSETS.fetch(new Request(adminUrl, request));
-    }
-
-    // 7. Pliki statyczne
-    return env.ASSETS.fetch(request);
-  }
-};
