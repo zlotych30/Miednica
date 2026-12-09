@@ -62,7 +62,60 @@ export default {
       }
     }
 
-    // 3. Wszystkie inne żądania kieruj do plików statycznych (public/index.html)
+    // 3. PANEL ADMINA: Dodawanie i usuwanie choinek (/api/admin/trees)
+    if (url.pathname === "/api/admin/trees") {
+      const authHeader = request.headers.get("Authorization");
+      
+      // Weryfikacja hasła z Cloudflare Secrets
+      if (!env.ADMIN_PASSWORD || authHeader !== `Bearer ${env.ADMIN_PASSWORD}`) {
+        return Response.json({ error: "Nieprawidłowe hasło administratora!" }, { status: 401 });
+      }
+
+      // Dodawanie nowej choinki (POST)
+      if (request.method === "POST") {
+        try {
+          const { name, author, image } = await request.json();
+          if (!name || !author || !image) {
+            return Response.json({ error: "Wypełnij wszystkie pola (nazwa, autor, link do zdjęcia)." }, { status: 400 });
+          }
+
+          await env.DB.prepare(
+            "INSERT INTO trees (name, author, image, votes) VALUES (?, ?, ?, 0)"
+          ).bind(name.trim(), author.trim(), image.trim()).run();
+
+          return Response.json({ success: true });
+        } catch (err) {
+          return Response.json({ error: err.message }, { status: 500 });
+        }
+      }
+
+      // Usuwanie choinki i powiązanych głosów (DELETE)
+      if (request.method === "DELETE") {
+        try {
+          const { id } = await request.json();
+          if (!id) {
+            return Response.json({ error: "Brak ID choinki." }, { status: 400 });
+          }
+
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM votes WHERE tree_id = ?").bind(id),
+            env.DB.prepare("DELETE FROM trees WHERE id = ?").bind(id)
+          ]);
+
+          return Response.json({ success: true });
+        } catch (err) {
+          return Response.json({ error: err.message }, { status: 500 });
+        }
+      }
+    }
+
+    // 4. Przekierowanie czystego adresu /admin na plik public/admin.html
+    if (url.pathname === "/admin") {
+      const adminUrl = new URL("/admin.html", url.origin);
+      return env.ASSETS.fetch(new Request(adminUrl, request));
+    }
+
+    // 5. Wszystkie inne żądania kieruj do plików statycznych (public/)
     return env.ASSETS.fetch(request);
   }
 };
