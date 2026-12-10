@@ -70,8 +70,44 @@
         .news-card-title,
         .osrs-wom-heading {
             font-family: var(--font-rpg);
-            font-weight: 700;
-            letter-spacing: 0.6px;
+            font-weight: 800;
+            letter-spacing: 2.2px;
+        }
+
+        .osrs-stone-title {
+            position: relative;
+            display: inline-block;
+            color: #9c9284;
+            background-image:
+                radial-gradient(circle at 18% 25%, rgba(255, 255, 255, 0.14) 0%, transparent 38%),
+                radial-gradient(circle at 78% 65%, rgba(0, 0, 0, 0.35) 0%, transparent 45%),
+                repeating-linear-gradient(
+                    -22deg,
+                    rgba(255, 255, 255, 0.045) 0px,
+                    rgba(255, 255, 255, 0.045) 2px,
+                    rgba(0, 0, 0, 0.08) 2px,
+                    rgba(0, 0, 0, 0.08) 5px
+                ),
+                linear-gradient(180deg, #b8aea0 0%, #8c8172 48%, #635a4e 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 1.4px #241e17;
+            filter:
+                drop-shadow(0px 2px 0px #14100c)
+                drop-shadow(0px 5px 1px #050403)
+                drop-shadow(0px 7px 8px rgba(0, 0, 0, 0.9));
+        }
+
+        .osrs-stone-title::after {
+            content: attr(data-text);
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 0.7px rgba(255, 215, 0, 0.24);
+            transform: translateY(-1px);
+            pointer-events: none;
         }
 
         .osrs-box {
@@ -123,6 +159,45 @@
         header h1 {
             font-size: 2.3rem;
             color: var(--osrs-yellow);
+        }
+
+        .osrs-logo-emblem {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 12px;
+            background: linear-gradient(180deg, #2d251c 0%, #17120d 100%);
+            border: 2px solid #8a7353;
+            outline: 2px solid #000000;
+            border-radius: 6px;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 225, 130, 0.35),
+                0 6px 14px rgba(0, 0, 0, 0.85);
+            position: relative;
+        }
+
+        .osrs-logo-emblem svg {
+            display: block;
+            height: 84px;
+            width: auto;
+            overflow: visible;
+        }
+
+        .osrs-rs-mini-badge {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            padding: 1px 6px;
+            background: linear-gradient(180deg, #2d251c 0%, #17120d 100%);
+            border: 1px solid #8a7353;
+            outline: 1px solid #000000;
+            border-radius: 4px;
+        }
+
+        .osrs-rs-mini-badge svg {
+            display: block;
+            height: 18px;
+            width: auto;
         }
 
         .pixel-icon {
@@ -536,21 +611,36 @@
         .osrs-side-stones {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            width: 225px;
-            position: absolute;
-            top: 0;
-            right: calc(100% + 26px);
-            padding: 0;
-            z-index: 4;
+            gap: 6px;
+            width: 220px;
+            position: sticky;
+            top: 16px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            overflow-x: visible;
+            padding: 4px 10px 4px 4px;
+            margin-left: -246px;
+            margin-right: 26px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .osrs-side-stones::-webkit-scrollbar {
+            width: 6px;
+        }
+        .osrs-side-stones::-webkit-scrollbar-track {
+            background: #211b14;
+        }
+        .osrs-side-stones::-webkit-scrollbar-thumb {
+            background: #6e604f;
         }
 
         .osrs-stone-tab {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             width: 100%;
-            padding: 13px 16px;
+            padding: 9px 13px;
             background-color: #3e3529;
             background-image: linear-gradient(180deg, #4b4032 0%, #332b21 100%);
             border-top: 3px solid #6e604f;
@@ -562,7 +652,7 @@
             color: var(--osrs-orange);
             font-family: var(--font-rpg);
             font-weight: 700;
-            font-size: 0.96rem;
+            font-size: 0.9rem;
             text-shadow: 1px 2px 0 #000;
             cursor: pointer;
             text-align: left;
@@ -588,8 +678,8 @@
         }
 
         .osrs-stone-tab svg {
-            width: 28px;
-            height: 28px;
+            width: 24px;
+            height: 24px;
             flex-shrink: 0;
             image-rendering: pixelated;
             filter: drop-shadow(1px 2px 0 #000);
@@ -668,20 +758,49 @@
         .news-list {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 20px;
         }
 
         .news-scroll-card {
-            background-color: #c8b693;
-            background-image: linear-gradient(180deg, #d4c3a1 0%, #bda982 100%);
-            border-top: 3px solid #e6d7b8;
-            border-left: 3px solid #e6d7b8;
-            border-right: 3px solid #7a694b;
-            border-bottom: 3px solid #7a694b;
-            outline: 2px solid #1d1812;
-            padding: 18px 20px;
-            color: #1f1912;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            position: relative;
+            background-color: #362e23;
+            background-image:
+                radial-gradient(circle at top right, rgba(255, 215, 0, 0.08), transparent 55%),
+                linear-gradient(180deg, #423729 0%, #2b2319 100%);
+            border-top: 3px solid #7c6b56;
+            border-left: 3px solid #7c6b56;
+            border-right: 3px solid #17120d;
+            border-bottom: 3px solid #17120d;
+            outline: 2px solid #000000;
+            border-radius: 6px;
+            padding: 18px 22px;
+            color: var(--text-light);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .news-scroll-card::before,
+        .news-scroll-card::after {
+            content: "";
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: #ffd700;
+            border-style: solid;
+            pointer-events: none;
+            opacity: 0.75;
+        }
+
+        .news-scroll-card::before {
+            top: 6px;
+            left: 6px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .news-scroll-card::after {
+            bottom: 6px;
+            right: 6px;
+            border-width: 0 2px 2px 0;
         }
 
         .news-card-meta {
@@ -689,47 +808,149 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 10px;
             font-size: 0.78rem;
-            color: #59462f;
-            margin-bottom: 8px;
+            color: #c2b29b;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #1d1812;
+            box-shadow: 0 1px 0 rgba(124, 107, 86, 0.35);
         }
 
         .news-badge {
-            background-color: #3e3529;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(180deg, #594a36 0%, #382e21 100%);
             color: var(--osrs-yellow);
-            padding: 3px 10px;
-            border: 1px solid #1d1812;
+            padding: 4px 12px;
+            border: 1px solid #8c775e;
+            outline: 1px solid #000000;
+            border-radius: 4px;
             text-shadow: 1px 1px 0 #000;
+            letter-spacing: 0.4px;
         }
 
-        .news-card-title {
-            font-family: var(--font-rpg);
-            font-weight: 700;
-            font-size: 1.15rem;
-            color: #5e140d;
-            margin-bottom: 8px;
+        .news-date-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #211b14;
+            border: 1px solid #594c3b;
+            border-radius: 4px;
+            padding: 3px 10px;
+            color: var(--osrs-orange);
+            font-size: 0.75rem;
         }
 
-        .news-card-body {
-            font-family: var(--font-ui);
-            font-weight: 500;
-            font-size: 0.92rem;
-            color: #261f16;
-            line-height: 1.6;
-            margin-bottom: 10px;
+        .news-card-layout {
+            display: grid;
+            grid-template-columns: minmax(260px, 440px) minmax(0, 1fr);
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .news-card-layout.no-image {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-width: 860px) {
+            .news-card-layout {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+
+        .news-media-frame {
+            position: relative;
+            background-color: #1c1711;
+            background-image: radial-gradient(circle at center, #292219 0%, #14100b 100%);
+            border-top: 3px solid #14100b;
+            border-left: 3px solid #14100b;
+            border-right: 3px solid #6e604f;
+            border-bottom: 3px solid #6e604f;
+            outline: 2px solid #000000;
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
         }
 
         .news-post-image {
             display: block;
-            width: auto;
+            width: 100%;
             max-width: 100%;
-            max-height: 460px;
-            height: auto;
-            margin: 0 auto 12px auto;
-            background-color: transparent;
-            border: 2px solid #7a694b;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            max-height: 440px;
+            object-fit: contain;
+            border-radius: 4px;
+            border: 1px solid #4f4334;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+        }
+
+        .news-parchment-panel {
+            background-color: #c9b794;
+            background-image:
+                radial-gradient(circle at top left, rgba(255, 250, 235, 0.35), transparent 60%),
+                linear-gradient(180deg, #d6c5a3 0%, #bda880 100%);
+            border-top: 3px solid #ebdcb9;
+            border-left: 3px solid #ebdcb9;
+            border-right: 3px solid #756345;
+            border-bottom: 3px solid #756345;
+            outline: 2px solid #14100c;
+            border-radius: 6px;
+            padding: 18px 22px;
+            color: #1f1912;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: inset 0 0 18px rgba(92, 70, 40, 0.25);
+        }
+
+        .news-card-title {
+            font-family: var(--font-rpg);
+            font-weight: 800;
+            font-size: 1.32rem;
+            color: #5e140d;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(94, 20, 13, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        .news-card-body {
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 0.98rem;
+            color: #241c13;
+            line-height: 1.65;
+            margin-bottom: 14px;
+            flex: 1;
+        }
+
+        .news-osrs-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(94, 73, 46, 0.45);
+            font-size: 0.74rem;
+            color: #59462f;
+        }
+
+        .news-osrs-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-rpg);
+            font-weight: 700;
+            color: #4a3822;
         }
 
         .news-admin-bar {
@@ -1129,7 +1350,10 @@
                 max-width: calc(100vw - 40px);
             }
             .osrs-side-stones {
-                position: static;
+                position: sticky;
+                top: 16px;
+                margin-left: 0;
+                margin-right: 0;
                 flex-shrink: 0;
             }
         }
@@ -1379,6 +1603,18 @@
             color: var(--osrs-green);
             font-size: 0.64rem;
         }
+
+        /* Swiateczne lampki w logo */
+        .xmas-bulb { filter: drop-shadow(0 0 3px currentColor); animation: xmasTwinkle 1.8s ease-in-out infinite; }
+        .xmas-bulb.xb0 { color: #ff2a2a; animation-delay: 0s; }
+        .xmas-bulb.xb1 { color: #2aff4a; animation-delay: -0.45s; }
+        .xmas-bulb.xb2 { color: #ffd62a; animation-delay: -0.9s; }
+        .xmas-bulb.xb3 { color: #35c8ff; animation-delay: -1.35s; }
+        @keyframes xmasTwinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        @media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } }
     </style>
 </head>
 <body>
@@ -1414,7 +1650,91 @@
                 <rect x="2" y="13" width="10" height="1" fill="#dcdcdc"/>
             </svg>
 
-            <h1 class="osrs-text">MENNICA</h1>
+            <h1 class="osrs-logo-emblem" aria-label="MENNICA">
+                <svg viewBox="0 0 420 88" xmlns="http://www.w3.org/2000/svg" role="img">
+                    <defs>
+                        <!-- Kamienna faktura + wyryte, fazowane litery -->
+                        <filter id="osrsStoneCarve" x="-4%" y="-15%" width="108%" height="140%" color-interpolation-filters="sRGB">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="4" seed="11" result="noise"/>
+                            <feDiffuseLighting in="noise" lighting-color="#d8cfbb" surfaceScale="2.6" diffuseConstant="1.05" result="tex">
+                                <feDistantLight azimuth="225" elevation="58"/>
+                            </feDiffuseLighting>
+                            <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="grain"/>
+                            <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 0.55" result="pits"/>
+                            <feComposite in="pits" in2="tex" operator="over" result="texPits"/>
+                            <feComposite in="texPits" in2="SourceAlpha" operator="in" result="stoneFill"/>
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="blur"/>
+                            <feSpecularLighting in="blur" surfaceScale="5" specularConstant="0.95" specularExponent="22" lighting-color="#ffffff" result="spec">
+                                <feDistantLight azimuth="225" elevation="48"/>
+                            </feSpecularLighting>
+                            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+                            <feComposite in="stoneFill" in2="specIn" operator="arithmetic" k1="0" k2="1" k3="0.85" k4="0"/>
+                        </filter>
+                        <filter id="osrsCarveShadow" x="-6%" y="-20%" width="112%" height="150%">
+                            <feDropShadow dx="0" dy="4" stdDeviation="1.6" flood-color="#000" flood-opacity="0.95"/>
+                        </filter>
+                        <linearGradient id="osrsGoldLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#8c6200" stop-opacity="0"/>
+                            <stop offset="25%" stop-color="#e5b822"/>
+                            <stop offset="50%" stop-color="#fff099"/>
+                            <stop offset="75%" stop-color="#e5b822"/>
+                            <stop offset="100%" stop-color="#8c6200" stop-opacity="0"/>
+                        </linearGradient>
+                        <!-- Moneta OSRS (mennica = mint) -->
+                        <g id="osrsCoin">
+                            <circle r="15" fill="#4a3300" stroke="#000" stroke-width="2"/>
+                            <circle r="12" fill="#e5b822" stroke="#7a5900" stroke-width="1.5"/>
+                            <circle r="8" fill="none" stroke="#a97c00" stroke-width="1.5"/>
+                            <rect x="-6" y="-9" width="4" height="4" fill="#fff6b0"/>
+                            <rect x="-1.5" y="-3" width="3" height="9" fill="#a97c00"/>
+                        </g>
+                    </defs>
+
+                    <!-- Swiateczna girlanda z lampkami -->
+                    <g class="xmas-lights">
+                        <path d="M24 9 Q55 24 86 9 Q117 24 148 9 Q179 24 210 9 Q241 24 272 9 Q303 24 334 9 Q365 24 396 9" fill="none" stroke="#0b0805" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M24 9 Q55 24 86 9 Q117 24 148 9 Q179 24 210 9 Q241 24 272 9 Q303 24 334 9 Q365 24 396 9" fill="none" stroke="#2f6b2a" stroke-width="1.1" stroke-linecap="round"/>
+                        <g class="xmas-bulb xb0" transform="translate(45.1 15.7)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb1" transform="translate(65.5 15.6)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb2" transform="translate(86.0 9.0)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb3" transform="translate(107.1 15.7)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb0" transform="translate(127.5 15.6)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb1" transform="translate(148.0 9.0)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb2" transform="translate(169.1 15.7)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb3" transform="translate(189.5 15.6)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb0" transform="translate(210.0 9.0)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb1" transform="translate(231.1 15.7)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb2" transform="translate(251.5 15.6)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb3" transform="translate(272.0 9.0)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb0" transform="translate(293.1 15.7)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb1" transform="translate(313.5 15.6)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb2" transform="translate(334.0 9.0)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb3" transform="translate(355.1 15.7)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb0" transform="translate(375.5 15.6)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                        <g class="xmas-bulb xb1" transform="translate(396.0 9.0)"><rect x="-1.8" y="0" width="3.6" height="3" fill="#2a2a2a" stroke="#000" stroke-width="0.6"/><ellipse cx="0" cy="6.2" rx="3.2" ry="4.2" fill="currentColor" stroke="#000" stroke-width="0.8"/><ellipse cx="-1" cy="5" rx="0.9" ry="1.5" fill="#fff" opacity="0.7"/></g>
+                    </g>
+
+                    <use href="#osrsCoin" x="30" y="50"/>
+                    <use href="#osrsCoin" x="390" y="50"/>
+
+                    <!-- Cien i obrys pod kamienny napis -->
+                    <text x="210" y="66" text-anchor="middle" textLength="310" lengthAdjust="spacingAndGlyphs"
+                          font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="56"
+                          fill="#0d0a07" stroke="#000" stroke-width="8" stroke-linejoin="round"
+                          filter="url(#osrsCarveShadow)">MENNICA</text>
+                    <!-- Wlasciwy kamienny napis -->
+                    <text x="210" y="66" text-anchor="middle" textLength="310" lengthAdjust="spacingAndGlyphs"
+                          font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="56"
+                          fill="#a89f8c" stroke="#1d1812" stroke-width="1.6" stroke-linejoin="round"
+                          filter="url(#osrsStoneCarve)">MENNICA</text>
+                    <!-- Zlote zyly w kamieniu -->
+                    <text x="210" y="65" text-anchor="middle" textLength="310" lengthAdjust="spacingAndGlyphs"
+                          font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="56"
+                          fill="none" stroke="#ffd700" stroke-width="0.7" stroke-opacity="0.35">MENNICA</text>
+
+                    <rect x="60" y="76" width="300" height="2.5" fill="url(#osrsGoldLine)" stroke="#000" stroke-width="0.6"/>
+                </svg>
+            </h1>
 
             <!-- Pixel-art Red Partyhat -->
             <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Red Partyhat">
@@ -2850,7 +3170,24 @@
                         <article class="news-scroll-card">
                             <div class="news-card-meta osrs-text">
                                 <span class="news-badge">Ogloszenia</span>
-                                <span>MENNICA OSRS</span>
+                                <span class="osrs-rs-mini-badge" title="RuneScape">
+                                    <svg viewBox="0 0 74 36" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="rsMiniStone" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                <stop offset="0%" stop-color="#f6eedc"/>
+                                                <stop offset="45%" stop-color="#b8ad98"/>
+                                                <stop offset="100%" stop-color="#5e5547"/>
+                                            </linearGradient>
+                                            <linearGradient id="rsMiniGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#fff099"/>
+                                                <stop offset="100%" stop-color="#b8860b"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="M4 18 L66 18 L71 18 L66 21 L4 21 Z" fill="url(#rsMiniGold)" stroke="#000" stroke-width="1.2"/>
+                                        <text x="37" y="28" text-anchor="middle" font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="27" letter-spacing="1.5" fill="url(#rsMiniStone)" stroke="#000000" stroke-width="2" paint-order="stroke">RS</text>
+                                        <text x="37" y="28" text-anchor="middle" font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="27" letter-spacing="1.5" fill="none" stroke="url(#rsMiniGold)" stroke-width="0.7">RS</text>
+                                    </svg>
+                                </span>
                             </div>
                             <h3 class="news-card-title">Brak dodanych zdjec</h3>
                             <p class="news-card-body">Administrator nie opublikowal jeszcze zadnych zdjec z podpisem. Kliknij "Panel Admina" u gory, aby dodac pierwszy wpis.</p>
@@ -2861,11 +3198,43 @@
 
                 const sorted = [...postsList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 listEl.innerHTML = sorted.map(post => {
-                    const titleHtml = post.title
-                        ? `<h3 class="news-card-title">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(post.title))}</h3>`
-                        : '';
-                    const imgHtml = post.imageUrl
-                        ? `<img class="news-post-image" src="${OSRS_CORE.escapeHtml(post.imageUrl)}" onerror="this.onerror=null;this.src='https://placehold.co/800x400/1b1712/ffff00?text=Brak+zdjecia';" alt="${OSRS_CORE.escapeHtml(post.title || 'Zdjecie OSRS')}">`
+                    const crownIcon = `
+                        <svg width="14" height="14" viewBox="0 0 16 16" style="image-rendering: pixelated; flex-shrink: 0;">
+                            <rect x="2" y="4" width="2" height="4" fill="#ffd700"/>
+                            <rect x="7" y="2" width="2" height="6" fill="#ffd700"/>
+                            <rect x="12" y="4" width="2" height="4" fill="#ffd700"/>
+                            <rect x="2" y="8" width="12" height="4" fill="#e6b800"/>
+                            <rect x="4" y="9" width="2" height="2" fill="#ff1a1a"/>
+                            <rect x="10" y="9" width="2" height="2" fill="#00ffff"/>
+                        </svg>`;
+                    const swordIcon = `
+                        <svg width="18" height="18" viewBox="0 0 16 16" style="image-rendering: pixelated; flex-shrink: 0;">
+                            <rect x="11" y="2" width="3" height="3" fill="#00ffff"/>
+                            <rect x="9" y="4" width="3" height="3" fill="#00cccc"/>
+                            <rect x="7" y="6" width="3" height="3" fill="#009999"/>
+                            <rect x="4" y="8" width="4" height="2" fill="#ffd700"/>
+                            <rect x="6" y="10" width="2" height="2" fill="#ffd700"/>
+                            <rect x="3" y="11" width="2" height="2" fill="#7a491e"/>
+                            <rect x="2" y="12" width="2" height="2" fill="#ffd700"/>
+                        </svg>`;
+                    const questIcon = `
+                        <svg width="15" height="15" viewBox="0 0 16 16" style="image-rendering: pixelated; flex-shrink: 0;">
+                            <circle cx="8" cy="8" r="6" fill="#2b6cb0" stroke="#1a365d" stroke-width="1.5"/>
+                            <rect x="7" y="4" width="2" height="5" fill="#ffffff"/>
+                            <rect x="7" y="10" width="2" height="2" fill="#ffffff"/>
+                        </svg>`;
+
+                    const displayTitle = OSRS_CORE.stripPolishDiacritics(post.title || 'Wpis z kroniki MENNICA');
+                    const titleHtml = `
+                        <h3 class="news-card-title">
+                            ${swordIcon}
+                            <span>${OSRS_CORE.escapeHtml(displayTitle)}</span>
+                        </h3>`;
+                    const hasImage = Boolean(post.imageUrl);
+                    const imgHtml = hasImage
+                        ? `<div class="news-media-frame">
+                               <img class="news-post-image" src="${OSRS_CORE.escapeHtml(post.imageUrl)}" onerror="this.onerror=null;this.src='https://placehold.co/800x400/1b1712/ffff00?text=Brak+zdjecia';" alt="${OSRS_CORE.escapeHtml(displayTitle)}">
+                           </div>`
                         : '';
                     const deleteBtnHtml = isAdminUnlocked
                         ? `<button type="button" class="btn-admin-danger" onclick="OSRS_TABS.news.deletePost('${OSRS_CORE.escapeHtml(post.id)}')">Usun wpis</button>`
@@ -2874,15 +3243,25 @@
                     return `
                         <article class="news-scroll-card">
                             <div class="news-card-meta osrs-text">
-                                <span class="news-badge">Admin Post</span>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <span>${OSRS_CORE.escapeHtml(post.dateLabel || '')}</span>
+                                <span class="news-badge">${crownIcon} Admin Post &bull; Gielinor News</span>
+                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                    <span class="news-date-pill">${OSRS_CORE.escapeHtml(post.dateLabel || '')}</span>
                                     ${deleteBtnHtml}
                                 </div>
                             </div>
-                            ${titleHtml}
-                            ${imgHtml}
-                            <p class="news-card-body" style="white-space: pre-wrap;">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(post.caption || ''))}</p>
+                            <div class="news-card-layout${hasImage ? '' : ' no-image'}">
+                                ${imgHtml}
+                                <div class="news-parchment-panel">
+                                    <div>
+                                        ${titleHtml}
+                                        <p class="news-card-body" style="white-space: pre-wrap;">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(post.caption || ''))}</p>
+                                    </div>
+                                    <div class="news-osrs-footer osrs-text">
+                                        <span class="news-osrs-tag">${questIcon} MENNICA Chronicle</span>
+                                        <span>OldSchool RuneScape</span>
+                                    </div>
+                                </div>
+                            </div>
                         </article>
                     `;
                 }).join('');
