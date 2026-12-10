@@ -2509,6 +2509,7 @@
             let dbRef = null;
             let collectionRef = null;
             let firestoreOps = null;
+            let currentUserId = null;
 
             function checkDiscordAdminAccess() {
                 try {
@@ -2751,7 +2752,12 @@
 
                 try {
                     if (firestoreOps && collectionRef) {
-                        await firestoreOps.addDoc(collectionRef, newPost);
+                        const docRef = await firestoreOps.addDoc(collectionRef, newPost);
+                        const savedPost = { id: docRef.id, ...newPost };
+                        if (!postsList.some(p => p.id === savedPost.id)) {
+                            postsList.unshift(savedPost);
+                            renderPosts();
+                        }
                     } else {
                         postsList.unshift({ id: 'local_' + Date.now(), ...newPost });
                         renderPosts();
@@ -2759,6 +2765,7 @@
                     resetForm();
                     OSRS_CORE.showToast('Opublikowano zdjecie z podpisem!');
                 } catch (err) {
+                    console.error('Blad zapisu wpisu w Newsach:', err);
                     OSRS_CORE.showToast('Blad podczas zapisywania wpisu.');
                 } finally {
                     if (btn) btn.disabled = false;
@@ -2771,12 +2778,12 @@
                     if (firestoreOps && dbRef && !String(postId).startsWith('local_')) {
                         const docRef = firestoreOps.doc(dbRef, 'artifacts', firestoreOps.appId, 'public', 'data', 'osrs_news_posts', postId);
                         await firestoreOps.deleteDoc(docRef);
-                    } else {
-                        postsList = postsList.filter(p => p.id !== postId);
-                        renderPosts();
                     }
+                    postsList = postsList.filter(p => p.id !== postId);
+                    renderPosts();
                     OSRS_CORE.showToast('Usunieto wpis z zakladki Newsy.');
                 } catch (err) {
+                    console.error('Blad usuwania wpisu w Newsach:', err);
                     OSRS_CORE.showToast('Nie udalo sie usunac wpisu.');
                 }
             }
@@ -2810,7 +2817,8 @@
                         await authMod.signInAnonymously(auth);
                     }
 
-                    if (!auth.currentUser) return;
+                    currentUserId = auth.currentUser?.uid || null;
+                    if (!currentUserId) return;
 
                     dbRef = db;
                     collectionRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'osrs_news_posts');
@@ -2821,9 +2829,15 @@
                         doc: fsMod.doc
                     };
 
+                    const initialSnap = await fsMod.getDocs(collectionRef);
+                    postsList = initialSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderPosts();
+                    if (statusEl) statusEl.textContent = `Wpisy: ${postsList.length}`;
+
                     fsMod.onSnapshot(
                         collectionRef,
                         snapshot => {
+                            if (!currentUserId) return;
                             postsList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                             renderPosts();
                             if (statusEl) statusEl.textContent = `Wpisy: ${postsList.length}`;
@@ -2834,7 +2848,7 @@
                         }
                     );
                 } catch (err) {
-                    console.warn('Firestore niedostepny dla Newsow:', err);
+                    console.warn('Zapis w chmurze dla Newsow niedostepny:', err);
                     if (statusEl) statusEl.textContent = 'Tryb lokalny';
                 }
             }
