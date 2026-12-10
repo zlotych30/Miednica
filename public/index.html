@@ -2544,21 +2544,31 @@
                 if (willShow) updateAdminUi();
             }
 
-            function unlockAdmin() {
+            async function unlockAdmin() {
                 const input = dom.byId('newsAdminPasswordInput');
                 if (!input) return;
                 const typed = input.value.trim();
                 if (!typed) {
-                    OSRS_CORE.showToast('Wpisz haslo administratora!');
+                    OSRS_CORE.showToast('Wpisz hasło administratora!');
                     return;
                 }
-                if (typed === adminPass) {
+                try {
+                    const response = await fetch('/api/admin/news', {
+                        method: 'GET',
+                        headers: { 'Authorization': `Bearer ${typed}` }
+                    });
+                    const data = await response.json();
+                    if (!response.ok) {
+                        OSRS_CORE.showToast(data.error || 'Nieprawidłowe hasło administratora!');
+                        return;
+                    }
+                    adminPass = typed;
                     isAdminUnlocked = true;
                     input.value = '';
                     updateAdminUi();
                     OSRS_CORE.showToast('Odblokowano panel administratora!');
-                } else {
-                    OSRS_CORE.showToast('Nieprawidlowe haslo administratora!');
+                } catch (err) {
+                    OSRS_CORE.showToast('Nie można połączyć się z serwerem.');
                 }
             }
 
@@ -2569,15 +2579,7 @@
             }
 
             function changeAdminPassword() {
-                if (!isAdminUnlocked) return;
-                const candidate = dom.byId('newsPostTitleInput')?.value.trim();
-                if (candidate && candidate.length >= 4) {
-                    adminPass = candidate;
-                    dom.byId('newsPostTitleInput').value = '';
-                    OSRS_CORE.showToast('Ustawiono nowe haslo admina (z pola tytulu)!');
-                } else {
-                    OSRS_CORE.showToast('Wpisz nowe haslo (min. 4 znaki) w pole Tytul i kliknij Zmien haslo.');
-                }
+                OSRS_CORE.showToast('Hasło zmienia się w Cloudflare jako zmienną ADMIN_PASSWORD.');
             }
 
             function compressImageToDataUrl(file) {
@@ -2712,8 +2714,8 @@
 
             async function publishPost(event) {
                 event.preventDefault();
-                if (!isAdminUnlocked) {
-                    OSRS_CORE.showToast('Brak uprawnien administratora!');
+                if (!isAdminUnlocked || !adminPass) {
+                    OSRS_CORE.showToast('Brak uprawnień administratora!');
                     return;
                 }
 
@@ -2722,51 +2724,42 @@
                 const imageUrl = (selectedImageData || dom.byId('newsPostUrlInput')?.value || '').trim();
 
                 if (!imageUrl) {
-                    OSRS_CORE.showToast('Wybierz zdjecie z dysku lub podaj link URL!');
+                    OSRS_CORE.showToast('Wybierz zdjęcie z dysku lub podaj link URL!');
                     return;
                 }
                 if (!caption) {
-                    OSRS_CORE.showToast('Wpisz podpis pod zdjeciem!');
+                    OSRS_CORE.showToast('Wpisz podpis pod zdjęciem!');
                     return;
                 }
 
                 const now = new Date();
                 const dateLabel = now.toLocaleDateString('pl-PL', {
-                    year: 'numeric',
-                    month: '2-digit',
-                    day: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit'
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit'
                 });
-
-                const newPost = {
-                    title,
-                    caption,
-                    imageUrl,
-                    dateLabel,
-                    createdAt: Date.now()
-                };
-
                 const btn = dom.byId('btnPublishNewsPost');
                 if (btn) btn.disabled = true;
 
                 try {
-                    if (firestoreOps && collectionRef) {
-                        const docRef = await firestoreOps.addDoc(collectionRef, newPost);
-                        const savedPost = { id: docRef.id, ...newPost };
-                        if (!postsList.some(p => p.id === savedPost.id)) {
-                            postsList.unshift(savedPost);
-                            renderPosts();
-                        }
-                    } else {
-                        postsList.unshift({ id: 'local_' + Date.now(), ...newPost });
-                        renderPosts();
-                    }
+                    const response = await fetch('/api/admin/news', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${adminPass}`
+                        },
+                        body: JSON.stringify({
+                            title, caption, imageUrl, dateLabel, createdAt: Date.now()
+                        })
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Nie udało się zapisać wpisu.');
+
+                    await loadPosts();
                     resetForm();
-                    OSRS_CORE.showToast('Opublikowano zdjecie z podpisem!');
+                    OSRS_CORE.showToast('Opublikowano zdjęcie z podpisem!');
                 } catch (err) {
-                    console.error('Blad zapisu wpisu w Newsach:', err);
-                    OSRS_CORE.showToast('Blad podczas zapisywania wpisu.');
+                    console.error('Błąd zapisu wpisu w Newsach:', err);
+                    OSRS_CORE.showToast(err.message || 'Błąd podczas zapisywania wpisu.');
                 } finally {
                     if (btn) btn.disabled = false;
                 }
@@ -2775,82 +2768,41 @@
             async function deletePost(postId) {
                 if (!isAdminUnlocked || !postId) return;
                 try {
-                    if (firestoreOps && dbRef && !String(postId).startsWith('local_')) {
-                        const docRef = firestoreOps.doc(dbRef, 'artifacts', firestoreOps.appId, 'public', 'data', 'osrs_news_posts', postId);
-                        await firestoreOps.deleteDoc(docRef);
-                    }
-                    postsList = postsList.filter(p => p.id !== postId);
-                    renderPosts();
-                    OSRS_CORE.showToast('Usunieto wpis z zakladki Newsy.');
+                    const response = await fetch('/api/admin/news', {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${adminPass}`
+                        },
+                        body: JSON.stringify({ id: postId })
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Nie udało się usunąć wpisu.');
+                    await loadPosts();
+                    OSRS_CORE.showToast('Usunięto wpis z zakładki Newsy.');
                 } catch (err) {
-                    console.error('Blad usuwania wpisu w Newsach:', err);
-                    OSRS_CORE.showToast('Nie udalo sie usunac wpisu.');
+                    console.error('Błąd usuwania wpisu w Newsach:', err);
+                    OSRS_CORE.showToast(err.message || 'Nie udało się usunąć wpisu.');
+                }
+            }
+
+            async function loadPosts() {
+                const statusEl = dom.byId('newsSyncStatus');
+                try {
+                    const response = await fetch('/api/news', { cache: 'no-store' });
+                    if (!response.ok) throw new Error('Błąd pobierania wpisów.');
+                    postsList = await response.json();
+                    renderPosts();
+                    if (statusEl) statusEl.textContent = `Wpisy: ${postsList.length}`;
+                } catch (err) {
+                    console.error('Nie udało się pobrać Newsów:', err);
+                    if (statusEl) statusEl.textContent = 'Błąd synchronizacji';
                 }
             }
 
             async function initStorage() {
-                const statusEl = dom.byId('newsSyncStatus');
                 checkDiscordAdminAccess();
-                renderPosts();
-
-                if (typeof __firebase_config === 'undefined') {
-                    if (statusEl) statusEl.textContent = 'Tryb sesji';
-                    return;
-                }
-
-                try {
-                    const [appMod, authMod, fsMod] = await Promise.all([
-                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-                    ]);
-
-                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = appMod.initializeApp(firebaseConfig, 'osrs-news-admin-app');
-                    const auth = authMod.getAuth(app);
-                    const db = fsMod.getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await authMod.signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await authMod.signInAnonymously(auth);
-                    }
-
-                    currentUserId = auth.currentUser?.uid || null;
-                    if (!currentUserId) return;
-
-                    dbRef = db;
-                    collectionRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'osrs_news_posts');
-                    firestoreOps = {
-                        appId,
-                        addDoc: fsMod.addDoc,
-                        deleteDoc: fsMod.deleteDoc,
-                        doc: fsMod.doc
-                    };
-
-                    const initialSnap = await fsMod.getDocs(collectionRef);
-                    postsList = initialSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderPosts();
-                    if (statusEl) statusEl.textContent = `Wpisy: ${postsList.length}`;
-
-                    fsMod.onSnapshot(
-                        collectionRef,
-                        snapshot => {
-                            if (!currentUserId) return;
-                            postsList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                            renderPosts();
-                            if (statusEl) statusEl.textContent = `Wpisy: ${postsList.length}`;
-                        },
-                        err => {
-                            console.error('Blad synchronizacji Newsow:', err);
-                            if (statusEl) statusEl.textContent = 'Blad synchronizacji';
-                        }
-                    );
-                } catch (err) {
-                    console.warn('Zapis w chmurze dla Newsow niedostepny:', err);
-                    if (statusEl) statusEl.textContent = 'Tryb lokalny';
-                }
+                await loadPosts();
             }
 
             return {
