@@ -397,9 +397,10 @@
         .container {
             position: relative;
             z-index: 2;
-            max-width: 1280px;
+            width: 100%;
+            max-width: min(1420px, calc(100vw - 560px));
             margin: 0 auto;
-            padding: 30px 24px;
+            padding: 30px 18px;
         }
 
         .login-notice {
@@ -416,19 +417,23 @@
            GLOWNY UKLAD Z ZAKLADKAMI OSRS PO LEWEJ STRONIE
            ========================================================= */
         .osrs-workspace {
+            position: relative;
             display: flex;
             align-items: flex-start;
-            gap: 24px;
+            width: 100%;
+            margin: 0 auto;
         }
 
         .osrs-side-stones {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            width: 215px;
-            flex-shrink: 0;
-            position: sticky;
-            top: 20px;
+            gap: 10px;
+            width: 225px;
+            position: absolute;
+            top: 0;
+            right: calc(100% + 26px);
+            padding: 0;
+            z-index: 4;
         }
 
         .osrs-stone-tab {
@@ -436,7 +441,7 @@
             align-items: center;
             gap: 12px;
             width: 100%;
-            padding: 14px 16px;
+            padding: 13px 16px;
             background-color: #3e3529;
             background-image: linear-gradient(180deg, #4b4032 0%, #332b21 100%);
             border-top: 3px solid #6e604f;
@@ -444,18 +449,20 @@
             border-right: 3px solid #1d1812;
             border-bottom: 3px solid #1d1812;
             outline: 2px solid #000000;
+            border-radius: 6px;
             color: var(--osrs-orange);
             font-family: 'Silkscreen', monospace;
-            font-size: 1.05rem;
+            font-size: 0.96rem;
             text-shadow: 2px 2px 0 #000;
             cursor: pointer;
             text-align: left;
-            transition: transform 0.12s, background-color 0.15s, color 0.15s;
+            transition: background-color 0.15s, color 0.15s, transform 0.15s;
         }
 
         .osrs-stone-tab:hover {
             background-image: linear-gradient(180deg, #594c3b 0%, #3e3529 100%);
             color: var(--osrs-yellow);
+            transform: translateX(4px);
         }
 
         .osrs-stone-tab.active {
@@ -466,13 +473,13 @@
             border-right-color: #290b08;
             border-bottom-color: #290b08;
             color: var(--osrs-yellow);
-            transform: translateX(4px);
+            transform: translateX(6px);
             box-shadow: inset 0 0 12px rgba(255, 152, 31, 0.25);
         }
 
         .osrs-stone-tab svg {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             flex-shrink: 0;
             image-rendering: pixelated;
             filter: drop-shadow(1px 2px 0 #000);
@@ -481,21 +488,15 @@
         .osrs-tab-content-area {
             flex: 1;
             min-width: 0;
+            width: 100%;
         }
 
         .osrs-tab-panel {
             display: none;
-            padding: 20px;
-        }
-
-        .osrs-tab-content-area {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .osrs-tab-panel {
-            display: none;
-            padding: 16px;
+            width: 100%;
+            min-height: 520px;
+            padding: 18px;
+            box-sizing: border-box;
         }
 
         .osrs-tab-panel.active {
@@ -705,13 +706,13 @@
         .prayer-table-wrapper {
             width: 100%;
             overflow-x: auto;
-            max-height: 540px;
+            max-height: 560px;
             overflow-y: auto;
         }
 
-        .prayer-table-wrapper::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        #panel-prayer .prayer-table-wrapper {
+            max-height: none;
+            overflow-y: visible;
         }
         .prayer-table-wrapper::-webkit-scrollbar-track {
             background: #211b14;
@@ -723,23 +724,33 @@
 
         .osrs-data-table {
             width: 100%;
+            min-width: 100%;
             border-collapse: collapse;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.82rem;
-            line-height: 1.35;
+            font-size: 0.84rem;
+            line-height: 1.4;
             text-align: left;
         }
 
-        .osrs-data-table thead {
-            position: sticky;
-            top: 0;
-            z-index: 5;
+        #grimyHerbsTable,
+        #cleanHerbsTable {
+            font-size: 0.72rem;
+        }
+
+        #grimyHerbsTable th,
+        #cleanHerbsTable th {
+            padding: 8px 6px;
+        }
+
+        #grimyHerbsTable td,
+        #cleanHerbsTable td {
+            padding: 7px 6px;
         }
 
         .osrs-data-table th {
             background: linear-gradient(180deg, #4f4334 0%, #362d22 100%);
             color: var(--osrs-yellow);
-            padding: 8px 10px;
+            padding: 10px 12px;
             border-bottom: 2px solid #000000;
             border-right: 1px solid #2b241b;
             text-shadow: 1px 1px 0 #000;
@@ -754,7 +765,7 @@
         }
 
         .osrs-data-table td {
-            padding: 7px 10px;
+            padding: 9px 12px;
             border-bottom: 1px solid #241d15;
             border-right: 1px solid #261f17;
             color: var(--text-light);
@@ -890,28 +901,41 @@
             position: fixed;
             pointer-events: none;
             z-index: 9999;
-            image-rendering: pixelated;
-            filter: drop-shadow(1px 2px 0 #000);
             will-change: transform, opacity;
         }
 
-        /* =========================================================
-           EFEKT NAPISU "AMEN" SPADAJACEGO W DOL EKRANU (PRAYER)
-           ========================================================= */
         .prayer-amen-fly {
             position: fixed;
             pointer-events: none;
             z-index: 9999;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.95rem;
-            font-weight: bold;
-            color: var(--osrs-yellow);
-            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 0 0 8px rgba(255, 225, 90, 0.8);
-            user-select: none;
+            font-size: 0.9rem;
+            color: var(--osrs-cyan);
+            text-shadow: 2px 2px 0 #000;
             will-change: transform, opacity;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 1760px) {
+            .boss-side-left {
+                display: none;
+            }
+        }
+
+        @media (max-width: 1640px) {
+            .osrs-workspace {
+                gap: 20px;
+                max-width: 100%;
+            }
+            .container {
+                max-width: calc(100vw - 40px);
+            }
+            .osrs-side-stones {
+                position: static;
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 900px) {
             .osrs-workspace {
                 flex-direction: column;
             }
@@ -920,15 +944,24 @@
                 flex-wrap: wrap;
                 position: static;
                 width: 100%;
+                padding: 8px;
+                background-color: rgba(27, 23, 18, 0.94);
+                border: 2px solid var(--osrs-border-light);
                 justify-content: center;
             }
             .osrs-stone-tab {
                 flex: 1;
                 min-width: 130px;
-                max-width: 180px;
+                max-width: 185px;
+                border-radius: 4px;
+                padding: 10px 12px;
             }
+            .osrs-stone-tab:hover,
             .osrs-stone-tab.active {
-                transform: translateY(2px);
+                transform: none;
+            }
+            .osrs-tab-panel {
+                min-height: 380px;
             }
         }
 
@@ -1142,71 +1175,6 @@
             color: var(--osrs-green);
             font-size: 0.64rem;
         }
-
-        .chat-prompt-name {
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.66rem;
-            color: #000000;
-            white-space: nowrap;
-        }
-
-        .chat-input {
-            flex: 1;
-            min-width: 0;
-            background: transparent;
-            border: none;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.66rem;
-            color: #0000ff;
-            outline: none;
-            user-select: text;
-        }
-
-        .chat-input::placeholder {
-            color: #5c4e3c;
-        }
-
-        .chat-send-btn {
-            background-color: #494034;
-            color: var(--osrs-yellow);
-            border: 1px solid #2b241b;
-            padding: 2px 6px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.64rem;
-            cursor: pointer;
-        }
-
-        .chat-send-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .osrs-chat-tabs {
-            display: flex;
-            background-color: #3e3529;
-            border-top: 2px solid #1d1812;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.58rem;
-        }
-
-        .osrs-tab {
-            flex: 1;
-            text-align: center;
-            padding: 2px 1px;
-            border-right: 1px solid #1d1812;
-            color: #ffffff;
-            text-shadow: 1px 1px 0 #000;
-        }
-
-        .osrs-tab.active {
-            background-color: #594c3b;
-        }
-
-        .osrs-tab span {
-            display: block;
-            color: var(--osrs-green);
-            font-size: 0.54rem;
-        }
     </style>
 </head>
 <body>
@@ -1327,7 +1295,6 @@
                 </div>
                 <div class="osrs-inv-content">
                     <div class="osrs-inv-slot">
-                        <span class="osrs-inv-stack" id="stack-20997">...</span>
                         <img class="osrs-inv-sprite" id="img-20997" src="https://oldschool.runescape.wiki/images/Twisted_bow.png" alt="Twisted bow">
                     </div>
                     <div class="osrs-inv-details osrs-text">
@@ -1357,8 +1324,7 @@
                 </div>
                 <div class="osrs-inv-content">
                     <div class="osrs-inv-slot">
-                        <span class="osrs-inv-stack" id="stack-22486">...</span>
-                        <img class="osrs-inv-sprite" id="img-22486" src="https://oldschool.runescape.wiki/images/Scythe_of_vitur.png" alt="Scythe of vitur">
+                        <img class="osrs-inv-sprite" id="img-22486" src="https://oldschool.runescape.wiki/images/Scythe_of_vitur.png?24052" onerror="this.onerror=null;this.src='https://static.runelite.net/cache/item/icon/22486.png';" alt="Scythe of vitur">
                     </div>
                     <div class="osrs-inv-details osrs-text">
                         <div class="osrs-inv-item-name">
@@ -1387,7 +1353,6 @@
                 </div>
                 <div class="osrs-inv-content">
                     <div class="osrs-inv-slot">
-                        <span class="osrs-inv-stack" id="stack-27277">...</span>
                         <img class="osrs-inv-sprite" id="img-27277" src="https://oldschool.runescape.wiki/images/Tumeken%27s_shadow.png" alt="Tumeken's shadow">
                     </div>
                     <div class="osrs-inv-details osrs-text">
@@ -1417,7 +1382,6 @@
                 </div>
                 <div class="osrs-inv-content">
                     <div class="osrs-inv-slot">
-                        <span class="osrs-inv-stack" id="stack-34717">...</span>
                         <img class="osrs-inv-sprite" id="img-34717" src="https://oldschool.runescape.wiki/images/Obligator.png" alt="Obligator">
                     </div>
                     <div class="osrs-inv-details osrs-text">
@@ -1528,23 +1492,18 @@
                     <span>Lunars</span>
                 </button>
             </aside>
-                <!-- PANEL 5: MISCELLANIA (NAJLEPSZE ACTIVITY I DRUGA NAJWIEKSZA WARTOSC) -->
-                <section id="panel-miscallenia" class="osrs-tab-panel osrs-box prayer-book-panel">
-                    <div class="miscallenia-best-box">
-                        <div class="miscallenia-cards-grid">
-                            <div class="miscallenia-rank-card top-first">
-                                <span class="miscallenia-best-label osrs-text">#1 Najlepsze Activity</span>
-                                <div class="miscallenia-best-activity osrs-text" id="miscalleniaBestActivity">Pobieranie...</div>
-                                <div class="miscallenia-best-income osrs-text" id="miscalleniaBestIncome">...</div>
-                            </div>
-                            <div class="miscallenia-rank-card">
-                                <span class="miscallenia-best-label osrs-text">#2 Drugie Activity</span>
-                                <div class="miscallenia-best-activity osrs-text" id="miscalleniaSecondActivity" style="font-size: 1.35rem;">Pobieranie...</div>
-                                <div class="miscallenia-best-income osrs-text" id="miscalleniaSecondIncome" style="font-size: 1.2rem;">...</div>
-                            </div>
+
+            <main class="osrs-tab-content-area">
+                <!-- PANEL 1: NEWSY -->
+                <section id="panel-news" class="osrs-tab-panel active osrs-box">
+                    <div class="news-board-header">
+                        <h2 class="osrs-text">Old School RuneScape - Newsy</h2>
+                        <div class="news-header-actions">
+                            <span id="newsSyncStatus" class="osrs-text" style="font-size: 0.74rem; color: var(--osrs-green);">Gotowy</span>
+                            <button type="button" class="btn-refresh-news" onclick="fetchOfficialOsrsNews(true)">Odswiez RSS</button>
                         </div>
-                        <button type="button" class="btn-refresh-news" style="margin-top: 8px;" onclick="fetchMiscalleniaGoogleSheet(true)">Odswiez z arkusza</button>
                     </div>
+                    <div id="newsListContainer" class="news-list"></div>
                 </section>
 
                 <!-- PANEL 2: PRAYER (TYLKO TABELA Z 7 KOLUMNAMI) -->
@@ -3493,36 +3452,24 @@
         function toggleChat() {
             const chat = document.getElementById('osrsChat');
             const toggleText = document.getElementById('chatToggleText');
+            if (!chat || !toggleText) return;
             chat.classList.toggle('minimized');
-            toggleText.textContent = chat.classList.contains('minimized') ? '[Rozwin ^]' : '[Zwin v]';
+            const isMinimized = chat.classList.contains('minimized');
+            toggleText.textContent = isMinimized ? '[Rozwin ^]' : '[Zwin v]';
+            if (!isMinimized) {
+                const box = document.getElementById('chatMessages');
+                if (box) box.scrollTop = box.scrollHeight;
+            }
         }
+        window.toggleChat = toggleChat;
+        window.sendChatMessage = sendChatMessage;
 
         function initChatResize() {
-            // Zabezpieczenie przed duplikowaniem sie elementu czatu na stronie
-            const allChats = document.querySelectorAll('.osrs-chat-wrapper');
-            if (allChats.length > 1) {
-                for (let i = 1; i < allChats.length; i++) {
-                    allChats[i].remove();
-                }
-            }
-
-            const chatWrapper = document.getElementById('osrsChat');
-            const chatBody = document.getElementById('chatMessages');
+            const chat = document.getElementById('osrsChat');
             const handle = document.getElementById('chatResizeHandle');
-            if (!chatWrapper || !chatBody || chatWrapper.dataset.resizeInit === '1') return;
-            chatWrapper.dataset.resizeInit = '1';
-
-            try {
-                const savedSize = JSON.parse(localStorage.getItem('osrsChatSize'));
-                if (savedSize && typeof savedSize.width === 'number' && typeof savedSize.height === 'number') {
-                    const safeWidth = Math.max(260, Math.min(window.innerWidth * 0.95, savedSize.width));
-                    const safeHeight = Math.max(50, Math.min(window.innerHeight * 0.65, savedSize.height));
-                    chatWrapper.style.width = safeWidth + 'px';
-                    chatBody.style.height = safeHeight + 'px';
-                }
-            } catch (e) {
-                localStorage.removeItem('osrsChatSize');
-            }
+            const body = document.getElementById('chatMessages');
+            if (!chat || !handle || !body || handle.dataset.bound === '1') return;
+            handle.dataset.bound = '1';
 
             let isResizing = false;
             let startX = 0;
@@ -3530,145 +3477,84 @@
             let startWidth = 0;
             let startHeight = 0;
 
-            function onPointerDown(e) {
-                e.stopPropagation();
+            const onStart = (clientX, clientY) => {
                 isResizing = true;
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
                 startX = clientX;
                 startY = clientY;
-                startWidth = chatWrapper.offsetWidth;
-                startHeight = chatBody.offsetHeight;
-                document.body.style.cursor = 'nesw-resize';
-            }
+                startWidth = chat.offsetWidth;
+                startHeight = body.offsetHeight;
+            };
 
-            function onPointerMove(e) {
+            const onMove = (clientX, clientY) => {
                 if (!isResizing) return;
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const newWidth = Math.min(window.innerWidth - 28, Math.max(300, startWidth + (clientX - startX)));
+                const newHeight = Math.min(420, Math.max(70, startHeight + (startY - clientY)));
+                chat.style.width = newWidth + 'px';
+                body.style.height = newHeight + 'px';
+            };
 
-                const dx = clientX - startX;
-                const dy = startY - clientY;
-
-                const minWidth = 260;
-                const maxWidth = Math.min(window.innerWidth - 24, 900);
-                const minHeight = 50;
-                const maxHeight = Math.min(window.innerHeight * 0.65, 500);
-
-                const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + dx));
-                const newHeight = Math.max(minHeight, Math.min(maxHeight, startHeight + dy));
-
-                chatWrapper.style.width = newWidth + 'px';
-                chatBody.style.height = newHeight + 'px';
-            }
-
-            function onPointerUp() {
-                if (!isResizing) return;
+            const onEnd = () => {
                 isResizing = false;
-                document.body.style.cursor = '';
-                try {
-                    localStorage.setItem('osrsChatSize', JSON.stringify({
-                        width: chatWrapper.offsetWidth,
-                        height: chatBody.offsetHeight
-                    }));
-                } catch (e) {}
-            }
+            };
 
-            if (handle) {
-                handle.addEventListener('mousedown', onPointerDown);
-                handle.addEventListener('touchstart', onPointerDown, { passive: false });
-            }
-            window.addEventListener('mousemove', onPointerMove);
-            window.addEventListener('touchmove', onPointerMove, { passive: false });
-            window.addEventListener('mouseup', onPointerUp);
-            window.addEventListener('touchend', onPointerUp);
-        }
-
-        // ==========================================
-        // SWIATECZNY SNIEG W TLE (CANVAS)
-        // ==========================================
-        function initSnowCanvas() {
-            const canvas = document.getElementById('snowCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let width = canvas.width = window.innerWidth;
-            let height = canvas.height = window.innerHeight;
-
-            window.addEventListener('resize', () => {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
+            handle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onStart(e.clientX, e.clientY);
             });
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
 
-            const flakes = Array.from({ length: 55 }, () => ({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                r: 1.5 + Math.random() * 2.5,
-                speedY: 0.4 + Math.random() * 0.9,
-                speedX: (Math.random() - 0.5) * 0.4
-            }));
-
-            function drawSnow() {
-                ctx.clearRect(0, 0, width, height);
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-                for (const f of flakes) {
-                    ctx.fillRect(Math.floor(f.x), Math.floor(f.y), Math.ceil(f.r), Math.ceil(f.r));
-                    f.y += f.speedY;
-                    f.x += f.speedX;
-                    if (f.y > height) {
-                        f.y = -5;
-                        f.x = Math.random() * width;
-                    }
-                    if (f.x > width) f.x = 0;
-                    if (f.x < 0) f.x = width;
-                }
-                requestAnimationFrame(drawSnow);
-            }
-
-            requestAnimationFrame(drawSnow);
+            handle.addEventListener('touchstart', (e) => {
+                if (!e.touches.length) return;
+                e.stopPropagation();
+                onStart(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (!isResizing || !e.touches.length) return;
+                onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', onEnd);
         }
 
         // ==========================================
-        // INICJALIZACJA PORTALU PO ZALADOWANIU STRONY
-        // (MODULOWA IZOLACJA KAZDEJ ZAKLADKI)
+        // SZYBKI START WSZYSTKICH MODULOW
         // ==========================================
-        const OSRS_TAB_MODULES = Object.freeze({
-            geLive: fetchGeItemPrices,
-            news: fetchOfficialOsrsNews,
-            prayer: fetchPrayerGoogleSheet,
-            herby: fetchHerbsGoogleSheet,
-            trees: fetchFarmingTreesGoogleSheet,
-            miscallenia: fetchMiscalleniaGoogleSheet,
-            smithing: fetchSmithingGoogleSheet,
-            lunars: fetchLunarsGoogleSheet
-        });
+        function initAllOsrsModules() {
+            const chats = document.querySelectorAll('.osrs-chat-wrapper');
+            if (chats.length > 1) {
+                for (let i = 1; i < chats.length; i++) {
+                    chats[i].remove();
+                }
+            }
 
-        function initOsrsPortal() {
-            if (window._osrsPortalInitialized) return;
-            window._osrsPortalInitialized = true;
+            const modules = [
+                () => handleDiscordOAuthCallback(),
+                () => renderChatMessages(),
+                () => initChatResize(),
+                () => fetchGeItemPrices(),
+                () => fetchOfficialOsrsNews(false),
+                () => fetchPrayerGoogleSheet(false),
+                () => fetchHerbsGoogleSheet(false),
+                () => fetchFarmingTreesGoogleSheet(false),
+                () => fetchMiscalleniaGoogleSheet(false),
+                () => fetchSmithingGoogleSheet(false),
+                () => fetchLunarsGoogleSheet(false)
+            ];
 
-            try { handleDiscordOAuthCallback(); } catch (e) { console.error('[Auth]', e); }
-            try { renderChatMessages(); } catch (e) { console.error('[Chat]', e); }
-            try { initChatResize(); } catch (e) { console.error('[ChatResize]', e); }
-            try { initSnowCanvas(); } catch (e) { console.error('[Snow]', e); }
-
-            // Kazdy modul zakladki uruchamiany jest niezaleznie w izolowanym try/catch,
-            // aby blad w jednym arkuszu nigdy nie wplynal na pozostale zakladki.
-            Object.entries(OSRS_TAB_MODULES).forEach(([moduleName, initFn]) => {
+            modules.forEach(fn => {
                 try {
-                    if (typeof initFn === 'function') {
-                        initFn();
-                    }
+                    fn();
                 } catch (err) {
-                    console.error(`[Modul ${moduleName}] Blad inicjalizacji:`, err);
+                    console.error('Blad inicjalizacji modulu:', err);
                 }
             });
         }
 
         if (document.readyState === 'loading') {
-            window.addEventListener('DOMContentLoaded', initOsrsPortal);
+            window.addEventListener('DOMContentLoaded', initAllOsrsModules);
         } else {
-            initOsrsPortal();
+            initAllOsrsModules();
         }
     </script>
 </body>
