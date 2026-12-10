@@ -1,7 +1,8 @@
 
 // --- Bezpieczne logowanie administratora: haslo w D1, sesja w ciasteczku HttpOnly ---
 const SESSION_COOKIE = "__Host-admin_session";
-const PBKDF2_ITERATIONS = 150000;
+// Cloudflare Workers WebCrypto ogranicza PBKDF2 do 100000 iteracji.
+const PBKDF2_ITERATIONS = 100000;
 function toHex(bytes) { return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join(""); }
 function fromHex(hex) { return new Uint8Array((hex.match(/.{1,2}/g) || []).map(x => parseInt(x, 16))); }
 async function hashPassword(password, saltHex) {
