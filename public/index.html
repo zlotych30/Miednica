@@ -1783,6 +1783,22 @@
                 aspect-ratio: 16 / 9;
             }
         }
+
+        /* NEWSY: ZDJECIA W CALOSCI (BEZ PRZYCINANIA) */
+        #panel-news .news-glass-media,
+        #panel-news .news-glass-media {
+            aspect-ratio: auto !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #panel-news .news-glass-media img {
+            width: 100%;
+            height: auto;
+            max-height: 380px;
+            object-fit: contain;
+        }
     </style>
 </head>
 <body>
