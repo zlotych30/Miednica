@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal OSRS - Newsy, Prayer &amp; Grand Exchange</title>
-    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <title>MENNICA - Portal OSRS, Weekly Experience &amp; Grand Exchange</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --osrs-bg: #1b1712;
@@ -23,6 +23,8 @@
             --discord-blurple: #5865F2;
             --discord-hover: #4752C4;
             --text-light: #e8e0d5;
+            --font-rpg: 'Cinzel', Georgia, serif;
+            --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
 
         * {
@@ -35,12 +37,13 @@
             background-color: var(--osrs-bg);
             background-image: radial-gradient(circle at top, #2c241b 0%, #14110d 100%);
             color: var(--text-light);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
+            font-family: var(--font-ui);
+            line-height: 1.55;
             padding-bottom: 240px;
             min-height: 100vh;
             position: relative;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         #snowCanvas {
@@ -54,9 +57,21 @@
         }
 
         .osrs-text {
-            font-family: 'Silkscreen', monospace;
-            text-shadow: 2px 2px 0px #000000;
-            letter-spacing: 0.5px;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            text-shadow: 1px 2px 0px #000000;
+            letter-spacing: 0.25px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        header h1.osrs-text,
+        .news-board-header h2.osrs-text,
+        .prayer-sheet-title.osrs-text,
+        .news-card-title,
+        .osrs-wom-heading {
+            font-family: var(--font-rpg);
+            font-weight: 700;
+            letter-spacing: 0.6px;
         }
 
         .osrs-box {
@@ -139,30 +154,177 @@
             border-radius: 4px;
         }
 
-        .osrs-ge-row {
-            margin-top: 24px;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(240px, 1fr));
-            gap: 16px;
+        /* =========================================================
+           IZOLOWANY BLOK PODIUM: WEEKLY EXPERIENCE TOP 3 (WOM #14406)
+           ========================================================= */
+        .osrs-wom-section {
+            margin-top: 20px;
             width: 100%;
-            max-width: 1280px;
+            max-width: 920px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-        @media (max-width: 1024px) {
-            .osrs-ge-row {
-                grid-template-columns: repeat(2, minmax(240px, 1fr));
-                max-width: 740px;
-            }
+        .osrs-wom-heading {
+            font-size: 0.92rem;
+            color: var(--osrs-yellow);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 1px 2px 0 #000;
         }
 
-        @media (max-width: 540px) {
-            .osrs-ge-row {
+        .osrs-wom-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(210px, 1fr));
+            gap: 12px;
+            width: 100%;
+        }
+
+        @media (max-width: 760px) {
+            .osrs-wom-row {
                 grid-template-columns: 1fr;
-                max-width: 380px;
+                max-width: 340px;
             }
         }
 
-        @media (max-width: 540px) {
+        .osrs-wom-card {
+            background-color: #362e23;
+            background-image: linear-gradient(180deg, #42382b 0%, #2b241b 100%);
+            border-top: 2px solid #6e604f;
+            border-left: 2px solid #6e604f;
+            border-right: 2px solid #1d1812;
+            border-bottom: 2px solid #1d1812;
+            outline: 2px solid #000000;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            text-align: left;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .osrs-wom-card:hover {
+            transform: translateY(-2px);
+            border-top-color: var(--osrs-yellow);
+            border-left-color: var(--osrs-yellow);
+        }
+
+        .osrs-wom-card.rank-1 {
+            border-top-color: #ffd700;
+            border-left-color: #ffd700;
+            box-shadow: 0 4px 14px rgba(255, 215, 0, 0.16);
+        }
+
+        .osrs-wom-card.rank-2 {
+            border-top-color: #d9e2ec;
+            border-left-color: #d9e2ec;
+        }
+
+        .osrs-wom-card.rank-3 {
+            border-top-color: #e08e55;
+            border-left-color: #e08e55;
+        }
+
+        .osrs-wom-trophy-slot {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            background-color: #211b14;
+            border: 1px solid #594c3b;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .osrs-wom-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .osrs-wom-rank-tag {
+            font-size: 0.68rem;
+            color: var(--osrs-orange);
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .osrs-wom-player {
+            font-size: 0.88rem;
+            color: var(--osrs-yellow);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin: 1px 0;
+        }
+
+        .osrs-wom-xp {
+            font-size: 0.76rem;
+            color: var(--osrs-green);
+        }
+
+        /* =========================================================
+           SEPARATOR POMIEDZY WEEKLY EXPERIENCE A CENAMI GE
+           ========================================================= */
+        .osrs-header-divider {
+            width: 100%;
+            max-width: 1120px;
+            margin: 18px 0 14px 0;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .osrs-header-divider-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, #6e604f 30%, #ffd700 50%, #6e604f 70%, transparent 100%);
+            box-shadow: 0 1px 0 #000000;
+        }
+
+        .osrs-header-divider-badge {
+            background-color: #241d15;
+            border: 1px solid #6e604f;
+            outline: 1px solid #000000;
+            border-radius: 999px;
+            padding: 3px 14px;
+            font-family: var(--font-rpg);
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--osrs-orange);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            text-shadow: 1px 1px 0 #000;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           KOMPAKTOWY RZAD 4 OKIENEK GE (DOPASOWANY DO LEADERBOARDU)
+           ========================================================= */
+        .osrs-ge-row {
+            margin-top: 0;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(210px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 1120px;
+        }
+
+        @media (max-width: 980px) {
+            .osrs-ge-row {
+                grid-template-columns: repeat(2, minmax(210px, 1fr));
+                max-width: 640px;
+            }
+        }
+
+        @media (max-width: 520px) {
             .osrs-ge-row {
                 grid-template-columns: 1fr;
                 max-width: 340px;
@@ -175,12 +337,13 @@
                 radial-gradient(rgba(0, 0, 0, 0.15) 1px, transparent 0),
                 linear-gradient(180deg, #473d2f 0%, #352d22 100%);
             background-size: 6px 6px, 100% 100%;
-            border-top: 3px solid #6e604f;
-            border-left: 3px solid #6e604f;
-            border-right: 3px solid #1d1812;
-            border-bottom: 3px solid #1d1812;
+            border-top: 2px solid #6e604f;
+            border-left: 2px solid #6e604f;
+            border-right: 2px solid #1d1812;
+            border-bottom: 2px solid #1d1812;
             outline: 2px solid #000000;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
             width: 100%;
             text-align: left;
             text-decoration: none;
@@ -197,26 +360,28 @@
 
         .osrs-inv-topbar {
             background-color: #2b241b;
-            border-bottom: 2px solid #1d1812;
-            padding: 6px 12px;
+            border-bottom: 1px solid #1d1812;
+            border-radius: 4px 4px 0 0;
+            padding: 4px 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.78rem;
+            font-size: 0.68rem;
             color: var(--osrs-orange);
         }
 
         .osrs-inv-tab-icon {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .osrs-inv-live-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             background-color: var(--osrs-green);
             display: inline-block;
+            border-radius: 50%;
             box-shadow: 0 0 4px var(--osrs-green);
             animation: pulseDot 2s infinite;
         }
@@ -227,22 +392,23 @@
         }
 
         .osrs-inv-content {
-            padding: 12px 12px;
+            padding: 8px 10px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex: 1;
         }
 
         .osrs-inv-slot {
-            width: 62px;
-            height: 62px;
+            width: 42px;
+            height: 42px;
             flex-shrink: 0;
             background-color: #2b241b;
             border-top: 2px solid #1d1812;
             border-left: 2px solid #1d1812;
             border-right: 2px solid #594c3b;
             border-bottom: 2px solid #594c3b;
+            border-radius: 5px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -250,19 +416,20 @@
         }
 
         .osrs-inv-sprite {
-            width: 46px;
-            height: 46px;
+            width: 32px;
+            height: 32px;
             object-fit: contain;
             image-rendering: pixelated;
-            filter: drop-shadow(2px 2px 0px #000000);
+            filter: drop-shadow(1px 2px 0px #000000);
         }
 
         .osrs-inv-stack {
             position: absolute;
-            top: 3px;
-            left: 4px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
+            top: 2px;
+            left: 3px;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.62rem;
             color: var(--osrs-green);
             text-shadow: 1px 1px 0 #000;
             line-height: 1;
@@ -276,8 +443,8 @@
 
         .osrs-inv-item-name {
             color: var(--osrs-orange);
-            font-size: 0.92rem;
-            margin-bottom: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 2px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -292,14 +459,14 @@
 
         .osrs-inv-price-main {
             color: var(--osrs-green);
-            font-size: 1rem;
-            line-height: 1.25;
+            font-size: 0.84rem;
+            line-height: 1.2;
         }
 
         .osrs-inv-price-sub {
             color: var(--osrs-yellow);
-            font-size: 0.74rem;
-            margin-top: 3px;
+            font-size: 0.66rem;
+            margin-top: 2px;
             opacity: 0.9;
         }
 
@@ -309,8 +476,9 @@
             border: 2px solid #7983f5;
             padding: 12px 24px;
             border-radius: 4px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 1rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.95rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -343,8 +511,9 @@
             color: var(--osrs-orange);
             padding: 4px 10px;
             cursor: pointer;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.72rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.74rem;
         }
 
         .btn-logout:hover {
@@ -408,9 +577,10 @@
             outline: 2px solid #000000;
             border-radius: 6px;
             color: var(--osrs-orange);
-            font-family: 'Silkscreen', monospace;
+            font-family: var(--font-rpg);
+            font-weight: 700;
             font-size: 0.96rem;
-            text-shadow: 2px 2px 0 #000;
+            text-shadow: 1px 2px 0 #000;
             cursor: pointer;
             text-align: left;
             transition: background-color 0.15s, color 0.15s, transform 0.15s;
@@ -500,8 +670,9 @@
             border-bottom: 2px solid #1d1812;
             color: var(--osrs-yellow);
             padding: 5px 11px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.74rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.76rem;
             cursor: pointer;
             text-shadow: 1px 1px 0 #000;
         }
@@ -550,17 +721,19 @@
         }
 
         .news-card-title {
-            font-family: 'Silkscreen', monospace;
-            font-size: 1.12rem;
+            font-family: var(--font-rpg);
+            font-weight: 700;
+            font-size: 1.15rem;
             color: #5e140d;
             margin-bottom: 8px;
         }
 
         .news-card-body {
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.86rem;
+            font-family: var(--font-ui);
+            font-weight: 500;
+            font-size: 0.92rem;
             color: #261f16;
-            line-height: 1.55;
+            line-height: 1.6;
             margin-bottom: 10px;
         }
 
@@ -621,8 +794,9 @@
             background-color: #1b1712;
             border: 1px solid #6e604f;
             color: var(--osrs-yellow);
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.8rem;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 0.84rem;
             padding: 8px 10px;
             outline: none;
         }
@@ -643,8 +817,9 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.74rem;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 0.78rem;
             color: var(--osrs-orange);
         }
 
@@ -665,8 +840,9 @@
             border-bottom: 2px solid #290b08;
             color: var(--osrs-yellow);
             padding: 4px 10px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.7rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.74rem;
             cursor: pointer;
             text-shadow: 1px 1px 0 #000;
         }
@@ -724,8 +900,9 @@
             background-color: #1b1712;
             border: 1px solid #6e604f;
             color: var(--osrs-yellow);
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.8rem;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 0.84rem;
             padding: 6px 10px;
             outline: none;
             min-width: 190px;
@@ -747,8 +924,9 @@
             border-bottom: 1px solid #1d1812;
             color: var(--osrs-cyan);
             text-decoration: none;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.78rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.8rem;
             padding: 5px 10px;
             text-shadow: 1px 1px 0 #000;
         }
@@ -781,9 +959,11 @@
             width: 100%;
             min-width: 100%;
             border-collapse: collapse;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.84rem;
-            line-height: 1.4;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.86rem;
+            line-height: 1.45;
             text-align: left;
         }
 
@@ -963,8 +1143,9 @@
             position: fixed;
             pointer-events: none;
             z-index: 9999;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.9rem;
+            font-family: var(--font-rpg);
+            font-weight: 700;
+            font-size: 0.95rem;
             color: var(--osrs-cyan);
             text-shadow: 2px 2px 0 #000;
             will-change: transform, opacity;
@@ -1092,9 +1273,10 @@
             height: 105px;
             overflow-y: auto;
             padding: 7px 10px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.78rem;
-            line-height: 1.4;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 0.82rem;
+            line-height: 1.45;
             color: #000000;
             border-bottom: 2px solid #8a795d;
             user-select: text;
@@ -1164,8 +1346,9 @@
         }
 
         .chat-prompt-name {
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.78rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.8rem;
             color: #000000;
             white-space: nowrap;
         }
@@ -1175,8 +1358,9 @@
             min-width: 0;
             background: transparent;
             border: none;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.78rem;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 0.8rem;
             color: #0000ff;
             outline: none;
             user-select: text;
@@ -1191,8 +1375,9 @@
             color: var(--osrs-yellow);
             border: 1px solid #2b241b;
             padding: 3px 8px;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.74rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.76rem;
             cursor: pointer;
         }
 
@@ -1205,8 +1390,9 @@
             display: flex;
             background-color: #3e3529;
             border-top: 2px solid #1d1812;
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.72rem;
         }
 
         .osrs-tab {
@@ -1292,6 +1478,78 @@
 
         <p class="osrs-text">Zaloguj sie przez Discord, sledz ceny GE, czytaj newsy z oldschool.runescape.com i sprawdzaj arkusze!</p>
         <div class="auth-bar" id="authContainer"></div>
+
+        <!-- KOMPAKTOWE PODIUM TOP 3 WEEKLY EXPERIENCE (WISE OLD MAN GRUPA 14406) -->
+        <div class="osrs-wom-section" aria-label="Wise Old Man Weekly Experience Top 3">
+            <div class="osrs-wom-heading">
+                <span>Weekly Experience &bull; Top 3</span>
+            </div>
+            <div class="osrs-wom-row" id="osrsWomRow">
+                <!-- 1. Miejsce (Zloty pucharek) -->
+                <a href="https://wiseoldman.net/groups/14406/gained" target="_blank" rel="noopener noreferrer" class="osrs-wom-card rank-1" title="Wise Old Man - Grupa #14406">
+                    <div class="osrs-wom-trophy-slot">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 4H17V10C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10V4Z" fill="#FFD700" stroke="#7A5900" stroke-width="1.5"/>
+                            <path d="M7 6H4C4 8.5 5.2 10 7 10" stroke="#FFD700" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M17 6H20C20 8.5 18.8 10 17 10" stroke="#FFD700" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="10.5" y="15" width="3" height="3.5" fill="#E6B800"/>
+                            <rect x="7.5" y="18.5" width="9" height="2.5" rx="1" fill="#FFD700" stroke="#7A5900" stroke-width="1.2"/>
+                            <circle cx="12" cy="8.5" r="1.5" fill="#FFF8B8"/>
+                        </svg>
+                    </div>
+                    <div class="osrs-wom-info osrs-text">
+                        <div class="osrs-wom-rank-tag">#1 &bull; Weekly XP</div>
+                        <div class="osrs-wom-player" id="wom-name-0">Ladowanie...</div>
+                        <div class="osrs-wom-xp" id="wom-xp-0">WOM #14406</div>
+                    </div>
+                </a>
+
+                <!-- 2. Miejsce (Srebrny pucharek) -->
+                <a href="https://wiseoldman.net/groups/14406/gained" target="_blank" rel="noopener noreferrer" class="osrs-wom-card rank-2" title="Wise Old Man - Grupa #14406">
+                    <div class="osrs-wom-trophy-slot">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 4H17V10C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10V4Z" fill="#D9E2EC" stroke="#486581" stroke-width="1.5"/>
+                            <path d="M7 6H4C4 8.5 5.2 10 7 10" stroke="#D9E2EC" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M17 6H20C20 8.5 18.8 10 17 10" stroke="#D9E2EC" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="10.5" y="15" width="3" height="3.5" fill="#BCCCDC"/>
+                            <rect x="7.5" y="18.5" width="9" height="2.5" rx="1" fill="#D9E2EC" stroke="#486581" stroke-width="1.2"/>
+                            <circle cx="12" cy="8.5" r="1.4" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                    <div class="osrs-wom-info osrs-text">
+                        <div class="osrs-wom-rank-tag">#2 &bull; Weekly XP</div>
+                        <div class="osrs-wom-player" id="wom-name-1">Ladowanie...</div>
+                        <div class="osrs-wom-xp" id="wom-xp-1">WOM #14406</div>
+                    </div>
+                </a>
+
+                <!-- 3. Miejsce (Brazowy pucharek) -->
+                <a href="https://wiseoldman.net/groups/14406/gained" target="_blank" rel="noopener noreferrer" class="osrs-wom-card rank-3" title="Wise Old Man - Grupa #14406">
+                    <div class="osrs-wom-trophy-slot">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 4H17V10C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10V4Z" fill="#E08E55" stroke="#6B3410" stroke-width="1.5"/>
+                            <path d="M7 6H4C4 8.5 5.2 10 7 10" stroke="#E08E55" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M17 6H20C20 8.5 18.8 10 17 10" stroke="#E08E55" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="10.5" y="15" width="3" height="3.5" fill="#C6763E"/>
+                            <rect x="7.5" y="18.5" width="9" height="2.5" rx="1" fill="#E08E55" stroke="#6B3410" stroke-width="1.2"/>
+                            <circle cx="12" cy="8.5" r="1.4" fill="#FAD2B4"/>
+                        </svg>
+                    </div>
+                    <div class="osrs-wom-info osrs-text">
+                        <div class="osrs-wom-rank-tag">#3 &bull; Weekly XP</div>
+                        <div class="osrs-wom-player" id="wom-name-2">Ladowanie...</div>
+                        <div class="osrs-wom-xp" id="wom-xp-2">WOM #14406</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- OZDQueue / SEPARATOR ODDZIELAJACY LEADERBOARD OD CEN GRAND EXCHANGE -->
+        <div class="osrs-header-divider" role="separator" aria-label="Grand Exchange Live">
+            <span class="osrs-header-divider-line"></span>
+            <span class="osrs-header-divider-badge">Grand Exchange Live</span>
+            <span class="osrs-header-divider-line"></span>
+        </div>
 
         <!-- RZAD 4 OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE -->
         <div class="osrs-ge-row">
@@ -2162,7 +2420,6 @@
                     return;
                 }
 
-                // Wykrywanie wszystkich kolumn GP/XP (w tym GP/XP (Protection) oraz GP/XP (No Protection)) i ich maksymalnych wartosci
                 const gpXpMaxMap = {};
                 headers.forEach((h, colIdx) => {
                     if (/gp\s*\/\s*xp/i.test(String(h || '').trim())) {
@@ -2234,7 +2491,6 @@
 
         // =========================================================================
         // REJESTR NIEZALEZNYCH ZAKLADEK (OSRS_TABS)
-        // Kazda zakladka ma wlasny zakres DOM (createPanelScope) i zamkniety stan
         // =========================================================================
         const OSRS_TABS_REGISTRY = {};
 
@@ -2243,9 +2499,7 @@
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.news = OSRS_CORE.safeModule('news', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-news');
-            // Domyslne haslo administratora (mozesz zmienic przyciskiem "Zmien haslo" w panelu lub wpisac ponizej swoje)
             const DEFAULT_ADMIN_PASS = 'osrsadmin123';
-            // Opcjonalnie: wpisz swoje Discord User ID (np. '123456789012345678'), aby po zalogowaniu przez Discord miec automatyczny dostep
             const ADMIN_DISCORD_IDS = [];
 
             let adminPass = DEFAULT_ADMIN_PASS;
@@ -2315,9 +2569,6 @@
 
             function changeAdminPassword() {
                 if (!isAdminUnlocked) return;
-                const input = dom.byId('newsAdminPasswordInput');
-                const loginBox = dom.byId('newsAdminLoginBox');
-                const newPass = window.prompt ? null : null;
                 const candidate = dom.byId('newsPostTitleInput')?.value.trim();
                 if (candidate && candidate.length >= 4) {
                     adminPass = candidate;
@@ -3430,7 +3681,7 @@
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Lunars!');
                 } catch (err) {
                     if (container) {
-                        container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: 'Silkscreen', monospace; font-size: 0.72rem;">Blad pobierania arkusza Lunars.</div>`;
+                        container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: var(--font-ui); font-size: 0.8rem;">Blad pobierania arkusza Lunars.</div>`;
                     }
                 }
             }
@@ -3531,8 +3782,8 @@
                     OSRS_CORE.renderInteractiveOsrsTable(theadId, tbodyId, sec.headers, filteredRows, sec.sortState, dom);
                 });
 
-                if (container.children.length === 0) {
-                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: 'Silkscreen', monospace; font-size: 0.78rem;">Brak pasujacych danych w zakladce Crafting.</div>`;
+                    if (container.children.length === 0) {
+                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: var(--font-ui); font-size: 0.82rem;">Brak pasujacych danych w zakladce Crafting.</div>`;
                 }
             }
 
@@ -3704,7 +3955,7 @@
             async function load(manual = false) {
                 const container = dom.byId('craftingSeparatedContainer');
                 if (container && sectionsData.length === 0) {
-                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: 'Silkscreen', monospace; font-size: 0.78rem;">Ladowanie danych z arkusza Crafting...</div>`;
+                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: var(--font-ui); font-size: 0.82rem;">Ladowanie danych z arkusza Crafting...</div>`;
                 }
 
                 try {
@@ -3736,7 +3987,7 @@
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Crafting!');
                 } catch (err) {
                     if (container) {
-                        container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: 'Silkscreen', monospace; font-size: 0.78rem;">Blad pobierania arkusza Crafting. Kliknij Odswiez lub otworz Arkusz.</div>`;
+                        container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: var(--font-ui); font-size: 0.82rem;">Blad pobierania arkusza Crafting. Kliknij Odswiez lub otworz Arkusz.</div>`;
                     }
                 }
             }
@@ -4037,6 +4288,101 @@
         })());
 
         // =========================================================================
+        // IZOLOWANY MODUL WISE OLD MAN LEADERBOARD (GRUPA #14406 - WEEKLY XP TOP 3)
+        // =========================================================================
+        const OSRS_WOM_LEADERBOARD = Object.freeze((() => {
+            const WOM_GROUP_ID = '14406';
+            const WOM_PAGE_URL = `https://wiseoldman.net/groups/${WOM_GROUP_ID}/gained`;
+            const WOM_API_URL = `https://api.wiseoldman.net/v2/groups/${WOM_GROUP_ID}/gained?period=week&metric=overall&limit=3`;
+
+            function formatXpCompact(xp) {
+                const n = Number(xp);
+                if (isNaN(n)) return String(xp || '0 XP');
+                if (n >= 1_000_000) return '+' + (n / 1_000_000).toFixed(2) + 'M XP';
+                if (n >= 1_000) return '+' + Math.round(n / 1_000).toLocaleString('en-US') + 'K XP';
+                return '+' + n.toLocaleString('en-US') + ' XP';
+            }
+
+            function renderTop3(entries) {
+                const rowScope = document.getElementById('osrsWomRow');
+                if (!rowScope) return;
+                for (let i = 0; i < 3; i++) {
+                    const nameEl = rowScope.querySelector(`#wom-name-${i}`);
+                    const xpEl = rowScope.querySelector(`#wom-xp-${i}`);
+                    const item = entries[i];
+                    if (!nameEl || !xpEl) continue;
+                    if (item && item.name) {
+                        nameEl.textContent = OSRS_CORE.stripPolishDiacritics(item.name);
+                        xpEl.textContent = item.xpLabel || formatXpCompact(item.gained);
+                    } else {
+                        nameEl.textContent = `Pozycja #${i + 1}`;
+                        xpEl.textContent = 'Zobacz na WOM';
+                    }
+                }
+            }
+
+            function parseHtmlFallback(htmlText) {
+                const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+                const rows = Array.from(doc.querySelectorAll('table tbody tr'));
+                const parsed = [];
+                for (const tr of rows) {
+                    const cells = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.replace(/\s+/g, ' ').trim());
+                    if (cells.length >= 3) {
+                        const playerName = cells[1].replace(/^#\d+\s*/, '').trim();
+                        const xpText = cells.find(c => /^\+?[\d,.]+\s*[kmb]?$/i.test(c) && c !== cells[0]) || cells[2];
+                        if (playerName) {
+                            parsed.push({ name: playerName, xpLabel: xpText.includes('XP') ? xpText : `${xpText} XP` });
+                        }
+                    }
+                    if (parsed.length >= 3) break;
+                }
+                return parsed;
+            }
+
+            async function loadLeaderboard() {
+                const endpoints = [
+                    WOM_API_URL,
+                    `https://api.allorigins.win/raw?url=${encodeURIComponent(WOM_API_URL)}`,
+                    `https://corsproxy.io/?${encodeURIComponent(WOM_API_URL)}`
+                ];
+
+                for (const url of endpoints) {
+                    try {
+                        const res = await OSRS_CORE.fetchWithTimeout(url, { headers: { 'Accept': 'application/json' } }, 7500);
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        if (Array.isArray(data) && data.length > 0) {
+                            const mapped = data.slice(0, 3).map(entry => ({
+                                name: entry?.player?.displayName || entry?.player?.username || 'Gracz',
+                                gained: entry?.data?.gained ?? entry?.gained ?? 0
+                            }));
+                            renderTop3(mapped);
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
+                // Fallback HTML ze strony wiseoldman.net/groups/14406/gained
+                try {
+                    const proxyHtmlUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(WOM_PAGE_URL)}`;
+                    const res = await OSRS_CORE.fetchWithTimeout(proxyHtmlUrl, {}, 8000);
+                    if (res.ok) {
+                        const html = await res.text();
+                        const parsed = parseHtmlFallback(html);
+                        if (parsed.length > 0) {
+                            renderTop3(parsed);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+
+                renderTop3([]);
+            }
+
+            return { init: loadLeaderboard };
+        })());
+
+        // =========================================================================
         // IZOLOWANY MODUL LOGOWANIA DISCORD OAUTH2 + CZAT OSRS
         // =========================================================================
         const OSRS_AUTH_CHAT = Object.freeze((() => {
@@ -4283,6 +4629,8 @@
         // =========================================================================
         // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK
         // =========================================================================
+        // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK (ZABEZPIECZONA)
+        // =========================================================================
         function initAllOsrsModules() {
             const chats = document.querySelectorAll('.osrs-chat-wrapper');
             if (chats.length > 1) {
@@ -4291,21 +4639,29 @@
                 }
             }
 
-            [OSRS_AUTH_CHAT, OSRS_GE].forEach(mod => {
-                try {
-                    mod.init();
-                } catch (err) {
-                    console.error('Blad inicjalizacji elementu glownego:', err);
-                }
-            });
-
+            // 1. Zakladki arkuszowe i Newsy maja priorytet — startuja niezaleznie jako pierwsze
             Object.entries(OSRS_TABS).forEach(([tabKey, tabModule]) => {
                 try {
                     if (tabModule && typeof tabModule.init === 'function') {
-                        tabModule.init();
+                        Promise.resolve(tabModule.init()).catch(err => {
+                            console.error(`Izolowany blad zakladki [${tabKey}]:`, err);
+                        });
                     }
                 } catch (err) {
                     console.error(`Blad inicjalizacji zakladki [${tabKey}]:`, err);
+                }
+            });
+
+            // 2. Moduly naglowka (Czat/Auth, Ceny GE, Weekly Experience Leaderboard) sa odseparowane
+            [OSRS_AUTH_CHAT, OSRS_GE, OSRS_WOM_LEADERBOARD].forEach(mod => {
+                try {
+                    if (mod && typeof mod.init === 'function') {
+                        Promise.resolve(mod.init()).catch(err => {
+                            console.error('Izolowany blad modulu naglowka:', err);
+                        });
+                    }
+                } catch (err) {
+                    console.error('Blad inicjalizacji elementu glownego:', err);
                 }
             });
         }
