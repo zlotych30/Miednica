@@ -1775,6 +1775,19 @@
                     </svg>
                     <span>Fletching</span>
                 </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-cooking" onclick="switchSideTab('cooking', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="8" width="10" height="4" fill="#595959"/>
+                        <rect x="4" y="12" width="8" height="2" fill="#333333"/>
+                        <rect x="5" y="7" width="6" height="2" fill="#ff981f"/>
+                        <rect x="6" y="6" width="4" height="2" fill="#ffcc66"/>
+                        <rect x="5" y="3" width="1" height="2" fill="#dcdcdc"/>
+                        <rect x="8" y="2" width="1" height="3" fill="#ffffff"/>
+                        <rect x="10" y="3" width="1" height="2" fill="#dcdcdc"/>
+                    </svg>
+                    <span>Cooking</span>
+                </button>
             </aside>
 
             <main class="osrs-tab-content-area">
@@ -2189,6 +2202,37 @@
 
                     <div id="fletchingSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
                 </section>
+
+                <!-- PANEL 11: COOKING (TABELA Z ARKUSZA COOKING) -->
+                <section id="panel-cooking" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Cooking</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="cookingSheetSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj jedzenia..." 
+                                    oninput="OSRS_TABS.cooking.filter()"
+                                >
+                                <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.cooking.refresh()">Odswiez</button>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                    Arkusz &raquo;
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper" style="max-height: none; overflow-y: visible;">
+                            <table class="osrs-data-table" id="cookingSheetTable">
+                                <thead id="cookingSheetThead"></thead>
+                                <tbody id="cookingSheetTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
@@ -2504,7 +2548,7 @@
                 const hasLvlFirstCol = String(headers[0] || '').trim().toUpperCase() === 'LVL';
                 const gpXpMaxMap = {};
                 headers.forEach((h, colIdx) => {
-                    if (/gp\s*\/\s*xp/i.test(String(h || '').trim())) {
+                    if (/gp\s*\/\s*(xp|hr|hour)/i.test(String(h || '').trim())) {
                         let maxVal = -Infinity;
                         displayRows.forEach(r => {
                             const num = parseNumericValue(r[colIdx]);
@@ -5062,6 +5106,141 @@
                 init: () => load(false),
                 refresh: () => load(true),
                 filter: () => renderSections()
+            };
+        })());
+
+        // -------------------------------------------------------------------------
+        // MODUL ZAKLADKI: COOKING (TABELA Z ARKUSZA COOKING)
+        // -------------------------------------------------------------------------
+        OSRS_TABS_REGISTRY.cooking = OSRS_CORE.safeModule('cooking', (() => {
+            const dom = OSRS_CORE.createPanelScope('panel-cooking');
+            const state = {
+                headers: ['Food', 'XP', 'Raw', 'Cooked', 'Profit', 'XP/Hr', 'GP/Hr'],
+                rows: [],
+                sortCol: -1,
+                sortAsc: true,
+                render() {
+                    const q = (dom.byId('cookingSheetSearch')?.value || '').toLowerCase().trim();
+                    const filtered = q
+                        ? this.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q)))
+                        : this.rows;
+                    OSRS_CORE.renderInteractiveOsrsTable('cookingSheetThead', 'cookingSheetTbody', this.headers, filtered, this, dom);
+                }
+            };
+
+            function normalizeCookingCell(val) {
+                let s = String(val || '').trim();
+                if (!s || s === '-' || s === '—') return s;
+                if (/^-?[\d,]+\.$/.test(s)) {
+                    s = s.slice(0, -1);
+                }
+                return s;
+            }
+
+            async function load(manual = false) {
+                const tbody = dom.byId('cookingSheetTbody');
+                if (tbody && state.rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="padding:10px; color: var(--osrs-orange);">Ladowanie danych z arkusza Cooking...</td></tr>`;
+                }
+
+                try {
+                    let rows = null;
+                    const cookGid = await OSRS_CORE.discoverSheetGidByName(['cooking']);
+                    if (cookGid) {
+                        try {
+                            const res = await OSRS_CORE.fetchGoogleSheetCsv('Cooking', cookGid, manual);
+                            if (res && res.length > 2) rows = res;
+                        } catch (e) {}
+                    }
+
+                    if (!rows) {
+                        for (const name of ['Cooking', 'Cooking ']) {
+                            try {
+                                const res = await OSRS_CORE.fetchGoogleSheetCsv(name, null, manual);
+                                if (res && res.length > 2 && res.some(r => r.some(c => /^food$/i.test(String(c || '').trim())))) {
+                                    rows = res;
+                                    break;
+                                }
+                            } catch (e) {}
+                        }
+                    }
+
+                    if (!rows) throw new Error('Nie znaleziono arkusza Cooking');
+
+                    let headerIdx = -1;
+                    let foodColIdx = -1;
+
+                    for (let r = 0; r < rows.length; r++) {
+                        const row = rows[r];
+                        const fIdx = row.findIndex(c => /^food$/i.test(String(c || '').trim()));
+                        if (fIdx !== -1) {
+                            headerIdx = r;
+                            foodColIdx = fIdx;
+                            break;
+                        }
+                    }
+
+                    if (headerIdx === -1 || foodColIdx === -1) {
+                        throw new Error('Nie znaleziono naglowkow tabeli Cooking');
+                    }
+
+                    const headerRow = rows[headerIdx];
+                    const findCol = (regex, fallback) => {
+                        for (let c = foodColIdx + 1; c < headerRow.length; c++) {
+                            if (regex.test(String(headerRow[c] || '').trim())) return c;
+                        }
+                        return fallback;
+                    };
+
+                    const colIndices = [
+                        foodColIdx,
+                        findCol(/^xp$/i, foodColIdx + 1),
+                        findCol(/^raw$/i, foodColIdx + 2),
+                        findCol(/^cooked$/i, foodColIdx + 3),
+                        findCol(/^profit$/i, foodColIdx + 4),
+                        findCol(/xp\s*\/\s*(hr|hour)/i, foodColIdx + 5),
+                        findCol(/(gp|profit)\s*\/\s*(hr|hour)/i, foodColIdx + 6)
+                    ];
+
+                    const parsed = [];
+                    for (let r = headerIdx + 1; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!row || OSRS_CORE.isDescriptiveParagraphRow(row)) continue;
+
+                        const foodName = String(row[foodColIdx] || '').trim();
+                        if (!foodName) {
+                            if (parsed.length > 0) break;
+                            continue;
+                        }
+                        if (/^(food|level|target|starting|current|difference|xp|raw|cooked|profit)/i.test(foodName)) {
+                            if (parsed.length > 0) break;
+                            continue;
+                        }
+
+                        const extracted = colIndices.map((colIdx, pos) => {
+                            const val = normalizeCookingCell(row[colIdx]);
+                            return pos === 0 ? foodName : val;
+                        });
+
+                        if (extracted.slice(1).some(v => v && v !== '-')) {
+                            parsed.push(extracted);
+                        }
+                    }
+
+                    state.rows = parsed;
+                    state.render();
+                    if (manual) OSRS_CORE.showToast('Odswiezono tabele Cooking!');
+                } catch (err) {
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="7" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Cooking. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
+                    }
+                }
+            }
+
+            return {
+                init: () => load(false),
+                refresh: () => load(true),
+                filter: () => state.render()
             };
         })());
 
