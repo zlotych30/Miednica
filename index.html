@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MENNICA - Portal OSRS, Weekly Experience &amp; Grand Exchange</title>
-    <script type="text/javascript" nonce="4f5e69aaab3940ffa5344591f4f" src="//local.adguard.org?ts=1796933349867&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_000000003aa081f4bf46643a4f7734a7%26fn%3Dindex%25281%2529.html%26cd%3Dattachment%26ts%3D499149%26p%3Dfs%26cid%3D1%26sig%3D0773a24d7593f7389650bca8aaa0c9f841ec543666d6962f3c9c96f0a64d4178%26v%3D0&amp;app=firefox.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-dnt"></script><script type="text/javascript" nonce="4f5e69aaab3940ffa5344591f4f" src="//local.adguard.org?ts=1796933349867&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --osrs-bg: #1b1712;
@@ -117,19 +117,12 @@
             justify-content: center;
             gap: 18px;
             flex-wrap: wrap;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
         }
 
         header h1 {
             font-size: 2.3rem;
             color: var(--osrs-yellow);
-        }
-
-        header p {
-            color: var(--osrs-orange);
-            max-width: 780px;
-            margin: 0 auto 24px auto;
-            font-size: 1.02rem;
         }
 
         .pixel-icon {
@@ -529,16 +522,6 @@
             padding: 30px 18px;
         }
 
-        .login-notice {
-            background-color: var(--osrs-panel-dark);
-            border: 2px solid var(--osrs-orange);
-            color: var(--osrs-yellow);
-            padding: 14px 18px;
-            text-align: center;
-            margin-bottom: 24px;
-            font-size: 0.92rem;
-        }
-
         /* =========================================================
            GLOWNY UKLAD Z ZAKLADKAMI OSRS PO LEWEJ STRONIE
            ========================================================= */
@@ -737,20 +720,6 @@
             margin-bottom: 10px;
         }
 
-        .news-read-more {
-            display: inline-block;
-            font-size: 0.78rem;
-            color: #103c78;
-            text-decoration: none;
-            font-weight: bold;
-            text-shadow: none;
-        }
-
-        .news-read-more:hover {
-            text-decoration: underline;
-            color: #7a140c;
-        }
-
         .news-post-image {
             display: block;
             width: auto;
@@ -943,13 +912,16 @@
             overflow-y: auto;
         }
 
-        #panel-prayer .prayer-table-wrapper {
+        #panel-prayer .prayer-table-wrapper,
+        #panel-herblore .prayer-table-wrapper {
             max-height: none;
             overflow-y: visible;
         }
+
         .prayer-table-wrapper::-webkit-scrollbar-track {
             background: #211b14;
         }
+
         .prayer-table-wrapper::-webkit-scrollbar-thumb {
             background: #5c4e3c;
             border: 1px solid #8c775e;
@@ -1031,13 +1003,10 @@
             color: var(--osrs-orange) !important;
         }
 
-        .osrs-cell-badge {
-            display: inline-block;
-            background-color: #1b1712;
-            border: 1px solid #6e604f;
-            color: var(--osrs-cyan);
-            padding: 2px 5px;
-            font-size: 0.64rem;
+        .osrs-cell-subprice {
+            color: #b8a892;
+            font-size: 0.78rem;
+            margin-left: 6px;
         }
 
         .osrs-th-group {
@@ -1107,7 +1076,7 @@
             gap: 10px;
         }
 
-        .miscallenia-rank-card.top-first {
+        .miscallenia-rank-card.rank-1 {
             border-top-color: #ffd700;
             border-left-color: #ffd700;
             box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.12);
@@ -1149,9 +1118,6 @@
             color: var(--osrs-cyan);
             text-shadow: 2px 2px 0 #000;
             will-change: transform, opacity;
-        }
-
-        @media (max-width: 1760px) {
         }
 
         @media (max-width: 1640px) {
@@ -1476,7 +1442,6 @@
             </svg>
         </div>
 
-        <p class="osrs-text">Zaloguj sie przez Discord, sledz ceny GE, czytaj newsy z oldschool.runescape.com i sprawdzaj arkusze!</p>
         <div class="auth-bar" id="authContainer"></div>
 
         <!-- KOMPAKTOWE PODIUM TOP 3 WEEKLY EXPERIENCE (WISE OLD MAN GRUPA 14406) -->
@@ -1544,7 +1509,7 @@
             </div>
         </div>
 
-        <!-- OZDQueue / SEPARATOR ODDZIELAJACY LEADERBOARD OD CEN GRAND EXCHANGE -->
+        <!-- SEPARATOR ODDZIELAJACY LEADERBOARD OD CEN GRAND EXCHANGE -->
         <div class="osrs-header-divider" role="separator" aria-label="Grand Exchange Live">
             <span class="osrs-header-divider-line"></span>
             <span class="osrs-header-divider-badge">Grand Exchange Live</span>
@@ -1672,10 +1637,6 @@
     </header>
 
     <div class="container">
-        <div id="loginNotice" class="login-notice osrs-text" style="display: none;">
-            [!] Zaloguj sie przez Discord u gory strony, aby pisac na czacie na stronie!
-        </div>
-
         <!-- GLOWNA PRZESTRZEN ROBOCZA Z ZAKLADKAMI OSRS PO LEWEJ STRONIE -->
         <div class="osrs-workspace">
             <aside class="osrs-side-stones" aria-label="Zakladki interfejsu OSRS">
@@ -1704,7 +1665,19 @@
                     <span>Prayer</span>
                 </button>
 
-                <button type="button" class="osrs-stone-tab" id="tabBtn-herby" onclick="switchSideTab('herby')">
+                <button type="button" class="osrs-stone-tab" id="tabBtn-herblore" onclick="switchSideTab('herblore', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="6" y="1" width="4" height="2" fill="#a67c52"/>
+                        <rect x="6" y="3" width="4" height="2" fill="#b3d9ff"/>
+                        <rect x="4" y="5" width="8" height="2" fill="#80bfff"/>
+                        <rect x="3" y="7" width="10" height="6" fill="#00cc66"/>
+                        <rect x="4" y="13" width="8" height="2" fill="#00994d"/>
+                        <rect x="5" y="8" width="2" height="3" fill="#99ffcc"/>
+                    </svg>
+                    <span>Herblore</span>
+                </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-herby" onclick="switchSideTab('herby', event)">
                     <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                         <rect x="7" y="11" width="2" height="4" fill="#2e8b57"/>
                         <rect x="4" y="8" width="3" height="3" fill="#3cb371"/>
@@ -1729,7 +1702,7 @@
                     <span>farming trees</span>
                 </button>
 
-                <button type="button" class="osrs-stone-tab" id="tabBtn-miscallenia" onclick="switchSideTab('miscallenia')">
+                <button type="button" class="osrs-stone-tab" id="tabBtn-miscallenia" onclick="switchSideTab('miscallenia', event)">
                     <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                         <rect x="2" y="4" width="2" height="3" fill="#ffd700"/>
                         <rect x="7" y="2" width="2" height="5" fill="#ffd700"/>
@@ -1755,7 +1728,7 @@
                     <span>smithing</span>
                 </button>
 
-                <button type="button" class="osrs-stone-tab" id="tabBtn-lunars" onclick="switchSideTab('lunars')">
+                <button type="button" class="osrs-stone-tab" id="tabBtn-lunars" onclick="switchSideTab('lunars', event)">
                     <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                         <rect x="4" y="2" width="8" height="12" fill="#7d8491"/>
                         <rect x="3" y="4" width="10" height="8" fill="#98a0ad"/>
@@ -1777,6 +1750,31 @@
                     </svg>
                     <span>Crafting</span>
                 </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-runecraft" onclick="switchSideTab('runecraft', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="2" width="8" height="12" fill="#8f96a3"/>
+                        <rect x="3" y="4" width="10" height="8" fill="#aeb5c2"/>
+                        <rect x="6" y="4" width="4" height="2" fill="#ff981f"/>
+                        <rect x="6" y="6" width="2" height="6" fill="#ff981f"/>
+                        <rect x="8" y="8" width="2" height="2" fill="#ff981f"/>
+                        <rect x="9" y="10" width="2" height="2" fill="#ff981f"/>
+                    </svg>
+                    <span>Runecraft</span>
+                </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-fletching" onclick="switchSideTab('fletching', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="11" width="2" height="2" fill="#ffffff"/>
+                        <rect x="4" y="10" width="2" height="2" fill="#d9e6f2"/>
+                        <rect x="6" y="8" width="2" height="2" fill="#a66a32"/>
+                        <rect x="8" y="6" width="2" height="2" fill="#a66a32"/>
+                        <rect x="10" y="4" width="2" height="2" fill="#a66a32"/>
+                        <rect x="11" y="2" width="3" height="2" fill="#00cccc"/>
+                        <rect x="12" y="3" width="2" height="2" fill="#009999"/>
+                    </svg>
+                    <span>Fletching</span>
+                </button>
             </aside>
 
             <main class="osrs-tab-content-area">
@@ -1795,7 +1793,7 @@
                         <div id="newsAdminLoginBox" class="news-admin-login-row">
                             <span class="osrs-text" style="font-size: 0.76rem; color: var(--osrs-orange);">Dostep administratora:</span>
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <input type="password" id="newsAdminPasswordInput" class="prayer-search-input" placeholder="Ustaw swoje haslo (min. 12 znakow) / zaloguj sie..." onkeydown="if(event.key==='Enter'){event.preventDefault();OSRS_TABS.news.unlockAdmin();}">
+                                <input type="password" id="newsAdminPasswordInput" class="prayer-search-input" placeholder="Haslo admina..." onkeydown="if(event.key==='Enter'){event.preventDefault();OSRS_TABS.news.unlockAdmin();}">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.unlockAdmin()">Odblokuj</button>
                             </div>
                         </div>
@@ -1804,7 +1802,7 @@
                             <div class="news-admin-login-row">
                                 <span class="osrs-text" style="font-size: 0.78rem; color: var(--osrs-green);">[ADMIN] Dodaj nowe zdjecie z podpisem</span>
                                 <div style="display: flex; gap: 8px;">
-                                    <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.changeAdminPassword()">Wyloguj</button>
+                                    <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.changeAdminPassword()">Zmien haslo</button>
                                     <button type="button" class="btn-admin-danger" onclick="OSRS_TABS.news.lockAdmin()">Wyloguj Admina</button>
                                 </div>
                             </div>
@@ -1834,7 +1832,7 @@
                     <div id="newsListContainer" class="news-list"></div>
                 </section>
 
-                <!-- PANEL 2: PRAYER (TYLKO TABELA Z 7 KOLUMNAMI) -->
+                <!-- PANEL 2: PRAYER -->
                 <section id="panel-prayer" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section">
                         <div class="prayer-sheet-header">
@@ -1865,7 +1863,38 @@
                     </div>
                 </section>
 
-                <!-- PANEL 3: HERBY (TYLKO 2 TABELE: GRIMY HERB I CLEAN HERBS) -->
+                <!-- PANEL: HERBLORE (TABELA POTIONOW Z ARKUSZA HERBLORE) -->
+                <section id="panel-herblore" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Herblore</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="herbloreSheetSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj potiona lub skladnika..." 
+                                    oninput="OSRS_TABS.herblore.filter()"
+                                >
+                                <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.herblore.refresh()">Odswiez</button>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                    Arkusz &raquo;
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="herbloreSheetTable">
+                                <thead id="herbloreSheetThead"></thead>
+                                <tbody id="herbloreSheetTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 3: HERBY (GRIMY HERB I CLEAN HERBS) -->
                 <section id="panel-herby" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section" style="margin-bottom: 14px;">
                         <div class="prayer-sheet-header">
@@ -1920,7 +1949,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL 4: FARMING TREES (3 ROZDZIELONE TABELE: WOOD, FRUIT, HARDWOOD & SPECIAL) -->
+                <!-- PANEL 4: FARMING TREES -->
                 <section id="panel-trees" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
                         <div class="prayer-sheet-title osrs-text">
@@ -1941,7 +1970,6 @@
                         </div>
                     </div>
 
-                    <!-- 1. WOOD TREES -->
                     <div class="prayer-sheet-section" style="margin-bottom: 14px;">
                         <div class="prayer-sheet-header">
                             <div class="prayer-sheet-title osrs-text">
@@ -1956,7 +1984,6 @@
                         </div>
                     </div>
 
-                    <!-- 2. FRUIT TREES -->
                     <div class="prayer-sheet-section" style="margin-bottom: 14px;">
                         <div class="prayer-sheet-header">
                             <div class="prayer-sheet-title osrs-text">
@@ -1971,7 +1998,6 @@
                         </div>
                     </div>
 
-                    <!-- 3. HARDWOOD & SPECIAL TREES -->
                     <div class="prayer-sheet-section">
                         <div class="prayer-sheet-header">
                             <div class="prayer-sheet-title osrs-text">
@@ -1987,7 +2013,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL 5: MISCELLANIA (NAJLEPSZE ACTIVITY I INCOME) -->
+                <!-- PANEL 5: MISCELLANIA -->
                 <section id="panel-miscallenia" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="miscallenia-best-box">
                         <div class="miscallenia-cards-grid">
@@ -2006,7 +2032,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL 6: SMITHING (BLAST FURNACE I SMITHING) -->
+                <!-- PANEL 6: SMITHING -->
                 <section id="panel-smithing" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section" style="margin-bottom: 14px;">
                         <div class="prayer-sheet-header">
@@ -2061,7 +2087,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL 7: LUNARS (OSOBNE TABELE DLA KAZDEGO SPELLA) -->
+                <!-- PANEL 7: LUNARS -->
                 <section id="panel-lunars" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
                         <div class="prayer-sheet-title osrs-text">
@@ -2085,7 +2111,7 @@
                     <div id="lunarsSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
                 </section>
 
-                <!-- PANEL 8: CRAFTING (IZOLOWANY MODUL OSRS_TABS.crafting) -->
+                <!-- PANEL 8: CRAFTING -->
                 <section id="panel-crafting" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
                         <div class="prayer-sheet-title osrs-text">
@@ -2107,6 +2133,61 @@
                     </div>
 
                     <div id="craftingSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
+                </section>
+
+                <!-- PANEL 9: RUNECRAFT (TABELA Z ARKUSZA RUNECRAFT) -->
+                <section id="panel-runecraft" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Runecraft</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="runecraftSheetSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj runy..." 
+                                    oninput="OSRS_TABS.runecraft.filter()"
+                                >
+                                <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.runecraft.refresh()">Odswiez</button>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                    Arkusz &raquo;
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper" style="max-height: none; overflow-y: visible;">
+                            <table class="osrs-data-table" id="runecraftSheetTable">
+                                <thead id="runecraftSheetThead"></thead>
+                                <tbody id="runecraftSheetTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 10: FLETCHING (BOWS, DARTS, BOLTS, ARROWS Z ARKUSZA FLETCHING) -->
+                <section id="panel-fletching" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
+                        <div class="prayer-sheet-title osrs-text">
+                            <span>Fletching</span>
+                        </div>
+                        <div class="prayer-sheet-controls">
+                            <input 
+                                type="text" 
+                                id="fletchingSheetSearch" 
+                                class="prayer-search-input" 
+                                placeholder="Szukaj luku, darta, bolta..." 
+                                oninput="OSRS_TABS.fletching.filter()"
+                            >
+                            <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.fletching.refresh()">Odswiez</button>
+                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                Arkusz &raquo;
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="fletchingSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
                 </section>
             </main>
         </div>
@@ -2420,6 +2501,7 @@
                     return;
                 }
 
+                const hasLvlFirstCol = String(headers[0] || '').trim().toUpperCase() === 'LVL';
                 const gpXpMaxMap = {};
                 headers.forEach((h, colIdx) => {
                     if (/gp\s*\/\s*xp/i.test(String(h || '').trim())) {
@@ -2440,7 +2522,10 @@
                     const cells = headers.map((_, idx) => {
                         const raw = r[idx] !== undefined ? String(r[idx]) : '';
                         const clean = stripPolishDiacritics(raw);
-                        if (idx === 0) {
+                        if (hasLvlFirstCol && idx === 0) {
+                            return `<td class="osrs-cell-num" style="text-align: center; color: var(--osrs-cyan) !important;">${escapeHtml(clean)}</td>`;
+                        }
+                        if ((hasLvlFirstCol && idx === 1) || (!hasLvlFirstCol && idx === 0)) {
                             return `<td class="osrs-cell-highlight">${escapeHtml(clean)}</td>`;
                         }
                         if (isNumericLike(clean)) {
@@ -2495,20 +2580,45 @@
         const OSRS_TABS_REGISTRY = {};
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: NEWSY (PANEL ADMINA + ZDJECIA Z PODPISEM + FIRESTORE)
+        // MODUL ZAKLADKI: NEWSY (TRWALY ZAPIS W LOCALSTORAGE + OPCJONALNE API)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.news = OSRS_CORE.safeModule('news', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-news');
+            const STORAGE_POSTS_KEY = 'mennica_osrs_news_posts_v1';
+            const STORAGE_PASS_KEY = 'mennica_osrs_news_admin_pass_v1';
+            const DEFAULT_ADMIN_PASS = 'osrsadmin123';
             const ADMIN_DISCORD_IDS = [];
 
-            let adminPass = true;
             let isAdminUnlocked = false;
             let selectedImageData = '';
             let postsList = [];
-            let dbRef = null;
-            let collectionRef = null;
-            let firestoreOps = null;
-            let currentUserId = null;
+
+            function hasHttpBackend() {
+                return /^https?:$/i.test(window.location.protocol);
+            }
+
+            function getSavedAdminPass() {
+                try {
+                    return localStorage.getItem(STORAGE_PASS_KEY) || DEFAULT_ADMIN_PASS;
+                } catch (e) {
+                    return DEFAULT_ADMIN_PASS;
+                }
+            }
+
+            function saveLocalPosts(list) {
+                try {
+                    localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(list));
+                } catch (e) {}
+            }
+
+            function loadLocalPosts() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(STORAGE_POSTS_KEY) || '[]');
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            }
 
             function checkDiscordAdminAccess() {
                 try {
@@ -2548,27 +2658,34 @@
                 if (!input) return;
                 const typed = input.value.trim();
                 if (!typed) {
-                    OSRS_CORE.showToast('Wpisz hasło administratora!');
+                    OSRS_CORE.showToast('Wpisz haslo administratora!');
                     return;
                 }
-                try {
-                    const response = await fetch('/api/admin/login', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ password: typed })
-                    });
-                    const data = await response.json();
-                    if (!response.ok) {
-                        OSRS_CORE.showToast(data.error || 'Nieprawidłowe hasło administratora!');
-                        return;
-                    }
-                    adminPass = typed;
+
+                if (hasHttpBackend()) {
+                    try {
+                        const response = await fetch('/api/admin/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ password: typed })
+                        });
+                        if (response.ok) {
+                            isAdminUnlocked = true;
+                            input.value = '';
+                            updateAdminUi();
+                            OSRS_CORE.showToast('Odblokowano panel administratora!');
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
+                if (typed === getSavedAdminPass()) {
                     isAdminUnlocked = true;
                     input.value = '';
                     updateAdminUi();
                     OSRS_CORE.showToast('Odblokowano panel administratora!');
-                } catch (err) {
-                    OSRS_CORE.showToast('Nie można połączyć się z serwerem.');
+                } else {
+                    OSRS_CORE.showToast('Nieprawidlowe haslo administratora!');
                 }
             }
 
@@ -2578,12 +2695,18 @@
                 OSRS_CORE.showToast('Wylogowano z panelu administratora.');
             }
 
-            async function changeAdminPassword() {
-                try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (e) {}
-                isAdminUnlocked = false;
-                adminPass = false;
-                updateAdminUi();
-                OSRS_CORE.showToast('Wylogowano. Aby zmienic haslo, skontaktuj sie z administratorem wdrozenia.');
+            function changeAdminPassword() {
+                if (!isAdminUnlocked) return;
+                const candidate = dom.byId('newsPostTitleInput')?.value.trim();
+                if (candidate && candidate.length >= 4) {
+                    try {
+                        localStorage.setItem(STORAGE_PASS_KEY, candidate);
+                    } catch (e) {}
+                    dom.byId('newsPostTitleInput').value = '';
+                    OSRS_CORE.showToast('Zapisano nowe haslo administratora!');
+                } else {
+                    OSRS_CORE.showToast('Wpisz nowe haslo (min. 4 znaki) w pole Tytul i kliknij Zmien haslo.');
+                }
             }
 
             function compressImageToDataUrl(file) {
@@ -2671,14 +2794,19 @@
 
             function renderPosts() {
                 const listEl = dom.byId('newsListContainer');
+                const statusEl = dom.byId('newsSyncStatus');
                 if (!listEl) return;
+
+                if (statusEl) {
+                    statusEl.textContent = `Wpisy: ${postsList.length}`;
+                }
 
                 if (!postsList || postsList.length === 0) {
                     listEl.innerHTML = `
                         <article class="news-scroll-card">
                             <div class="news-card-meta osrs-text">
                                 <span class="news-badge">Ogloszenia</span>
-                                <span>Portal OSRS</span>
+                                <span>MENNICA OSRS</span>
                             </div>
                             <h3 class="news-card-title">Brak dodanych zdjec</h3>
                             <p class="news-card-body">Administrator nie opublikowal jeszcze zadnych zdjec z podpisem. Kliknij "Panel Admina" u gory, aby dodac pierwszy wpis.</p>
@@ -2718,8 +2846,8 @@
 
             async function publishPost(event) {
                 event.preventDefault();
-                if (!isAdminUnlocked || !adminPass) {
-                    OSRS_CORE.showToast('Brak uprawnień administratora!');
+                if (!isAdminUnlocked) {
+                    OSRS_CORE.showToast('Brak uprawnien administratora!');
                     return;
                 }
 
@@ -2728,41 +2856,57 @@
                 const imageUrl = (selectedImageData || dom.byId('newsPostUrlInput')?.value || '').trim();
 
                 if (!imageUrl) {
-                    OSRS_CORE.showToast('Wybierz zdjęcie z dysku lub podaj link URL!');
+                    OSRS_CORE.showToast('Wybierz zdjecie z dysku lub podaj link URL!');
                     return;
                 }
                 if (!caption) {
-                    OSRS_CORE.showToast('Wpisz podpis pod zdjęciem!');
+                    OSRS_CORE.showToast('Wpisz podpis pod zdjeciem!');
                     return;
                 }
 
                 const now = new Date();
                 const dateLabel = now.toLocaleDateString('pl-PL', {
-                    year: 'numeric', month: '2-digit', day: '2-digit',
-                    hour: '2-digit', minute: '2-digit'
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
                 });
+
+                const newPost = {
+                    id: 'post_' + Date.now(),
+                    title,
+                    caption,
+                    imageUrl,
+                    dateLabel,
+                    createdAt: Date.now()
+                };
+
                 const btn = dom.byId('btnPublishNewsPost');
                 if (btn) btn.disabled = true;
 
                 try {
-                    const response = await fetch('/api/admin/news', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            title, caption, imageUrl, dateLabel, createdAt: Date.now()
-                        })
-                    });
-                    const data = await response.json();
-                    if (!response.ok) throw new Error(data.error || 'Nie udało się zapisać wpisu.');
+                    if (hasHttpBackend()) {
+                        try {
+                            const res = await fetch('/api/admin/news', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(newPost)
+                            });
+                            if (res.ok) {
+                                await loadPosts();
+                                resetForm();
+                                OSRS_CORE.showToast('Opublikowano zdjecie z podpisem!');
+                                return;
+                            }
+                        } catch (e) {}
+                    }
 
-                    await loadPosts();
+                    postsList.unshift(newPost);
+                    saveLocalPosts(postsList);
+                    renderPosts();
                     resetForm();
-                    OSRS_CORE.showToast('Opublikowano zdjęcie z podpisem!');
-                } catch (err) {
-                    console.error('Błąd zapisu wpisu w Newsach:', err);
-                    OSRS_CORE.showToast(err.message || 'Błąd podczas zapisywania wpisu.');
+                    OSRS_CORE.showToast('Opublikowano i zapisano zdjecie z podpisem!');
                 } finally {
                     if (btn) btn.disabled = false;
                 }
@@ -2770,36 +2914,44 @@
 
             async function deletePost(postId) {
                 if (!isAdminUnlocked || !postId) return;
-                try {
-                    const response = await fetch('/api/admin/news', {
-                        method: 'DELETE',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ id: postId })
-                    });
-                    const data = await response.json();
-                    if (!response.ok) throw new Error(data.error || 'Nie udało się usunąć wpisu.');
-                    await loadPosts();
-                    OSRS_CORE.showToast('Usunięto wpis z zakładki Newsy.');
-                } catch (err) {
-                    console.error('Błąd usuwania wpisu w Newsach:', err);
-                    OSRS_CORE.showToast(err.message || 'Nie udało się usunąć wpisu.');
+
+                if (hasHttpBackend()) {
+                    try {
+                        const res = await fetch('/api/admin/news', {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: postId })
+                        });
+                        if (res.ok) {
+                            await loadPosts();
+                            OSRS_CORE.showToast('Usunieto wpis z zakladki Newsy.');
+                            return;
+                        }
+                    } catch (e) {}
                 }
+
+                postsList = postsList.filter(p => p.id !== postId);
+                saveLocalPosts(postsList);
+                renderPosts();
+                OSRS_CORE.showToast('Usunieto wpis z zakladki Newsy.');
             }
 
             async function loadPosts() {
-                const statusEl = dom.byId('newsSyncStatus');
-                try {
-                    const response = await fetch('/api/news', { cache: 'no-store' });
-                    if (!response.ok) throw new Error('Błąd pobierania wpisów.');
-                    postsList = await response.json();
-                    renderPosts();
-                    if (statusEl) statusEl.textContent = `Wpisy: ${postsList.length}`;
-                } catch (err) {
-                    console.error('Nie udało się pobrać Newsów:', err);
-                    if (statusEl) statusEl.textContent = 'Błąd synchronizacji';
+                if (hasHttpBackend()) {
+                    try {
+                        const response = await fetch('/api/news', { cache: 'no-store' });
+                        if (response.ok) {
+                            const remote = await response.json();
+                            if (Array.isArray(remote)) {
+                                postsList = remote;
+                                renderPosts();
+                                return;
+                            }
+                        }
+                    } catch (e) {}
                 }
+                postsList = loadLocalPosts();
+                renderPosts();
             }
 
             async function initStorage() {
@@ -2822,7 +2974,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: PRAYER
+        // MODUL ZAKLADKI: PRAYER (LVL NA POCZATKU JESLI ISTNIEJE)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.prayer = OSRS_CORE.safeModule('prayer', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-prayer');
@@ -2892,6 +3044,14 @@
                         return headTypeColIdx + fallbackOffset;
                     };
 
+                    let lvlColIdx = -1;
+                    for (let c = Math.max(0, headTypeColIdx - 2); c < Math.min(headerRow.length, headTypeColIdx + 12); c++) {
+                        if (/^(level|lvl)$/i.test(String(headerRow[c] || '').trim())) {
+                            lvlColIdx = c;
+                            break;
+                        }
+                    }
+
                     const finalCols = [
                         headTypeColIdx,
                         findColAfter(/^cost$/i, 1),
@@ -2901,9 +3061,14 @@
                         findColAfter(/(^|[^a-z])cannon/i, 5)
                     ];
 
-                    state.headers = defaultHeaders;
-                    const parsedRows = [];
+                    if (lvlColIdx !== -1) {
+                        finalCols.unshift(lvlColIdx);
+                        state.headers = ['LVL', ...defaultHeaders];
+                    } else {
+                        state.headers = defaultHeaders;
+                    }
 
+                    const parsedRows = [];
                     for (let r = headerIdx + 1; r < rows.length; r++) {
                         const row = rows[r];
                         if (!row || OSRS_CORE.isDescriptiveParagraphRow(row)) continue;
@@ -2918,14 +3083,15 @@
                         }
 
                         const extracted = finalCols.map(c => String(row[c] || '').trim());
-                        if (extracted.slice(1).some(v => v && v !== '-')) {
+                        const checkSlice = lvlColIdx !== -1 ? extracted.slice(2) : extracted.slice(1);
+                        if (checkSlice.some(v => v && v !== '-')) {
                             parsedRows.push(extracted);
                         }
                     }
 
                     state.rows = parsedRows;
                     state.render();
-                    if (manual) OSRS_CORE.showToast('Odswiezono tabele Prayer (Ensouled Heads)!');
+                    if (manual) OSRS_CORE.showToast('Odswiezono tabele Prayer!');
                 } catch (err) {
                     if (tbody) {
                         tbody.innerHTML = `<tr><td style="padding:10px; color: #ff6666;">Blad pobierania arkusza Prayer. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
@@ -2941,7 +3107,250 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: HERBY (GRIMY HERB & CLEAN HERBS)
+        // MODUL ZAKLADKI: HERBLORE (TABELA POTIONOW Z ARKUSZA HERBLORE)
+        // -------------------------------------------------------------------------
+        OSRS_TABS_REGISTRY.herblore = OSRS_CORE.safeModule('herblore', (() => {
+            const dom = OSRS_CORE.createPanelScope('panel-herblore');
+            const state = {
+                headers: ['LVL', 'Potion', 'Primary (unf pot)', 'Secondary', 'Profit', 'XP', 'GP/XP', 'XP/Hour'],
+                rows: [],
+                sortCol: -1,
+                sortAsc: true,
+                render() {
+                    const q = (dom.byId('herbloreSheetSearch')?.value || '').toLowerCase().trim();
+                    const filtered = q
+                        ? this.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q)))
+                        : this.rows;
+                    renderHerbloreTable(filtered);
+                }
+            };
+
+            function formatCombinedIngredient(name, price) {
+                const cleanName = OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(name || ''));
+                const cleanPrice = OSRS_CORE.stripPolishDiacritics(price || '').trim();
+                if (!cleanPrice || cleanPrice === '-') return cleanName;
+                const zeroStyle = cleanPrice === '0' ? ' style="color: #ff4d4d;"' : '';
+                return `${cleanName}<span class="osrs-cell-subprice"${zeroStyle}>${OSRS_CORE.escapeHtml(cleanPrice)}</span>`;
+            }
+
+            function renderHerbloreTable(rowsToShow) {
+                const thead = dom.byId('herbloreSheetThead');
+                const tbody = dom.byId('herbloreSheetTbody');
+                if (!thead || !tbody) return;
+
+                thead.innerHTML = `<tr>${state.headers.map((h, idx) => {
+                    const arrow = state.sortCol === idx ? (state.sortAsc ? ' ▲' : ' ▼') : '';
+                    const divider = idx === 3 ? ' class="osrs-col-divider"' : '';
+                    return `<th data-col-idx="${idx}"${divider}>${OSRS_CORE.escapeHtml(h)}${arrow}</th>`;
+                }).join('')}</tr>`;
+
+                thead.querySelectorAll('th').forEach(th => {
+                    th.addEventListener('click', () => {
+                        const colIdx = Number(th.getAttribute('data-col-idx'));
+                        if (state.sortCol === colIdx) {
+                            state.sortAsc = !state.sortAsc;
+                        } else {
+                            state.sortCol = colIdx;
+                            state.sortAsc = true;
+                        }
+                        state.render();
+                    });
+                });
+
+                let displayRows = rowsToShow.map(r => r.slice());
+                if (typeof state.sortCol === 'number' && state.sortCol >= 0) {
+                    const col = state.sortCol;
+                    const asc = state.sortAsc ? 1 : -1;
+                    displayRows.sort((a, b) => {
+                        const va = a[col] || '';
+                        const vb = b[col] || '';
+                        const na = OSRS_CORE.parseNumericValue(va);
+                        const nb = OSRS_CORE.parseNumericValue(vb);
+                        if (!isNaN(na) && !isNaN(nb)) {
+                            return (na - nb) * asc;
+                        }
+                        return String(va).localeCompare(String(vb)) * asc;
+                    });
+                }
+
+                if (displayRows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--osrs-orange); padding: 12px;">Brak pasujacych mikstur.</td></tr>`;
+                    return;
+                }
+
+                let maxGpXp = -Infinity;
+                displayRows.forEach(r => {
+                    const val = OSRS_CORE.parseNumericValue(r[6]);
+                    if (!isNaN(val) && val > maxGpXp) maxGpXp = val;
+                });
+
+                tbody.innerHTML = displayRows.map(r => {
+                    const lvl = OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(r[0] || ''));
+                    const potionHtml = formatCombinedIngredient(r[1], r[8]);
+                    const primaryHtml = formatCombinedIngredient(r[2], r[9]);
+                    const secondaryHtml = formatCombinedIngredient(r[3], r[10]);
+
+                    const profitClean = OSRS_CORE.stripPolishDiacritics(r[4] || '');
+                    const profitNum = OSRS_CORE.parseNumericValue(profitClean);
+                    const profitStyle = (!isNaN(profitNum) && profitNum < 0) ? ' style="color: #ff4d4d !important;"' : '';
+
+                    const xpClean = OSRS_CORE.stripPolishDiacritics(r[5] || '');
+
+                    const gpXpClean = OSRS_CORE.stripPolishDiacritics(r[6] || '');
+                    const gpXpNum = OSRS_CORE.parseNumericValue(gpXpClean);
+                    const isTopGpXp = !isNaN(gpXpNum) && gpXpNum === maxGpXp && maxGpXp > -Infinity;
+                    const gpXpClass = isTopGpXp ? 'osrs-cell-num osrs-cell-top-profit' : 'osrs-cell-num';
+                    const gpXpStyle = (!isTopGpXp && !isNaN(gpXpNum) && gpXpNum < 0) ? ' style="color: #ff4d4d !important;"' : '';
+
+                    const xpHourClean = OSRS_CORE.stripPolishDiacritics(r[7] || '');
+
+                    return `
+                        <tr>
+                            <td class="osrs-cell-num" style="text-align: center; color: var(--osrs-cyan) !important;">${lvl}</td>
+                            <td class="osrs-cell-highlight">${potionHtml}</td>
+                            <td>${primaryHtml}</td>
+                            <td class="osrs-col-divider">${secondaryHtml}</td>
+                            <td class="osrs-cell-num"${profitStyle}>${OSRS_CORE.escapeHtml(profitClean)}</td>
+                            <td class="osrs-cell-num">${OSRS_CORE.escapeHtml(xpClean)}</td>
+                            <td class="${gpXpClass}"${gpXpStyle}>${OSRS_CORE.escapeHtml(gpXpClean)}</td>
+                            <td class="osrs-cell-num">${OSRS_CORE.escapeHtml(xpHourClean)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            async function load(manual = false) {
+                const tbody = dom.byId('herbloreSheetTbody');
+                if (tbody && state.rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="padding:10px; color: var(--osrs-orange);">Ladowanie danych z arkusza Herblore...</td></tr>`;
+                }
+
+                try {
+                    let rows = null;
+                    const herbloreGid = await OSRS_CORE.discoverSheetGidByName(['herblore']);
+                    if (herbloreGid) {
+                        try {
+                            const res = await OSRS_CORE.fetchGoogleSheetCsv('Herblore', herbloreGid, manual);
+                            if (res && res.length > 3) rows = res;
+                        } catch (e) {}
+                    }
+
+                    if (!rows) {
+                        for (const name of ['Herblore', 'Herblore ']) {
+                            try {
+                                const res = await OSRS_CORE.fetchGoogleSheetCsv(name, null, manual);
+                                if (res && res.length > 3 && res.some(r => r.some(c => /^potion$/i.test(String(c || '').trim())))) {
+                                    rows = res;
+                                    break;
+                                }
+                            } catch (e) {}
+                        }
+                    }
+
+                    if (!rows) throw new Error('Nie znaleziono arkusza Herblore');
+
+                    let headerIdx = -1;
+                    let levelColIdx = -1;
+                    let potionColIdx = -1;
+
+                    for (let r = 0; r < rows.length; r++) {
+                        const row = rows[r];
+                        const pIdx = row.findIndex(c => /^potion$/i.test(String(c || '').trim()));
+                        if (pIdx !== -1) {
+                            headerIdx = r;
+                            potionColIdx = pIdx;
+                            for (let c = Math.max(0, pIdx - 2); c < pIdx; c++) {
+                                if (/^(level|lvl)$/i.test(String(row[c] || '').trim())) {
+                                    levelColIdx = c;
+                                    break;
+                                }
+                            }
+                            if (levelColIdx === -1 && pIdx > 0) levelColIdx = pIdx - 1;
+                            break;
+                        }
+                    }
+
+                    if (headerIdx === -1 || potionColIdx === -1) {
+                        throw new Error('Nie znaleziono naglowkow tabeli Herblore');
+                    }
+
+                    const headerRow = rows[headerIdx];
+                    const findCol = (regex, fallback) => {
+                        for (let c = potionColIdx; c < headerRow.length; c++) {
+                            if (regex.test(String(headerRow[c] || '').trim())) return c;
+                        }
+                        return fallback;
+                    };
+
+                    const primaryColIdx = findCol(/^primary/i, potionColIdx + 2);
+                    const secondaryColIdx = findCol(/^secondary/i, potionColIdx + 4);
+                    const profitColIdx = findCol(/^profit$/i, potionColIdx + 6);
+                    const xpColIdx = findCol(/^xp$/i, potionColIdx + 7);
+                    const gpXpColIdx = findCol(/gp\s*\/\s*xp/i, potionColIdx + 8);
+                    const xpHourColIdx = findCol(/xp\s*\/\s*(hour|hr)/i, potionColIdx + 9);
+
+                    const parsed = [];
+                    for (let r = headerIdx + 1; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!row || OSRS_CORE.isDescriptiveParagraphRow(row)) continue;
+
+                        const lvlStr = String(row[levelColIdx] || '').trim();
+                        const potionName = String(row[potionColIdx] || '').trim();
+                        if (!potionName) {
+                            if (parsed.length > 0) break;
+                            continue;
+                        }
+                        if (/^(level|potion|cleaning|grimy|unfinished|tar|herb)/i.test(potionName)) {
+                            if (parsed.length > 0) break;
+                            continue;
+                        }
+                        if (!OSRS_CORE.isNumericLike(lvlStr)) continue;
+
+                        const potionPrice = (potionColIdx + 1 < primaryColIdx) ? String(row[potionColIdx + 1] || '').trim() : '';
+                        const primaryName = String(row[primaryColIdx] || '').trim();
+                        const primaryPrice = (primaryColIdx + 1 < secondaryColIdx) ? String(row[primaryColIdx + 1] || '').trim() : '';
+                        const secondaryName = String(row[secondaryColIdx] || '').trim();
+                        const secondaryPrice = (secondaryColIdx + 1 < profitColIdx) ? String(row[secondaryColIdx + 1] || '').trim() : '';
+
+                        const profit = String(row[profitColIdx] || '').trim();
+                        const xp = String(row[xpColIdx] || '').trim();
+                        const gpXp = String(row[gpXpColIdx] || '').trim();
+                        const xpHour = String(row[xpHourColIdx] || '').trim();
+
+                        parsed.push([
+                            lvlStr,
+                            potionName,
+                            primaryName,
+                            secondaryName,
+                            profit,
+                            xp,
+                            gpXp,
+                            xpHour,
+                            potionPrice,
+                            primaryPrice,
+                            secondaryPrice
+                        ]);
+                    }
+
+                    state.rows = parsed;
+                    state.render();
+                    if (manual) OSRS_CORE.showToast('Odswiezono tabele Herblore!');
+                } catch (err) {
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="8" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Herblore. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
+                    }
+                }
+            }
+
+            return {
+                init: () => load(false),
+                refresh: () => load(true),
+                filter: () => state.render()
+            };
+        })());
+
+        // -------------------------------------------------------------------------
+        // MODUL ZAKLADKI: HERBY (GRIMY HERB & CLEAN HERBS Z KOLUMNA LVL)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.herby = OSRS_CORE.safeModule('herby', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-herby');
@@ -2980,20 +3389,38 @@
                     return candidate || defLabel;
                 });
 
-                const headers = [herbColLabel, ...resolvedSubHeaders];
+                const HERB_FARMING_LEVELS = {
+                    'guam leaf': '9',
+                    'marrentill': '14',
+                    'tarromin': '19',
+                    'harralander': '26',
+                    'ranarr weed': '32',
+                    'toadflax': '38',
+                    'irit leaf': '44',
+                    'avantoe': '50',
+                    'kwuarm': '56',
+                    'snapdragon': '62',
+                    'cadantine': '67',
+                    'lantadyme': '73',
+                    'dwarf weed': '79',
+                    'torstol': '85'
+                };
+
+                const headers = ['LVL', herbColLabel, ...resolvedSubHeaders];
 
                 thead.innerHTML = `
                     <tr>
-                        <th rowspan="2" data-col-idx="0" class="osrs-col-divider" style="vertical-align: middle;">${OSRS_CORE.escapeHtml(herbColLabel)}${stateObj.sortCol === 0 ? (stateObj.sortAsc ? ' ▲' : ' ▼') : ''}</th>
+                        <th rowspan="2" data-col-idx="0" style="vertical-align: middle; text-align: center;">LVL${stateObj.sortCol === 0 ? (stateObj.sortAsc ? ' ▲' : ' ▼') : ''}</th>
+                        <th rowspan="2" data-col-idx="1" class="osrs-col-divider" style="vertical-align: middle;">${OSRS_CORE.escapeHtml(herbColLabel)}${stateObj.sortCol === 1 ? (stateObj.sortAsc ? ' ▲' : ' ▼') : ''}</th>
                         <th colspan="3" class="osrs-th-group osrs-col-divider" style="cursor: default;">Price</th>
                         <th colspan="7" class="osrs-th-group osrs-col-divider" style="cursor: default;">Per Run Profit (8 Patches)</th>
                         <th colspan="5" class="osrs-th-group" style="cursor: default;">Per Seed Profit</th>
                     </tr>
                     <tr>
-                        ${headers.slice(1).map((h, i) => {
-                            const colIdx = i + 1;
+                        ${headers.slice(2).map((h, i) => {
+                            const colIdx = i + 2;
                             const arrow = stateObj.sortCol === colIdx ? (stateObj.sortAsc ? ' ▲' : ' ▼') : '';
-                            const divider = (colIdx === 3 || colIdx === 10) ? ' class="osrs-col-divider"' : '';
+                            const divider = (colIdx === 4 || colIdx === 11) ? ' class="osrs-col-divider"' : '';
                             return `<th data-col-idx="${colIdx}"${divider} style="min-width: 34px; text-align: center;">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(String(h)))}${arrow}</th>`;
                         }).join('')}
                     </tr>
@@ -3012,7 +3439,14 @@
                     });
                 });
 
-                let displayRows = rows.map(r => (Array.isArray(r) ? r.slice() : []));
+                let displayRows = rows.map(r => {
+                    const base = Array.isArray(r) ? r.slice() : [];
+                    const herbNameLower = String(base[0] || '').toLowerCase();
+                    const matchedKey = Object.keys(HERB_FARMING_LEVELS).find(k => herbNameLower.includes(k));
+                    const lvlVal = matchedKey ? HERB_FARMING_LEVELS[matchedKey] : '';
+                    return [lvlVal, ...base];
+                });
+
                 if (typeof stateObj.sortCol === 'number' && stateObj.sortCol >= 0) {
                     const col = stateObj.sortCol;
                     const asc = stateObj.sortAsc ? 1 : -1;
@@ -3029,12 +3463,12 @@
                 }
 
                 if (displayRows.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="16" style="text-align:center; color: var(--osrs-orange); padding: 12px;">Brak pasujacych wierszy.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="17" style="text-align:center; color: var(--osrs-orange); padding: 12px;">Brak pasujacych wierszy.</td></tr>`;
                     return;
                 }
 
                 const maxPerCol = {};
-                for (let col = 4; col <= 10; col++) {
+                for (let col = 5; col <= 11; col++) {
                     let maxVal = -Infinity;
                     displayRows.forEach(r => {
                         const num = OSRS_CORE.parseNumericValue(r[col]);
@@ -3048,16 +3482,19 @@
                 }
 
                 tbody.innerHTML = displayRows.map(r => {
-                    const cells = Array.from({ length: 16 }, (_, idx) => {
+                    const cells = Array.from({ length: 17 }, (_, idx) => {
                         const raw = r[idx] !== undefined ? String(r[idx]) : '';
                         const clean = OSRS_CORE.stripPolishDiacritics(raw);
-                        const dividerClass = (idx === 0 || idx === 3 || idx === 10) ? ' osrs-col-divider' : '';
+                        const dividerClass = (idx === 1 || idx === 4 || idx === 11) ? ' osrs-col-divider' : '';
                         if (idx === 0) {
+                            return `<td class="osrs-cell-num" style="text-align: center; color: var(--osrs-cyan) !important;">${OSRS_CORE.escapeHtml(clean)}</td>`;
+                        }
+                        if (idx === 1) {
                             return `<td class="osrs-cell-highlight${dividerClass}">${OSRS_CORE.escapeHtml(clean)}</td>`;
                         }
                         if (OSRS_CORE.isNumericLike(clean)) {
                             const numVal = OSRS_CORE.parseNumericValue(clean);
-                            const isTopProfit = (idx >= 4 && idx <= 10 && maxPerCol[idx] !== undefined && numVal === maxPerCol[idx]);
+                            const isTopProfit = (idx >= 5 && idx <= 11 && maxPerCol[idx] !== undefined && numVal === maxPerCol[idx]);
                             const topClass = isTopProfit ? ' osrs-cell-top-profit' : '';
                             const negStyle = (!isTopProfit && numVal < 0) ? ' style="color: #ff4d4d !important;"' : '';
                             return `<td class="osrs-cell-num${topClass}${dividerClass}"${negStyle}>${OSRS_CORE.escapeHtml(clean)}</td>`;
@@ -3071,7 +3508,7 @@
             async function load(manual = false) {
                 const grimyBody = dom.byId('grimyHerbsTbody');
                 if (grimyBody && grimyState.rows.length === 0) {
-                    grimyBody.innerHTML = `<tr><td style="padding:10px; color: var(--osrs-orange);">Ladowanie danych z arkusza Farming Herbs...</td></tr>`;
+                    grimyBody.innerHTML = `<tr><td colspan="17" style="padding:10px; color: var(--osrs-orange);">Ladowanie danych z arkusza Farming Herbs...</td></tr>`;
                 }
                 try {
                     const sheetCandidates = ['Farming Herbs', 'Farming Herbs ', 'Farming herbs'];
@@ -3174,7 +3611,7 @@
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Farming Herbs!');
                 } catch (err) {
                     if (grimyBody) {
-                        grimyBody.innerHTML = `<tr><td colspan="16" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Farming Herbs.</td></tr>`;
+                        grimyBody.innerHTML = `<tr><td colspan="17" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Farming Herbs.</td></tr>`;
                     }
                 }
             }
@@ -3188,7 +3625,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: FARMING TREES
+        // MODUL ZAKLADKI: FARMING TREES (KOLUMNA LVL NA POCZATKU JESLI ISTNIEJE)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.trees = OSRS_CORE.safeModule('trees', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-trees');
@@ -3237,21 +3674,81 @@
                     if (headerIdx === -1) headerIdx = rows.findIndex(r => r.filter(Boolean).length >= 4);
                     const rawHeaders = rows[headerIdx] || [];
                     const validCols = rawHeaders.map((h, i) => h ? i : -1).filter(i => i !== -1).slice(0, 8);
-                    const headers = validCols.map(i => rawHeaders[i]);
+                    let headers = validCols.map(i => rawHeaders[i]);
 
-                    const allTreeRows = rows.slice(headerIdx + 1)
+                    // Normalizacja liczb z kropka dziesietna w arkuszu Farming Trees (zachowanie cyfr po kropce np. -4.50 / 13,768.3)
+                    const normalizeTreeCell = (val, colHeader) => {
+                        let s = String(val || '').trim();
+                        if (!s || s === '-' || s === '—') return s;
+
+                        const headerLower = String(colHeader || '').toLowerCase();
+                        const isGpXpCol = /gp\s*\/\s*xp/.test(headerLower);
+
+                        // Usuwa pojedyncza wiszaca kropke na koncu liczby bez cyfr po niej (np. "14,500." -> "14,500")
+                        if (/^-?[\d,]+\.$/.test(s)) {
+                            s = s.slice(0, -1);
+                        }
+
+                        // Dla kolumny GP/XP zachowuje dokladnie 2 miejsca po kropce (np. "-4.5" -> "-4.50", "-4" -> "-4.00")
+                        if (isGpXpCol && OSRS_CORE.isNumericLike(s)) {
+                            const num = OSRS_CORE.parseNumericValue(s);
+                            if (!isNaN(num)) {
+                                return num.toFixed(2);
+                            }
+                        }
+
+                        return s;
+                    };
+
+                    let allTreeRows = rows.slice(headerIdx + 1)
                         .filter(r => !OSRS_CORE.isDescriptiveParagraphRow(r))
-                        .map(r => validCols.map(i => r[i] || ''))
+                        .map(r => validCols.map((i, colPos) => normalizeTreeCell(r[i], headers[colPos])))
                         .filter(r => r[0] && r.slice(1).some(v => v && v !== '-'));
+
+                    const TREE_FARMING_LEVELS = {
+                        'oak': '15',
+                        'willow': '30',
+                        'maple': '45',
+                        'yew': '60',
+                        'magic': '75',
+                        'apple': '27',
+                        'banana': '33',
+                        'orange': '39',
+                        'curry': '42',
+                        'pineapple': '51',
+                        'papaya': '57',
+                        'palm': '68',
+                        'dragonfruit': '81',
+                        'teak': '35',
+                        'mahogany': '55',
+                        'celastrus': '85',
+                        'redwood': '90'
+                    };
+
+                    const lvlIdx = headers.findIndex(h => /^(level|lvl)$/i.test(String(h || '').trim()));
+                    if (lvlIdx !== -1) {
+                        const reorderedIndices = [lvlIdx, ...headers.map((_, i) => i).filter(i => i !== lvlIdx)];
+                        headers = reorderedIndices.map((i, pos) => (pos === 0 ? 'LVL' : headers[i]));
+                        allTreeRows = allTreeRows.map(r => reorderedIndices.map(i => r[i] || ''));
+                    } else {
+                        headers = ['LVL', ...headers];
+                        allTreeRows = allTreeRows.map(r => {
+                            const treeNameLower = String(r[0] || '').toLowerCase();
+                            const matchedKey = Object.keys(TREE_FARMING_LEVELS).find(k => treeNameLower.includes(k));
+                            const lvlVal = matchedKey ? TREE_FARMING_LEVELS[matchedKey] : '-';
+                            return [lvlVal, ...r];
+                        });
+                    }
 
                     const woodNames = ['oak', 'willow', 'maple', 'yew', 'magic'];
                     const fruitNames = ['apple', 'banana', 'orange', 'curry', 'pineapple', 'papaya', 'palm', 'dragonfruit'];
                     const specialNames = ['teak', 'mahogany', 'celastrus', 'redwood'];
 
+                    const nameColAfterReorder = 1;
                     const pickAndSortByOrder = (orderList) => {
                         const matched = [];
                         orderList.forEach(key => {
-                            const found = allTreeRows.find(r => r[0].toLowerCase().includes(key) && !matched.includes(r));
+                            const found = allTreeRows.find(r => String(r[nameColAfterReorder] || '').toLowerCase().includes(key) && !matched.includes(r));
                             if (found) matched.push(found.slice());
                         });
                         return matched;
@@ -3259,15 +3756,7 @@
 
                     woodState.headers = headers.slice();
                     fruitState.headers = headers.slice();
-
-                    // Hardwood & Special: hide the Survival Chance and GP/XP (Protection) columns.
-                    const specialKeepIndexes = headers
-                        .map((header, index) => ({ header: String(header || '').trim(), index }))
-                        .filter(({ header }) => !(/survival\s*chance/i.test(header) ||
-                            (/gp\s*\/?\s*xp/i.test(header) && /protection/i.test(header)) ||
-                            (/protection/i.test(header) && /gp\s*\/?\s*xp/i.test(header))))
-                        .map(({ index }) => index);
-                    specialState.headers = specialKeepIndexes.map(index => headers[index]);
+                    specialState.headers = headers.slice();
 
                     woodState.sortCol = -1;
                     fruitState.sortCol = -1;
@@ -3275,8 +3764,7 @@
 
                     woodState.rows = pickAndSortByOrder(woodNames);
                     fruitState.rows = pickAndSortByOrder(fruitNames);
-                    specialState.rows = pickAndSortByOrder(specialNames)
-                        .map(row => specialKeepIndexes.map(index => row[index] ?? ''));
+                    specialState.rows = pickAndSortByOrder(specialNames);
 
                     renderFiltered();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Farming Trees!');
@@ -3409,7 +3897,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: SMITHING (BLAST FURNACE & SMITHING)
+        // MODUL ZAKLADKI: SMITHING (LVL NA POCZATKU JESLI ISTNIEJE)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.smithing = OSRS_CORE.safeModule('smithing', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-smithing');
@@ -3547,7 +4035,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: LUNARS
+        // MODUL ZAKLADKI: LUNARS (LVL NA POCZATKU JESLI ISTNIEJE)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.lunars = OSRS_CORE.safeModule('lunars', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-lunars');
@@ -3591,14 +4079,14 @@
                 });
 
                 if (container.children.length === 0) {
-                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: 'Silkscreen', monospace; font-size: 0.72rem;">Brak danych w zakladce Lunars.</div>`;
+                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: var(--font-ui); font-size: 0.82rem;">Brak danych w zakladce Lunars.</div>`;
                 }
             }
 
             async function load(manual = false) {
                 const container = dom.byId('lunarsSeparatedContainer');
                 if (container && groupedData.length === 0) {
-                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: 'Silkscreen', monospace; font-size: 0.72rem;">Ladowanie danych z arkusza Lunars...</div>`;
+                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: var(--font-ui); font-size: 0.82rem;">Ladowanie danych z arkusza Lunars...</div>`;
                 }
 
                 try {
@@ -3607,15 +4095,27 @@
                     if (headerIdx === -1) headerIdx = rows.findIndex(r => r.filter(Boolean).length >= 6);
                     if (headerIdx === -1) throw new Error('Nie znaleziono naglowkow Lunars');
 
-                    const rawHeaders = rows[headerIdx].slice(0, 11);
+                    const rawHeaders = rows[headerIdx].slice(0, 12);
                     const keepColIndices = [];
+                    let lvlColIndex = -1;
+
                     rawHeaders.forEach((h, idx) => {
                         if (idx === 0) return;
+                        if (/^(level|lvl)$/i.test(String(h || '').trim())) {
+                            lvlColIndex = idx;
+                            return;
+                        }
                         if (/spell\s*(cost|price)/i.test(h)) return;
                         if (h) keepColIndices.push(idx);
                     });
 
-                    const cleanHeaders = keepColIndices.map(i => rawHeaders[i]);
+                    if (lvlColIndex !== -1) {
+                        keepColIndices.unshift(lvlColIndex);
+                    }
+
+                    const cleanHeaders = keepColIndices.map((i, pos) =>
+                        (lvlColIndex !== -1 && pos === 0) ? 'LVL' : rawHeaders[i]
+                    );
                     const groupsMap = new Map();
                     let currentSpell = 'Lunars';
 
@@ -3626,13 +4126,12 @@
                         const spellCell = (row[0] || '').trim();
                         if (spellCell) currentSpell = spellCell;
 
-                        if (/superglass/i.test(currentSpell)) continue;
-
                         const materialCell = (row[1] || '').trim();
                         if (!materialCell || /^material$/i.test(materialCell)) continue;
 
                         const extracted = keepColIndices.map(i => row[i] || '');
-                        if (!extracted.slice(1).some(v => v && v !== '-')) continue;
+                        const checkSlice = lvlColIndex !== -1 ? extracted.slice(2) : extracted.slice(1);
+                        if (!checkSlice.some(v => v && v !== '-')) continue;
 
                         if (/spin\s*flax/i.test(currentSpell) && extracted.some(cell => String(cell).trim() === '1,100')) continue;
                         if (/plank\s*make/i.test(currentSpell) && extracted.some(cell => String(cell).trim() === '1,850')) continue;
@@ -3658,7 +4157,7 @@
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Lunars!');
                 } catch (err) {
                     if (container) {
-                        container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: var(--font-ui); font-size: 0.8rem;">Blad pobierania arkusza Lunars.</div>`;
+                        container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: var(--font-ui); font-size: 0.82rem;">Blad pobierania arkusza Lunars.</div>`;
                     }
                 }
             }
@@ -3671,7 +4170,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: CRAFTING (W PELNI IZOLOWANY)
+        // MODUL ZAKLADKI: CRAFTING (KOLUMNA LVL NA POCZATKU KAZDEJ TABELI)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.crafting = OSRS_CORE.safeModule('crafting', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-crafting');
@@ -3683,42 +4182,42 @@
                     title: 'Battlestaves',
                     headerRegex: /^battlestaves$/i,
                     itemRegex: /^(water|earth|fire|air)$/i,
-                    defaultHeaders: ['Battlestaves', 'Level', 'XP', 'Profit (Sell)', 'Profit (Alch)', 'XP/Hr', 'Profit/Hr', 'GP/XP']
+                    defaultHeaders: ['LVL', 'Battlestaves', 'XP', 'Profit (Sell)', 'Profit (Alch)', 'XP/Hr', 'Profit/Hr', 'GP/XP']
                 },
                 {
                     key: 'gems',
                     title: 'Gems',
                     headerRegex: /^gems$/i,
                     itemRegex: /^(sapphire|emerald|ruby|diamond|dragonstone)$/i,
-                    defaultHeaders: ['Gems', 'Level', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
+                    defaultHeaders: ['LVL', 'Gems', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
                 },
                 {
                     key: 'dragonhide',
                     title: 'Dragonhide',
                     headerRegex: /^dragonhide$/i,
                     itemRegex: /^(green|blue|red|black)\s*body$/i,
-                    defaultHeaders: ['Dragonhide', 'Level', 'XP', 'Profit (Sell)', 'Profit (Alch)', 'XP/Hr', 'Profit/Hr', 'GP/XP']
+                    defaultHeaders: ['LVL', 'Dragonhide', 'XP', 'Profit (Sell)', 'Profit (Alch)', 'XP/Hr', 'Profit/Hr', 'GP/XP']
                 },
                 {
                     key: 'glassblowing',
                     title: 'Glass Blowing',
                     headerRegex: /^glass\s*blowing/i,
                     itemRegex: /^(unpow\.?\s*orb|lantern\s*lens|light\s*orb)$/i,
-                    defaultHeaders: ['Glass Blowing', 'Level', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
+                    defaultHeaders: ['LVL', 'Glass Blowing', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
                 },
                 {
                     key: 'amethyst',
                     title: 'Amethyst',
                     headerRegex: /^amethyst$/i,
                     itemRegex: /^(15\s*bolt\s*tips|15\s*arrowtips|5\s*jav\s*heads|8\s*dart\s*tips)$/i,
-                    defaultHeaders: ['Amethyst', 'Level', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
+                    defaultHeaders: ['LVL', 'Amethyst', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
                 },
                 {
                     key: 'birdhouses',
                     title: 'Bird Houses',
                     headerRegex: /^bird\s*houses?$/i,
                     itemRegex: /^(regular|oak|willow|teak|maple|mahogany|yew|magic|redwood)$/i,
-                    defaultHeaders: ['Bird Houses', 'Level', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
+                    defaultHeaders: ['LVL', 'Bird Houses', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr', 'GP/XP']
                 }
             ]);
 
@@ -3757,9 +4256,37 @@
                     container.appendChild(box);
 
                     OSRS_CORE.renderInteractiveOsrsTable(theadId, tbodyId, sec.headers, filteredRows, sec.sortState, dom);
+
+                    // Wyroznienie najwyzszej wartosci w XP/Hr oraz Profit/Hr w tabeli Bows
+                    if (sec.title === 'Bows') {
+                        const tbody = dom.byId(tbodyId);
+                        if (tbody) {
+                            const targetCols = [4, 5]; // 4: XP/Hr, 5: Profit/Hr
+                            targetCols.forEach(colIdx => {
+                                let maxVal = -Infinity;
+                                const cellPairs = [];
+                                Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+                                    const td = tr.children[colIdx];
+                                    if (!td) return;
+                                    const num = OSRS_CORE.parseNumericValue(td.textContent);
+                                    if (!isNaN(num)) {
+                                        if (num > maxVal) maxVal = num;
+                                        cellPairs.push({ td, num });
+                                    }
+                                });
+                                if (maxVal > -Infinity) {
+                                    cellPairs.forEach(({ td, num }) => {
+                                        if (num === maxVal) {
+                                            td.classList.add('osrs-cell-top-profit');
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    }
                 });
 
-                    if (container.children.length === 0) {
+                if (container.children.length === 0) {
                     container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: var(--font-ui); font-size: 0.82rem;">Brak pasujacych danych w zakladce Crafting.</div>`;
                 }
             }
@@ -3848,10 +4375,10 @@
 
                     if (headerRowIdx !== -1 && levelColIdx !== -1) {
                         const headerRow = rows[headerRowIdx] || [];
-                        const keepCols = [nameColIdx];
-                        const dynamicHeaders = [spec.title];
+                        const keepCols = [levelColIdx, nameColIdx];
+                        const dynamicHeaders = ['LVL', spec.title];
 
-                        for (let c = levelColIdx; c < headerRow.length; c++) {
+                        for (let c = levelColIdx + 1; c < headerRow.length; c++) {
                             const hText = String(headerRow[c] || '').replace(/\s+/g, ' ').trim();
                             if (!hText) continue;
                             if (/^(required|hours|total\s*cost|opp\.?\s*cost)$/i.test(hText)) break;
@@ -3862,11 +4389,11 @@
                         if (dynamicHeaders.length >= 6) {
                             resolvedHeaders = dynamicHeaders;
                         } else {
-                            keepCols.length = 1;
-                            for (let offset = 0; offset < spec.defaultHeaders.length - 1; offset++) {
+                            keepCols.length = 2;
+                            for (let offset = 1; offset < spec.defaultHeaders.length - 1; offset++) {
                                 keepCols.push(levelColIdx + offset);
                             }
-                            resolvedHeaders = [...spec.defaultHeaders];
+                            resolvedHeaders = ['LVL', spec.title, ...spec.defaultHeaders.slice(2)];
                         }
 
                         let emptyStreak = 0;
@@ -3904,11 +4431,12 @@
                             }
 
                             const extracted = keepCols.map((colIdx, idx) => {
-                                if (idx === 0) return itemName;
+                                if (idx === 0) return lvlVal;
+                                if (idx === 1) return itemName;
                                 return String(row[colIdx] || '').trim();
                             });
 
-                            if (extracted.slice(1).some(v => v && v !== '-')) {
+                            if (extracted.slice(2).some(v => v && v !== '-')) {
                                 parsedRows.push(extracted);
                             }
                         }
@@ -3965,6 +4493,567 @@
                 } catch (err) {
                     if (container) {
                         container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: var(--font-ui); font-size: 0.82rem;">Blad pobierania arkusza Crafting. Kliknij Odswiez lub otworz Arkusz.</div>`;
+                    }
+                }
+            }
+
+            return {
+                init: () => load(false),
+                refresh: () => load(true),
+                filter: () => renderSections()
+            };
+        })());
+
+        // -------------------------------------------------------------------------
+        // MODUL ZAKLADKI: RUNECRAFT (TABELA Z ARKUSZA RUNECRAFT)
+        // -------------------------------------------------------------------------
+        OSRS_TABS_REGISTRY.runecraft = OSRS_CORE.safeModule('runecraft', (() => {
+            const dom = OSRS_CORE.createPanelScope('panel-runecraft');
+            const state = {
+                headers: ['LVL', 'Rune', 'XP/Essence', 'Profit', 'Essence/Hr', 'Profit/Hr', 'XP/Hr', 'GP/XP'],
+                rows: [],
+                sortCol: -1,
+                sortAsc: true,
+                render() {
+                    const q = (dom.byId('runecraftSheetSearch')?.value || '').toLowerCase().trim();
+                    const filtered = q
+                        ? this.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q)))
+                        : this.rows;
+                    OSRS_CORE.renderInteractiveOsrsTable('runecraftSheetThead', 'runecraftSheetTbody', this.headers, filtered, this, dom);
+                }
+            };
+
+            function normalizeRunecraftCell(val) {
+                let s = String(val || '').trim();
+                if (!s || s === '-' || s === '—') return s;
+                if (/^-?[\d,]+\.$/.test(s)) {
+                    s = s.slice(0, -1);
+                }
+                return s;
+            }
+
+            async function load(manual = false) {
+                const tbody = dom.byId('runecraftSheetTbody');
+                if (tbody && state.rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="padding:10px; color: var(--osrs-orange);">Ladowanie danych z arkusza Runecraft...</td></tr>`;
+                }
+
+                try {
+                    let rows = null;
+                    const rcGid = await OSRS_CORE.discoverSheetGidByName(['runecraft']);
+                    if (rcGid) {
+                        try {
+                            const res = await OSRS_CORE.fetchGoogleSheetCsv('Runecraft', rcGid, manual);
+                            if (res && res.length > 3) rows = res;
+                        } catch (e) {}
+                    }
+
+                    if (!rows) {
+                        for (const name of ['Runecraft', 'Runecraft ', 'Runecrafting']) {
+                            try {
+                                const res = await OSRS_CORE.fetchGoogleSheetCsv(name, null, manual);
+                                if (res && res.length > 3 && res.some(r => r.some(c => /^rune$/i.test(String(c || '').trim())))) {
+                                    rows = res;
+                                    break;
+                                }
+                            } catch (e) {}
+                        }
+                    }
+
+                    if (!rows) throw new Error('Nie znaleziono arkusza Runecraft');
+
+                    let headerIdx = -1;
+                    let runeColIdx = -1;
+                    let levelColIdx = -1;
+
+                    for (let r = 0; r < rows.length; r++) {
+                        const row = rows[r];
+                        const rIdx = row.findIndex(c => /^rune$/i.test(String(c || '').trim()));
+                        if (rIdx !== -1) {
+                            headerIdx = r;
+                            runeColIdx = rIdx;
+                            for (let c = Math.max(0, rIdx - 2); c < rIdx; c++) {
+                                if (/^(level|lvl)$/i.test(String(row[c] || '').trim())) {
+                                    levelColIdx = c;
+                                    break;
+                                }
+                            }
+                            if (levelColIdx === -1 && rIdx > 0) levelColIdx = rIdx - 1;
+                            break;
+                        }
+                    }
+
+                    if (headerIdx === -1 || runeColIdx === -1) {
+                        throw new Error('Nie znaleziono naglowkow tabeli Runecraft');
+                    }
+
+                    const headerRow = rows[headerIdx];
+                    const findCol = (regex, fallback) => {
+                        for (let c = runeColIdx + 1; c < headerRow.length; c++) {
+                            if (regex.test(String(headerRow[c] || '').trim())) return c;
+                        }
+                        return fallback;
+                    };
+
+                    const colIndices = [
+                        levelColIdx,
+                        runeColIdx,
+                        findCol(/xp\s*\/\s*ess/i, runeColIdx + 1),
+                        findCol(/^profit$/i, runeColIdx + 2),
+                        findCol(/ess.*\/\s*h/i, runeColIdx + 3),
+                        findCol(/profit\s*\/\s*h/i, runeColIdx + 4),
+                        findCol(/xp\s*\/\s*h/i, runeColIdx + 5),
+                        findCol(/gp\s*\/\s*xp/i, runeColIdx + 6)
+                    ];
+
+                    const parsed = [];
+                    for (let r = headerIdx + 1; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!row || OSRS_CORE.isDescriptiveParagraphRow(row)) continue;
+
+                        const lvlStr = String(row[levelColIdx] || '').trim();
+                        const runeName = String(row[runeColIdx] || '').trim();
+
+                        if (!runeName) {
+                            if (parsed.length > 0) break;
+                            continue;
+                        }
+                        if (/^(level|rune|blood\s*essence|pouch|ourania|zmi|gotr|guardians|target|starting|current|difference)/i.test(runeName) && !OSRS_CORE.isNumericLike(lvlStr)) {
+                            if (parsed.length > 0) break;
+                            continue;
+                        }
+                        if (!OSRS_CORE.isNumericLike(lvlStr)) continue;
+
+                        const extracted = colIndices.map((colIdx, pos) => {
+                            const val = normalizeRunecraftCell(row[colIdx]);
+                            return pos === 0 ? lvlStr : val;
+                        });
+
+                        if (extracted.slice(2).some(v => v && v !== '-')) {
+                            parsed.push(extracted);
+                        }
+                    }
+
+                    state.rows = parsed;
+                    state.render();
+                    if (manual) OSRS_CORE.showToast('Odswiezono tabele Runecraft!');
+                } catch (err) {
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="8" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Runecraft. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
+                    }
+                }
+            }
+
+            return {
+                init: () => load(false),
+                refresh: () => load(true),
+                filter: () => state.render()
+            };
+        })());
+
+        // -------------------------------------------------------------------------
+        // MODUL ZAKLADKI: FLETCHING (BOWS, DARTS, BOLTS, ARROWS)
+        // -------------------------------------------------------------------------
+        OSRS_TABS_REGISTRY.fletching = OSRS_CORE.safeModule('fletching', (() => {
+            const dom = OSRS_CORE.createPanelScope('panel-fletching');
+            let sectionsData = [];
+
+            function normalizeFletchCell(val) {
+                let s = String(val || '').trim();
+                if (!s || s === '-' || s === '—') return s;
+                if (/^-?[\d,]+\.$/.test(s)) {
+                    s = s.slice(0, -1);
+                }
+                return s;
+            }
+
+            function renderSections() {
+                const container = dom.byId('fletchingSeparatedContainer');
+                if (!container) return;
+
+                const q = (dom.byId('fletchingSheetSearch')?.value || '').toLowerCase().trim();
+                container.innerHTML = '';
+
+                sectionsData.forEach((sec, idx) => {
+                    const filteredRows = q
+                        ? sec.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q)))
+                        : sec.rows;
+
+                    if (filteredRows.length === 0 && q) return;
+
+                    const box = document.createElement('div');
+                    box.className = 'prayer-sheet-section';
+                    const theadId = `fletchingThead_${idx}`;
+                    const tbodyId = `fletchingTbody_${idx}`;
+
+                    box.innerHTML = `
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>${OSRS_CORE.escapeHtml(sec.title)}</span>
+                            </div>
+                        </div>
+                        <div class="prayer-table-wrapper" style="max-height: none; overflow-y: visible;">
+                            <table class="osrs-data-table">
+                                <thead id="${theadId}"></thead>
+                                <tbody id="${tbodyId}"></tbody>
+                            </table>
+                        </div>
+                    `;
+                    container.appendChild(box);
+
+                    OSRS_CORE.renderInteractiveOsrsTable(theadId, tbodyId, sec.headers, filteredRows, sec.sortState, dom);
+
+                    // Wyroznienie najwyzszej wartosci w kolumnach XP/Hr (4) oraz Profit/Hr (5) dla tabeli Bows
+                    if (sec.title === 'Bows') {
+                        const tbody = dom.byId(tbodyId);
+                        if (tbody) {
+                            [4, 5].forEach(colIdx => {
+                                let maxVal = -Infinity;
+                                const cellPairs = [];
+                                Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+                                    const td = tr.children[colIdx];
+                                    if (!td) return;
+                                    const num = OSRS_CORE.parseNumericValue(td.textContent);
+                                    if (!isNaN(num)) {
+                                        if (num > maxVal) maxVal = num;
+                                        cellPairs.push({ td, num });
+                                    }
+                                });
+                                if (maxVal > -Infinity) {
+                                    cellPairs.forEach(({ td, num }) => {
+                                        if (num === maxVal) {
+                                            td.classList.add('osrs-cell-top-profit');
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    }
+                });
+
+                if (container.children.length === 0) {
+                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: var(--font-ui); font-size: 0.82rem;">Brak pasujacych danych w zakladce Fletching.</div>`;
+                }
+            }
+
+            function parseBowSection(rows) {
+                let headerRowIdx = -1;
+                let bowColIdx = -1;
+                let levelColIdx = -1;
+
+                for (let r = 0; r < rows.length; r++) {
+                    const row = rows[r];
+                    const bIdx = row.findIndex(c => /^bow$/i.test(String(c || '').trim()));
+                    if (bIdx !== -1) {
+                        for (let lc = bIdx + 1; lc <= Math.min(row.length - 1, bIdx + 5); lc++) {
+                            if (/^(level|lvl)$/i.test(String(row[lc] || '').trim())) {
+                                headerRowIdx = r;
+                                bowColIdx = bIdx;
+                                levelColIdx = lc;
+                                break;
+                            }
+                        }
+                    }
+                    if (headerRowIdx !== -1) break;
+                }
+
+                if (headerRowIdx === -1 || bowColIdx === -1 || levelColIdx === -1) return null;
+
+                const headerRow = rows[headerRowIdx];
+                const findCol = (regex, fallback) => {
+                    for (let c = levelColIdx + 1; c < headerRow.length; c++) {
+                        if (regex.test(String(headerRow[c] || '').trim())) return c;
+                    }
+                    return fallback;
+                };
+
+                const xpCol = findCol(/^xp$/i, levelColIdx + 1);
+                const profitCol = findCol(/^profit$/i, levelColIdx + 2);
+                const xpHrCol = findCol(/xp\s*\/\s*(hr|hour)/i, levelColIdx + 3);
+                const profitHrCol = findCol(/profit\s*\/\s*(hr|hour)/i, levelColIdx + 4);
+
+                const parsedRows = [];
+                let currentWood = '';
+                let currentType = '';
+                let currentLvl = '';
+
+                for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!row || OSRS_CORE.isDescriptiveParagraphRow(row)) continue;
+
+                    const c0 = String(row[bowColIdx] || '').trim();
+                    const c1 = (bowColIdx + 1 < levelColIdx) ? String(row[bowColIdx + 1] || '').trim() : '';
+                    const c2 = (bowColIdx + 2 < levelColIdx) ? String(row[bowColIdx + 2] || '').trim() : '';
+
+                    if (/^(darts|bolts|arrows|bow|level|target|starting|current|difference)/i.test(c0)) {
+                        if (parsedRows.length > 0) break;
+                        continue;
+                    }
+
+                    if (c0) currentWood = c0;
+                    if (c1) currentType = c1;
+                    const methodVal = c2 || (levelColIdx - bowColIdx === 2 ? c1 : '');
+                    if (!methodVal && !c0 && !c1) {
+                        if (parsedRows.length > 0) break;
+                        continue;
+                    }
+
+                    const rawLvl = String(row[levelColIdx] || '').trim();
+                    if (OSRS_CORE.isNumericLike(rawLvl)) {
+                        currentLvl = rawLvl;
+                    }
+
+                    const xpVal = normalizeFletchCell(row[xpCol]);
+                    const profitVal = normalizeFletchCell(row[profitCol]);
+                    const xpHrVal = normalizeFletchCell(row[xpHrCol]);
+                    const profitHrVal = normalizeFletchCell(row[profitHrCol]);
+
+                    if (!xpVal && !profitVal && !xpHrVal && !profitHrVal) {
+                        if (parsedRows.length > 0) break;
+                        continue;
+                    }
+
+                    const labelParts = [currentWood];
+                    if (currentType && currentType !== methodVal) labelParts.push(currentType);
+                    if (methodVal) labelParts.push(`(${methodVal})`);
+
+                    parsedRows.push([
+                        currentLvl || '-',
+                        labelParts.join(' '),
+                        xpVal,
+                        profitVal,
+                        xpHrVal,
+                        profitHrVal
+                    ]);
+                }
+
+                return {
+                    title: 'Bows',
+                    headers: ['LVL', 'Bow', 'XP', 'Profit', 'XP/Hr', 'Profit/Hr'],
+                    rows: parsedRows,
+                    sortState: {
+                        sortCol: -1,
+                        sortAsc: true,
+                        render() { renderSections(); }
+                    }
+                };
+            }
+
+            function parseSimpleSection(rows, sectionTitle, headerRegex, itemHintRegex, fallbackHeaders) {
+                let headerRowIdx = -1;
+                let nameColIdx = -1;
+                let levelColIdx = -1;
+
+                // 1. Szukanie naglowka sekcji (np. Darts / Bolts / Arrows) wraz z kolumna Level/Lvl
+                for (let r = 0; r < rows.length; r++) {
+                    const row = rows[r];
+                    for (let c = 0; c < row.length; c++) {
+                        const rawCell = String(row[c] || '').replace(/\s+/g, ' ').trim();
+                        const cleanCell = rawCell.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
+                        if (headerRegex.test(rawCell) || headerRegex.test(cleanCell)) {
+                            for (let lc = c + 1; lc <= Math.min(row.length - 1, c + 4); lc++) {
+                                if (/^(level|lvl)$/i.test(String(row[lc] || '').trim())) {
+                                    headerRowIdx = r;
+                                    nameColIdx = c;
+                                    levelColIdx = lc;
+                                    break;
+                                }
+                            }
+                            if (headerRowIdx === -1 && r + 1 < rows.length) {
+                                const nextRow = rows[r + 1];
+                                for (let lc = c + 1; lc <= Math.min(nextRow.length - 1, c + 4); lc++) {
+                                    if (/^(level|lvl)$/i.test(String(nextRow[lc] || '').trim())) {
+                                        headerRowIdx = r + 1;
+                                        nameColIdx = c;
+                                        levelColIdx = lc;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if (headerRowIdx !== -1) break;
+                    }
+                    if (headerRowIdx !== -1) break;
+                }
+
+                // 2. Fallback: wykrywanie po charakterystycznej pozycji (np. Broad / Amethyst) + naglowku Level wyzej
+                if (headerRowIdx === -1 && itemHintRegex) {
+                    for (let r = 1; r < rows.length; r++) {
+                        const row = rows[r];
+                        for (let c = 0; c < row.length; c++) {
+                            const cand = String(row[c] || '').trim();
+                            if (itemHintRegex.test(cand)) {
+                                for (let up = 1; up <= 2 && r - up >= 0; up++) {
+                                    const upRow = rows[r - up];
+                                    for (let lc = c + 1; lc <= Math.min(upRow.length - 1, c + 3); lc++) {
+                                        if (/^(level|lvl)$/i.test(String(upRow[lc] || '').trim())) {
+                                            headerRowIdx = r - up;
+                                            nameColIdx = c;
+                                            levelColIdx = lc;
+                                            break;
+                                        }
+                                    }
+                                    if (headerRowIdx !== -1) break;
+                                }
+                            }
+                            if (headerRowIdx !== -1) break;
+                        }
+                        if (headerRowIdx !== -1) break;
+                    }
+                }
+
+                if (headerRowIdx === -1 || nameColIdx === -1 || levelColIdx === -1) return null;
+
+                const headerRow = rows[headerRowIdx];
+                const extraCols = [];
+                const extraHeaders = [];
+
+                for (let c = levelColIdx + 1; c < headerRow.length; c++) {
+                    const h = String(headerRow[c] || '').replace(/\s+/g, ' ').trim();
+                    if (!h) continue;
+                    if (/^(bow|darts|bolts|arrows|level|lvl|required|hours|total)/i.test(h)) break;
+                    extraCols.push(c);
+                    extraHeaders.push(h);
+                    if (extraCols.length >= fallbackHeaders.length) break;
+                }
+
+                // Jezeli w arkuszu sa puste kolumny lub mniej naglowkow niz oczekiwano, uzupelniamy brakujace kolumny z wiersza danych
+                let resolvedExtraHeaders = extraHeaders.length >= fallbackHeaders.length
+                    ? extraHeaders.slice(0, fallbackHeaders.length)
+                    : fallbackHeaders.slice();
+
+                let resolvedExtraCols = extraCols.slice();
+                if (resolvedExtraCols.length < fallbackHeaders.length && headerRowIdx + 1 < rows.length) {
+                    const sampleRow = rows[headerRowIdx + 1] || [];
+                    const numericColsAfterLvl = [];
+                    for (let c = levelColIdx + 1; c < sampleRow.length; c++) {
+                        const cellVal = String(sampleRow[c] || '').trim();
+                        if (cellVal && OSRS_CORE.isNumericLike(cellVal)) {
+                            numericColsAfterLvl.push(c);
+                            if (numericColsAfterLvl.length >= fallbackHeaders.length) break;
+                        }
+                    }
+                    if (numericColsAfterLvl.length >= fallbackHeaders.length) {
+                        resolvedExtraCols = numericColsAfterLvl;
+                    }
+                }
+
+                if (resolvedExtraCols.length < fallbackHeaders.length) {
+                    resolvedExtraCols = fallbackHeaders.map((_, i) => levelColIdx + 1 + i);
+                }
+
+                const parsedRows = [];
+                let emptyStreak = 0;
+                for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!row) continue;
+
+                    const itemName = String(row[nameColIdx] || '').replace(/\s+/g, ' ').trim();
+                    const lvlVal = String(row[levelColIdx] || '').trim();
+
+                    if (!itemName && !lvlVal) {
+                        emptyStreak++;
+                        if (parsedRows.length > 0 && emptyStreak >= 2) break;
+                        continue;
+                    }
+                    emptyStreak = 0;
+
+                    if (!itemName) continue;
+                    const cleanItemName = itemName.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
+                    if (/^(bow|darts|bolts|arrows|level|lvl|target|starting|current|difference)/i.test(cleanItemName)) {
+                        if (parsedRows.length > 0) break;
+                        continue;
+                    }
+                    if (!OSRS_CORE.isNumericLike(lvlVal)) {
+                        if (parsedRows.length > 0) break;
+                        continue;
+                    }
+
+                    const values = resolvedExtraCols.map(c => normalizeFletchCell(row[c]));
+                    if (values.some(v => v && v !== '-')) {
+                        parsedRows.push([lvlVal, itemName, ...values]);
+                    }
+                }
+
+                return {
+                    title: sectionTitle,
+                    headers: ['LVL', sectionTitle, ...resolvedExtraHeaders],
+                    rows: parsedRows,
+                    sortState: {
+                        sortCol: -1,
+                        sortAsc: true,
+                        render() { renderSections(); }
+                    }
+                };
+            }
+
+            async function load(manual = false) {
+                const container = dom.byId('fletchingSeparatedContainer');
+                if (container && sectionsData.length === 0) {
+                    container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: var(--osrs-orange); font-family: var(--font-ui); font-size: 0.82rem;">Ladowanie danych z arkusza Fletching...</div>`;
+                }
+
+                try {
+                    let rows = null;
+                    const fletchGid = await OSRS_CORE.discoverSheetGidByName(['fletching']);
+                    if (fletchGid) {
+                        try {
+                            const res = await OSRS_CORE.fetchGoogleSheetCsv('Fletching', fletchGid, manual);
+                            if (res && res.length > 3) rows = res;
+                        } catch (e) {}
+                    }
+
+                    if (!rows) {
+                        for (const name of ['Fletching', 'Fletching ']) {
+                            try {
+                                const res = await OSRS_CORE.fetchGoogleSheetCsv(name, null, manual);
+                                if (res && res.length > 3) {
+                                    rows = res;
+                                    break;
+                                }
+                            } catch (e) {}
+                        }
+                    }
+
+                    if (!rows) throw new Error('Nie znaleziono arkusza Fletching');
+
+                    const builtSections = [];
+                    const bowSec = parseBowSection(rows);
+                    if (bowSec && bowSec.rows.length > 0) builtSections.push(bowSec);
+
+                    const dartsSec = parseSimpleSection(
+                        rows,
+                        'Darts',
+                        /^darts$/i,
+                        null,
+                        ['XP/Action', 'XP', 'Profit', 'GP/XP']
+                    );
+                    if (dartsSec && dartsSec.rows.length > 0) builtSections.push(dartsSec);
+
+                    const boltsSec = parseSimpleSection(
+                        rows,
+                        'Bolts',
+                        /^bolts$/i,
+                        /^broad$/i,
+                        ['XP/Action', 'XP', 'Profit', 'GP/XP']
+                    );
+                    if (boltsSec && boltsSec.rows.length > 0) builtSections.push(boltsSec);
+
+                    const arrowsSec = parseSimpleSection(
+                        rows,
+                        'Arrows',
+                        /^arrows$/i,
+                        /^amethyst$/i,
+                        ['XP/Action', 'XP', 'Profit', 'GP/XP', 'XP/Hr', 'Profit/Hr']
+                    );
+                    if (arrowsSec && arrowsSec.rows.length > 0) builtSections.push(arrowsSec);
+
+                    sectionsData = builtSections;
+                    renderSections();
+                    if (manual) OSRS_CORE.showToast('Odswiezono tabele Fletching!');
+                } catch (err) {
+                    if (container) {
+                        container.innerHTML = `<div class="prayer-sheet-section" style="padding: 12px; color: #ff6666; font-family: var(--font-ui); font-size: 0.82rem;">Blad pobierania arkusza Fletching. Kliknij Odswiez lub otworz Arkusz.</div>`;
                     }
                 }
             }
@@ -4213,6 +5302,68 @@
         }
 
         // =========================================================================
+        // IZOLOWANY MODUL DELIKATNIE PADAJACEGO SNIEGU (#snowCanvas)
+        // =========================================================================
+        const OSRS_SNOW = Object.freeze((() => {
+            function initSnow() {
+                const canvas = document.getElementById('snowCanvas');
+                if (!canvas || canvas.dataset.snowInit === '1') return;
+                canvas.dataset.snowInit = '1';
+
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                let width = (canvas.width = window.innerWidth);
+                let height = (canvas.height = window.innerHeight);
+
+                const flakeCount = Math.min(65, Math.max(28, Math.floor((width * height) / 28000)));
+                const flakes = Array.from({ length: flakeCount }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 1.1 + Math.random() * 1.9,
+                    vy: 0.28 + Math.random() * 0.55,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    driftOffset: Math.random() * Math.PI * 2,
+                    alpha: 0.22 + Math.random() * 0.35
+                }));
+
+                window.addEventListener('resize', () => {
+                    width = canvas.width = window.innerWidth;
+                    height = canvas.height = window.innerHeight;
+                });
+
+                let tick = 0;
+                function animate() {
+                    tick += 0.012;
+                    ctx.clearRect(0, 0, width, height);
+
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        f.y += f.vy;
+                        f.x += f.vx + Math.sin(tick + f.driftOffset) * 0.22;
+
+                        if (f.y > height + 6) {
+                            f.y = -6;
+                            f.x = Math.random() * width;
+                        }
+                        if (f.x > width + 6) f.x = -6;
+                        if (f.x < -6) f.x = width + 6;
+
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(240, 246, 255, ${f.alpha})`;
+                        ctx.fill();
+                    }
+
+                    requestAnimationFrame(animate);
+                }
+                requestAnimationFrame(animate);
+            }
+
+            return { init: initSnow };
+        })());
+
+        // =========================================================================
         // IZOLOWANY MODUL GRAND EXCHANGE LIVE WIDGETS
         // =========================================================================
         const OSRS_GE = Object.freeze((() => {
@@ -4339,7 +5490,6 @@
                     } catch (e) {}
                 }
 
-                // Fallback HTML ze strony wiseoldman.net/groups/14406/gained
                 try {
                     const proxyHtmlUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(WOM_PAGE_URL)}`;
                     const res = await OSRS_CORE.fetchWithTimeout(proxyHtmlUrl, {}, 8000);
@@ -4367,7 +5517,7 @@
             let currentUser = null;
             const chatMessagesData = [
                 { username: 'Zezima', content: 'wave:Wesolych Swiat w Gielinor!' },
-                { username: 'anna_nowak', content: 'glow1:Sprawdzcie najnowsze newsy z oldschool.runescape.com!' },
+                { username: 'anna_nowak', content: 'glow1:Sprawdzcie najnowsze newsy w zakladce Newsy!' },
                 { username: 'marek_dev', content: 'flash1:Sprawdzcie kalkulatory w zakladkach po lewej!' }
             ];
 
@@ -4431,14 +5581,12 @@
 
             function renderAuth() {
                 const authContainer = document.getElementById('authContainer');
-                const loginNotice = document.getElementById('loginNotice');
                 const chatInput = document.getElementById('chatInput');
                 const chatSendBtn = document.getElementById('chatSendBtn');
                 const chatUserLabel = document.getElementById('chatUserLabel');
-                if (!authContainer || !loginNotice || !chatInput || !chatSendBtn || !chatUserLabel) return;
+                if (!authContainer || !chatInput || !chatSendBtn || !chatUserLabel) return;
 
                 if (currentUser) {
-                    loginNotice.style.display = 'none';
                     authContainer.innerHTML = `
                         <div class="user-profile">
                             <img src="${OSRS_CORE.escapeHtml(currentUser.avatar)}" alt="Avatar" class="user-avatar">
@@ -4453,7 +5601,6 @@
                     chatInput.placeholder = 'Napisz wiadomosc (np. wave:Super!)...';
                     chatSendBtn.disabled = false;
                 } else {
-                    loginNotice.style.display = 'block';
                     authContainer.innerHTML = `
                         <button class="btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
                     `;
@@ -4604,8 +5751,6 @@
         })());
 
         // =========================================================================
-        // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK
-        // =========================================================================
         // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK (ZABEZPIECZONA)
         // =========================================================================
         function initAllOsrsModules() {
@@ -4616,7 +5761,6 @@
                 }
             }
 
-            // 1. Zakladki arkuszowe i Newsy maja priorytet — startuja niezaleznie jako pierwsze
             Object.entries(OSRS_TABS).forEach(([tabKey, tabModule]) => {
                 try {
                     if (tabModule && typeof tabModule.init === 'function') {
@@ -4629,8 +5773,7 @@
                 }
             });
 
-            // 2. Moduly naglowka (Czat/Auth, Ceny GE, Weekly Experience Leaderboard) sa odseparowane
-            [OSRS_AUTH_CHAT, OSRS_GE, OSRS_WOM_LEADERBOARD].forEach(mod => {
+            [OSRS_SNOW, OSRS_AUTH_CHAT, OSRS_GE, OSRS_WOM_LEADERBOARD].forEach(mod => {
                 try {
                     if (mod && typeof mod.init === 'function') {
                         Promise.resolve(mod.init()).catch(err => {
