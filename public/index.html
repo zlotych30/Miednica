@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Konkurs na Najładniejszą Choinkę 2026 - Edycja OSRS</title>
+    <title>Portal OSRS - Newsy, Prayer &amp; Grand Exchange</title>
     <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -15,6 +15,7 @@
             --osrs-yellow: #ffff00;
             --osrs-orange: #ff981f;
             --osrs-green: #00ff00;
+            --osrs-cyan: #00ffff;
             --osrs-hp-green: #00b300;
             --osrs-hp-red: #b30000;
             --osrs-chat-bg: #c6b595;
@@ -67,11 +68,26 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
         }
 
+        .osrs-toast {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background-color: #2b241b;
+            border: 2px solid var(--osrs-yellow);
+            outline: 2px solid #000;
+            color: var(--osrs-yellow);
+            padding: 10px 16px;
+            font-size: 0.72rem;
+            z-index: 999;
+            display: none;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.85);
+        }
+
         header {
             position: relative;
             z-index: 2;
             text-align: center;
-            padding: 35px 20px 28px 20px;
+            padding: 32px 20px 26px 20px;
             background: linear-gradient(180deg, #13100c 0%, #2a2219 100%);
             border-bottom: 4px solid var(--osrs-border-light);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
@@ -90,15 +106,15 @@
         }
 
         header h1 {
-            font-size: 1.85rem;
+            font-size: 1.8rem;
             color: var(--osrs-yellow);
         }
 
         header p {
             color: var(--osrs-orange);
-            max-width: 650px;
-            margin: 0 auto 22px auto;
-            font-size: 0.95rem;
+            max-width: 680px;
+            margin: 0 auto 20px auto;
+            font-size: 0.85rem;
         }
 
         .pixel-icon {
@@ -150,7 +166,7 @@
             50% { transform: translateY(-50%) translateY(-8px); }
         }
 
-        @media (max-width: 1280px) {
+        @media (max-width: 1380px) {
             .boss-side-deco {
                 display: none;
             }
@@ -166,9 +182,6 @@
             border-radius: 4px;
         }
 
-        /* =========================================================
-           RZĄD OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE TRACKER
-           ========================================================= */
         .osrs-ge-row {
             margin-top: 20px;
             display: grid;
@@ -333,7 +346,7 @@
             padding: 10px 20px;
             border-radius: 4px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -351,7 +364,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
         }
 
         .user-avatar {
@@ -367,7 +380,7 @@
             padding: 4px 10px;
             cursor: pointer;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
         }
 
         .btn-logout:hover {
@@ -386,296 +399,517 @@
             background-color: var(--osrs-panel-dark);
             border: 2px solid var(--osrs-orange);
             color: var(--osrs-yellow);
-            padding: 14px;
+            padding: 12px 16px;
             text-align: center;
-            margin-bottom: 25px;
-            font-size: 0.9rem;
+            margin-bottom: 22px;
+            font-size: 0.78rem;
         }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 28px;
+        /* =========================================================
+           GLOWNY UKLAD Z ZAKLADKAMI OSRS PO LEWEJ STRONIE
+           ========================================================= */
+        .osrs-workspace {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
         }
 
-        .card {
+        .osrs-side-stones {
             display: flex;
             flex-direction: column;
-            position: relative;
-            transition: transform 0.2s;
+            gap: 10px;
+            width: 175px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 20px;
         }
 
-        .card:hover {
-            transform: translateY(-4px);
-        }
-
-        .card.leader {
-            border-top: 3px solid var(--osrs-yellow);
-            border-left: 3px solid var(--osrs-yellow);
-            border-right: 3px solid #997a00;
-            border-bottom: 3px solid #997a00;
-            box-shadow: 0 0 20px rgba(255, 255, 0, 0.2);
-        }
-
-        .leader-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background-color: rgba(20, 16, 12, 0.9);
-            border: 2px solid var(--osrs-yellow);
-            color: var(--osrs-yellow);
-            padding: 4px 10px;
-            font-size: 0.75rem;
+        .osrs-stone-tab {
             display: flex;
             align-items: center;
-            gap: 6px;
-            z-index: 3;
-        }
-
-        .card img.tree-photo {
+            gap: 10px;
             width: 100%;
-            height: 260px;
-            object-fit: cover;
-            background-color: #14110d;
-            border-bottom: 3px solid var(--osrs-border-dark);
-        }
-
-        .card-body {
-            padding: 18px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .card-title {
-            font-size: 1.15rem;
-            color: var(--osrs-yellow);
-            margin-bottom: 4px;
-        }
-
-        .card-author {
-            font-size: 0.85rem;
+            padding: 12px 14px;
+            background-color: #3e3529;
+            background-image: linear-gradient(180deg, #4b4032 0%, #332b21 100%);
+            border-top: 3px solid #6e604f;
+            border-left: 3px solid #6e604f;
+            border-right: 3px solid #1d1812;
+            border-bottom: 3px solid #1d1812;
+            outline: 2px solid #000000;
             color: var(--osrs-orange);
-            margin-bottom: 16px;
-        }
-
-        .vote-section {
-            margin-top: auto;
-        }
-
-        .hp-bar-container {
-            background-color: var(--osrs-hp-red);
-            border: 2px solid #000000;
-            height: 16px;
-            width: 100%;
-            margin-bottom: 8px;
-            position: relative;
-        }
-
-        .hp-bar-fill {
-            background-color: var(--osrs-hp-green);
-            height: 100%;
-            width: 0%;
-            transition: width 0.5s ease-in-out;
-        }
-
-        .vote-stats {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            margin-bottom: 14px;
-            color: var(--text-light);
-        }
-
-        .btn-vote {
-            width: 100%;
-            padding: 12px;
-            background-color: #5c4d3c;
-            border-top: 2px solid #8c775e;
-            border-left: 2px solid #8c775e;
-            border-right: 2px solid #261f18;
-            border-bottom: 2px solid #261f18;
-            color: var(--osrs-yellow);
             font-family: 'Silkscreen', monospace;
-            font-size: 0.85rem;
+            font-size: 0.92rem;
             text-shadow: 2px 2px 0 #000;
             cursor: pointer;
-            transition: background-color 0.15s;
+            text-align: left;
+            transition: transform 0.12s, background-color 0.15s, color 0.15s;
         }
 
-        .btn-vote:hover:not(:disabled) {
-            background-color: #6e5c48;
+        .osrs-stone-tab:hover {
+            background-image: linear-gradient(180deg, #594c3b 0%, #3e3529 100%);
+            color: var(--osrs-yellow);
+        }
+
+        .osrs-stone-tab.active {
+            background-color: #6b221a;
+            background-image: linear-gradient(180deg, #872b21 0%, #521812 100%);
+            border-top-color: #b5473a;
+            border-left-color: #b5473a;
+            border-right-color: #290b08;
+            border-bottom-color: #290b08;
+            color: var(--osrs-yellow);
+            transform: translateX(4px);
+            box-shadow: inset 0 0 12px rgba(255, 152, 31, 0.25);
+        }
+
+        .osrs-stone-tab svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            image-rendering: pixelated;
+            filter: drop-shadow(1px 2px 0 #000);
+        }
+
+        .osrs-tab-content-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .osrs-tab-panel {
+            display: none;
+            padding: 16px;
+        }
+
+        .osrs-tab-panel.active {
+            display: block;
+            animation: tabFadeIn 0.2s ease;
+        }
+
+        @keyframes tabFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           ZAKLADKA 1: NEWSY ZE STRONY OLDSCHOOL.RUNESCAPE.COM
+           ========================================================= */
+        .news-board-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid var(--osrs-border-dark);
+        }
+
+        .news-board-header h2 {
+            font-size: 1.05rem;
+            color: var(--osrs-yellow);
+        }
+
+        .news-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-refresh-news {
+            background-color: #494034;
+            border-top: 2px solid #786956;
+            border-left: 2px solid #786956;
+            border-right: 2px solid #1d1812;
+            border-bottom: 2px solid #1d1812;
+            color: var(--osrs-yellow);
+            padding: 3px 8px;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.6rem;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .btn-refresh-news:hover {
+            background-color: #5c4e3c;
             color: #ffffff;
         }
 
-        .btn-vote:disabled {
-            background-color: #2b241b;
-            border-color: #1d1812;
-            color: #7a6e60;
-            cursor: not-allowed;
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        .btn-vote.voted {
-            background-color: #1e5928;
-            border-top-color: #349644;
-            border-left-color: #349644;
+        .news-scroll-card {
+            background-color: #c8b693;
+            background-image: linear-gradient(180deg, #d4c3a1 0%, #bda982 100%);
+            border-top: 3px solid #e6d7b8;
+            border-left: 3px solid #e6d7b8;
+            border-right: 3px solid #7a694b;
+            border-bottom: 3px solid #7a694b;
+            outline: 2px solid #1d1812;
+            padding: 14px 16px;
+            color: #1f1912;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .news-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.66rem;
+            color: #59462f;
+            margin-bottom: 6px;
+        }
+
+        .news-badge {
+            background-color: #3e3529;
+            color: var(--osrs-yellow);
+            padding: 2px 8px;
+            border: 1px solid #1d1812;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .news-card-title {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.92rem;
+            color: #5e140d;
+            margin-bottom: 6px;
+        }
+
+        .news-card-body {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.72rem;
+            color: #261f16;
+            line-height: 1.45;
+            margin-bottom: 8px;
+        }
+
+        .news-read-more {
+            display: inline-block;
+            font-size: 0.66rem;
+            color: #103c78;
+            text-decoration: none;
+            font-weight: bold;
+            text-shadow: none;
+        }
+
+        .news-read-more:hover {
+            text-decoration: underline;
+            color: #7a140c;
+        }
+
+        /* =========================================================
+           ZWARTA TABELA OSRS DLA ARKUSZY GOOGLE SHEETS
+           ========================================================= */
+        .prayer-book-panel {
+            padding: 12px;
+        }
+
+        .prayer-sheet-section {
+            background-color: var(--osrs-panel-dark);
+            border-top: 2px solid #6e604f;
+            border-left: 2px solid #6e604f;
+            border-right: 2px solid #14100c;
+            border-bottom: 2px solid #14100c;
+            outline: 2px solid #000000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+        }
+
+        .prayer-sheet-header {
+            background: linear-gradient(180deg, #3b3125 0%, #241d15 100%);
+            border-bottom: 2px solid #14100c;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .prayer-sheet-title {
+            color: var(--osrs-yellow);
+            font-size: 0.86rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .prayer-sheet-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .prayer-search-input {
+            background-color: #1b1712;
+            border: 1px solid #6e604f;
+            color: var(--osrs-yellow);
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            padding: 4px 8px;
+            outline: none;
+            min-width: 160px;
+        }
+
+        .prayer-sheet-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .prayer-search-input {
+            background-color: #1b1712;
+            border: 1px solid #6e604f;
+            color: var(--osrs-yellow);
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.58rem;
+            padding: 3px 7px;
+            outline: none;
+            min-width: 150px;
+        }
+
+        .prayer-search-input::placeholder {
+            color: #8c7b65;
+        }
+
+        .prayer-search-input:focus {
+            border-color: var(--osrs-yellow);
+        }
+
+        .prayer-sheet-link {
+            background-color: #494034;
+            border-top: 1px solid #786956;
+            border-left: 1px solid #786956;
+            border-right: 1px solid #1d1812;
+            border-bottom: 1px solid #1d1812;
+            color: var(--osrs-cyan);
+            text-decoration: none;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            padding: 4px 8px;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .prayer-sheet-link:hover {
+            color: #ffffff;
+            background-color: #5c4e3c;
+        }
+
+        .prayer-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .prayer-table-wrapper::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .prayer-table-wrapper::-webkit-scrollbar-track {
+            background: #211b14;
+        }
+        .prayer-table-wrapper::-webkit-scrollbar-thumb {
+            background: #5c4e3c;
+            border: 1px solid #8c775e;
+        }
+
+        .osrs-data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+            line-height: 1.25;
+            text-align: left;
+        }
+
+        .osrs-data-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .osrs-data-table th {
+            background: linear-gradient(180deg, #4f4334 0%, #362d22 100%);
+            color: var(--osrs-yellow);
+            padding: 6px 7px;
+            border-bottom: 2px solid #000000;
+            border-right: 1px solid #2b241b;
+            text-shadow: 1px 1px 0 #000;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .osrs-data-table th:hover {
+            background: linear-gradient(180deg, #5e503e 0%, #42372a 100%);
+            color: #ffffff;
+        }
+
+        .osrs-data-table td {
+            padding: 5px 7px;
+            border-bottom: 1px solid #241d15;
+            border-right: 1px solid #261f17;
+            color: var(--text-light);
+            text-shadow: 1px 1px 0 #000;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .osrs-data-table tbody tr:nth-child(odd) {
+            background-color: #322a20;
+        }
+
+        .osrs-data-table tbody tr:nth-child(even) {
+            background-color: #2b241b;
+        }
+
+        .osrs-data-table tbody tr:hover {
+            background-color: #463b2d;
+        }
+
+        .osrs-cell-num {
+            color: var(--osrs-green) !important;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .osrs-cell-highlight {
+            color: var(--osrs-orange) !important;
+        }
+
+        .osrs-cell-badge {
+            display: inline-block;
+            background-color: #1b1712;
+            border: 1px solid #6e604f;
+            color: var(--osrs-cyan);
+            padding: 2px 5px;
+            font-size: 0.64rem;
+        }
+
+        .osrs-th-group {
+            background: linear-gradient(180deg, #5e503e 0%, #3d3326 100%) !important;
+            color: var(--osrs-orange) !important;
+            text-align: center !important;
+            border-bottom: 1px solid #1d1812 !important;
+            border-right: 2px solid #1d1812 !important;
+            padding: 4px 6px !important;
+            font-size: 0.66rem;
+        }
+
+        .osrs-th-group {
+            background: linear-gradient(180deg, #5e503e 0%, #3d3326 100%) !important;
+            color: var(--osrs-orange) !important;
+            text-align: center !important;
+            border-bottom: 1px solid #1d1812 !important;
+            border-right: 2px solid #1d1812 !important;
+            padding: 3px 5px !important;
+            font-size: 0.54rem;
+        }
+
+        .osrs-col-divider {
+            border-right: 2px solid #000000 !important;
+        }
+
+        .miscallenia-best-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 220px;
+            padding: 28px 20px;
+            background-color: var(--osrs-panel-dark);
+            border-top: 2px solid #6e604f;
+            border-left: 2px solid #6e604f;
+            border-right: 2px solid #14100c;
+            border-bottom: 2px solid #14100c;
+            outline: 2px solid #000000;
+            gap: 10px;
+        }
+
+        .miscallenia-best-label {
+            font-size: 0.64rem;
+            color: var(--osrs-orange);
+            text-transform: uppercase;
+        }
+
+        .miscallenia-best-activity {
+            font-size: 1.35rem;
+            color: var(--osrs-yellow);
+        }
+
+        .miscallenia-best-income {
+            font-size: 1.15rem;
             color: var(--osrs-green);
         }
 
         /* =========================================================
-           INTERAKTYWNY CHODZĄCY BOSS OSRS (TZTOK-JAD NAD CZATEM)
+           EFEKT SPADAJACYCH WIOROW DREWNA (WOODCUTTING / FARMING TREES)
            ========================================================= */
-        .walking-boss-arena {
+        .wood-chip-particle {
             position: fixed;
-            bottom: 155px;
-            left: 0;
-            width: 100%;
-            height: 120px;
             pointer-events: none;
-            z-index: 65; /* Zawsze NAD oknem czatu */
-        }
-
-        .walking-boss {
-            position: absolute;
-            bottom: 4px;
-            left: 120px;
-            width: 76px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            pointer-events: auto;
-            cursor: crosshair;
-            user-select: none;
-            transition: opacity 0.4s ease;
-        }
-
-        .boss-nameplate {
-            font-family: 'Silkscreen', monospace;
-            font-size: 0.58rem;
-            color: var(--osrs-yellow);
-            text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
-            white-space: nowrap;
-            margin-bottom: 2px;
-        }
-
-        .boss-hp-bar {
-            width: 64px;
-            height: 7px;
-            background-color: #b30000;
-            border: 1px solid #000000;
-            margin-bottom: 4px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
-            overflow: hidden;
-        }
-
-        .boss-hp-fill {
-            width: 100%;
-            height: 100%;
-            background-color: #00cc00;
-            transition: width 0.15s ease-out;
-        }
-
-        .boss-sprite-wrap {
-            position: relative;
-            width: 68px;
-            height: 68px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .boss-sprite-svg {
-            width: 68px;
-            height: 68px;
+            z-index: 9999;
             image-rendering: pixelated;
-            filter: drop-shadow(2px 4px 0px rgba(0, 0, 0, 0.9));
-            transition: transform 0.08s ease;
+            filter: drop-shadow(1px 2px 0 #000);
+            will-change: transform, opacity;
         }
 
-        .walking-boss.walking .boss-sprite-svg {
-            animation: jadStep 0.36s steps(2) infinite;
-        }
-
-        @keyframes jadStep {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-
-        .walking-boss.facing-left .boss-sprite-wrap {
-            transform: scaleX(-1);
-        }
-
-        .walking-boss.hit-flash .boss-sprite-svg {
-            filter: drop-shadow(0 0 8px #ff2200) brightness(1.6) sepia(1) hue-rotate(-50deg) saturate(5);
-        }
-
-        .walking-boss.dead {
-            opacity: 0;
+        /* =========================================================
+           EFEKT NAPISU "AMEN" SPADAJACEGO W DOL EKRANU (PRAYER)
+           ========================================================= */
+        .prayer-amen-fly {
+            position: fixed;
             pointer-events: none;
-            transform: translateY(18px) rotate(12deg);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-        }
-
-        /* Klasyczny OSRS Hitsplat (czerwony dla obrażeń, niebieski dla 0) */
-        .osrs-hitsplat {
-            position: absolute;
-            top: 14px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 34px;
-            height: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            z-index: 9999;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.78rem;
+            font-size: 0.95rem;
             font-weight: bold;
-            color: #ffffff;
-            text-shadow: 1px 1px 0 #000000;
-            pointer-events: none;
-            z-index: 20;
-            animation: hitsplatPop 0.95s ease-out forwards;
+            color: var(--osrs-yellow);
+            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 0 0 8px rgba(255, 225, 90, 0.8);
+            user-select: none;
+            will-change: transform, opacity;
         }
 
-        .osrs-hitsplat svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            image-rendering: pixelated;
-            z-index: -1;
-        }
-
-        @keyframes hitsplatPop {
-            0% {
-                opacity: 1;
-                transform: translate(-50%, 4px) scale(0.6);
+        @media (max-width: 768px) {
+            .osrs-workspace {
+                flex-direction: column;
             }
-            18% {
-                opacity: 1;
-                transform: translate(-50%, -6px) scale(1.12);
+            .osrs-side-stones {
+                flex-direction: row;
+                flex-wrap: wrap;
+                position: static;
+                width: 100%;
+                justify-content: center;
             }
-            75% {
-                opacity: 1;
-                transform: translate(-50%, -14px) scale(1);
+            .osrs-stone-tab {
+                flex: 1;
+                min-width: 130px;
+                max-width: 180px;
             }
-            100% {
-                opacity: 0;
-                transform: translate(-50%, -22px) scale(0.95);
+            .osrs-stone-tab.active {
+                transform: translateY(2px);
             }
         }
 
         /* =========================================================
-           OLDSCHOOL RUNESCAPE CHATBOX (Z MOŻLIWOŚCIĄ ZMIANY ROZMIARU)
+           OLDSCHOOL RUNESCAPE CHATBOX (Z MOZLIWOSCIA ZMIANY ROZMIARU)
            ========================================================= */
         .osrs-chat-wrapper {
             position: fixed;
             bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 360px;
-            max-width: 95vw;
+            left: 12px;
+            width: 390px;
+            max-width: calc(100vw - 24px);
             z-index: 50;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9);
             border: 3px solid #3e3529;
@@ -715,9 +949,9 @@
         }
 
         .chat-resize-handle::after {
-            content: "⤢";
+            content: "+";
             color: var(--osrs-yellow);
-            font-size: 10px;
+            font-size: 11px;
             line-height: 1;
             text-shadow: 1px 1px 0 #000;
         }
@@ -733,17 +967,17 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             color: var(--osrs-yellow);
             cursor: pointer;
         }
 
         .osrs-chat-body {
-            height: 80px;
+            height: 84px;
             overflow-y: auto;
             padding: 5px 8px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             line-height: 1.35;
             color: #000000;
             border-bottom: 2px solid #8a795d;
@@ -815,7 +1049,7 @@
 
         .chat-prompt-name {
             font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             color: #000000;
             white-space: nowrap;
         }
@@ -826,7 +1060,7 @@
             background: transparent;
             border: none;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             color: #0000ff;
             outline: none;
             user-select: text;
@@ -842,7 +1076,7 @@
             border: 1px solid #2b241b;
             padding: 2px 6px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             cursor: pointer;
         }
 
@@ -856,7 +1090,7 @@
             background-color: #3e3529;
             border-top: 2px solid #1d1812;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.6rem;
+            font-size: 0.58rem;
         }
 
         .osrs-tab {
@@ -875,13 +1109,15 @@
         .osrs-tab span {
             display: block;
             color: var(--osrs-green);
-            font-size: 0.55rem;
+            font-size: 0.54rem;
         }
     </style>
 </head>
 <body>
 
     <canvas id="snowCanvas"></canvas>
+
+    <div id="osrsToast" class="osrs-toast osrs-text"></div>
 
     <!-- BOCZNE PIXEL-ARTOWE BOSSY OSRS -->
     <div class="boss-side-deco boss-side-left" title="Zulrah (Lvl 725)">
@@ -946,7 +1182,7 @@
                 <rect x="2" y="13" width="10" height="1" fill="#dcdcdc"/>
             </svg>
 
-            <h1 class="osrs-text">Konkurs na Najładniejszą Choinkę</h1>
+            <h1 class="osrs-text">Portal OSRS</h1>
 
             <!-- Pixel-art Red Partyhat -->
             <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Red Partyhat">
@@ -974,10 +1210,10 @@
             </svg>
         </div>
 
-        <p class="osrs-text">Zaloguj się przez Discord, aby oddać głos i pisać na czacie!</p>
+        <p class="osrs-text">Zaloguj sie przez Discord, sledz ceny GE, czytaj newsy z oldschool.runescape.com i sprawdzaj arkusze!</p>
         <div class="auth-bar" id="authContainer"></div>
 
-        <!-- RZĄD 4 OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE -->
+        <!-- RZAD 4 OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE -->
         <div class="osrs-ge-row">
             <!-- 1. Twisted bow (20997) -->
             <a href="https://prices.runescape.wiki/osrs/item/20997" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Twisted bow (ID: 20997)">
@@ -1003,7 +1239,7 @@
                             <span class="osrs-inv-item-title">Twisted bow</span>
                             <span style="font-size: 0.56rem; color: #a89984;">20997</span>
                         </div>
-                        <div class="osrs-inv-price-main" id="high-20997">Ładowanie...</div>
+                        <div class="osrs-inv-price-main" id="high-20997">Ladowanie...</div>
                         <div class="osrs-inv-price-sub" id="low-20997">OSRS Wiki...</div>
                     </div>
                 </div>
@@ -1033,7 +1269,7 @@
                             <span class="osrs-inv-item-title">Scythe of vitur</span>
                             <span style="font-size: 0.56rem; color: #a89984;">22486</span>
                         </div>
-                        <div class="osrs-inv-price-main" id="high-22486">Ładowanie...</div>
+                        <div class="osrs-inv-price-main" id="high-22486">Ladowanie...</div>
                         <div class="osrs-inv-price-sub" id="low-22486">OSRS Wiki...</div>
                     </div>
                 </div>
@@ -1063,7 +1299,7 @@
                             <span class="osrs-inv-item-title">Tumeken's shadow</span>
                             <span style="font-size: 0.56rem; color: #a89984;">27277</span>
                         </div>
-                        <div class="osrs-inv-price-main" id="high-27277">Ładowanie...</div>
+                        <div class="osrs-inv-price-main" id="high-27277">Ladowanie...</div>
                         <div class="osrs-inv-price-sub" id="low-27277">OSRS Wiki...</div>
                     </div>
                 </div>
@@ -1093,7 +1329,7 @@
                             <span class="osrs-inv-item-title">Obligator</span>
                             <span style="font-size: 0.56rem; color: #a89984;">34717</span>
                         </div>
-                        <div class="osrs-inv-price-main" id="high-34717">Ładowanie...</div>
+                        <div class="osrs-inv-price-main" id="high-34717">Ladowanie...</div>
                         <div class="osrs-inv-price-sub" id="low-34717">OSRS Wiki...</div>
                     </div>
                 </div>
@@ -1103,77 +1339,387 @@
 
     <div class="container">
         <div id="loginNotice" class="login-notice osrs-text" style="display: none;">
-            [!] Musisz być zalogowany przez Discord, aby głosować i pisać na czacie.
+            [!] Zaloguj sie przez Discord u gory strony, aby pisac na czacie klanowym!
         </div>
 
-        <div class="grid" id="treesGrid">
-            <p class="osrs-text" style="text-align: center; grid-column: 1 / -1; color: var(--osrs-yellow);">
-                Ładowanie danych z bazy...
-            </p>
-        </div>
-    </div>
+        <!-- GLOWNA PRZESTRZEN ROBOCZA Z ZAKLADKAMI OSRS PO LEWEJ STRONIE -->
+        <div class="osrs-workspace">
+            <aside class="osrs-side-stones" aria-label="Zakladki interfejsu OSRS">
+                <button type="button" class="osrs-stone-tab active" id="tabBtn-news" onclick="switchSideTab('news', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="2" width="10" height="2" fill="#e6d5b8"/>
+                        <rect x="2" y="3" width="12" height="2" fill="#cbb58e"/>
+                        <rect x="4" y="5" width="8" height="6" fill="#dfd0b0"/>
+                        <rect x="5" y="6" width="6" height="1" fill="#5c4932"/>
+                        <rect x="5" y="8" width="5" height="1" fill="#5c4932"/>
+                        <rect x="5" y="10" width="6" height="1" fill="#5c4932"/>
+                        <rect x="2" y="11" width="12" height="2" fill="#cbb58e"/>
+                        <rect x="3" y="13" width="10" height="2" fill="#a8926a"/>
+                    </svg>
+                    <span>Newsy</span>
+                </button>
 
-    <!-- CHODZĄCY INTERAKTYWNY BOSS TZTOK-JAD NAD OKNEM CZATU -->
-    <div class="walking-boss-arena" id="bossArena">
-        <div class="walking-boss walking" id="walkingBoss" title="Kliknij, aby zaatakować TzTok-Jada!">
-            <div class="boss-nameplate" id="bossNameplate">TzTok-Jad (lvl-702)</div>
-            <div class="boss-hp-bar">
-                <div class="boss-hp-fill" id="bossHpFill"></div>
-            </div>
-            <div class="boss-sprite-wrap" id="bossSpriteWrap">
-                <svg class="boss-sprite-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="3" y="2" width="2" height="5" fill="#ff981f"/>
-                    <rect x="4" y="6" width="2" height="3" fill="#ff6600"/>
-                    <rect x="19" y="2" width="2" height="5" fill="#ff981f"/>
-                    <rect x="18" y="6" width="2" height="3" fill="#ff6600"/>
-                    <rect x="7" y="4" width="10" height="3" fill="#b31b1b"/>
-                    <rect x="6" y="7" width="12" height="6" fill="#8f1111"/>
-                    <rect x="8" y="8" width="2" height="2" fill="#ffff00"/>
-                    <rect x="14" y="8" width="2" height="2" fill="#ffff00"/>
-                    <rect x="7" y="11" width="10" height="2" fill="#ff6600"/>
-                    <rect x="8" y="11" width="1" height="2" fill="#ffffff"/>
-                    <rect x="11" y="11" width="2" height="2" fill="#ffffff"/>
-                    <rect x="15" y="11" width="1" height="2" fill="#ffffff"/>
-                    <rect x="4" y="13" width="16" height="6" fill="#6e0d0d"/>
-                    <rect x="7" y="14" width="10" height="4" fill="#ff4500"/>
-                    <rect x="8" y="15" width="8" height="2" fill="#ffae00"/>
-                    <rect x="2" y="13" width="3" height="5" fill="#8f1111"/>
-                    <rect x="1" y="17" width="3" height="2" fill="#ff981f"/>
-                    <rect x="19" y="13" width="3" height="5" fill="#8f1111"/>
-                    <rect x="20" y="17" width="3" height="2" fill="#ff981f"/>
-                    <rect x="5" y="19" width="5" height="4" fill="#4a0808"/>
-                    <rect x="4" y="22" width="6" height="2" fill="#ff6600"/>
-                    <rect x="14" y="19" width="5" height="4" fill="#4a0808"/>
-                    <rect x="14" y="22" width="6" height="2" fill="#ff6600"/>
-                </svg>
-            </div>
+                <button type="button" class="osrs-stone-tab" id="tabBtn-prayer" onclick="switchSideTab('prayer', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="7" y="1" width="2" height="14" fill="#4dd2ff"/>
+                        <rect x="1" y="7" width="14" height="2" fill="#4dd2ff"/>
+                        <rect x="4" y="4" width="8" height="8" fill="#0099cc"/>
+                        <rect x="5" y="5" width="6" height="6" fill="#99ebff"/>
+                        <rect x="7" y="7" width="2" height="2" fill="#ffffff"/>
+                    </svg>
+                    <span>Prayer</span>
+                </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-herby" onclick="switchSideTab('herby')">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="7" y="11" width="2" height="4" fill="#2e8b57"/>
+                        <rect x="4" y="8" width="3" height="3" fill="#3cb371"/>
+                        <rect x="9" y="8" width="3" height="3" fill="#3cb371"/>
+                        <rect x="3" y="5" width="4" height="3" fill="#00cc44"/>
+                        <rect x="9" y="5" width="4" height="3" fill="#00cc44"/>
+                        <rect x="6" y="3" width="4" height="5" fill="#2eb82e"/>
+                        <rect x="7" y="2" width="2" height="2" fill="#66ff66"/>
+                    </svg>
+                    <span>herby</span>
+                </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-trees" onclick="switchSideTab('trees', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="6" y="1" width="4" height="2" fill="#2eb82e"/>
+                        <rect x="4" y="3" width="8" height="3" fill="#228b22"/>
+                        <rect x="2" y="5" width="12" height="4" fill="#1e7a1e"/>
+                        <rect x="4" y="8" width="8" height="2" fill="#145214"/>
+                        <rect x="7" y="10" width="2" height="4" fill="#7a491e"/>
+                        <rect x="5" y="14" width="6" height="1" fill="#593312"/>
+                    </svg>
+                    <span>farming trees</span>
+                </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-miscallenia" onclick="switchSideTab('miscallenia')">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="4" width="2" height="3" fill="#ffd700"/>
+                        <rect x="7" y="2" width="2" height="5" fill="#ffd700"/>
+                        <rect x="12" y="4" width="2" height="3" fill="#ffd700"/>
+                        <rect x="2" y="7" width="12" height="4" fill="#e6b800"/>
+                        <rect x="4" y="8" width="2" height="2" fill="#ff1a1a"/>
+                        <rect x="7" y="8" width="2" height="2" fill="#00ffff"/>
+                        <rect x="10" y="8" width="2" height="2" fill="#00ff00"/>
+                        <rect x="2" y="11" width="12" height="2" fill="#b38f00"/>
+                    </svg>
+                    <span>Miscellania</span>
+                </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-smithing" onclick="switchSideTab('smithing', event)">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="3" width="10" height="2" fill="#9e9e9e"/>
+                        <rect x="1" y="4" width="3" height="2" fill="#757575"/>
+                        <rect x="4" y="5" width="9" height="2" fill="#757575"/>
+                        <rect x="6" y="7" width="4" height="3" fill="#616161"/>
+                        <rect x="4" y="10" width="8" height="2" fill="#424242"/>
+                        <rect x="2" y="12" width="12" height="2" fill="#212121"/>
+                    </svg>
+                    <span>smithing</span>
+                </button>
+
+                <button type="button" class="osrs-stone-tab" id="tabBtn-lunars" onclick="switchSideTab('lunars')">
+                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="2" width="8" height="12" fill="#7d8491"/>
+                        <rect x="3" y="4" width="10" height="8" fill="#98a0ad"/>
+                        <rect x="7" y="4" width="2" height="8" fill="#e65c8a"/>
+                        <rect x="4" y="7" width="8" height="2" fill="#e65c8a"/>
+                        <rect x="6" y="6" width="4" height="4" fill="#ff99bb"/>
+                    </svg>
+                    <span>Lunars</span>
+                </button>
+            </aside>
+
+            <main class="osrs-tab-content-area">
+                <!-- PANEL 1: NEWSY ZE STRONY OLDSCHOOL.RUNESCAPE.COM -->
+                <section id="panel-news" class="osrs-tab-panel active osrs-box">
+                    <div class="news-board-header">
+                        <h2 class="osrs-text">Newsy ze strony OldSchool.RuneScape.com</h2>
+                        <div class="news-header-actions">
+                            <span id="newsSyncStatus" class="osrs-text" style="font-size: 0.62rem; color: var(--osrs-green);">Synchronizacja...</span>
+                            <button type="button" class="btn-refresh-news" onclick="fetchOfficialOsrsNews(true)">Odswiez teraz</button>
+                        </div>
+                    </div>
+
+                    <div class="news-list" id="newsListContainer">
+                        <div class="news-scroll-card">
+                            <div class="news-card-title">Pobieranie aktualnych newsow z oldschool.runescape.com...</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 2: PRAYER (TYLKO TABELA Z 7 KOLUMNAMI) -->
+                <section id="panel-prayer" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Prayer</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="prayerSheetSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj..." 
+                                    oninput="filterPrayerSheetTable()"
+                                >
+                                <button type="button" class="btn-refresh-news" onclick="fetchPrayerGoogleSheet(true)">Odswiez</button>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                    Arkusz &raquo;
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="prayerSheetTable">
+                                <thead id="prayerSheetThead"></thead>
+                                <tbody id="prayerSheetTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 3: HERBY (TYLKO 2 TABELE: GRIMY HERB I CLEAN HERBS) -->
+                <section id="panel-herby" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-section" style="margin-bottom: 14px;">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Grimy Herb</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="grimyHerbsSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj..." 
+                                    oninput="filterGrimyHerbsTable()"
+                                >
+                                <button type="button" class="btn-refresh-news" onclick="fetchHerbsGoogleSheet(true)">Odswiez</button>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                    Arkusz &raquo;
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="grimyHerbsTable">
+                                <thead id="grimyHerbsThead"></thead>
+                                <tbody id="grimyHerbsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Clean Herbs</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="cleanHerbsSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj..." 
+                                    oninput="filterCleanHerbsTable()"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="cleanHerbsTable">
+                                <thead id="cleanHerbsThead"></thead>
+                                <tbody id="cleanHerbsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 4: FARMING TREES (3 ROZDZIELONE TABELE: WOOD, FRUIT, HARDWOOD & SPECIAL) -->
+                <section id="panel-trees" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
+                        <div class="prayer-sheet-title osrs-text">
+                            <span>Farming Trees</span>
+                        </div>
+                        <div class="prayer-sheet-controls">
+                            <input 
+                                type="text" 
+                                id="farmingTreesSearch" 
+                                class="prayer-search-input" 
+                                placeholder="Szukaj drzewa..." 
+                                oninput="filterFarmingTreesTable()"
+                            >
+                            <button type="button" class="btn-refresh-news" onclick="fetchFarmingTreesGoogleSheet(true)">Odswiez</button>
+                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                Arkusz &raquo;
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 1. WOOD TREES -->
+                    <div class="prayer-sheet-section" style="margin-bottom: 14px;">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Wood Trees</span>
+                            </div>
+                        </div>
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="woodTreesTable">
+                                <thead id="woodTreesThead"></thead>
+                                <tbody id="woodTreesTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 2. FRUIT TREES -->
+                    <div class="prayer-sheet-section" style="margin-bottom: 14px;">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Fruit Trees</span>
+                            </div>
+                        </div>
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="fruitTreesTable">
+                                <thead id="fruitTreesThead"></thead>
+                                <tbody id="fruitTreesTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 3. HARDWOOD & SPECIAL TREES -->
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Hardwood &amp; Special</span>
+                            </div>
+                        </div>
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="specialTreesTable">
+                                <thead id="specialTreesThead"></thead>
+                                <tbody id="specialTreesTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 5: MISCELLANIA (NAJLEPSZE ACTIVITY I INCOME) -->
+                <section id="panel-miscallenia" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="miscallenia-best-box">
+                        <span class="miscallenia-best-label osrs-text">Najlepsze Activity (Miscellania)</span>
+                        <div class="miscallenia-best-activity osrs-text" id="miscalleniaBestActivity">Pobieranie z arkusza...</div>
+                        <div class="miscallenia-best-income osrs-text" id="miscalleniaBestIncome">...</div>
+                        <button type="button" class="btn-refresh-news" style="margin-top: 8px;" onclick="fetchMiscalleniaGoogleSheet(true)">Odswiez z arkusza</button>
+                    </div>
+                </section>
+
+                <!-- PANEL 6: SMITHING (TYLKO 2 TABELE ZE ZRZUTU: BLAST FURNACE I SMITHING) -->
+                <section id="panel-smithing" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-section" style="margin-bottom: 14px;">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Blast Furnace</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="blastFurnaceSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj..." 
+                                    oninput="filterBlastFurnaceTable()"
+                                >
+                                <button type="button" class="btn-refresh-news" onclick="fetchSmithingGoogleSheet(true)">Odswiez</button>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                    Arkusz &raquo;
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="blastFurnaceTable">
+                                <thead id="blastFurnaceThead"></thead>
+                                <tbody id="blastFurnaceTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>Smithing</span>
+                            </div>
+                            <div class="prayer-sheet-controls">
+                                <input 
+                                    type="text" 
+                                    id="smithingItemsSearch" 
+                                    class="prayer-search-input" 
+                                    placeholder="Szukaj..." 
+                                    oninput="filterSmithingItemsTable()"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table" id="smithingItemsTable">
+                                <thead id="smithingItemsThead"></thead>
+                                <tbody id="smithingItemsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 7: LUNARS (OSOBNE TABELE DLA KAZDEGO SPELLA) -->
+                <section id="panel-lunars" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
+                        <div class="prayer-sheet-title osrs-text">
+                            <span>Lunars</span>
+                        </div>
+                        <div class="prayer-sheet-controls">
+                            <input 
+                                type="text" 
+                                id="lunarsSheetSearch" 
+                                class="prayer-search-input" 
+                                placeholder="Szukaj materialu..." 
+                                oninput="filterLunarsSheetTable()"
+                            >
+                            <button type="button" class="btn-refresh-news" onclick="fetchLunarsGoogleSheet(true)">Odswiez</button>
+                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
+                                Arkusz &raquo;
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="lunarsSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
+                </section>
+            </main>
         </div>
     </div>
 
     <!-- CZAT W STYLU OLDSCHOOL RUNESCAPE -->
     <div class="osrs-chat-wrapper" id="osrsChat">
-        <div class="chat-resize-handle" id="chatResizeHandle" title="Przeciągnij, aby zmienić rozmiar czatu (podwójne kliknięcie resetuje)"></div>
+        <div class="chat-resize-handle" id="chatResizeHandle" title="Przeciagnij, aby zmienic rozmiar czatu"></div>
         
         <div class="osrs-chat-header osrs-text" onclick="toggleChat()">
-            <span>💬 Public Chat</span>
-            <span id="chatToggleText">[Zwiń ▼]</span>
+            <span>Public Chat</span>
+            <span id="chatToggleText">[Zwin v]</span>
         </div>
         
         <div class="osrs-chat-body" id="chatMessages">
-            <div class="chat-line">Łączenie z serwerem czatu...</div>
+            <div class="chat-line">Laczenie z serwerem czatu...</div>
         </div>
 
         <form class="osrs-chat-input-row" onsubmit="sendChatMessage(event)">
-            <span class="chat-prompt-name" id="chatUserLabel">Gość:</span>
+            <span class="chat-prompt-name" id="chatUserLabel">Gosc:</span>
             <input 
                 type="text" 
                 id="chatInput" 
                 class="chat-input" 
                 maxlength="140" 
-                placeholder="Zaloguj się przez Discord..." 
+                placeholder="Zaloguj sie przez Discord..." 
                 disabled
             >
-            <button type="submit" id="chatSendBtn" class="chat-send-btn" disabled>Wyślij</button>
+            <button type="submit" id="chatSendBtn" class="chat-send-btn" disabled>Wyslij</button>
         </form>
 
         <div class="osrs-chat-tabs">
@@ -1186,319 +1732,908 @@
     </div>
 
     <script>
-        // ============================================================
-        // WKLEJ TUTAJ SWOJE CLIENT ID Z DISCORD DEVELOPER PORTAL:
-        const DISCORD_CLIENT_ID = "1580246850521272352";
-        // ============================================================
-        
-        const REDIRECT_URI = window.location.origin + window.location.pathname;
-
-        let trees = [];
-        let currentUser = JSON.parse(sessionStorage.getItem('discordUser')) || null;
-        let accessToken = sessionStorage.getItem('discordToken') || null;
-        let votedTreeId = null;
-
-        const partyhatBadgeSvg = `
-            <svg width="18" height="18" viewBox="0 0 16 16" style="image-rendering: pixelated;">
-                <rect x="2" y="5" width="1" height="2" fill="#ffff00"/>
-                <rect x="7" y="4" width="2" height="3" fill="#ffff00"/>
-                <rect x="13" y="5" width="1" height="2" fill="#ffff00"/>
-                <rect x="2" y="7" width="3" height="2" fill="#e6e600"/>
-                <rect x="6" y="7" width="4" height="2" fill="#e6e600"/>
-                <rect x="11" y="7" width="3" height="2" fill="#e6e600"/>
-                <rect x="2" y="9" width="12" height="3" fill="#cccc00"/>
-            </svg>
-        `;
-
-        const crackerSvg = `
-            <svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align: middle; margin-right: 6px; image-rendering: pixelated;">
-                <rect x="2" y="6" width="2" height="4" fill="#ff3333"/>
-                <rect x="4" y="7" width="1" height="2" fill="#ffff00"/>
-                <rect x="5" y="5" width="6" height="6" fill="#ff3333"/>
-                <rect x="7" y="5" width="2" height="6" fill="#ffff00"/>
-                <rect x="11" y="7" width="1" height="2" fill="#ffff00"/>
-                <rect x="12" y="6" width="2" height="4" fill="#ff3333"/>
-            </svg>
-        `;
-
-        // ==========================================
-        // DOPASOWANIE POZYCJI ARENY BOSSA NAD CZATEM
-        // ==========================================
-        function syncBossArenaPosition() {
-            const chat = document.getElementById('osrsChat');
-            const arena = document.getElementById('bossArena');
-            if (chat && arena) {
-                arena.style.bottom = (chat.offsetHeight + 12) + 'px';
-            }
-        }
-
-        // ==========================================
-        // CHODZĄCY BOSS TZTOK-JAD + HITSPLATY + HP
-        // ==========================================
-        function initWalkingBoss() {
-            const bossEl = document.getElementById('walkingBoss');
-            const hpFillEl = document.getElementById('bossHpFill');
-            const nameplateEl = document.getElementById('bossNameplate');
-            const spriteWrapEl = document.getElementById('bossSpriteWrap');
-
-            const MAX_HP = 250;
-            let currentHp = MAX_HP;
-            let isDead = false;
-
-            let posX = Math.max(40, Math.min(window.innerWidth - 120, window.innerWidth * 0.25));
-            let direction = 1;
-            let isPaused = false;
-            let pauseTimer = 0;
-
-            function updateHpBar() {
-                const pct = Math.max(0, (currentHp / MAX_HP) * 100);
-                hpFillEl.style.width = pct + '%';
-                nameplateEl.textContent = `TzTok-Jad (${currentHp}/${MAX_HP})`;
-            }
-
-            function spawnHitsplat(damage) {
-                const splat = document.createElement('div');
-                splat.className = 'osrs-hitsplat';
-                const fillColor = damage > 0 ? '#b30000' : '#1c54b2';
-                const borderColor = damage > 0 ? '#5c0000' : '#0d2959';
-
-                splat.innerHTML = `
-                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                        <polygon points="8,0 11,3 15,2 13,6 16,8 13,10 15,14 11,13 8,16 5,13 1,14 3,10 0,8 3,6 1,2 5,3"
-                                 fill="${fillColor}" stroke="${borderColor}" stroke-width="1"/>
-                    </svg>
-                    <span>${damage}</span>
-                `;
-                spriteWrapEl.appendChild(splat);
-                setTimeout(() => splat.remove(), 950);
-            }
-
-            function respawnBoss() {
-                currentHp = MAX_HP;
-                isDead = false;
-                posX = 40 + Math.random() * Math.max(100, window.innerWidth - 160);
-                bossEl.style.left = posX + 'px';
-                updateHpBar();
-                bossEl.classList.remove('dead');
-            }
-
-            bossEl.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (isDead) return;
-
-                const isMiss = Math.random() < 0.2;
-                const damage = isMiss ? 0 : Math.floor(Math.random() * 57) + 12;
-
-                currentHp = Math.max(0, currentHp - damage);
-                updateHpBar();
-                spawnHitsplat(damage);
-
-                bossEl.classList.remove('hit-flash');
-                void bossEl.offsetWidth;
-                bossEl.classList.add('hit-flash');
-                setTimeout(() => bossEl.classList.remove('hit-flash'), 180);
-
-                posX += direction * -14;
-                posX = Math.max(10, Math.min(window.innerWidth - 90, posX));
-                bossEl.style.left = posX + 'px';
-
-                if (currentHp <= 0) {
-                    isDead = true;
-                    bossEl.classList.add('dead');
-                    setTimeout(respawnBoss, 4000);
-                }
-            });
-
-            function tickWalk() {
-                if (!isDead) {
-                    if (isPaused) {
-                        pauseTimer--;
-                        if (pauseTimer <= 0) {
-                            isPaused = false;
-                            if (Math.random() < 0.45) direction *= -1;
-                            bossEl.classList.add('walking');
-                        }
-                    } else {
-                        posX += direction * 0.9;
-                        const maxX = Math.max(60, window.innerWidth - 95);
-
-                        if (posX <= 12) {
-                            posX = 12;
-                            direction = 1;
-                        } else if (posX >= maxX) {
-                            posX = maxX;
-                            direction = -1;
-                        }
-
-                        if (direction === -1) {
-                            bossEl.classList.add('facing-left');
-                        } else {
-                            bossEl.classList.remove('facing-left');
-                        }
-
-                        bossEl.style.left = posX + 'px';
-
-                        if (Math.random() < 0.006) {
-                            isPaused = true;
-                            pauseTimer = 50 + Math.floor(Math.random() * 90);
-                            bossEl.classList.remove('walking');
-                        }
-                    }
-                }
-                requestAnimationFrame(tickWalk);
-            }
-
-            updateHpBar();
-            syncBossArenaPosition();
-            window.addEventListener('resize', syncBossArenaPosition);
-            tickWalk();
-        }
-
-        // ==========================================
-        // POBIERANIE CEN PRZEDMIOTÓW GE (OSRS WIKI)
-        // ==========================================
-        const TRACKED_GE_ITEMS = [
-            { id: "20997", name: "Twisted bow" },
-            { id: "22486", name: "Scythe of vitur" },
-            { id: "27277", name: "Tumeken's shadow" },
-            { id: "34717", name: "Obligator" }
+        let chatMessagesData = [
+            { username: 'Zezima', content: 'wave:Wesolych Swiat w Gielinor!' },
+            { username: 'anna_nowak', content: 'glow1:Sprawdzcie najnowsze newsy z oldschool.runescape.com!' },
+            { username: 'marek_dev', content: 'flash1:Sprawdzcie kalkulatory w zakladkach po lewej!' }
         ];
 
-        function formatOsrsGpShort(num) {
-            if (!num) return "???";
-            if (num >= 1_000_000_000) {
-                return (num / 1_000_000_000).toFixed(2) + "B";
-            }
-            if (num >= 10_000_000) {
-                return Math.floor(num / 1_000_000) + "M";
-            }
-            if (num >= 1_000_000) {
-                return (num / 1_000_000).toFixed(1) + "M";
-            }
-            return Math.floor(num / 1000) + "K";
+        let currentUser = null;
+
+        function stripPolishDiacritics(str) {
+            if (!str) return '';
+            const map = {
+                'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+                'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'
+            };
+            return str.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, ch => map[ch] || ch);
         }
 
-        function formatExactGp(num) {
-            if (!num) return "Brak danych";
-            return num.toLocaleString('en-US') + " gp";
+        function showToast(msg) {
+            const toast = document.getElementById('osrsToast');
+            if (!toast) return;
+            toast.textContent = stripPolishDiacritics(msg);
+            toast.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
         }
 
-        async function resolveOfficialItemIcons() {
-            try {
-                const res = await fetch("https://prices.runescape.wiki/api/v1/osrs/mapping");
-                if (!res.ok) return;
-                const mapping = await res.json();
-                const targetIds = new Set(TRACKED_GE_ITEMS.map(i => Number(i.id)));
+        // Pomocnicza funkcja odrzucajaca dlugie opisy tekstowe/notatki z arkusza Google Sheets
+        function isDescriptiveParagraphRow(row) {
+            if (!row) return true;
+            const nonEmpty = row.map(c => String(c || "").trim()).filter(Boolean);
+            if (nonEmpty.length === 0) return true;
+            if (nonEmpty.length === 1 && nonEmpty[0].length > 25) return true;
+            if (nonEmpty.some(cell => cell.length > 65)) return true;
+            const joined = nonEmpty.join(" ").toLowerCase();
+            if (
+                joined.includes("over several hundred") ||
+                joined.includes("ultracompost update") ||
+                joined.includes("mean yield") ||
+                joined.includes("assuming") ||
+                joined.includes("approval") ||
+                joined.includes("coffer") ||
+                joined.includes("note:")
+            ) {
+                return true;
+            }
+            return false;
+        }
 
-                for (const entry of mapping) {
-                    if (targetIds.has(entry.id) && entry.icon) {
-                        const imgEl = document.getElementById(`img-${entry.id}`);
-                        if (imgEl) {
-                            const fileName = encodeURIComponent(entry.icon.replace(/ /g, "_"));
-                            imgEl.src = `https://oldschool.runescape.wiki/images/${fileName}`;
-                        }
+        // ==========================================
+        // PRZELACZANIE ZAKLADEK PO LEWEJ STRONIE + EFEKTY
+        // ==========================================
+        function switchSideTab(tabName, evt) {
+            document.querySelectorAll('.osrs-stone-tab').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.osrs-tab-panel').forEach(panel => panel.classList.remove('active'));
+
+            const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+            const activePanel = document.getElementById(`panel-${tabName}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            if (activePanel) activePanel.classList.add('active');
+
+            if (tabName === 'trees') {
+                spawnWoodChopChips(evt);
+            } else if (tabName === 'smithing') {
+                spawnSmithingSparks(evt);
+            } else if (tabName === 'prayer') {
+                spawnPrayerAmenFly(evt);
+            }
+        }
+
+        function getClickOrigin(evt, fallbackBtnId) {
+            let originX = window.innerWidth * 0.15;
+            let originY = window.innerHeight * 0.4;
+            if (evt && typeof evt.clientX === 'number' && evt.clientX > 0) {
+                originX = evt.clientX;
+                originY = evt.clientY;
+            } else {
+                const btn = document.getElementById(fallbackBtnId);
+                if (btn) {
+                    const rect = btn.getBoundingClientRect();
+                    originX = rect.left + rect.width / 2;
+                    originY = rect.top + rect.height / 2;
+                }
+            }
+            return { originX, originY };
+        }
+
+        function spawnWoodChopChips(evt) {
+            const { originX, originY } = getClickOrigin(evt, 'tabBtn-trees');
+            const colors = ['#7a491e', '#9c6230', '#593312', '#b87a3d', '#42240c'];
+            const count = 18;
+
+            for (let i = 0; i < count; i++) {
+                const chip = document.createElement('div');
+                chip.className = 'wood-chip-particle';
+                const w = 4 + Math.floor(Math.random() * 6);
+                const h = 3 + Math.floor(Math.random() * 5);
+                chip.style.width = `${w}px`;
+                chip.style.height = `${h}px`;
+                chip.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                chip.style.left = `${originX}px`;
+                chip.style.top = `${originY}px`;
+                document.body.appendChild(chip);
+
+                let x = originX;
+                let y = originY;
+                let vx = (Math.random() - 0.35) * 7;
+                let vy = -2.5 - Math.random() * 4.5;
+                let rot = Math.random() * 360;
+                const vRot = (Math.random() - 0.5) * 18;
+
+                function step() {
+                    vy += 0.32;
+                    x += vx;
+                    y += vy;
+                    rot += vRot;
+                    chip.style.transform = `translate3d(${x - originX}px, ${y - originY}px, 0) rotate(${rot}deg)`;
+
+                    if (y < window.innerHeight + 30) {
+                        requestAnimationFrame(step);
+                    } else {
+                        chip.remove();
                     }
                 }
-            } catch (e) {
-                // Zachowaj domyślne obrazki z atrybutów src
+                requestAnimationFrame(step);
             }
+        }
+
+        function spawnSmithingSparks(evt) {
+            const { originX, originY } = getClickOrigin(evt, 'tabBtn-smithing');
+            const colors = ['#ffffff', '#ffff66', '#ffaa00', '#ff5500', '#ff2200'];
+            const count = 24;
+
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'wood-chip-particle';
+                const size = 2 + Math.floor(Math.random() * 3);
+                spark.style.width = `${size}px`;
+                spark.style.height = `${size}px`;
+                spark.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                spark.style.boxShadow = '0 0 6px #ff981f';
+                spark.style.left = `${originX}px`;
+                spark.style.top = `${originY}px`;
+                document.body.appendChild(spark);
+
+                let x = originX;
+                let y = originY;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2.5 + Math.random() * 6.5;
+                let vx = Math.cos(angle) * speed;
+                let vy = Math.sin(angle) * speed - 1.5;
+                let life = 1.0;
+
+                function step() {
+                    vy += 0.25;
+                    vx *= 0.98;
+                    x += vx;
+                    y += vy;
+                    life -= 0.022;
+                    spark.style.opacity = Math.max(0, life);
+                    spark.style.transform = `translate3d(${x - originX}px, ${y - originY}px, 0)`;
+
+                    if (life > 0 && y < window.innerHeight + 20) {
+                        requestAnimationFrame(step);
+                    } else {
+                        spark.remove();
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+        }
+
+        function spawnPrayerAmenFly(evt) {
+            const { originX, originY } = getClickOrigin(evt, 'tabBtn-prayer');
+            const amen = document.createElement('div');
+            amen.className = 'prayer-amen-fly';
+            amen.textContent = 'Amen';
+            amen.style.left = `${originX}px`;
+            amen.style.top = `${originY}px`;
+            document.body.appendChild(amen);
+
+            let x = originX;
+            let y = originY;
+            let vx = (Math.random() - 0.3) * 1.4;
+            let vy = -1.2;
+            let rot = 0;
+            const vRot = (Math.random() - 0.5) * 1.1;
+
+            function step() {
+                vy = Math.min(2.1, vy + 0.055);
+                x += vx;
+                y += vy;
+                rot += vRot;
+                amen.style.transform = `translate3d(${x - originX}px, ${y - originY}px, 0) rotate(${rot}deg)`;
+
+                if (y < window.innerHeight + 40) {
+                    requestAnimationFrame(step);
+                } else {
+                    amen.remove();
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        // ==========================================
+        // WSPOLNE HELPERY SIECIOWE I CSV
+        // ==========================================
+        const MAIN_SHEET_ID = '1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA';
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 9000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { ...options, signal: controller.signal });
+                return res;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function parseCsvRows(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentVal = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < csvText.length; i++) {
+                const ch = csvText[i];
+                const next = csvText[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentVal += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentVal.trim());
+                        currentVal = '';
+                    } else if (ch === '\r' && next === '\n') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                    } else {
+                        currentVal += ch;
+                    }
+                }
+            }
+            if (currentVal.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentVal.trim());
+                rows.push(currentRow);
+            }
+            return rows;
+        }
+
+        function isNumericLike(val) {
+            if (val === null || val === undefined) return false;
+            const cleaned = String(val).replace(/[,%+\s]/g, '').replace(/gp|xp/gi, '');
+            if (!cleaned || cleaned === '-') return false;
+            return !isNaN(Number(cleaned));
+        }
+
+        function parseNumericValue(val) {
+            if (typeof val === 'number') return val;
+            if (!val) return NaN;
+            const cleaned = String(val).replace(/[,%+\s]/g, '').replace(/gp|xp/gi, '');
+            if (!cleaned || cleaned === '-') return NaN;
+            return parseFloat(cleaned);
+        }
+
+        async function fetchGoogleSheetCsv(sheetName) {
+            const url = `https://docs.google.com/spreadsheets/d/${MAIN_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+            const res = await fetchWithTimeout(url, {}, 10000);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            return parseCsvRows(text);
+        }
+
+        function renderGenericTable(theadId, tbodyId, headers, rows, sortState, onSortCallback) {
+            const thead = document.getElementById(theadId);
+            const tbody = document.getElementById(tbodyId);
+            if (!thead || !tbody) return;
+
+            thead.innerHTML = `<tr>${headers.map((h, idx) => {
+                const arrow = sortState.col === idx ? (sortState.asc ? ' ▲' : ' ▼') : '';
+                return `<th onclick="${onSortCallback}(${idx})">${escapeHtml(h)}${arrow}</th>`;
+            }).join('')}</tr>`;
+
+            if (!rows || rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${headers.length}" style="text-align:center; color: var(--osrs-orange);">Brak danych do wyswietlenia</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(row => `<tr>${headers.map((_, idx) => {
+                const cell = row[idx] !== undefined && row[idx] !== '' ? String(row[idx]) : '-';
+                const numClass = isNumericLike(cell) ? ' class="osrs-cell-num"' : (idx === 0 ? ' class="osrs-cell-highlight"' : '');
+                return `<td${numClass}>${escapeHtml(cell)}</td>`;
+            }).join('')}</tr>`).join('');
+        }
+
+        function sortRowsByColumn(rows, colIdx, asc) {
+            return [...rows].sort((a, b) => {
+                const va = a[colIdx] || '';
+                const vb = b[colIdx] || '';
+                const na = parseNumericValue(va);
+                const nb = parseNumericValue(vb);
+                if (!isNaN(na) && !isNaN(nb)) {
+                    return asc ? na - nb : nb - na;
+                }
+                return asc
+                    ? String(va).localeCompare(String(vb))
+                    : String(vb).localeCompare(String(va));
+            });
+        }
+
+        // ==========================================
+        // GRAND EXCHANGE LIVE PRICES (OSRS WIKI API)
+        // ==========================================
+        function formatOsrsGp(num) {
+            if (typeof num !== 'number' || isNaN(num)) return 'Brak danych';
+            if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2) + 'B gp';
+            if (num >= 1_000_000) return (num / 1_000_000).toFixed(2) + 'M gp';
+            if (num >= 10_000) return Math.round(num / 1_000) + 'K gp';
+            return num.toLocaleString('en-US') + ' gp';
+        }
+
+        function formatOsrsStackBadge(num) {
+            if (typeof num !== 'number' || isNaN(num)) return '?';
+            if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(1) + 'B';
+            if (num >= 10_000_000) return Math.floor(num / 1_000_000) + 'M';
+            if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + 'M';
+            if (num >= 100_000) return Math.floor(num / 1_000) + 'K';
+            return num.toLocaleString('en-US');
         }
 
         async function fetchGeItemPrices() {
+            const itemIds = ['20997', '22486', '27277', '34717'];
             try {
-                const res = await fetch('/api/ge-prices');
-                if (!res.ok) throw new Error("Błąd API");
-                const payload = await res.json();
+                const res = await fetchWithTimeout('https://prices.runescape.wiki/api/v1/osrs/latest', {
+                    headers: { 'User-Agent': 'Portal-OSRS-Web-Viewer' }
+                }, 9000);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const json = await res.json();
+                const data = json.data || {};
 
-                for (const item of TRACKED_GE_ITEMS) {
-                    const data = payload?.data?.[item.id];
-                    const highEl = document.getElementById(`high-${item.id}`);
-                    const lowEl = document.getElementById(`low-${item.id}`);
-                    const stackEl = document.getElementById(`stack-${item.id}`);
+                itemIds.forEach(id => {
+                    const item = data[id];
+                    const highEl = document.getElementById(`high-${id}`);
+                    const lowEl = document.getElementById(`low-${id}`);
+                    const stackEl = document.getElementById(`stack-${id}`);
 
-                    if (data && (data.high || data.low)) {
-                        const displayPrice = data.high || data.low;
-                        stackEl.textContent = formatOsrsGpShort(displayPrice);
-                        highEl.textContent = formatExactGp(displayPrice);
-                        lowEl.textContent = data.low
-                            ? `Sell: ${formatOsrsGpShort(data.low)} gp`
-                            : "OSRS Wiki Live";
+                    if (item && (item.high || item.low)) {
+                        const mainPrice = item.high || item.low;
+                        if (highEl) highEl.textContent = `Buy: ${formatOsrsGp(item.high)}`;
+                        if (lowEl) lowEl.textContent = `Sell: ${formatOsrsGp(item.low)}`;
+                        if (stackEl) stackEl.textContent = formatOsrsStackBadge(mainPrice);
                     } else {
-                        stackEl.textContent = "N/A";
-                        highEl.textContent = "Brak ofert";
-                        lowEl.textContent = "OSRS Wiki Live";
+                        if (highEl) highEl.textContent = 'Brak ofert';
+                        if (lowEl) lowEl.textContent = 'GE Live';
+                        if (stackEl) stackEl.textContent = '-';
+                    }
+                });
+            } catch (err) {
+                itemIds.forEach(id => {
+                    const highEl = document.getElementById(`high-${id}`);
+                    const lowEl = document.getElementById(`low-${id}`);
+                    if (highEl) highEl.textContent = 'Offline';
+                    if (lowEl) lowEl.textContent = 'OSRS Wiki';
+                });
+            }
+        }
+
+        // ==========================================
+        // ZAKLADKA 1: NEWSY ZE STRONY OSRS (RSS)
+        // ==========================================
+        async function fetchOfficialOsrsNews(manual = false) {
+            const container = document.getElementById('newsListContainer');
+            const statusEl = document.getElementById('newsSyncStatus');
+            if (!container) return;
+
+            if (statusEl) statusEl.textContent = 'Pobieranie...';
+            const rssUrl = 'https://secure.runescape.com/m=news/latest_news.rss?oldschool=true';
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`;
+
+            try {
+                const res = await fetchWithTimeout(proxyUrl, {}, 9000);
+                if (!res.ok) throw new Error('RSS fetch error');
+                const payload = await res.json();
+                const parser = new DOMParser();
+                const xml = parser.parseFromString(payload.contents, 'text/xml');
+                const items = Array.from(xml.querySelectorAll('item')).slice(0, 8);
+
+                if (items.length === 0) throw new Error('Brak wpisow RSS');
+
+                container.innerHTML = items.map(item => {
+                    const title = item.querySelector('title')?.textContent || 'Aktualizacja OSRS';
+                    const link = item.querySelector('link')?.textContent || 'https://oldschool.runescape.com';
+                    const pubDateRaw = item.querySelector('pubDate')?.textContent || '';
+                    const category = item.querySelector('category')?.textContent || 'Game Updates';
+                    const descRaw = item.querySelector('description')?.textContent || '';
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = descRaw;
+                    const cleanDesc = (tempDiv.textContent || tempDiv.innerText || '').trim().slice(0, 260) + '...';
+                    const formattedDate = pubDateRaw ? new Date(pubDateRaw).toLocaleDateString('pl-PL') : 'OSRS News';
+
+                    return `
+                        <article class="news-scroll-card">
+                            <div class="news-card-meta osrs-text">
+                                <span class="news-badge">${escapeHtml(category)}</span>
+                                <span>${escapeHtml(formattedDate)}</span>
+                            </div>
+                            <h3 class="news-card-title">${escapeHtml(title)}</h3>
+                            <p class="news-card-body">${escapeHtml(cleanDesc)}</p>
+                            <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="news-read-more osrs-text">
+                                Czytaj pelny artykul na OldSchool.RuneScape.com &raquo;
+                            </a>
+                        </article>
+                    `;
+                }).join('');
+
+                if (statusEl) statusEl.textContent = 'Polaczono (Live)';
+                if (manual) showToast('Zaktualizowano newsy OSRS!');
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Tryb zapasowy';
+                container.innerHTML = `
+                    <article class="news-scroll-card">
+                        <div class="news-card-meta osrs-text">
+                            <span class="news-badge">OldSchool.RuneScape.com</span>
+                            <span>Oficjalny portal</span>
+                        </div>
+                        <h3 class="news-card-title">Sprawdz najnowsze aktualizacje Old School RuneScape</h3>
+                        <p class="news-card-body">Nie udalo sie polaczyc bezposrednio z kanalem RSS w tej przegladarce. Kliknij ponizszy link, aby otworzyc oficjalna tablice ogloszen Jagex.</p>
+                        <a href="https://oldschool.runescape.com/" target="_blank" rel="noopener noreferrer" class="news-read-more osrs-text">
+                            Otworz OldSchool.RuneScape.com &raquo;
+                        </a>
+                    </article>
+                `;
+            }
+        }
+
+        // ==========================================
+        // ZAKLADKA 2: PRAYER (GOOGLE SHEETS)
+        // ==========================================
+        let prayerSheetData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+
+        async function fetchPrayerGoogleSheet(manual = false) {
+            try {
+                const csvRows = await fetchGoogleSheetCsv('Prayer');
+                const headerIdx = csvRows.findIndex(r => r.some(c => /bone|ashes|method|item/i.test(c)) && r.some(c => /xp|exp|gp/i.test(c)));
+                const startIdx = headerIdx >= 0 ? headerIdx : 0;
+                const rawHeaders = (csvRows[startIdx] || []).slice(0, 7);
+                const headers = rawHeaders.map((h, i) => h || `Kolumna ${i + 1}`);
+                const rows = csvRows.slice(startIdx + 1)
+                    .filter(r => r[0] && !isDescriptiveParagraphRow(r) && !/target|starting|difference/i.test(r[0]))
+                    .map(r => r.slice(0, 7));
+
+                prayerSheetData = { headers, rows, sort: { col: -1, asc: true } };
+                filterPrayerSheetTable();
+                if (manual) showToast('Odswiezono zakladke Prayer!');
+            } catch (e) {
+                const tbody = document.getElementById('prayerSheetTbody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="color:var(--osrs-orange); text-align:center;">Blad pobierania arkusza Prayer.</td></tr>';
+            }
+        }
+
+        function filterPrayerSheetTable() {
+            const q = (document.getElementById('prayerSheetSearch')?.value || '').toLowerCase();
+            let filtered = prayerSheetData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (prayerSheetData.sort.col >= 0) {
+                filtered = sortRowsByColumn(filtered, prayerSheetData.sort.col, prayerSheetData.sort.asc);
+            }
+            renderGenericTable('prayerSheetThead', 'prayerSheetTbody', prayerSheetData.headers, filtered, prayerSheetData.sort, 'sortPrayerSheetTable');
+        }
+
+        function sortPrayerSheetTable(colIdx) {
+            if (prayerSheetData.sort.col === colIdx) {
+                prayerSheetData.sort.asc = !prayerSheetData.sort.asc;
+            } else {
+                prayerSheetData.sort = { col: colIdx, asc: true };
+            }
+            filterPrayerSheetTable();
+        }
+
+        // ==========================================
+        // ZAKLADKA 3: HERBY (GRIMY & CLEAN HERBS)
+        // ==========================================
+        let grimyHerbsData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+        let cleanHerbsData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+
+        async function fetchHerbsGoogleSheet(manual = false) {
+            try {
+                const csvRows = await fetchGoogleSheetCsv('Herblore');
+                const grimyRows = [];
+                const cleanRows = [];
+                let headers = ['Herb', 'Grimy Price', 'Clean Price', 'Profit', 'XP', 'GP/XP', 'Profit/Hr'];
+
+                for (const r of csvRows) {
+                    if (isDescriptiveParagraphRow(r)) continue;
+                    const first = (r[0] || '').trim();
+                    if (/^grimy\s+/i.test(first)) {
+                        grimyRows.push(r.slice(0, 7));
+                    } else if (/^(guam|marrentill|tarromin|harralander|ranarr|toadflax|irit|avantoe|kwuarm|snapdragon|cadantine|lantadyme|dwarf weed|torstol)/i.test(first)) {
+                        cleanRows.push(r.slice(0, 7));
+                    } else if (/herb/i.test(first) && r.some(c => /profit|price|xp/i.test(c))) {
+                        headers = r.slice(0, 7).map((h, i) => h || headers[i] || `Col ${i + 1}`);
                     }
                 }
-            } catch (err) {
-                for (const item of TRACKED_GE_ITEMS) {
-                    document.getElementById(`stack-${item.id}`).textContent = "ERR";
-                    document.getElementById(`high-${item.id}`).textContent = "Błąd ceny";
-                    document.getElementById(`low-${item.id}`).textContent = "Kliknij, aby sprawdzić";
-                }
-            }
-        }
 
-        async function handleDiscordCallback() {
-            const fragment = new URLSearchParams(window.location.hash.slice(1));
-            const token = fragment.get('access_token');
-
-            if (token) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-                accessToken = token;
-                sessionStorage.setItem('discordToken', token);
-
-                const response = await fetch('https://discord.com/api/users/@me', {
-                    headers: { authorization: `Bearer ${token}` }
-                });
-
-                if (response.ok) {
-                    const userData = await response.json();
-                    currentUser = {
-                        id: userData.id,
-                        username: userData.global_name || userData.username,
-                        avatar: userData.avatar 
-                            ? `https://cdn.discordapp.com/avatars/${userData.id}/${userData.avatar}.png`
-                            : `https://cdn.discordapp.com/embed/avatars/0.png`
-                    };
-                    sessionStorage.setItem('discordUser', JSON.stringify(currentUser));
-                }
-            }
-        }
-
-        async function checkUserVoteStatus() {
-            if (!accessToken) return;
-            try {
-                const res = await fetch('/api/vote', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ accessToken })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    votedTreeId = data.votedTreeId;
-                }
+                grimyHerbsData = { headers, rows: grimyRows, sort: { col: -1, asc: true } };
+                cleanHerbsData = { headers, rows: cleanRows, sort: { col: -1, asc: true } };
+                filterGrimyHerbsTable();
+                filterCleanHerbsTable();
+                if (manual) showToast('Odswiezono zakladke Herby!');
             } catch (e) {
-                console.error("Błąd sprawdzania statusu głosu:", e);
+                const tbody = document.getElementById('grimyHerbsTbody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="color:var(--osrs-orange); text-align:center;">Blad pobierania arkusza Herblore.</td></tr>';
             }
         }
+
+        function filterGrimyHerbsTable() {
+            const q = (document.getElementById('grimyHerbsSearch')?.value || '').toLowerCase();
+            let filtered = grimyHerbsData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (grimyHerbsData.sort.col >= 0) filtered = sortRowsByColumn(filtered, grimyHerbsData.sort.col, grimyHerbsData.sort.asc);
+            renderGenericTable('grimyHerbsThead', 'grimyHerbsTbody', grimyHerbsData.headers, filtered, grimyHerbsData.sort, 'sortGrimyHerbsTable');
+        }
+
+        function sortGrimyHerbsTable(colIdx) {
+            grimyHerbsData.sort = grimyHerbsData.sort.col === colIdx ? { col: colIdx, asc: !grimyHerbsData.sort.asc } : { col: colIdx, asc: true };
+            filterGrimyHerbsTable();
+        }
+
+        function filterCleanHerbsTable() {
+            const q = (document.getElementById('cleanHerbsSearch')?.value || '').toLowerCase();
+            let filtered = cleanHerbsData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (cleanHerbsData.sort.col >= 0) filtered = sortRowsByColumn(filtered, cleanHerbsData.sort.col, cleanHerbsData.sort.asc);
+            renderGenericTable('cleanHerbsThead', 'cleanHerbsTbody', cleanHerbsData.headers, filtered, cleanHerbsData.sort, 'sortCleanHerbsTable');
+        }
+
+        function sortCleanHerbsTable(colIdx) {
+            cleanHerbsData.sort = cleanHerbsData.sort.col === colIdx ? { col: colIdx, asc: !cleanHerbsData.sort.asc } : { col: colIdx, asc: true };
+            filterCleanHerbsTable();
+        }
+
+        // ==========================================
+        // ZAKLADKA 4: FARMING TREES (3 ROZDZIELONE TABELE)
+        // ==========================================
+        let woodTreesData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+        let fruitTreesData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+        let specialTreesData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+
+        async function fetchFarmingTreesGoogleSheet(manual = false) {
+            try {
+                const csvRows = await fetchGoogleSheetCsv('Farming');
+                let headers = ['Tree', 'Seed Cost', 'Payment Cost', 'Total Cost', 'Experience', 'GP/XP'];
+                const woodRows = [];
+                const fruitRows = [];
+                const specialRows = [];
+
+                for (const r of csvRows) {
+                    if (isDescriptiveParagraphRow(r)) continue;
+                    const name = (r[0] || '').trim();
+                    const lower = name.toLowerCase();
+
+                    if (/^(tree|seed|crop)/i.test(lower) && r.some(c => /xp|exp|cost|gp/i.test(c))) {
+                        headers = r.slice(0, 7).filter((_, i) => r[i] !== undefined);
+                    } else if (/^(oak|willow|maple|yew|magic)\b/i.test(lower)) {
+                        woodRows.push(r.slice(0, headers.length));
+                    } else if (/^(apple|banana|orange|curry|pineapple|papaya|palm|dragonfruit)\b/i.test(lower)) {
+                        fruitRows.push(r.slice(0, headers.length));
+                    } else if (/^(teak|mahogany|celastrus|redwood)\b/i.test(lower)) {
+                        specialRows.push(r.slice(0, headers.length));
+                    }
+                }
+
+                woodTreesData = { headers, rows: woodRows, sort: { col: -1, asc: true } };
+                fruitTreesData = { headers, rows: fruitRows, sort: { col: -1, asc: true } };
+                specialTreesData = { headers, rows: specialRows, sort: { col: -1, asc: true } };
+                filterFarmingTreesTable();
+                if (manual) showToast('Odswiezono zakladke Farming Trees!');
+            } catch (e) {
+                const tbody = document.getElementById('woodTreesTbody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="color:var(--osrs-orange); text-align:center;">Blad pobierania arkusza Farming.</td></tr>';
+            }
+        }
+
+        function filterFarmingTreesTable() {
+            const q = (document.getElementById('farmingTreesSearch')?.value || '').toLowerCase();
+
+            let wRows = woodTreesData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (woodTreesData.sort.col >= 0) wRows = sortRowsByColumn(wRows, woodTreesData.sort.col, woodTreesData.sort.asc);
+            renderGenericTable('woodTreesThead', 'woodTreesTbody', woodTreesData.headers, wRows, woodTreesData.sort, 'sortWoodTreesTable');
+
+            let fRows = fruitTreesData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (fruitTreesData.sort.col >= 0) fRows = sortRowsByColumn(fRows, fruitTreesData.sort.col, fruitTreesData.sort.asc);
+            renderGenericTable('fruitTreesThead', 'fruitTreesTbody', fruitTreesData.headers, fRows, fruitTreesData.sort, 'sortFruitTreesTable');
+
+            let sRows = specialTreesData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (specialTreesData.sort.col >= 0) sRows = sortRowsByColumn(sRows, specialTreesData.sort.col, specialTreesData.sort.asc);
+            renderGenericTable('specialTreesThead', 'specialTreesTbody', specialTreesData.headers, sRows, specialTreesData.sort, 'sortSpecialTreesTable');
+        }
+
+        function sortWoodTreesTable(colIdx) {
+            woodTreesData.sort = woodTreesData.sort.col === colIdx ? { col: colIdx, asc: !woodTreesData.sort.asc } : { col: colIdx, asc: true };
+            filterFarmingTreesTable();
+        }
+        function sortFruitTreesTable(colIdx) {
+            fruitTreesData.sort = fruitTreesData.sort.col === colIdx ? { col: colIdx, asc: !fruitTreesData.sort.asc } : { col: colIdx, asc: true };
+            filterFarmingTreesTable();
+        }
+        function sortSpecialTreesTable(colIdx) {
+            specialTreesData.sort = specialTreesData.sort.col === colIdx ? { col: colIdx, asc: !specialTreesData.sort.asc } : { col: colIdx, asc: true };
+            filterFarmingTreesTable();
+        }
+
+        // ==========================================
+        // ZAKLADKA 5: MISCELLANIA (NAJLEPSZE ACTIVITY)
+        // ==========================================
+        async function fetchMiscalleniaGoogleSheet(manual = false) {
+            const actEl = document.getElementById('miscalleniaBestActivity');
+            const incEl = document.getElementById('miscalleniaBestIncome');
+            try {
+                const csvRows = await fetchGoogleSheetCsv('Miscellania');
+                let bestName = '';
+                let bestVal = -Infinity;
+                let bestFormatted = '';
+
+                for (const r of csvRows) {
+                    if (isDescriptiveParagraphRow(r)) continue;
+                    const name = (r[0] || '').trim();
+                    if (!name || /activity|resource|total|coffer/i.test(name)) continue;
+
+                    for (let i = r.length - 1; i >= 1; i--) {
+                        const num = parseNumericValue(r[i]);
+                        if (!isNaN(num) && num > 1000 && num > bestVal) {
+                            bestVal = num;
+                            bestName = name;
+                            bestFormatted = r[i];
+                            break;
+                        }
+                    }
+                }
+
+                if (actEl) actEl.textContent = bestName || 'Herbs / Mahogany';
+                if (incEl) incEl.textContent = bestFormatted ? `Income: ${bestFormatted}` : 'Sprawdz arkusz';
+                if (manual) showToast('Odswiezono Miscellania!');
+            } catch (e) {
+                if (actEl) actEl.textContent = 'Blad polaczenia z arkuszem';
+                if (incEl) incEl.textContent = '-';
+            }
+        }
+
+        // ==========================================
+        // ZAKLADKA 6: SMITHING (BLAST FURNACE & SMITHING)
+        // ==========================================
+        let blastFurnaceData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+        let smithingItemsData = { headers: [], rows: [], sort: { col: -1, asc: true } };
+
+        async function fetchSmithingGoogleSheet(manual = false) {
+            try {
+                const csvRows = await fetchGoogleSheetCsv('Smithing');
+                const headers = ['Bar / Item', 'Cost', 'Sell', 'Profit', 'XP', 'GP/XP', 'Profit/Hr'];
+                const bfRows = [];
+                const smRows = [];
+
+                for (const r of csvRows) {
+                    if (isDescriptiveParagraphRow(r)) continue;
+                    const first = (r[0] || '').trim();
+                    if (!first || /^(target level|starting exp|target exp|difference|bar|item|smithing|blast furnace)/i.test(first)) continue;
+
+                    if (/\bbar\b/i.test(first)) {
+                        bfRows.push(r.slice(0, 7));
+                    } else if (r.slice(1, 7).some(c => isNumericLike(c))) {
+                        smRows.push(r.slice(0, 7));
+                    }
+                }
+
+                blastFurnaceData = { headers, rows: bfRows, sort: { col: -1, asc: true } };
+                smithingItemsData = { headers, rows: smRows, sort: { col: -1, asc: true } };
+                filterBlastFurnaceTable();
+                filterSmithingItemsTable();
+                if (manual) showToast('Odswiezono zakladke Smithing!');
+            } catch (e) {
+                const tbody = document.getElementById('blastFurnaceTbody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="color:var(--osrs-orange); text-align:center;">Blad pobierania arkusza Smithing.</td></tr>';
+            }
+        }
+
+        function filterBlastFurnaceTable() {
+            const q = (document.getElementById('blastFurnaceSearch')?.value || '').toLowerCase();
+            let filtered = blastFurnaceData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (blastFurnaceData.sort.col >= 0) filtered = sortRowsByColumn(filtered, blastFurnaceData.sort.col, blastFurnaceData.sort.asc);
+            renderGenericTable('blastFurnaceThead', 'blastFurnaceTbody', blastFurnaceData.headers, filtered, blastFurnaceData.sort, 'sortBlastFurnaceTable');
+        }
+
+        function sortBlastFurnaceTable(colIdx) {
+            blastFurnaceData.sort = blastFurnaceData.sort.col === colIdx ? { col: colIdx, asc: !blastFurnaceData.sort.asc } : { col: colIdx, asc: true };
+            filterBlastFurnaceTable();
+        }
+
+        function filterSmithingItemsTable() {
+            const q = (document.getElementById('smithingItemsSearch')?.value || '').toLowerCase();
+            let filtered = smithingItemsData.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+            if (smithingItemsData.sort.col >= 0) filtered = sortRowsByColumn(filtered, smithingItemsData.sort.col, smithingItemsData.sort.asc);
+            renderGenericTable('smithingItemsThead', 'smithingItemsTbody', smithingItemsData.headers, filtered, smithingItemsData.sort, 'sortSmithingItemsTable');
+        }
+
+        function sortSmithingItemsTable(colIdx) {
+            smithingItemsData.sort = smithingItemsData.sort.col === colIdx ? { col: colIdx, asc: !smithingItemsData.sort.asc } : { col: colIdx, asc: true };
+            filterSmithingItemsTable();
+        }
+
+        // ==========================================
+        // ZAKLADKA 7: LUNARS (OSOBNE TABELE DLA KAZDEGO SPELLA)
+        // ==========================================
+        let lunarsGroupedData = [];
+        const LUNARS_HEADERS = ['Material', 'Buy Price', 'Product', 'Sell Price', 'Profit', 'Experience', 'GP/XP', 'XP/Hour', 'GP/Hour'];
+
+        async function fetchLunarsGoogleSheet(manual = false) {
+            try {
+                const csvRows = await fetchGoogleSheetCsv('Lunars');
+                const headerIdx = csvRows.findIndex(r => r.some(c => /^spell$/i.test(c)) && r.some(c => /^material$/i.test(c)));
+                const startIdx = headerIdx >= 0 ? headerIdx + 1 : 1;
+
+                let currentSpell = 'Other';
+                const groupsMap = new Map();
+
+                for (let i = startIdx; i < csvRows.length; i++) {
+                    const r = csvRows[i];
+                    if (!r || isDescriptiveParagraphRow(r)) continue;
+                    const spellCell = (r[0] || '').trim();
+                    const materialCell = (r[1] || '').trim();
+                    if (!materialCell) continue;
+
+                    if (spellCell) {
+                        currentSpell = spellCell;
+                    }
+
+                    // Pomijamy kolumne 0 (Spell) oraz kolumne 5 (Spell Cost)
+                    const row9 = [
+                        r[1] || '-', // Material
+                        r[2] || '-', // Buy Price
+                        r[3] || '-', // Product
+                        r[4] || '-', // Sell Price
+                        r[6] || '-', // Profit
+                        r[7] || '-', // Experience
+                        r[8] || '-', // GP/XP
+                        r[9] || '-', // XP/Hour
+                        r[10] || '-' // GP/Hour
+                    ];
+
+                    if (!groupsMap.has(currentSpell)) {
+                        groupsMap.set(currentSpell, { spell: currentSpell, rows: [], sort: { col: -1, asc: true } });
+                    }
+                    groupsMap.get(currentSpell).rows.push(row9);
+                }
+
+                lunarsGroupedData = Array.from(groupsMap.values());
+                filterLunarsSheetTable();
+                if (manual) showToast('Odswiezono zakladke Lunars!');
+            } catch (e) {
+                const container = document.getElementById('lunarsSeparatedContainer');
+                if (container) {
+                    container.innerHTML = '<div style="color:var(--osrs-orange); text-align:center; padding:12px;">Blad pobierania arkusza Lunars.</div>';
+                }
+            }
+        }
+
+        function filterLunarsSheetTable() {
+            const container = document.getElementById('lunarsSeparatedContainer');
+            if (!container) return;
+            const q = (document.getElementById('lunarsSheetSearch')?.value || '').toLowerCase();
+
+            container.innerHTML = lunarsGroupedData.map((group, gIdx) => {
+                let rows = group.rows.filter(r => r.some(c => String(c || '').toLowerCase().includes(q)));
+                if (rows.length === 0 && q) return '';
+                if (group.sort.col >= 0) {
+                    rows = sortRowsByColumn(rows, group.sort.col, group.sort.asc);
+                }
+
+                const thHtml = LUNARS_HEADERS.map((h, cIdx) => {
+                    const arrow = group.sort.col === cIdx ? (group.sort.asc ? ' ▲' : ' ▼') : '';
+                    return `<th onclick="sortLunarGroupTable(${gIdx}, ${cIdx})">${escapeHtml(h)}${arrow}</th>`;
+                }).join('');
+
+                const tbHtml = rows.map(row => `<tr>${row.map((cell, cIdx) => {
+                    const numClass = isNumericLike(cell) ? ' class="osrs-cell-num"' : (cIdx === 0 || cIdx === 2 ? ' class="osrs-cell-highlight"' : '');
+                    return `<td${numClass}>${escapeHtml(cell)}</td>`;
+                }).join('')}</tr>`).join('');
+
+                return `
+                    <div class="prayer-sheet-section">
+                        <div class="prayer-sheet-header">
+                            <div class="prayer-sheet-title osrs-text">
+                                <span>${escapeHtml(group.spell)}</span>
+                            </div>
+                        </div>
+                        <div class="prayer-table-wrapper">
+                            <table class="osrs-data-table">
+                                <thead><tr>${thHtml}</tr></thead>
+                                <tbody>${tbHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function sortLunarGroupTable(groupIdx, colIdx) {
+            const grp = lunarsGroupedData[groupIdx];
+            if (!grp) return;
+            if (grp.sort.col === colIdx) {
+                grp.sort.asc = !grp.sort.asc;
+            } else {
+                grp.sort = { col: colIdx, asc: true };
+            }
+            filterLunarsSheetTable();
+        }
+
+        // ==========================================
+        // LOGOWANIE DISCORD OAUTH2 (WYMAGANE DO CZATU)
+        // ==========================================
+        // Podmien na swoj Application ID z Discord Developer Portal
+        // oraz dodaj adres swojej strony w OAuth2 -> Redirects
+        const DISCORD_CLIENT_ID = '1580246850521272352';
+        const DISCORD_REDIRECT_URI = window.location.origin + window.location.pathname;
 
         function loginWithDiscord() {
-            if (DISCORD_CLIENT_ID === "WKLEJ_TUTAJ_SWOJE_CLIENT_ID") {
-                alert("Wpisz swoje DISCORD_CLIENT_ID w pliku public/index.html!");
+            if (!DISCORD_CLIENT_ID || DISCORD_CLIENT_ID === 'TWOJ_DISCORD_CLIENT_ID') {
+                showToast('Wpisz swoj DISCORD_CLIENT_ID w pliku index.html, aby polaczyc z Discord!');
                 return;
             }
-            const scope = encodeURIComponent("identify");
-            const redirect = encodeURIComponent(REDIRECT_URI);
-            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redirect}&response_type=token&scope=${scope}`;
+            const scope = encodeURIComponent('identify');
+            const redirectUri = encodeURIComponent(DISCORD_REDIRECT_URI);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}`;
+        }
+
+        async function handleDiscordOAuthCallback() {
+            // 1. Sprawdz, czy Discord zwrocil access_token w hash URL po przekierowaniu
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const params = new URLSearchParams(hash);
+                const accessToken = params.get('access_token');
+                if (accessToken) {
+                    // Wyczysc token z paska adresu przegladarki
+                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                    try {
+                        const res = await fetch('https://discord.com/api/users/@me', {
+                            headers: { Authorization: `Bearer ${accessToken}` }
+                        });
+                        if (res.ok) {
+                            const userData = await res.json();
+                            const avatarUrl = userData.avatar
+                                ? `https://cdn.discordapp.com/avatars/${userData.id}/${userData.avatar}.png?size=64`
+                                : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(userData.id) >> 22n) % 6}.png`;
+
+                            currentUser = {
+                                id: userData.id,
+                                username: userData.global_name || userData.username,
+                                avatar: avatarUrl
+                            };
+                            localStorage.setItem('osrsDiscordUser', JSON.stringify(currentUser));
+                            showToast(`Zalogowano przez Discord jako ${currentUser.username}!`);
+                            renderAuth();
+                            return;
+                        }
+                    } catch (err) {
+                        showToast('Blad podczas pobierania profilu z Discord API.');
+                    }
+                }
+            }
+
+            // 2. W przeciwnym razie sprobuj odtworzyc zapisana sesje Discord
+            try {
+                const savedUser = JSON.parse(localStorage.getItem('osrsDiscordUser'));
+                if (savedUser && savedUser.id && savedUser.username) {
+                    currentUser = savedUser;
+                }
+            } catch (e) {
+                localStorage.removeItem('osrsDiscordUser');
+            }
+            renderAuth();
         }
 
         function logout() {
             currentUser = null;
-            accessToken = null;
-            votedTreeId = null;
-            sessionStorage.clear();
+            localStorage.removeItem('osrsDiscordUser');
+            showToast("Wylogowano z konta Discord.");
             renderAuth();
-            renderTrees();
         }
 
         function renderAuth() {
@@ -1512,225 +2647,31 @@
                 loginNotice.style.display = 'none';
                 authContainer.innerHTML = `
                     <div class="user-profile">
-                        <img src="${currentUser.avatar}" alt="Avatar" class="user-avatar">
-                        <span class="osrs-text" style="color: var(--osrs-green); font-size: 0.85rem;">
-                            Gracz: ${currentUser.username}
+                        <img src="${escapeHtml(currentUser.avatar)}" alt="Avatar" class="user-avatar">
+                        <span class="osrs-text" style="color: var(--osrs-green); font-size: 0.82rem;">
+                            Gracz: ${escapeHtml(stripPolishDiacritics(currentUser.username))}
                         </span>
                         <button class="btn-logout" onclick="logout()">Wyloguj</button>
                     </div>
                 `;
-                chatUserLabel.textContent = `${currentUser.username}:`;
+                chatUserLabel.textContent = `${stripPolishDiacritics(currentUser.username)}:`;
                 chatInput.disabled = false;
-                chatInput.placeholder = "Napisz wiadomość (np. wave:Super!)...";
+                chatInput.placeholder = "Napisz wiadomosc (np. wave:Super!)...";
                 chatSendBtn.disabled = false;
             } else {
                 loginNotice.style.display = 'block';
                 authContainer.innerHTML = `
                     <button class="btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
                 `;
-                chatUserLabel.textContent = "Gość:";
+                chatUserLabel.textContent = "Gosc:";
                 chatInput.disabled = true;
-                chatInput.placeholder = "Zaloguj się przez Discord...";
+                chatInput.placeholder = "Zaloguj sie przez Discord...";
                 chatSendBtn.disabled = true;
             }
         }
 
-        async function fetchTrees() {
-            try {
-                const res = await fetch('/api/trees');
-                trees = await res.json();
-                renderTrees();
-            } catch (err) {
-                document.getElementById('treesGrid').innerHTML = "<p class='osrs-text'>Błąd połączenia z bazą danych.</p>";
-            }
-        }
-
-        function renderTrees() {
-            const grid = document.getElementById('treesGrid');
-            grid.innerHTML = '';
-
-            const totalVotes = trees.reduce((sum, tree) => sum + tree.votes, 0);
-            const maxVotes = trees.length > 0 ? Math.max(...trees.map(t => t.votes)) : 0;
-
-            trees.forEach(tree => {
-                const percentage = totalVotes === 0 ? 0 : Math.round((tree.votes / totalVotes) * 100);
-                const isVotedForThis = votedTreeId === tree.id;
-                const hasVoted = Boolean(votedTreeId);
-                const isLeader = maxVotes > 0 && tree.votes === maxVotes;
-
-                let buttonHtml = `${crackerSvg} Zagłosuj`;
-                let buttonClass = "btn-vote";
-                let isDisabled = false;
-
-                if (!currentUser) {
-                    buttonHtml = "Zaloguj się, aby głosować";
-                    isDisabled = true;
-                } else if (isVotedForThis) {
-                    buttonHtml = "✓ Twój głos (Oddany)";
-                    buttonClass += " voted";
-                    isDisabled = true;
-                } else if (hasVoted) {
-                    buttonHtml = "Głos już oddany";
-                    isDisabled = true;
-                }
-
-                const card = document.createElement('div');
-                card.className = `card osrs-box ${isLeader ? 'leader' : ''}`;
-                card.innerHTML = `
-                    ${isLeader ? `<div class="leader-badge osrs-text">${partyhatBadgeSvg} Lider</div>` : ''}
-                    <img class="tree-photo" src="${tree.image}" alt="${tree.name}">
-                    <div class="card-body">
-                        <div>
-                            <h2 class="card-title osrs-text">${tree.name}</h2>
-                            <p class="card-author osrs-text">Autor: ${tree.author}</p>
-                        </div>
-                        <div class="vote-section">
-                            <div class="hp-bar-container">
-                                <div class="hp-bar-fill" style="width: ${percentage}%"></div>
-                            </div>
-                            <div class="vote-stats osrs-text">
-                                <span>Głosy: <strong style="color: var(--osrs-yellow);">${tree.votes}</strong></span>
-                                <span>${percentage}%</span>
-                            </div>
-                            <button class="${buttonClass}" onclick="vote(${tree.id})" ${isDisabled ? 'disabled' : ''}>
-                                ${buttonHtml}
-                            </button>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        async function vote(treeId) {
-            if (!currentUser || !accessToken) return;
-
-            const buttons = document.querySelectorAll('.btn-vote');
-            buttons.forEach(b => b.disabled = true);
-
-            try {
-                const res = await fetch('/api/vote', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ treeId, accessToken })
-                });
-
-                const data = await res.json();
-
-                if (!res.ok) {
-                    alert(data.error || "Nie udało się oddać głosu.");
-                    if (data.votedTreeId) votedTreeId = data.votedTreeId;
-                } else {
-                    votedTreeId = data.votedTreeId;
-                }
-                
-                await fetchTrees();
-            } catch (err) {
-                alert("Błąd sieci podczas głosowania.");
-                renderTrees();
-            }
-        }
-
         // ==========================================
-        // ZMIANA ROZMIARU CZATU MYSZKĄ / DOTYKIEM
-        // ==========================================
-        function initChatResize() {
-            const allChats = document.querySelectorAll('.osrs-chat-wrapper');
-            if (allChats.length > 1) {
-                for (let i = 1; i < allChats.length; i++) {
-                    allChats[i].remove();
-                }
-            }
-
-            const chatWrapper = document.getElementById('osrsChat');
-            const chatBody = document.getElementById('chatMessages');
-            const handle = document.getElementById('chatResizeHandle');
-
-            try {
-                const savedSize = JSON.parse(localStorage.getItem('osrsChatSize'));
-                if (savedSize && typeof savedSize.width === 'number' && typeof savedSize.height === 'number') {
-                    const safeWidth = Math.max(260, Math.min(window.innerWidth * 0.95, savedSize.width));
-                    const safeHeight = Math.max(50, Math.min(window.innerHeight * 0.65, savedSize.height));
-                    chatWrapper.style.width = safeWidth + 'px';
-                    chatBody.style.height = safeHeight + 'px';
-                }
-            } catch (e) {
-                localStorage.removeItem('osrsChatSize');
-            }
-
-            syncBossArenaPosition();
-
-            let isResizing = false;
-            let startX = 0;
-            let startY = 0;
-            let startWidth = 0;
-            let startHeight = 0;
-
-            function onPointerDown(e) {
-                e.stopPropagation();
-                isResizing = true;
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-                startX = clientX;
-                startY = clientY;
-                startWidth = chatWrapper.offsetWidth;
-                startHeight = chatBody.offsetHeight;
-
-                document.body.style.cursor = 'nesw-resize';
-            }
-
-            function onPointerMove(e) {
-                if (!isResizing) return;
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-                const dx = clientX - startX;
-                const dy = startY - clientY;
-
-                const minWidth = 260;
-                const maxWidth = Math.min(window.innerWidth * 0.95, 900);
-                const minHeight = 50;
-                const maxHeight = Math.min(window.innerHeight * 0.65, 500);
-
-                const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + dx * 2));
-                const newHeight = Math.max(minHeight, Math.min(maxHeight, startHeight + dy));
-
-                chatWrapper.style.width = newWidth + 'px';
-                chatBody.style.height = newHeight + 'px';
-                syncBossArenaPosition();
-            }
-
-            function onPointerUp() {
-                if (!isResizing) return;
-                isResizing = false;
-                document.body.style.cursor = '';
-
-                localStorage.setItem('osrsChatSize', JSON.stringify({
-                    width: chatWrapper.offsetWidth,
-                    height: chatBody.offsetHeight
-                }));
-            }
-
-            handle.addEventListener('dblclick', (e) => {
-                e.stopPropagation();
-                chatWrapper.style.width = '360px';
-                chatBody.style.height = '80px';
-                localStorage.removeItem('osrsChatSize');
-                syncBossArenaPosition();
-            });
-
-            handle.addEventListener('mousedown', onPointerDown);
-            window.addEventListener('mousemove', onPointerMove);
-            window.addEventListener('mouseup', onPointerUp);
-
-            handle.addEventListener('touchstart', onPointerDown, { passive: true });
-            window.addEventListener('touchmove', onPointerMove, { passive: true });
-            window.addEventListener('touchend', onPointerUp);
-        }
-
-        // ==========================================
-        // LOGIKA CZATU OSRS (EFEKTY + ODŚWIEŻANIE)
+        // CZAT OSRS + ZMIANA ROZMIARU
         // ==========================================
         function escapeHtml(text) {
             const div = document.createElement('div');
@@ -1739,7 +2680,7 @@
         }
 
         function formatOsrsText(rawText) {
-            let text = escapeHtml(rawText);
+            let text = escapeHtml(stripPolishDiacritics(rawText));
             let classes = ['chat-msg-text'];
             let inlineStyle = '';
 
@@ -1769,83 +2710,124 @@
             return `<span class="${classes.join(' ')}" style="${inlineStyle}">${text}</span>`;
         }
 
-        let lastChatHash = '';
-
-        async function loadChatMessages(forceScroll = false) {
-            try {
-                const res = await fetch('/api/chat');
-                if (!res.ok) return;
-                const messages = await res.json();
-
-                const currentHash = JSON.stringify(messages);
-                if (currentHash === lastChatHash && !forceScroll) return;
-                lastChatHash = currentHash;
-
-                const box = document.getElementById('chatMessages');
-                const isAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 30;
-
-                box.innerHTML = messages.map(m => `
-                    <div class="chat-line">
-                        <span class="chat-user">${escapeHtml(m.username)}:</span> ${formatOsrsText(m.content)}
-                    </div>
-                `).join('');
-
-                if (isAtBottom || forceScroll) {
-                    box.scrollTop = box.scrollHeight;
-                }
-            } catch (e) {
-                console.error("Błąd odświeżania czatu:", e);
-            }
+        function renderChatMessages() {
+            const box = document.getElementById('chatMessages');
+            if (!box) return;
+            box.innerHTML = chatMessagesData.map(m => `
+                <div class="chat-line">
+                    <span class="chat-user">${escapeHtml(stripPolishDiacritics(m.username))}:</span> ${formatOsrsText(m.content)}
+                </div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
         }
 
-        async function sendChatMessage(event) {
+        function sendChatMessage(event) {
             event.preventDefault();
-            if (!currentUser || !accessToken) return;
+            if (!currentUser) return;
 
             const input = document.getElementById('chatInput');
-            const btn = document.getElementById('chatSendBtn');
             const content = input.value.trim();
             if (!content) return;
 
-            input.disabled = true;
-            btn.disabled = true;
-
-            try {
-                const res = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ content, accessToken })
-                });
-
-                const data = await res.json();
-                if (!res.ok) {
-                    alert(data.error || "Nie udało się wysłać wiadomości.");
-                } else {
-                    input.value = '';
-                    await loadChatMessages(true);
-                }
-            } catch (e) {
-                alert("Błąd sieci podczas wysyłania wiadomości.");
-            } finally {
-                input.disabled = false;
-                btn.disabled = false;
-                input.focus();
-            }
+            chatMessagesData.push({
+                username: currentUser.username,
+                content: stripPolishDiacritics(content)
+            });
+            input.value = '';
+            renderChatMessages();
         }
 
         function toggleChat() {
             const chat = document.getElementById('osrsChat');
             const toggleText = document.getElementById('chatToggleText');
             chat.classList.toggle('minimized');
-            toggleText.textContent = chat.classList.contains('minimized') ? '[Rozwiń ▲]' : '[Zwiń ▼]';
-            syncBossArenaPosition();
+            toggleText.textContent = chat.classList.contains('minimized') ? '[Rozwin ^]' : '[Zwin v]';
+        }
+
+        function initChatResize() {
+            const chatWrapper = document.getElementById('osrsChat');
+            const chatBody = document.getElementById('chatMessages');
+            const handle = document.getElementById('chatResizeHandle');
+
+            try {
+                const savedSize = JSON.parse(localStorage.getItem('osrsChatSize'));
+                if (savedSize && typeof savedSize.width === 'number' && typeof savedSize.height === 'number') {
+                    const safeWidth = Math.max(260, Math.min(window.innerWidth * 0.95, savedSize.width));
+                    const safeHeight = Math.max(50, Math.min(window.innerHeight * 0.65, savedSize.height));
+                    chatWrapper.style.width = safeWidth + 'px';
+                    chatBody.style.height = safeHeight + 'px';
+                }
+            } catch (e) {
+                localStorage.removeItem('osrsChatSize');
+            }
+
+            let isResizing = false;
+            let startX = 0;
+            let startY = 0;
+            let startWidth = 0;
+            let startHeight = 0;
+
+            function onPointerDown(e) {
+                e.stopPropagation();
+                isResizing = true;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                startX = clientX;
+                startY = clientY;
+                startWidth = chatWrapper.offsetWidth;
+                startHeight = chatBody.offsetHeight;
+                document.body.style.cursor = 'nesw-resize';
+            }
+
+            function onPointerMove(e) {
+                if (!isResizing) return;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                const dx = clientX - startX;
+                const dy = startY - clientY;
+
+                const minWidth = 260;
+                const maxWidth = Math.min(window.innerWidth - 24, 900);
+                const minHeight = 50;
+                const maxHeight = Math.min(window.innerHeight * 0.65, 500);
+
+                const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + dx));
+                const newHeight = Math.max(minHeight, Math.min(maxHeight, startHeight + dy));
+
+                chatWrapper.style.width = newWidth + 'px';
+                chatBody.style.height = newHeight + 'px';
+            }
+
+            function onPointerUp() {
+                if (!isResizing) return;
+                isResizing = false;
+                document.body.style.cursor = '';
+                try {
+                    localStorage.setItem('osrsChatSize', JSON.stringify({
+                        width: chatWrapper.offsetWidth,
+                        height: chatBody.offsetHeight
+                    }));
+                } catch (e) {}
+            }
+
+            if (handle) {
+                handle.addEventListener('mousedown', onPointerDown);
+                handle.addEventListener('touchstart', onPointerDown, { passive: false });
+            }
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('touchmove', onPointerMove, { passive: false });
+            window.addEventListener('mouseup', onPointerUp);
+            window.addEventListener('touchend', onPointerUp);
         }
 
         // ==========================================
-        // ANIMACJA PADANIA ŚNIEGU
+        // SWIATECZNY SNIEG W TLE (CANVAS)
         // ==========================================
-        function initSnow() {
+        function initSnowCanvas() {
             const canvas = document.getElementById('snowCanvas');
+            if (!canvas) return;
             const ctx = canvas.getContext('2d');
             let width = canvas.width = window.innerWidth;
             let height = canvas.height = window.innerHeight;
@@ -1855,53 +2837,52 @@
                 height = canvas.height = window.innerHeight;
             });
 
-            const flakes = Array.from({ length: 65 }, () => ({
+            const flakes = Array.from({ length: 55 }, () => ({
                 x: Math.random() * width,
                 y: Math.random() * height,
-                size: Math.random() < 0.5 ? 2 : 3,
-                speedY: 0.4 + Math.random() * 0.8,
-                speedX: (Math.random() - 0.5) * 0.4,
-                opacity: 0.35 + Math.random() * 0.45
+                r: 1.5 + Math.random() * 2.5,
+                speedY: 0.4 + Math.random() * 0.9,
+                speedX: (Math.random() - 0.5) * 0.4
             }));
 
             function drawSnow() {
                 ctx.clearRect(0, 0, width, height);
-                flakes.forEach(flake => {
-                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
-                    ctx.fillRect(Math.floor(flake.x), Math.floor(flake.y), flake.size, flake.size);
-
-                    flake.y += flake.speedY;
-                    flake.x += flake.speedX;
-
-                    if (flake.y > height) {
-                        flake.y = -5;
-                        flake.x = Math.random() * width;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                for (const f of flakes) {
+                    ctx.fillRect(Math.floor(f.x), Math.floor(f.y), Math.ceil(f.r), Math.ceil(f.r));
+                    f.y += f.speedY;
+                    f.x += f.speedX;
+                    if (f.y > height) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
                     }
-                    if (flake.x > width) flake.x = 0;
-                    if (flake.x < 0) flake.x = width;
-                });
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                }
                 requestAnimationFrame(drawSnow);
             }
 
-            drawSnow();
+            requestAnimationFrame(drawSnow);
         }
 
-        // Start aplikacji
-        (async function init() {
-            initSnow();
+        // ==========================================
+        // INICJALIZACJA PORTALU PO ZALADOWANIU STRONY
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            handleDiscordOAuthCallback();
+            renderChatMessages();
             initChatResize();
-            initWalkingBoss();
-            resolveOfficialItemIcons();
-            fetchGeItemPrices();
-            await handleDiscordCallback();
-            renderAuth();
-            await checkUserVoteStatus();
-            await fetchTrees();
-            await loadChatMessages(true);
+            initSnowCanvas();
 
-            setInterval(() => loadChatMessages(false), 5000);
-            setInterval(fetchGeItemPrices, 60000);
-        })();
+            fetchGeItemPrices();
+            fetchOfficialOsrsNews();
+            fetchPrayerGoogleSheet();
+            fetchHerbsGoogleSheet();
+            fetchFarmingTreesGoogleSheet();
+            fetchMiscalleniaGoogleSheet();
+            fetchSmithingGoogleSheet();
+            fetchLunarsGoogleSheet();
+        });
     </script>
 </body>
 </html>
