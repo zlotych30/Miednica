@@ -87,7 +87,7 @@
             position: relative;
             z-index: 2;
             text-align: center;
-            padding: 32px 20px 26px 20px;
+            padding: 38px 24px 32px 24px;
             background: linear-gradient(180deg, #13100c 0%, #2a2219 100%);
             border-bottom: 4px solid var(--osrs-border-light);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
@@ -100,26 +100,26 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            gap: 18px;
             flex-wrap: wrap;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
         }
 
         header h1 {
-            font-size: 1.8rem;
+            font-size: 2.3rem;
             color: var(--osrs-yellow);
         }
 
         header p {
             color: var(--osrs-orange);
-            max-width: 680px;
-            margin: 0 auto 20px auto;
-            font-size: 0.85rem;
+            max-width: 780px;
+            margin: 0 auto 24px auto;
+            font-size: 1.02rem;
         }
 
         .pixel-icon {
-            width: 42px;
-            height: 42px;
+            width: 52px;
+            height: 52px;
             image-rendering: pixelated;
             filter: drop-shadow(2px 3px 0px #000);
             transition: transform 0.2s ease;
@@ -183,18 +183,25 @@
         }
 
         .osrs-ge-row {
-            margin-top: 20px;
+            margin-top: 24px;
             display: grid;
-            grid-template-columns: repeat(4, minmax(220px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(4, minmax(240px, 1fr));
+            gap: 16px;
             width: 100%;
-            max-width: 1120px;
+            max-width: 1280px;
         }
 
         @media (max-width: 1024px) {
             .osrs-ge-row {
-                grid-template-columns: repeat(2, minmax(220px, 1fr));
-                max-width: 680px;
+                grid-template-columns: repeat(2, minmax(240px, 1fr));
+                max-width: 740px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .osrs-ge-row {
+                grid-template-columns: 1fr;
+                max-width: 380px;
             }
         }
 
@@ -234,11 +241,11 @@
         .osrs-inv-topbar {
             background-color: #2b241b;
             border-bottom: 2px solid #1d1812;
-            padding: 4px 10px;
+            padding: 6px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.65rem;
+            font-size: 0.78rem;
             color: var(--osrs-orange);
         }
 
@@ -249,8 +256,8 @@
         }
 
         .osrs-inv-live-dot {
-            width: 7px;
-            height: 7px;
+            width: 8px;
+            height: 8px;
             background-color: var(--osrs-green);
             display: inline-block;
             box-shadow: 0 0 4px var(--osrs-green);
@@ -263,16 +270,16 @@
         }
 
         .osrs-inv-content {
-            padding: 10px 10px;
+            padding: 12px 12px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             flex: 1;
         }
 
         .osrs-inv-slot {
-            width: 52px;
-            height: 52px;
+            width: 62px;
+            height: 62px;
             flex-shrink: 0;
             background-color: #2b241b;
             border-top: 2px solid #1d1812;
@@ -286,8 +293,8 @@
         }
 
         .osrs-inv-sprite {
-            width: 38px;
-            height: 38px;
+            width: 46px;
+            height: 46px;
             object-fit: contain;
             image-rendering: pixelated;
             filter: drop-shadow(2px 2px 0px #000000);
@@ -295,10 +302,10 @@
 
         .osrs-inv-stack {
             position: absolute;
-            top: 2px;
-            left: 3px;
+            top: 3px;
+            left: 4px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.58rem;
+            font-size: 0.68rem;
             color: var(--osrs-green);
             text-shadow: 1px 1px 0 #000;
             line-height: 1;
@@ -312,8 +319,8 @@
 
         .osrs-inv-item-name {
             color: var(--osrs-orange);
-            font-size: 0.78rem;
-            margin-bottom: 3px;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -328,14 +335,14 @@
 
         .osrs-inv-price-main {
             color: var(--osrs-green);
-            font-size: 0.85rem;
+            font-size: 1rem;
             line-height: 1.25;
         }
 
         .osrs-inv-price-sub {
             color: var(--osrs-yellow);
-            font-size: 0.62rem;
-            margin-top: 2px;
+            font-size: 0.74rem;
+            margin-top: 3px;
             opacity: 0.9;
         }
 
@@ -343,10 +350,10 @@
             background-color: var(--discord-blurple);
             color: white;
             border: 2px solid #7983f5;
-            padding: 10px 20px;
+            padding: 12px 24px;
             border-radius: 4px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.85rem;
+            font-size: 1rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -390,19 +397,19 @@
         .container {
             position: relative;
             z-index: 2;
-            max-width: 1120px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 25px 20px;
+            padding: 30px 24px;
         }
 
         .login-notice {
             background-color: var(--osrs-panel-dark);
             border: 2px solid var(--osrs-orange);
             color: var(--osrs-yellow);
-            padding: 12px 16px;
+            padding: 14px 18px;
             text-align: center;
-            margin-bottom: 22px;
-            font-size: 0.78rem;
+            margin-bottom: 24px;
+            font-size: 0.92rem;
         }
 
         /* =========================================================
@@ -411,14 +418,14 @@
         .osrs-workspace {
             display: flex;
             align-items: flex-start;
-            gap: 20px;
+            gap: 24px;
         }
 
         .osrs-side-stones {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            width: 175px;
+            gap: 12px;
+            width: 215px;
             flex-shrink: 0;
             position: sticky;
             top: 20px;
@@ -427,9 +434,9 @@
         .osrs-stone-tab {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             width: 100%;
-            padding: 12px 14px;
+            padding: 14px 16px;
             background-color: #3e3529;
             background-image: linear-gradient(180deg, #4b4032 0%, #332b21 100%);
             border-top: 3px solid #6e604f;
@@ -439,7 +446,7 @@
             outline: 2px solid #000000;
             color: var(--osrs-orange);
             font-family: 'Silkscreen', monospace;
-            font-size: 0.92rem;
+            font-size: 1.05rem;
             text-shadow: 2px 2px 0 #000;
             cursor: pointer;
             text-align: left;
@@ -464,11 +471,21 @@
         }
 
         .osrs-stone-tab svg {
-            width: 24px;
-            height: 24px;
+            width: 30px;
+            height: 30px;
             flex-shrink: 0;
             image-rendering: pixelated;
             filter: drop-shadow(1px 2px 0 #000);
+        }
+
+        .osrs-tab-content-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .osrs-tab-panel {
+            display: none;
+            padding: 20px;
         }
 
         .osrs-tab-content-area {
@@ -506,14 +523,14 @@
         }
 
         .news-board-header h2 {
-            font-size: 1.05rem;
+            font-size: 1.25rem;
             color: var(--osrs-yellow);
         }
 
         .news-header-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
@@ -524,9 +541,9 @@
             border-right: 2px solid #1d1812;
             border-bottom: 2px solid #1d1812;
             color: var(--osrs-yellow);
-            padding: 3px 8px;
+            padding: 5px 11px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.6rem;
+            font-size: 0.74rem;
             cursor: pointer;
             text-shadow: 1px 1px 0 #000;
         }
@@ -550,7 +567,7 @@
             border-right: 3px solid #7a694b;
             border-bottom: 3px solid #7a694b;
             outline: 2px solid #1d1812;
-            padding: 14px 16px;
+            padding: 18px 20px;
             color: #1f1912;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
         }
@@ -561,37 +578,37 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            font-size: 0.66rem;
+            font-size: 0.78rem;
             color: #59462f;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .news-badge {
             background-color: #3e3529;
             color: var(--osrs-yellow);
-            padding: 2px 8px;
+            padding: 3px 10px;
             border: 1px solid #1d1812;
             text-shadow: 1px 1px 0 #000;
         }
 
         .news-card-title {
             font-family: 'Silkscreen', monospace;
-            font-size: 0.92rem;
+            font-size: 1.12rem;
             color: #5e140d;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .news-card-body {
             font-family: 'Silkscreen', monospace;
-            font-size: 0.72rem;
+            font-size: 0.86rem;
             color: #261f16;
-            line-height: 1.45;
-            margin-bottom: 8px;
+            line-height: 1.55;
+            margin-bottom: 10px;
         }
 
         .news-read-more {
             display: inline-block;
-            font-size: 0.66rem;
+            font-size: 0.78rem;
             color: #103c78;
             text-decoration: none;
             font-weight: bold;
@@ -624,27 +641,27 @@
         .prayer-sheet-header {
             background: linear-gradient(180deg, #3b3125 0%, #241d15 100%);
             border-bottom: 2px solid #14100c;
-            padding: 6px 10px;
+            padding: 9px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 8px;
         }
 
         .prayer-sheet-title {
             color: var(--osrs-yellow);
-            font-size: 0.86rem;
+            font-size: 1.05rem;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .prayer-sheet-controls {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 8px;
         }
 
         .prayer-search-input {
@@ -652,10 +669,10 @@
             border: 1px solid #6e604f;
             color: var(--osrs-yellow);
             font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
-            padding: 4px 8px;
+            font-size: 0.8rem;
+            padding: 6px 10px;
             outline: none;
-            min-width: 160px;
+            min-width: 190px;
         }
 
         .prayer-search-input::placeholder {
@@ -675,8 +692,8 @@
             color: var(--osrs-cyan);
             text-decoration: none;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
-            padding: 4px 8px;
+            font-size: 0.78rem;
+            padding: 5px 10px;
             text-shadow: 1px 1px 0 #000;
         }
 
@@ -688,7 +705,7 @@
         .prayer-table-wrapper {
             width: 100%;
             overflow-x: auto;
-            max-height: 460px;
+            max-height: 540px;
             overflow-y: auto;
         }
 
@@ -708,8 +725,8 @@
             width: 100%;
             border-collapse: collapse;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.68rem;
-            line-height: 1.25;
+            font-size: 0.82rem;
+            line-height: 1.35;
             text-align: left;
         }
 
@@ -722,7 +739,7 @@
         .osrs-data-table th {
             background: linear-gradient(180deg, #4f4334 0%, #362d22 100%);
             color: var(--osrs-yellow);
-            padding: 6px 7px;
+            padding: 8px 10px;
             border-bottom: 2px solid #000000;
             border-right: 1px solid #2b241b;
             text-shadow: 1px 1px 0 #000;
@@ -737,7 +754,7 @@
         }
 
         .osrs-data-table td {
-            padding: 5px 7px;
+            padding: 7px 10px;
             border-bottom: 1px solid #241d15;
             border-right: 1px solid #261f17;
             color: var(--text-light);
@@ -783,8 +800,8 @@
             text-align: center !important;
             border-bottom: 1px solid #1d1812 !important;
             border-right: 2px solid #1d1812 !important;
-            padding: 4px 6px !important;
-            font-size: 0.66rem;
+            padding: 6px 8px !important;
+            font-size: 0.78rem;
         }
 
         .osrs-col-divider {
@@ -804,30 +821,65 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            min-height: 220px;
-            padding: 28px 20px;
+            min-height: 260px;
+            padding: 34px 24px;
             background-color: var(--osrs-panel-dark);
             border-top: 2px solid #6e604f;
             border-left: 2px solid #6e604f;
             border-right: 2px solid #14100c;
             border-bottom: 2px solid #14100c;
             outline: 2px solid #000000;
+            gap: 16px;
+        }
+
+        .miscallenia-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 18px;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        @media (max-width: 640px) {
+            .miscallenia-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .miscallenia-rank-card {
+            background: linear-gradient(180deg, #352c21 0%, #241d15 100%);
+            border-top: 2px solid #6e604f;
+            border-left: 2px solid #6e604f;
+            border-right: 2px solid #14100c;
+            border-bottom: 2px solid #14100c;
+            outline: 1px solid #000;
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             gap: 10px;
         }
 
+        .miscallenia-rank-card.top-first {
+            border-top-color: #ffd700;
+            border-left-color: #ffd700;
+            box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.12);
+        }
+
         .miscallenia-best-label {
-            font-size: 0.64rem;
+            font-size: 0.82rem;
             color: var(--osrs-orange);
             text-transform: uppercase;
         }
 
         .miscallenia-best-activity {
-            font-size: 1.35rem;
+            font-size: 1.55rem;
             color: var(--osrs-yellow);
         }
 
         .miscallenia-best-income {
-            font-size: 1.15rem;
+            font-size: 1.35rem;
             color: var(--osrs-green);
         }
 
@@ -885,10 +937,10 @@
            ========================================================= */
         .osrs-chat-wrapper {
             position: fixed;
-            bottom: 10px;
-            left: 12px;
-            width: 390px;
-            max-width: calc(100vw - 24px);
+            bottom: 12px;
+            left: 14px;
+            width: 450px;
+            max-width: calc(100vw - 28px);
             z-index: 50;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.9);
             border: 3px solid #3e3529;
@@ -942,22 +994,22 @@
         .osrs-chat-header {
             background-color: #494034;
             border-bottom: 2px solid #2b241b;
-            padding: 3px 16px 3px 8px;
+            padding: 5px 18px 5px 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.64rem;
+            font-size: 0.78rem;
             color: var(--osrs-yellow);
             cursor: pointer;
         }
 
         .osrs-chat-body {
-            height: 84px;
+            height: 105px;
             overflow-y: auto;
-            padding: 5px 8px;
+            padding: 7px 10px;
             font-family: 'Silkscreen', monospace;
-            font-size: 0.66rem;
-            line-height: 1.35;
+            font-size: 0.78rem;
+            line-height: 1.4;
             color: #000000;
             border-bottom: 2px solid #8a795d;
             user-select: text;
@@ -1021,9 +1073,74 @@
         .osrs-chat-input-row {
             display: flex;
             align-items: center;
-            padding: 3px 6px;
+            padding: 5px 8px;
             background-color: #b8a684;
-            gap: 5px;
+            gap: 6px;
+        }
+
+        .chat-prompt-name {
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.78rem;
+            color: #000000;
+            white-space: nowrap;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.78rem;
+            color: #0000ff;
+            outline: none;
+            user-select: text;
+        }
+
+        .chat-input::placeholder {
+            color: #5c4e3c;
+        }
+
+        .chat-send-btn {
+            background-color: #494034;
+            color: var(--osrs-yellow);
+            border: 1px solid #2b241b;
+            padding: 3px 8px;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.74rem;
+            cursor: pointer;
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .osrs-chat-tabs {
+            display: flex;
+            background-color: #3e3529;
+            border-top: 2px solid #1d1812;
+            font-family: 'Silkscreen', monospace;
+            font-size: 0.68rem;
+        }
+
+        .osrs-tab {
+            flex: 1;
+            text-align: center;
+            padding: 4px 2px;
+            border-right: 1px solid #1d1812;
+            color: #ffffff;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .osrs-tab.active {
+            background-color: #594c3b;
+        }
+
+        .osrs-tab span {
+            display: block;
+            color: var(--osrs-green);
+            font-size: 0.64rem;
         }
 
         .chat-prompt-name {
@@ -1411,22 +1528,22 @@
                     <span>Lunars</span>
                 </button>
             </aside>
-
-            <main class="osrs-tab-content-area">
-                <!-- PANEL 1: NEWSY ZE STRONY OLDSCHOOL.RUNESCAPE.COM -->
-                <section id="panel-news" class="osrs-tab-panel active osrs-box">
-                    <div class="news-board-header">
-                        <h2 class="osrs-text">Newsy ze strony OldSchool.RuneScape.com</h2>
-                        <div class="news-header-actions">
-                            <span id="newsSyncStatus" class="osrs-text" style="font-size: 0.62rem; color: var(--osrs-green);">Synchronizacja...</span>
-                            <button type="button" class="btn-refresh-news" onclick="fetchOfficialOsrsNews(true)">Odswiez teraz</button>
+                <!-- PANEL 5: MISCELLANIA (NAJLEPSZE ACTIVITY I DRUGA NAJWIEKSZA WARTOSC) -->
+                <section id="panel-miscallenia" class="osrs-tab-panel osrs-box prayer-book-panel">
+                    <div class="miscallenia-best-box">
+                        <div class="miscallenia-cards-grid">
+                            <div class="miscallenia-rank-card top-first">
+                                <span class="miscallenia-best-label osrs-text">#1 Najlepsze Activity</span>
+                                <div class="miscallenia-best-activity osrs-text" id="miscalleniaBestActivity">Pobieranie...</div>
+                                <div class="miscallenia-best-income osrs-text" id="miscalleniaBestIncome">...</div>
+                            </div>
+                            <div class="miscallenia-rank-card">
+                                <span class="miscallenia-best-label osrs-text">#2 Drugie Activity</span>
+                                <div class="miscallenia-best-activity osrs-text" id="miscalleniaSecondActivity" style="font-size: 1.35rem;">Pobieranie...</div>
+                                <div class="miscallenia-best-income osrs-text" id="miscalleniaSecondIncome" style="font-size: 1.2rem;">...</div>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="news-list" id="newsListContainer">
-                        <div class="news-scroll-card">
-                            <div class="news-card-title">Pobieranie aktualnych newsow z oldschool.runescape.com...</div>
-                        </div>
+                        <button type="button" class="btn-refresh-news" style="margin-top: 8px;" onclick="fetchMiscalleniaGoogleSheet(true)">Odswiez z arkusza</button>
                     </div>
                 </section>
 
@@ -1586,10 +1703,19 @@
                 <!-- PANEL 5: MISCELLANIA (NAJLEPSZE ACTIVITY I INCOME) -->
                 <section id="panel-miscallenia" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="miscallenia-best-box">
-                        <span class="miscallenia-best-label osrs-text">Najlepsze Activity (Miscellania)</span>
-                        <div class="miscallenia-best-activity osrs-text" id="miscalleniaBestActivity">Pobieranie z arkusza...</div>
-                        <div class="miscallenia-best-income osrs-text" id="miscalleniaBestIncome">...</div>
-                        <button type="button" class="btn-refresh-news" style="margin-top: 8px;" onclick="fetchMiscalleniaGoogleSheet(true)">Odswiez z arkusza</button>
+                        <div class="miscallenia-cards-grid">
+                            <div class="miscallenia-rank-card rank-1">
+                                <span class="miscallenia-best-label osrs-text">#1 Najlepsze Activity</span>
+                                <div class="miscallenia-best-activity osrs-text" id="miscalleniaBestActivity">Pobieranie z arkusza...</div>
+                                <div class="miscallenia-best-income osrs-text" id="miscalleniaBestIncome">...</div>
+                            </div>
+                            <div class="miscallenia-rank-card rank-2">
+                                <span class="miscallenia-best-label osrs-text">#2 Drugie Activity</span>
+                                <div class="miscallenia-second-activity osrs-text" id="miscalleniaSecondActivity">Pobieranie z arkusza...</div>
+                                <div class="miscallenia-best-income osrs-text" id="miscalleniaSecondIncome">...</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-refresh-news" style="margin-top: 6px;" onclick="fetchMiscalleniaGoogleSheet(true)">Odswiez z arkusza</button>
                     </div>
                 </section>
 
@@ -2852,10 +2978,7 @@
                 }
             }
 
-            let bestName = '';
-            let bestVal = -Infinity;
-            let bestFormatted = '';
-
+            const entries = [];
             if (activityCol !== -1) {
                 for (let r = startRow; r < rows.length; r++) {
                     const row = rows[r];
@@ -2865,16 +2988,18 @@
 
                     const rawIncome = String(row[incomeCol] || '').trim();
                     const val = parseNumericValue(rawIncome);
-                    if (!isNaN(val) && val > bestVal) {
-                        bestVal = val;
-                        bestName = name;
-                        bestFormatted = rawIncome;
+                    if (!isNaN(val)) {
+                        entries.push({ name, val, formatted: rawIncome });
                     }
                 }
             }
 
-            if (bestName) {
-                return { name: bestName, formatted: bestFormatted };
+            if (entries.length > 0) {
+                entries.sort((a, b) => b.val - a.val);
+                return {
+                    first: entries[0],
+                    second: entries[1] || null
+                };
             }
             return null;
         }
@@ -2882,6 +3007,8 @@
         async function fetchMiscalleniaGoogleSheet(manual = false) {
             const actEl = document.getElementById('miscalleniaBestActivity');
             const incEl = document.getElementById('miscalleniaBestIncome');
+            const secActEl = document.getElementById('miscalleniaSecondActivity');
+            const secIncEl = document.getElementById('miscalleniaSecondIncome');
             try {
                 let result = null;
                 const candidateNames = ['Miscellania', 'Miscellania ', 'Miscallenia', 'Miscalenia'];
@@ -2904,17 +3031,29 @@
                     }
                 }
 
-                if (result) {
-                    if (actEl) actEl.textContent = stripPolishDiacritics(result.name);
-                    if (incEl) incEl.textContent = `Income: ${stripPolishDiacritics(result.formatted)} gp`;
+                if (result && result.first) {
+                    if (actEl) actEl.textContent = stripPolishDiacritics(result.first.name);
+                    if (incEl) incEl.textContent = `${stripPolishDiacritics(result.first.formatted)} gp`;
+
+                    if (result.second) {
+                        if (secActEl) secActEl.textContent = stripPolishDiacritics(result.second.name);
+                        if (secIncEl) secIncEl.textContent = `${stripPolishDiacritics(result.second.formatted)} gp`;
+                    } else {
+                        if (secActEl) secActEl.textContent = '-';
+                        if (secIncEl) secIncEl.textContent = '-';
+                    }
                 } else {
-                    if (actEl) actEl.textContent = 'Nie znaleziono danych Activity/Income';
+                    if (actEl) actEl.textContent = 'Nie znaleziono danych Activity';
                     if (incEl) incEl.textContent = 'Sprawdz zakladke Miscellania w arkuszu';
+                    if (secActEl) secActEl.textContent = '-';
+                    if (secIncEl) secIncEl.textContent = '-';
                 }
                 if (manual) showToast('Odswiezono dane Miscellania!');
             } catch (err) {
                 if (actEl) actEl.textContent = 'Blad polaczenia z arkuszem';
                 if (incEl) incEl.textContent = 'Sprobuj odswiezyc';
+                if (secActEl) secActEl.textContent = '-';
+                if (secIncEl) secIncEl.textContent = '-';
             }
         }
 
