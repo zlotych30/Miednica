@@ -1,6 +1,60 @@
+
+// --- Bezpieczne logowanie administratora: haslo w D1, sesja w ciasteczku HttpOnly ---
+const SESSION_COOKIE = "__Host-admin_session";
+const PBKDF2_ITERATIONS = 150000;
+function toHex(bytes) { return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+function fromHex(hex) { return new Uint8Array((hex.match(/.{1,2}/g) || []).map(x => parseInt(x, 16))); }
+async function hashPassword(password, saltHex) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromHex(saltHex), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, key, 256);
+  return toHex(bits);
+}
+async function sha256(value) { return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))); }
+function cookieValue(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  for (const part of raw.split(";")) { const i = part.indexOf("="); if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim()); }
+  return "";
+}
+async function isAdmin(request, env) {
+  const token = cookieValue(request, SESSION_COOKIE);
+  if (!token) return false;
+  const row = await env.DB.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash = ? AND expires_at > ?").bind(await sha256(token), Date.now()).first();
+  return !!row;
+}
+function sessionCookie(token, maxAge=43200) { return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`; }
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // Konfiguracja pierwszego hasla i logowanie. Pierwsze haslo ustawia wlasciciel po wdrozeniu.
+    if (url.pathname === "/api/admin/login" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const password = String(body.password || "");
+        if (password.length < 12 || password.length > 200) return Response.json({ error: "Haslo musi miec od 12 do 200 znakow." }, { status: 400 });
+        let credential = await env.DB.prepare("SELECT salt, password_hash FROM admin_credentials WHERE id = 1").first();
+        if (!credential) {
+          const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+          const passwordHash = await hashPassword(password, salt);
+          await env.DB.prepare("INSERT OR IGNORE INTO admin_credentials (id, salt, password_hash, created_at) VALUES (1, ?, ?, ?)").bind(salt, passwordHash, Date.now()).run();
+          credential = await env.DB.prepare("SELECT salt, password_hash FROM admin_credentials WHERE id = 1").first();
+        }
+        const candidate = await hashPassword(password, credential.salt);
+        if (candidate !== credential.password_hash) return Response.json({ error: "Nieprawidlowe haslo administratora." }, { status: 401 });
+        const token = toHex(crypto.getRandomValues(new Uint8Array(32)));
+        const tokenHash = await sha256(token);
+        const expires = Date.now() + 12 * 60 * 60 * 1000;
+        await env.DB.prepare("INSERT INTO admin_sessions (token_hash, expires_at) VALUES (?, ?)").bind(tokenHash, expires).run();
+        return Response.json({ success: true, message: "Zalogowano." }, { headers: { "Set-Cookie": sessionCookie(token), "Cache-Control": "no-store" } });
+      } catch (err) { return Response.json({ error: "Blad logowania: " + err.message }, { status: 500 }); }
+    }
+    if (url.pathname === "/api/admin/logout" && request.method === "POST") {
+      const token = cookieValue(request, SESSION_COOKIE);
+      if (token) await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+      return Response.json({ success: true }, { headers: { "Set-Cookie": sessionCookie("", 0), "Cache-Control": "no-store" } });
+    }
 
     // 1. Pobieranie listy choinek (GET /api/trees)
     if (url.pathname === "/api/trees" && request.method === "GET") {
@@ -177,16 +231,7 @@ export default {
     }
 
     if (url.pathname === "/api/admin/news") {
-      const authHeader = request.headers.get("Authorization") || "";
-      const sentPassword = authHeader.replace(/^Bearer\s+/i, "");
-      const serverPassword = env.ADMIN_PASSWORD;
-
-      if (!serverPassword) {
-        return Response.json({ error: "Worker nie ma ustawionej zmiennej ADMIN_PASSWORD." }, { status: 500 });
-      }
-      if (!sentPassword || sentPassword !== serverPassword) {
-        return Response.json({ error: "Nieprawidłowe hasło administratora." }, { status: 401 });
-      }
+      if (!(await isAdmin(request, env))) return Response.json({ error: "Sesja wygasla. Zaloguj sie ponownie." }, { status: 401 });
 
       if (request.method === "GET") {
         return Response.json({ success: true, message: "Autoryzacja poprawna!" });
@@ -240,21 +285,7 @@ export default {
 
     // 7. PANEL ADMINA: Weryfikacja, dodawanie i usuwanie choinek (/api/admin/trees)
     if (url.pathname === "/api/admin/trees") {
-      const authHeader = request.headers.get("Authorization") || "";
-      const sentPassword = authHeader.replace("Bearer ", "");
-      const serverPassword = env.ADMIN_PASSWORD;
-
-      if (!serverPassword) {
-        return Response.json({
-          error: "BŁĄD KONFIGURACJI: Worker nie widzi zmiennej ADMIN_PASSWORD."
-        }, { status: 500 });
-      }
-
-      if (sentPassword !== serverPassword) {
-        return Response.json({
-          error: "Nieprawidłowe hasło administratora!"
-        }, { status: 401 });
-      }
+      if (!(await isAdmin(request, env))) return Response.json({ error: "Sesja wygasla. Zaloguj sie ponownie." }, { status: 401 });
 
       if (request.method === "GET") {
         return Response.json({ success: true, message: "Autoryzacja poprawna!" });

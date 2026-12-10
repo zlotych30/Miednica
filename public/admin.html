@@ -213,10 +213,10 @@
         <div class="box">
             <h2>🔐 Autoryzacja i Diagnostyka</h2>
             <div class="form-group">
-                <label for="adminPass">Hasło administratora (ustawione jako ADMIN_PASSWORD w Cloudflare):</label>
+                <label for="adminPass">Twoje hasło administratora (min. 12 znaków):</label>
                 <div class="auth-row">
                     <input type="password" id="adminPass" placeholder="Wpisz hasło administratora...">
-                    <button class="btn btn-test" onclick="testAuth()">Sprawdź hasło</button>
+                    <button class="btn btn-test" onclick="testAuth()">Zaloguj / sprawdź hasło</button>
                 </div>
             </div>
             <div id="diagResult" class="diag-box"></div>
@@ -253,10 +253,7 @@
         const passInput = document.getElementById('adminPass');
         const diagResult = document.getElementById('diagResult');
 
-        passInput.value = sessionStorage.getItem('adminPass') || '';
-        passInput.addEventListener('input', () => {
-            sessionStorage.setItem('adminPass', passInput.value);
-        });
+        passInput.value = ''; 
 
         function showDiag(message, isError = false) {
             diagResult.style.display = 'block';
@@ -274,11 +271,9 @@
             showDiag("Sprawdzanie połączenia z serwerem...");
 
             try {
-                const res = await fetch('/api/admin/trees', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${password}`
-                    }
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
                 });
 
                 const text = await res.text();
@@ -352,10 +347,7 @@
             try {
                 const res = await fetch('/api/admin/trees', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${password}`
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name, author, image })
                 });
 
@@ -391,10 +383,7 @@
             try {
                 const res = await fetch('/api/admin/trees', {
                     method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${password}`
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id })
                 });
 

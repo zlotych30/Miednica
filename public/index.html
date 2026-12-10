@@ -1795,7 +1795,7 @@
                         <div id="newsAdminLoginBox" class="news-admin-login-row">
                             <span class="osrs-text" style="font-size: 0.76rem; color: var(--osrs-orange);">Dostep administratora:</span>
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <input type="password" id="newsAdminPasswordInput" class="prayer-search-input" placeholder="Haslo admina..." onkeydown="if(event.key==='Enter'){event.preventDefault();OSRS_TABS.news.unlockAdmin();}">
+                                <input type="password" id="newsAdminPasswordInput" class="prayer-search-input" placeholder="Ustaw swoje haslo (min. 12 znakow) / zaloguj sie..." onkeydown="if(event.key==='Enter'){event.preventDefault();OSRS_TABS.news.unlockAdmin();}">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.unlockAdmin()">Odblokuj</button>
                             </div>
                         </div>
@@ -1804,7 +1804,7 @@
                             <div class="news-admin-login-row">
                                 <span class="osrs-text" style="font-size: 0.78rem; color: var(--osrs-green);">[ADMIN] Dodaj nowe zdjecie z podpisem</span>
                                 <div style="display: flex; gap: 8px;">
-                                    <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.changeAdminPassword()">Zmien haslo</button>
+                                    <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.changeAdminPassword()">Wyloguj</button>
                                     <button type="button" class="btn-admin-danger" onclick="OSRS_TABS.news.lockAdmin()">Wyloguj Admina</button>
                                 </div>
                             </div>
@@ -2499,10 +2499,9 @@
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.news = OSRS_CORE.safeModule('news', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-news');
-            const DEFAULT_ADMIN_PASS = 'osrsadmin123';
             const ADMIN_DISCORD_IDS = [];
 
-            let adminPass = DEFAULT_ADMIN_PASS;
+            let adminPass = true;
             let isAdminUnlocked = false;
             let selectedImageData = '';
             let postsList = [];
@@ -2553,9 +2552,10 @@
                     return;
                 }
                 try {
-                    const response = await fetch('/api/admin/news', {
-                        method: 'GET',
-                        headers: { 'Authorization': `Bearer ${typed}` }
+                    const response = await fetch('/api/admin/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ password: typed })
                     });
                     const data = await response.json();
                     if (!response.ok) {
@@ -2578,8 +2578,12 @@
                 OSRS_CORE.showToast('Wylogowano z panelu administratora.');
             }
 
-            function changeAdminPassword() {
-                OSRS_CORE.showToast('Hasło zmienia się w Cloudflare jako zmienną ADMIN_PASSWORD.');
+            async function changeAdminPassword() {
+                try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (e) {}
+                isAdminUnlocked = false;
+                adminPass = false;
+                updateAdminUi();
+                OSRS_CORE.showToast('Wylogowano. Aby zmienic haslo, skontaktuj sie z administratorem wdrozenia.');
             }
 
             function compressImageToDataUrl(file) {
@@ -2745,7 +2749,6 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${adminPass}`
                         },
                         body: JSON.stringify({
                             title, caption, imageUrl, dateLabel, createdAt: Date.now()
@@ -2772,7 +2775,6 @@
                         method: 'DELETE',
                         headers: {
                             'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${adminPass}`
                         },
                         body: JSON.stringify({ id: postId })
                     });
