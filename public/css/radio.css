@@ -183,3 +183,15 @@
  .mennica-radio-power-button .mennica-radio-notes span{animation:none!important}
  .mennica-radio-progress span{transition:none}
 }
+
+/* Głosowanie SKIP dla pojedynczych pozycji kolejki */
+.mennica-radio-queue-skip{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ min-width:48px;min-height:29px;padding:3px 5px;border:1px solid #8a3026;
+ background:linear-gradient(#6f241d,#35120f);color:#ffe0b0;font-size:9px;font-weight:900;
+ cursor:pointer;box-shadow:inset 0 1px rgba(255,220,170,.15)
+}
+.mennica-radio-queue-skip small{font-size:8px;color:#e9b9a2;font-variant-numeric:tabular-nums}
+.mennica-radio-queue-skip:hover:not(:disabled){filter:brightness(1.25);border-color:#e35a43}
+.mennica-radio-queue-skip.is-voted{background:linear-gradient(#d72e25,#751710);border-color:#ff5b4b;color:#fff;box-shadow:0 0 9px rgba(255,35,20,.65),inset 0 0 7px rgba(255,100,70,.3)}
+.mennica-radio-queue-skip:disabled{opacity:.78;cursor:default}
