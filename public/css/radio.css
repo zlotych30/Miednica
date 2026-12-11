@@ -205,3 +205,9 @@
 .mennica-radio-remove-current[hidden]{display:none}
 .mennica-radio-queue-delete{min-width:42px;width:auto;height:26px;padding:0 6px;border:1px solid #8e3d2c;background:linear-gradient(#713329,#3d1712);color:#ffe1b4;font:700 9px Arial,sans-serif;cursor:pointer}
 .mennica-radio-queue-delete:hover{background:linear-gradient(#a33b2c,#641b14);border-color:#ed8a60}
+
+/* Status dostępności radia zależny od liczby aktywnych słuchaczy. */
+.mennica-radio-online[data-state="online"]{color:#8ee078}
+.mennica-radio-online[data-state="online"]:before{background:#59dc4d;box-shadow:0 0 7px #59dc4d}
+.mennica-radio-online[data-state="offline"]{color:#ff6666}
+.mennica-radio-online[data-state="offline"]:before{background:#ef3434;box-shadow:0 0 8px rgba(255,45,45,.9)}
