@@ -48,6 +48,9 @@
  width:100%!important;height:100%!important;max-width:100%!important;
  border:0!important;pointer-events:none!important
 }
+.mennica-radio-art{isolation:isolate}
+.mennica-radio-art.is-empty:after{content:"♫";position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#e5c477;font:900 48px/1 Georgia,serif;text-shadow:0 2px 5px #000,0 0 18px rgba(229,196,119,.35);pointer-events:none}
+.mennica-radio-art.is-empty #radioYoutubePlayer{visibility:hidden!important}
 .mennica-radio-track-info{
  display:flex;flex-direction:column;justify-content:center;min-width:0;max-width:100%;
  padding:2px 0;overflow:hidden
