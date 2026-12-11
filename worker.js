@@ -272,6 +272,39 @@ export default {
       }
     }
 
+    // Mennica Radio: unanimous vote to remove one queued track without interrupting playback.
+    if (url.pathname === "/api/radio/queue-skip" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const clientId = String(body.clientId || "");
+        const queueId = Number(body.queueId);
+        if (!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
+        if (!Number.isSafeInteger(queueId) || queueId <= 0) return Response.json({ error: "Nieprawidłowy utwór w kolejce." }, { status: 400 });
+        const now = Date.now();
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
+        if (!listener) return Response.json({ error: "Włącz radio, aby zagłosować." }, { status: 403 });
+        const queued = await env.DB.prepare("SELECT id FROM radio_queue WHERE id = ? AND status = 'queued'").bind(queueId).first();
+        if (!queued) return Response.json({ error: "Tego utworu nie ma już w kolejce." }, { status: 409 });
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_queue_skip_votes (client_id TEXT NOT NULL, queue_id INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, queue_id))").run();
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_queue_skip_votes_queue ON radio_queue_skip_votes(queue_id)").run();
+        await env.DB.prepare("INSERT OR IGNORE INTO radio_queue_skip_votes (client_id, queue_id, voted_at) VALUES (?, ?, ?)").bind(clientId, queueId, now).run();
+        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_queue_skip_votes WHERE queue_id = ?) AS votes").bind(now - 45000, queueId).first();
+        const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
+        let removed = false;
+        if (listeners > 0 && votes >= listeners) {
+          const result = await env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(queueId).run();
+          if (Number(result.meta?.changes || 0) > 0) {
+            await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(queueId).run();
+            removed = true;
+          }
+        }
+        return Response.json({ success: true, votes, listeners, removed }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udało się przetworzyć głosu SKIP kolejki: " + String(err?.message || err) }, { status: 500 });
+      }
+    }
+
     // Mennica Radio: wspolna kolejka YouTube i zsynchronizowany stan utworu
     if (url.pathname === "/api/radio") {
       if (request.method === "GET") {
@@ -279,13 +312,15 @@ export default {
           const state = await env.DB.prepare(
             "SELECT s.current_queue_id, s.video_id, s.started_at, q.title, q.thumbnail_url, q.requested_by FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1"
           ).first();
+          const clientId = String(url.searchParams.get("clientId") || "");
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_queue_skip_votes (client_id TEXT NOT NULL, queue_id INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, queue_id))").run();
+          await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_queue_skip_votes_queue ON radio_queue_skip_votes(queue_id)").run();
           const { results: queue } = await env.DB.prepare(
-            "SELECT id, video_id AS videoId, title, thumbnail_url AS thumbnailUrl, requested_by AS requestedBy, created_at AS createdAt FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 30"
-          ).all();
+            "SELECT q.id, q.video_id AS videoId, q.title, q.thumbnail_url AS thumbnailUrl, q.requested_by AS requestedBy, q.created_at AS createdAt, (SELECT COUNT(*) FROM radio_queue_skip_votes v WHERE v.queue_id = q.id) AS skipVoteCount, EXISTS(SELECT 1 FROM radio_queue_skip_votes v WHERE v.queue_id = q.id AND v.client_id = ?) AS skipVotedByMe FROM radio_queue q WHERE q.status = 'queued' ORDER BY q.id ASC LIMIT 30"
+          ).bind(clientId).all();
           await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(Date.now() - 45000).run();
           const now = Date.now();
           const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
-          const clientId = String(url.searchParams.get("clientId") || "");
           let skipVotes = null, ownVote = null;
           try {
             skipVotes = state?.video_id ? await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(state.video_id, state.started_at).first() : null;
