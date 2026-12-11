@@ -35,6 +35,6 @@
  toggle.addEventListener('click',()=>{const c=dock.classList.toggle('collapsed');toggle.textContent=c?'+':'−';toggle.setAttribute('aria-expanded',String(!c));toggle.setAttribute('aria-label',c?'Rozwiń radio':'Zwiń radio');});
  async function refreshAdmin(){try{const r=await fetch('/api/admin/status',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);const wasAdmin=isAdmin;isAdmin=!!d.isDJ;if(wasAdmin!==isAdmin)render(state);}catch(e){feedback(e.message,true);}}
  paintRadioPower();reportListenerPresence();refreshAdmin().then(refresh);setInterval(()=>{refreshAdmin();refresh();},5000);setInterval(reportListenerPresence,15000);
- setInterval(()=>{if(!player||!state.state?.video_id)return;try{const dur=player.getDuration(),cur=player.getCurrentTime();$('radioTime').textContent=fmt(cur)+' / '+fmt(dur);$('radioProgress').style.width=(dur?Math.min(100,cur/dur*100):0)+'%';}catch(e){}},5000);
+ setInterval(()=>{if(!player||!state.state?.video_id)return;try{const dur=player.getDuration(),cur=player.getCurrentTime();$('radioTime').textContent=fmt(cur)+' / '+fmt(dur);$('radioProgress').style.width=(dur?Math.min(100,cur/dur*100):0)+'%';}catch(e){}},250);
  setInterval(syncPlayback,15000);
 })();
