@@ -1700,6 +1700,31 @@
             word-break: break-word;
         }
 
+        .chat-delete-btn {
+            float: right;
+            margin-left: 6px;
+            padding: 0 4px;
+            border: 1px solid #6b1d16;
+            border-radius: 2px;
+            background: #a52a20;
+            color: #fff;
+            font: 700 10px/14px Arial, sans-serif;
+            cursor: pointer;
+        }
+        .chat-delete-btn:hover { background: #d33a2d; }
+        .chat-clear-btn {
+            align-self: stretch;
+            padding: 0 7px;
+            border: 0;
+            border-right: 1px solid #1d1812;
+            background: #8d241d;
+            color: #fff;
+            font: 700 10px var(--font-ui);
+            cursor: pointer;
+        }
+        .chat-clear-btn:hover { background: #b83227; }
+        .chat-clear-btn[hidden] { display: none; }
+
         .chat-user {
             color: #000000;
             font-weight: bold;
@@ -3566,6 +3591,7 @@
         </form>
 
         <div class="osrs-chat-tabs">
+            <button type="button" id="chatClearBtn" class="chat-clear-btn" onclick="event.stopPropagation(); clearChatMessages();" hidden title="Usuń całą historię czatu">Wyczyść</button>
             <div class="osrs-tab active">All</div>
             <div class="osrs-tab">Game</div>
             <div class="osrs-tab">Public</div>
@@ -6717,9 +6743,15 @@
                 box.innerHTML = chatMessagesData.map(m => `
                     <div class="chat-line">
                         <span class="chat-user">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(m.username || 'Guest'))}:</span> ${formatOsrsText(m.content || '')}
+                        ${isChatUnlocked ? `<button type="button" class="chat-delete-btn" data-chat-delete="${Number(m.id)}" title="Usuń wiadomość" aria-label="Usuń wiadomość">X</button>` : ''}
                     </div>
                 `).join('');
+                box.querySelectorAll('[data-chat-delete]').forEach(button => {
+                    button.addEventListener('click', () => deleteChatMessage(button.dataset.chatDelete));
+                });
                 box.scrollTop = box.scrollHeight;
+                const clearBtn = document.getElementById('chatClearBtn');
+                if (clearBtn) clearBtn.hidden = !isChatUnlocked;
             }
 
             async function loadChatMessages() {
@@ -6744,6 +6776,41 @@
                     console.error('OSRS chat load error:', error);
                 } finally {
                     chatLoading = false;
+                }
+            }
+
+            async function deleteChatMessage(id) {
+                if (!isChatUnlocked || !id || !window.confirm('Usunąć tę wiadomość z czatu?')) return;
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ id: Number(id) })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(result.error || 'Nie udało się usunąć wiadomości.');
+                    await loadChatMessages();
+                } catch (error) {
+                    OSRS_CORE.showToast(error.message || 'Błąd usuwania wiadomości.');
+                }
+            }
+
+            async function clearChatMessages() {
+                if (!isChatUnlocked || !window.confirm('Usunąć WSZYSTKIE dotychczasowe wiadomości z czatu? Tej operacji nie można cofnąć.')) return;
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ all: true })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(result.error || 'Nie udało się wyczyścić czatu.');
+                    await loadChatMessages();
+                    OSRS_CORE.showToast('Historia czatu została wyczyszczona.');
+                } catch (error) {
+                    OSRS_CORE.showToast(error.message || 'Błąd czyszczenia czatu.');
                 }
             }
 
@@ -6862,6 +6929,7 @@
 
             window.toggleChat = toggleChat;
             window.sendChatMessage = sendChatMessage;
+            window.clearChatMessages = clearChatMessages;
 
             const api = Object.freeze({
                 setAdminChatAccess,
