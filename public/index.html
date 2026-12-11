@@ -2499,6 +2499,113 @@
 @media(max-width:600px){#clan-roster-ticker{gap:0;min-height:38px}#clan-roster-ticker .ticker-member{padding:0 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){#clan-roster-ticker .ticker-track{animation:none;overflow-x:auto}}
 
+
+        /* Chatbox dopasowany do klasycznego interfejsu Old School RuneScape */
+        .osrs-chat-wrapper {
+            width: 510px;
+            border: 3px solid #62533d;
+            outline: 2px solid #100d09;
+            background: #b8a47e;
+            box-shadow: 0 4px 0 #21190f, 0 8px 20px #000b;
+        }
+        .osrs-chat-header {
+            min-height: 19px;
+            padding: 2px 7px;
+            background: linear-gradient(#79684e,#493b2b);
+            border-bottom: 2px solid #2a2117;
+            color: #e6d2a8;
+            font-family: var(--font-ui);
+            font-size: 11px;
+            letter-spacing: .2px;
+        }
+        .osrs-chat-header #chatToggleText { color:#f1d58c; font-size:10px; }
+        .osrs-chat-body {
+            height: 142px;
+            padding: 7px 8px 4px;
+            background-color: #b9a783;
+            background-image: repeating-linear-gradient(0deg,rgba(67,48,25,.035) 0,rgba(67,48,25,.035) 1px,transparent 1px,transparent 3px);
+            border-bottom: 1px solid #766344;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.35;
+        }
+        .chat-line { margin-bottom: 1px; }
+        .chat-user {
+            color: #fff000;
+            font-weight: 700;
+            text-shadow: 1px 1px 0 #4b3b20;
+        }
+        .chat-msg-text { color: #fff000; text-shadow: 1px 1px 0 #76613a; }
+        .osrs-chat-input-row {
+            min-height: 23px;
+            padding: 2px 7px 3px;
+            gap: 4px;
+            background: #b9a783;
+            border-bottom: 1px solid #756244;
+        }
+        .chat-prompt-name { font: 700 12px Arial,sans-serif; color:#fff000; text-shadow:1px 1px #76613a; }
+        .chat-input {
+            font: 12px Arial,sans-serif;
+            color: #fff000;
+            caret-color: #fff000;
+        }
+        .chat-input::placeholder { color:#746345; opacity:.9; }
+        .chat-send-btn { display:none; }
+        .osrs-chat-tabs {
+            display:flex;
+            align-items:stretch;
+            gap:2px;
+            padding:3px 3px 2px;
+            min-height:27px;
+            background:linear-gradient(#8b7858,#5d4c35);
+            border-top:1px solid #c1a77a;
+            font:700 10px Arial,sans-serif;
+        }
+        .osrs-tab {
+            flex:1 1 0;
+            min-width:0;
+            padding:5px 2px 4px;
+            color:#e7d8b8;
+            background:linear-gradient(#77664c,#4a3b29);
+            border:1px solid #2d2419;
+            border-bottom:2px solid #21190f;
+            text-shadow:1px 1px #000;
+            cursor:default;
+        }
+        .osrs-tab.active {
+            color:#fff0a6;
+            background:linear-gradient(#a08a65,#796344);
+            border-color:#d0b782;
+            border-bottom-color:#a08a65;
+        }
+        .osrs-report-clock {
+            flex:0 0 55px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            gap:1px;
+            margin-left:2px;
+            padding:2px 3px;
+            color:#fff;
+            background:linear-gradient(#c83b2d,#7e1712);
+            border:1px solid #4b100c;
+            box-shadow:inset 0 1px 0 #f18a72,1px 1px 0 #21190f;
+            font:700 10px Arial,sans-serif;
+            text-shadow:1px 1px #350906;
+            line-height:1.05;
+        }
+        .osrs-report-clock .report-label { font-size:9px; letter-spacing:.4px; }
+        #chatClock { font-size:11px; font-variant-numeric:tabular-nums; }
+        .osrs-chat-wrapper.minimized .osrs-chat-header { min-height:22px; }
+        @media(max-width:540px) {
+            .osrs-chat-wrapper { width:calc(100vw - 28px); }
+            .osrs-chat-tabs { gap:1px; padding-left:2px; padding-right:2px; }
+            .osrs-tab { font-size:9px; padding-left:1px; padding-right:1px; }
+            .osrs-report-clock { flex-basis:48px; }
+        }
+
 </style>
 </head>
 <body>
@@ -3458,10 +3565,15 @@
 
         <div class="osrs-chat-tabs">
             <div class="osrs-tab active">All</div>
-            <div class="osrs-tab">Game<span>On</span></div>
-            <div class="osrs-tab">Public<span>On</span></div>
-            <div class="osrs-tab">Private<span>On</span></div>
-            <div class="osrs-tab">Clan<span>On</span></div>
+            <div class="osrs-tab">Game</div>
+            <div class="osrs-tab">Public</div>
+            <div class="osrs-tab">Private</div>
+            <div class="osrs-tab">Clan</div>
+            <div class="osrs-tab">Trade</div>
+            <div class="osrs-report-clock" aria-label="Report i aktualna godzina">
+                <span class="report-label">Report</span>
+                <span id="chatClock">--:--</span>
+            </div>
         </div>
     </div>
 
@@ -6590,6 +6702,15 @@
                 return `<span class="${classes.join(' ')}" style="${inlineStyle}">${text}</span>`;
             }
 
+            function updateChatClock() {
+                const clock = document.getElementById('chatClock');
+                if (!clock) return;
+                clock.textContent = new Intl.DateTimeFormat('pl-PL', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }).format(new Date());
+            }
+
             function renderChatMessages() {
                 const box = document.getElementById('chatMessages');
                 if (!box) return;
@@ -6707,6 +6828,10 @@
                     }
                     renderAuth();
                     renderChatMessages();
+                    updateChatClock();
+                    if (!window.__osrsChatClockTimer) {
+                        window.__osrsChatClockTimer = window.setInterval(updateChatClock, 1000);
+                    }
                     initChatResize();
                 }
             });
