@@ -206,6 +206,30 @@ export default {
       });
     }
 
+    // Mennica Radio: obecność słuchaczy (heartbeat); wpis wygasa po 45 sekundach.
+    if (url.pathname === "/api/radio/listeners" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const clientId = String(body.clientId || "");
+        if (!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) {
+          return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
+        }
+        const now = Date.now();
+        if (body.enabled === true) {
+          await env.DB.prepare(
+            "INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen"
+          ).bind(clientId, now).run();
+        } else {
+          await env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId).run();
+        }
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
+        return Response.json({ success: true, count: Number(row?.count || 0) }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udało się zaktualizować licznika słuchaczy: " + err.message }, { status: 500 });
+      }
+    }
+
     // Mennica Radio: wspolna kolejka YouTube i zsynchronizowany stan utworu
     if (url.pathname === "/api/radio") {
       if (request.method === "GET") {
@@ -216,7 +240,9 @@ export default {
           const { results: queue } = await env.DB.prepare(
             "SELECT id, video_id AS videoId, title, thumbnail_url AS thumbnailUrl, requested_by AS requestedBy, created_at AS createdAt FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 30"
           ).all();
-          return Response.json({ state: state || null, queue, serverNow: Date.now() }, {
+          await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(Date.now() - 45000).run();
+          const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(Date.now() - 45000).first();
+          return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), serverNow: Date.now() }, {
             headers: { "Cache-Control": "no-store" }
           });
         } catch (err) {
