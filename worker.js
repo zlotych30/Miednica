@@ -122,63 +122,53 @@ export default {
       }
     }
 
-    // 3. CZAT OSRS: Pobieranie i wysyłanie wiadomości (/api/chat)
+    // 3. CZAT OSRS: historia publiczna, wysyłanie tylko dla zalogowanego administratora
     if (url.pathname === "/api/chat") {
       if (request.method === "GET") {
         try {
           const { results } = await env.DB.prepare(
             "SELECT id, username, content, created_at FROM messages ORDER BY id DESC LIMIT 40"
           ).all();
-          return Response.json(results.reverse());
+          return Response.json(results.reverse(), {
+            headers: { "Cache-Control": "no-store" }
+          });
         } catch (err) {
-          return Response.json({ error: "Nie udało się pobrać wiadomości." }, { status: 500 });
+          return Response.json({ error: "Nie udało się pobrać wiadomości: " + err.message }, { status: 500 });
         }
       }
 
       if (request.method === "POST") {
         try {
-          const { content, accessToken } = await request.json();
-
-          if (!accessToken) {
-            return Response.json({ error: "Zaloguj się przez Discord, aby pisać na czacie!" }, { status: 401 });
+          if (!(await isAdmin(request, env))) {
+            return Response.json({ error: "Sesja administratora wygasła. Zaloguj się ponownie." }, { status: 401 });
           }
 
-          const cleanText = (content || "").trim();
+          const body = await request.json();
+          const cleanText = String(body.content || "").trim();
           if (!cleanText || cleanText.length > 140) {
             return Response.json({ error: "Wiadomość musi mieć od 1 do 140 znaków." }, { status: 400 });
           }
 
-          const discordRes = await fetch("https://discord.com/api/users/@me", {
-            headers: { Authorization: `Bearer ${accessToken}` }
-          });
-
-          if (!discordRes.ok) {
-            return Response.json({ error: "Sesja Discord wygasła. Zaloguj się ponownie." }, { status: 401 });
-          }
-
-          const discordUser = await discordRes.json();
-          const username = discordUser.global_name || discordUser.username;
-
           const lastMsg = await env.DB.prepare(
-            "SELECT created_at FROM messages WHERE discord_id = ? ORDER BY id DESC LIMIT 1"
-          ).bind(discordUser.id).first();
-
+            "SELECT id FROM messages WHERE discord_id = 'admin' AND created_at >= datetime('now', '-3 seconds') ORDER BY id DESC LIMIT 1"
+          ).first();
           if (lastMsg) {
-            const lastTime = new Date(lastMsg.created_at + "Z").getTime();
-            if (Date.now() - lastTime < 3000) {
-              return Response.json({ error: "Piszesz za szybko! Odczekaj 3 sekundy." }, { status: 429 });
-            }
+            return Response.json({ error: "Piszesz za szybko! Odczekaj 3 sekundy." }, { status: 429 });
           }
 
           await env.DB.prepare(
-            "INSERT INTO messages (discord_id, username, content) VALUES (?, ?, ?)"
-          ).bind(discordUser.id, username, cleanText).run();
+            "INSERT INTO messages (discord_id, username, content) VALUES ('admin', '30zl', ?)"
+          ).bind(cleanText).run();
 
-          return Response.json({ success: true });
+          return Response.json({ success: true }, {
+            headers: { "Cache-Control": "no-store" }
+          });
         } catch (err) {
-          return Response.json({ error: "Błąd czatu: " + err.message }, { status: 500 });
+          return Response.json({ error: "Błąd zapisu wiadomości: " + err.message }, { status: 500 });
         }
       }
+
+      return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
     }
 
     // 4. AKTUALNE CENY PRZEDMIOTÓW GE Z OSRS WIKI API (20997, 22486, 27277, 34717)
