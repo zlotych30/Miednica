@@ -2491,7 +2491,7 @@
 #clan-roster-ticker{position:relative;z-index:5;display:flex;align-items:center;gap:14px;min-height:42px;padding:7px 0;background:linear-gradient(180deg,#30261a,#17120d);border-top:1px solid #8a6b36;border-bottom:2px solid #9a773c;box-shadow:0 3px 12px #0009;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif}
 #clan-roster-ticker .ticker-label{flex:0 0 auto;padding:0 14px;color:#ffcf65;font:800 11px 'Cinzel',serif;letter-spacing:1.2px;text-shadow:0 1px #000}
 #clan-roster-ticker .ticker-window{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
-#clan-roster-ticker .ticker-track{display:flex;width:max-content;align-items:center;animation:clanRosterScroll 190s linear infinite}
+#clan-roster-ticker .ticker-track{display:flex;width:max-content;align-items:center;animation:clanRosterScroll 600s linear infinite}
 #clan-roster-ticker:hover .ticker-track{animation-play-state:paused}
 #clan-roster-ticker .ticker-group{display:flex;align-items:center;flex:0 0 auto}
 #clan-roster-ticker .ticker-member{display:inline-flex;align-items:center;gap:6px;padding:0 15px;color:#f0dfbd;font-size:12px;font-weight:700;white-space:nowrap;border-right:1px solid #80643b66;text-shadow:0 1px 2px #000}
@@ -8691,11 +8691,11 @@
 <script>
 (async function(){
  const rankIcon={
-  "Owner":"Owner","Deputy Owner":"Deputy_Owner","Administrator":"Administrator",
-  "Kitten":"Kitten","Proselyte":"Proselyte","Lieutenant":"Lieutenant","Captain":"Captain",
-  "General":"General","Master":"Master","Major":"Major","Imp":"Imp","Defiler":"Defiler"
+  "Owner":3063,"Deputy Owner":3064,"Administrator":3065,"Kitten":3067,
+  "Imp":3077,"Lieutenant":3100,"Proselyte":3101,"Captain":3102,
+  "Major":3103,"General":3104,"Master":3105,"Defiler":3287
  };
- const base="https://oldschool.runescape.wiki/w/Special:FilePath/";
+ const iconUrl=id=>"https://osrsclans.cc/api/v1/osrs/sprites/"+id+".webp?scale=8";
  const group=document.getElementById("clan-roster-group");
  const copy=document.getElementById("clan-roster-copy");
  try{
@@ -8707,10 +8707,10 @@
    members.forEach(member=>{
     const item=document.createElement("span");item.className="ticker-member";
     const icon=document.createElement("img");
-    const file=rankIcon[member.rank]||member.rank.replace(/\s+/g,"_");
-    icon.src=base+"Clan_rank_icon_-_"+encodeURIComponent(file)+".png";
+    const spriteId=rankIcon[member.rank];
+    if(!spriteId) return;
+    icon.src=iconUrl(spriteId);
     icon.alt=member.rank;icon.loading="lazy";
-    icon.onerror=function(){this.onerror=null;this.src=base+encodeURIComponent(member.rank)+".png";};
     const name=document.createElement("span");name.textContent=member.name;
     item.title=member.rank;item.append(icon,name);fragment.append(item);
    });
