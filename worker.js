@@ -206,7 +206,7 @@ export default {
       if (request.method === "GET") {
         try {
           const state = await env.DB.prepare(
-            "SELECT s.current_queue_id, s.video_id, s.started_at, q.title, q.thumbnail_url, q.requested_by FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1"
+            "SELECT s.current_queue_id, s.video_id, s.started_at, s.paused, s.paused_at, q.title, q.thumbnail_url, q.requested_by FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1"
           ).first();
           const { results: queue } = await env.DB.prepare(
             "SELECT id, video_id AS videoId, title, thumbnail_url AS thumbnailUrl, requested_by AS requestedBy, created_at AS createdAt FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 30"
@@ -311,6 +311,20 @@ export default {
       }
       if (request.method === "POST") {
         try {
+          const body = await request.json().catch(() => ({}));
+          const action = String(body.action || "skip");
+          if (action === "pause" || action === "resume") {
+            const state = await env.DB.prepare("SELECT video_id, started_at, paused FROM radio_state WHERE id = 1").first();
+            if (!state?.video_id) return Response.json({ success: true, message: "Radio jest puste." });
+            const now = Date.now();
+            if (action === "pause" && !state.paused) {
+              await env.DB.prepare("UPDATE radio_state SET paused = 1, paused_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ? AND paused = 0").bind(now, now, state.video_id, state.started_at).run();
+            } else if (action === "resume" && state.paused) {
+              await env.DB.prepare("UPDATE radio_state SET started_at = started_at + ?, paused = 0, paused_at = NULL, updated_at = ? WHERE id = 1 AND video_id = ? AND paused = 1").bind(Math.max(0, now - Number(state.paused_at || now)), now, state.video_id).run();
+            }
+            return Response.json({ success: true, action }, { headers: { "Cache-Control": "no-store" } });
+          }
+          if (action !== "skip") return Response.json({ error: "Nieznana operacja radia." }, { status: 400 });
           const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) return Response.json({ success: true, message: "Radio jest puste." });
           const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
