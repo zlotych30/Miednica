@@ -405,7 +405,7 @@ export default {
         if (Date.now() - expectedStartedAt < 20000) return Response.json({ error: "Utwor nie mogl sie jeszcze zakonczyc." }, { status: 409 });
         const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
         const now = Date.now();
-        const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, now, now, expectedVideoId, expectedStartedAt).run();
+        const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, expectedVideoId, expectedStartedAt).run();
         if (Number(changed.meta?.changes || 0) === 0) return Response.json({ success: false, stale: true }, { status: 409 });
         await env.DB.batch([
           env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(state.current_queue_id),
@@ -440,7 +440,7 @@ export default {
           if (!state?.video_id) return Response.json({ success: true, message: "Radio jest puste." });
           const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
           const now = Date.now();
-          const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, now, now, state.video_id, state.started_at).run();
+          const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, state.video_id, state.started_at).run();
           if (Number(changed.meta?.changes || 0) === 0) return Response.json({ error: "Utwór zdążył się zmienić. Odśwież radio." }, { status: 409 });
           if (action === "remove-current") {
             if (state.current_queue_id) await env.DB.prepare("DELETE FROM radio_queue WHERE id = ?").bind(state.current_queue_id).run();
