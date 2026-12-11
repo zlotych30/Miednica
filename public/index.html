@@ -114,7 +114,7 @@
             position: relative;
             z-index: 2;
             text-align: center;
-            padding: 38px 24px 32px 24px;
+            padding: 86px 24px 32px 24px;
             background:
                 radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 178, 64, 0.14) 0%, rgba(120, 74, 28, 0.05) 48%, transparent 80%),
                 linear-gradient(180deg, rgba(14, 11, 8, 0.72) 0%, rgba(26, 20, 14, 0.56) 60%, rgba(18, 14, 10, 0.25) 100%);
@@ -133,6 +133,20 @@
             height: 100%;
             pointer-events: none;
             z-index: 0;
+            display: block;
+            filter: blur(1.4px) brightness(0.76) saturate(0.88);
+            transform: scale(1.015);
+        }
+
+        header::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background:
+                radial-gradient(ellipse 64% 62% at 50% 56%, rgba(15, 11, 8, 0.56) 0%, rgba(15, 11, 8, 0.24) 68%, transparent 100%),
+                linear-gradient(180deg, rgba(12, 9, 6, 0.14) 0%, rgba(12, 9, 6, 0.42) 100%);
         }
 
         header > *:not(.osrs-header-rock-backdrop):not(.osrs-header-scene):not(.header-corner) {
@@ -227,17 +241,17 @@
             transform: scaleX(-1);
         }
 
-        /* Lewa zewnetrzna: Lowczyni z Twisted Bow (zwrocona w prawo -> ku srodkowi) */
+        /* Lewa zewnetrzna: Lowczyni z Twisted Bow */
         .osrs-header-scene.left-scene {
             right: calc(50% + 770px);
             left: auto;
-            top: 26px;
-            bottom: auto;
+            top: auto;
+            bottom: 14px;
             width: 170px;
             height: 205px;
         }
 
-        /* Lewa wewnetrzna: Wojownik Full Dragon (scisle poza krawedzia GE 560px) */
+        /* Lewa wewnetrzna: Wojownik Full Dragon */
         .osrs-header-scene.left-scene-dragon {
             right: calc(50% + 600px);
             left: auto;
@@ -247,7 +261,7 @@
             height: 190px;
         }
 
-        /* Prawa wewnetrzna: Rycerz Full Rune (scisle poza krawedzia GE 560px) */
+        /* Prawa wewnetrzna: Rycerz Full Rune */
         .osrs-header-scene.right-scene-rune {
             left: calc(50% + 600px);
             right: auto;
@@ -257,7 +271,7 @@
             height: 190px;
         }
 
-        /* Prawa zewnetrzna: Lowca przy ognisku (zwrocony w lewo <-, ponizej przycisku Discord) */
+        /* Prawa zewnetrzna: Lowca przy ognisku */
         .osrs-header-scene.right-scene {
             left: calc(50% + 765px);
             right: auto;
@@ -390,7 +404,7 @@
                 right: calc(50% + 605px);
                 width: 175px;
                 height: 210px;
-                top: 34px;
+                bottom: 14px;
             }
             .osrs-header-scene.right-scene {
                 left: calc(50% + 605px);
@@ -856,6 +870,18 @@
             filter: drop-shadow(1px 2px 0 #000);
         }
 
+        .osrs-stone-tab#tabBtn-news {
+            padding: 12px 15px;
+            font-size: 1rem;
+            border-width: 3px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+        }
+
+        .osrs-stone-tab#tabBtn-news svg {
+            width: 27px;
+            height: 27px;
+        }
+
         .osrs-tab-content-area {
             flex: 1;
             min-width: 0;
@@ -1283,26 +1309,73 @@
         /* Wyrównanie szerokości kolumn we wszystkich tabelach w zakładce Lunars */
         #panel-lunars .osrs-data-table {
             table-layout: fixed;
-            min-width: 780px;
+            min-width: 860px;
         }
 
         #panel-lunars .osrs-data-table th:nth-child(1),
         #panel-lunars .osrs-data-table td:nth-child(1) {
-            width: 56px;
-            text-align: center;
+            width: 190px;
+            padding-left: 12px;
+            padding-right: 16px;
+            text-align: left !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         #panel-lunars .osrs-data-table th:nth-child(2),
-        #panel-lunars .osrs-data-table td:nth-child(2) {
-            width: 210px;
+        #panel-lunars .osrs-data-table td:nth-child(2),
+        #panel-lunars .osrs-data-table td.osrs-cell-num:nth-child(2) {
+            width: 125px;
+            padding-left: 14px;
+            padding-right: 14px;
+            text-align: right !important;
+        }
+
+        #panel-lunars .osrs-data-table th:nth-child(3),
+        #panel-lunars .osrs-data-table td:nth-child(3) {
+            width: 185px;
+            padding-left: 16px;
+            padding-right: 14px;
+            text-align: left !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #panel-lunars .osrs-data-table th:nth-child(n+4),
+        #panel-lunars .osrs-data-table td:nth-child(n+4),
+        #panel-lunars .osrs-data-table td.osrs-cell-num:nth-child(n+4) {
+            width: 112px;
+            padding-left: 12px;
+            padding-right: 12px;
+            text-align: right !important;
+        }
+
+        /* Symetryczne wyrównanie kolumn we wszystkich tabelach w zakładce Crafting */
+        #panel-crafting .osrs-data-table {
+            table-layout: fixed;
+            min-width: 880px;
+        }
+
+        #panel-crafting .osrs-data-table th:nth-child(1),
+        #panel-crafting .osrs-data-table td:nth-child(1) {
+            width: 58px;
+            text-align: center;
+        }
+
+        #panel-crafting .osrs-data-table th:nth-child(2),
+        #panel-crafting .osrs-data-table td:nth-child(2) {
+            width: 215px;
+            padding-right: 16px;
             text-align: left;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        #panel-lunars .osrs-data-table th:nth-child(n+3),
-        #panel-lunars .osrs-data-table td:nth-child(n+3) {
-            width: 112px;
+        #panel-crafting .osrs-data-table th:nth-child(n+3),
+        #panel-crafting .osrs-data-table td:nth-child(n+3) {
+            width: 115px;
             text-align: right;
         }
 
@@ -2413,62 +2486,8 @@
     <div id="osrsToast" class="osrs-toast osrs-text"></div>
 
     <header>
-        <!-- NISKOPOLIGONALNE SKALY I SZCZYTY GIELINOR W TLE NAGLOWKA -->
-        <svg class="osrs-header-rock-backdrop" viewBox="0 0 1920 360" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-                <linearGradient id="osrsRockFarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#3c3124" stop-opacity="0.72"/>
-                    <stop offset="55%" stop-color="#261f17" stop-opacity="0.88"/>
-                    <stop offset="100%" stop-color="#17120d" stop-opacity="0.98"/>
-                </linearGradient>
-                <linearGradient id="osrsRockMidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#4d3f2e" stop-opacity="0.85"/>
-                    <stop offset="50%" stop-color="#2f261c" stop-opacity="0.94"/>
-                    <stop offset="100%" stop-color="#18130e" stop-opacity="1"/>
-                </linearGradient>
-                <linearGradient id="osrsRockFrontLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#5c4b37"/>
-                    <stop offset="48%" stop-color="#3a2f22"/>
-                    <stop offset="100%" stop-color="#1b150f"/>
-                </linearGradient>
-                <linearGradient id="osrsRockFrontRight" x1="100%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#5c4b37"/>
-                    <stop offset="48%" stop-color="#3a2f22"/>
-                    <stop offset="100%" stop-color="#1b150f"/>
-                </linearGradient>
-                <linearGradient id="osrsRockRidgeLight" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#8c7558" stop-opacity="0.45"/>
-                    <stop offset="100%" stop-color="#3b3023" stop-opacity="0.05"/>
-                </linearGradient>
-            </defs>
-
-            <!-- Dalekie pasmo gorskie na horyzoncie -->
-            <polygon points="0,360 0,210 110,145 235,195 375,112 520,185 670,130 820,175 960,108 1110,172 1265,124 1410,188 1565,115 1715,185 1840,140 1920,180 1920,360" fill="url(#osrsRockFarGrad)"/>
-            <polygon points="110,145 148,162 118,225 72,218" fill="url(#osrsRockRidgeLight)"/>
-            <polygon points="375,112 425,140 385,220 335,205" fill="url(#osrsRockRidgeLight)"/>
-            <polygon points="960,108 1012,138 968,215 920,198" fill="url(#osrsRockRidgeLight)"/>
-            <polygon points="1565,115 1615,144 1572,220 1525,202" fill="url(#osrsRockRidgeLight)"/>
-
-            <!-- Srodkowe skalne grzbiety i polki -->
-            <polygon points="0,360 0,248 95,192 220,245 340,178 485,252 630,205 790,258 960,196 1130,256 1290,202 1440,250 1590,176 1735,244 1845,190 1920,235 1920,360" fill="url(#osrsRockMidGrad)"/>
-
-            <!-- Lewa masywna skala pod postaciami -->
-            <polygon points="0,360 0,155 62,126 145,172 232,148 315,205 405,235 465,360" fill="url(#osrsRockFrontLeft)" stroke="#14100b" stroke-width="1.5"/>
-            <polygon points="62,126 115,156 96,245 34,230" fill="#6b5841" opacity="0.42"/>
-            <polygon points="232,148 278,180 254,275 195,258" fill="#6b5841" opacity="0.34"/>
-            <polygon points="46,134 62,126 84,138 69,144 55,140" fill="#dce8f2" opacity="0.45"/>
-            <polygon points="214,154 232,148 254,162 237,166 223,161" fill="#dce8f2" opacity="0.4"/>
-
-            <!-- Prawa masywna skala pod postaciami -->
-            <polygon points="1920,360 1920,150 1852,122 1768,170 1682,146 1598,204 1510,236 1452,360" fill="url(#osrsRockFrontRight)" stroke="#14100b" stroke-width="1.5"/>
-            <polygon points="1852,122 1802,154 1822,245 1884,230" fill="#6b5841" opacity="0.42"/>
-            <polygon points="1682,146 1636,178 1660,275 1718,258" fill="#6b5841" opacity="0.34"/>
-            <polygon points="1868,130 1852,122 1830,135 1845,141 1859,137" fill="#dce8f2" opacity="0.45"/>
-            <polygon points="1700,152 1682,146 1660,160 1677,164 1691,159" fill="#dce8f2" opacity="0.4"/>
-
-            <!-- Ciemna podstawa skalna -->
-            <polygon points="0,360 0,305 260,282 540,312 960,295 1380,312 1660,282 1920,305 1920,360" fill="#17120d" opacity="0.92"/>
-        </svg>
+        <!-- PLOTNO 5 BIOMOW I 5 BOSSOW GOD WARS DUNGEON NA SZCZYTACH GOR W TLE NAGLOWKA -->
+        <canvas id="headerBiomesCanvas" class="osrs-header-rock-backdrop" aria-hidden="true"></canvas>
 
         <!-- LEWA POSTAC OSRS (ZWROCONA W PRAWO ->): LOWCZYNI Z TWISTED BOW -->
         <div class="osrs-header-scene left-scene" id="osrsLeftActor" onclick="cycleHeaderActor('left')" title="Kliknij postac OSRS, aby zmienic czynnosc!">
@@ -2780,8 +2799,8 @@
         </div>
 
         <!-- PRAWY GORNY ROG: LOGOWANIE + ZAPROSZENIE NA DISCORDA -->
+        <!-- PRAWY GORNY ROG: ZAPROSZENIE NA DISCORDA -->
         <div class="header-corner">
-            <div class="auth-bar auth-bar-corner" id="authContainer"></div>
             <a class="btn-discord-invite" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">
                 <svg class="invite-snowcap" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q10 3 20 7 Q30 3 40 7 Q56 3 72 7 Q82 3 92 7 Q105 3 118 7 Q131 3 144 7 Q154 3 164 7 Q177 3 190 7 Q200 3 210 7 Q220 3 230 7 Q240 3 250 7 Q266 3 282 7 Q298 3 300 7 L300 12 Q291 16 282 12 Q275 16 268 12 Q261 16 254 12 Q247 16 240 12 Q233 19 226 12 Q217 16 208 12 Q196 22 184 12 Q172 16 160 12 Q153 22 146 12 Q139 19 132 12 Q123 16 114 12 Q105 19 96 12 Q89 16 82 12 Q73 16 64 12 Q55 19 46 12 Q34 22 22 12 Q15 22 8 12 Q4 22 0 12 Z" fill="#f4fbff" stroke="#a9cfe8" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
                 <svg class="invite-icicles" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L12 0 L14 16 L17 0 L29 0 L32 20 L35 0 L50 0 L53 12 L56 0 L68 0 L71 12 L74 0 L84 0 L87 8 L90 0 L105 0 L108 20 L111 0 L121 0 L125 20 L129 0 L141 0 L144 8 L147 0 L159 0 L161 12 L164 0 L179 0 L181 8 L184 0 L194 0 L197 16 L200 0 L215 0 L218 16 L221 0 L233 0 L235 16 L238 0 L250 0 L252 20 L255 0 L265 0 L267 16 L270 0 L285 0 L289 16 L293 0 L303 0 L306 16 L309 0 L300 0 Z" fill="#dff2ff" stroke="#8fc3e3" stroke-width="0.8" vector-effect="non-scaling-stroke"/></svg>
@@ -2991,7 +3010,7 @@
                         <rect x="2" y="11" width="12" height="2" fill="#cbb58e"/>
                         <rect x="3" y="13" width="10" height="2" fill="#a8926a"/>
                     </svg>
-                    <span>Newsy</span>
+                    <span>Strona glowna</span>
                 </button>
 
                 <button type="button" class="osrs-stone-tab" id="tabBtn-prayer" onclick="switchSideTab('prayer', event)">
@@ -3131,23 +3150,19 @@
             </aside>
 
             <main class="osrs-tab-content-area">
-                <!-- PANEL 1: NEWSY -->
+                <!-- PANEL 1: STRONA GLOWNA -->
                 <section id="panel-news" class="osrs-tab-panel active osrs-box">
                     <div class="news-board-header">
-                        <h2 class="osrs-text">Portal OSRS - Aktualnosci &amp; Galeria</h2>
+                        <h2 class="osrs-text">Portal OSRS - Strona glowna</h2>
                         <div class="news-header-actions">
                             <span id="newsSyncStatus" class="osrs-text" style="font-size: 0.74rem; color: var(--osrs-green);">Gotowy</span>
-                            <button type="button" class="btn-refresh-news" id="btnToggleNewsAdmin" onclick="OSRS_TABS.news.toggleAdminBar()">Panel Admina</button>
+                            <button type="button" class="btn-refresh-news" id="btnToggleNewsAdmin" onclick="OSRS_TABS.news.toggleAdminBar()" style="display: none;">Panel Admina</button>
                         </div>
                     </div>
 
                     <div id="newsAdminWrapper" class="news-admin-bar" style="display: none;">
                         <div id="newsAdminLoginBox" class="news-admin-login-row">
-                            <span class="osrs-text" style="font-size: 0.76rem; color: var(--osrs-orange);">Dostep administratora:</span>
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <input type="password" id="newsAdminPasswordInput" class="prayer-search-input" placeholder="Haslo admina..." onkeydown="if(event.key==='Enter'){event.preventDefault();OSRS_TABS.news.unlockAdmin();}">
-                                <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.unlockAdmin()">Odblokuj</button>
-                            </div>
+                            <span class="osrs-text" style="font-size: 0.76rem; color: var(--osrs-orange);">Aby odblokowac Panel Admina, wpisz haslo na czacie w lewym dolnym rogu.</span>
                         </div>
 
                         <div id="newsAdminEditorBox" style="display: none;">
@@ -3498,9 +3513,9 @@
         </div>
 
         <form class="osrs-chat-input-row" onsubmit="sendChatMessage(event)">
-            <span class="chat-prompt-name" id="chatUserLabel">Gosc:</span>
-            <input type="text" id="chatInput" class="chat-input" maxlength="140" placeholder="Zaloguj sie przez Discord..." disabled>
-            <button type="submit" id="chatSendBtn" class="chat-send-btn" disabled>Wyslij</button>
+            <span class="chat-prompt-name" id="chatUserLabel">Haslo:</span>
+            <input type="password" id="chatInput" class="chat-input" maxlength="140" placeholder="Wpisz haslo admina...">
+            <button type="submit" id="chatSendBtn" class="chat-send-btn">Zaloguj</button>
         </form>
 
         <div class="osrs-chat-tabs">
@@ -3990,24 +4005,66 @@
                 checkDiscordAdminAccess();
                 const loginBox = dom.byId('newsAdminLoginBox');
                 const editorBox = dom.byId('newsAdminEditorBox');
-                if (!loginBox || !editorBox) return;
-
-                if (isAdminUnlocked) {
-                    loginBox.style.display = 'none';
-                    editorBox.style.display = 'block';
-                } else {
-                    loginBox.style.display = 'flex';
-                    editorBox.style.display = 'none';
+                const toggleBtn = dom.byId('btnToggleNewsAdmin');
+                const wrapper = dom.byId('newsAdminWrapper');
+                if (toggleBtn) {
+                    toggleBtn.style.display = isAdminUnlocked ? 'inline-block' : 'none';
+                }
+                if (wrapper && !isAdminUnlocked) {
+                    wrapper.style.display = 'none';
+                }
+                if (loginBox && editorBox) {
+                    if (isAdminUnlocked) {
+                        loginBox.style.display = 'none';
+                        editorBox.style.display = 'block';
+                    } else {
+                        loginBox.style.display = 'flex';
+                        editorBox.style.display = 'none';
+                    }
+                }
+                if (window.OSRS_AUTH_CHAT && typeof window.OSRS_AUTH_CHAT.setAdminChatAccess === 'function') {
+                    window.OSRS_AUTH_CHAT.setAdminChatAccess(isAdminUnlocked);
                 }
                 renderPosts();
             }
 
             function toggleAdminBar() {
+                if (!isAdminUnlocked) {
+                    OSRS_CORE.showToast('Wpisz haslo admina na czacie w lewym dolnym rogu!');
+                    return;
+                }
                 const wrapper = dom.byId('newsAdminWrapper');
                 if (!wrapper) return;
                 const willShow = wrapper.style.display === 'none';
                 wrapper.style.display = willShow ? 'block' : 'none';
                 if (willShow) updateAdminUi();
+            }
+
+            async function verifyPassword(rawPassword) {
+                const typed = String(rawPassword || '').trim();
+                if (!typed) return false;
+
+                if (hasHttpBackend()) {
+                    try {
+                        const response = await fetch('/api/admin/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ password: typed })
+                        });
+                        if (response.ok) {
+                            isAdminUnlocked = true;
+                            updateAdminUi();
+                            return true;
+                        }
+                    } catch (e) {}
+                }
+
+                if (typed === getSavedAdminPass()) {
+                    isAdminUnlocked = true;
+                    updateAdminUi();
+                    return true;
+                }
+                return false;
             }
 
             async function unlockAdmin() {
@@ -4019,28 +4076,10 @@
                     return;
                 }
 
-                if (hasHttpBackend()) {
-                    try {
-                        const response = await fetch('/api/admin/login', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ password: typed })
-                        });
-                        if (response.ok) {
-                            isAdminUnlocked = true;
-                            input.value = '';
-                            updateAdminUi();
-                            OSRS_CORE.showToast('Odblokowano panel administratora!');
-                            return;
-                        }
-                    } catch (e) {}
-                }
-
-                if (typed === getSavedAdminPass()) {
-                    isAdminUnlocked = true;
+                const ok = await verifyPassword(typed);
+                if (ok) {
                     input.value = '';
-                    updateAdminUi();
-                    OSRS_CORE.showToast('Odblokowano panel administratora!');
+                    OSRS_CORE.showToast('Odblokowano czat oraz panel administratora!');
                 } else {
                     OSRS_CORE.showToast('Nieprawidlowe haslo administratora!');
                 }
@@ -4049,7 +4088,7 @@
             function lockAdmin() {
                 isAdminUnlocked = false;
                 updateAdminUi();
-                OSRS_CORE.showToast('Wylogowano z panelu administratora.');
+                OSRS_CORE.showToast('Wylogowano z panelu administratora i czatu.');
             }
 
             function changeAdminPassword() {
@@ -4314,11 +4353,14 @@
 
             async function initStorage() {
                 checkDiscordAdminAccess();
+                updateAdminUi();
                 await loadPosts();
             }
 
             return {
                 init: initStorage,
+                isUnlocked: () => isAdminUnlocked,
+                verifyPassword,
                 toggleAdminBar,
                 unlockAdmin,
                 lockAdmin,
@@ -6496,6 +6538,201 @@
         const OSRS_TABS = Object.freeze(OSRS_TABS_REGISTRY);
 
         // =========================================================================
+        // CZAT OSRS (LOGOWANIE HASLEM ADMINA BEZPOSREDNIO W OKNIE CZATU)
+        // =========================================================================
+        const OSRS_AUTH_CHAT = Object.freeze((() => {
+            const CHAT_NICK = '30zl';
+            let isChatUnlocked = false;
+            const chatMessagesData = [
+                { username: 'Zezima', content: 'wave:Wesolych Swiat w Gielinor!' },
+                { username: 'anna_nowak', content: 'glow1:Sprawdzcie najnowsze newsy na Stronie glownej!' },
+                { username: 'marek_dev', content: 'flash1:Sprawdzcie kalkulatory w zakladkach po lewej!' }
+            ];
+
+            function renderAuth() {
+                const chatInput = document.getElementById('chatInput');
+                const chatSendBtn = document.getElementById('chatSendBtn');
+                const chatUserLabel = document.getElementById('chatUserLabel');
+                if (!chatInput || !chatSendBtn || !chatUserLabel) return;
+
+                if (isChatUnlocked) {
+                    chatUserLabel.textContent = `${CHAT_NICK}:`;
+                    chatInput.type = 'text';
+                    chatInput.disabled = false;
+                    chatInput.placeholder = 'Napisz wiadomosc (np. wave:Super!)...';
+                    chatSendBtn.disabled = false;
+                    chatSendBtn.textContent = 'Wyslij';
+                } else {
+                    chatUserLabel.textContent = 'Haslo:';
+                    chatInput.type = 'password';
+                    chatInput.disabled = false;
+                    chatInput.placeholder = 'Wpisz haslo admina, aby pisac...';
+                    chatSendBtn.disabled = false;
+                    chatSendBtn.textContent = 'Zaloguj';
+                }
+            }
+
+            function setAdminChatAccess(unlocked) {
+                isChatUnlocked = Boolean(unlocked);
+                renderAuth();
+            }
+
+            function formatOsrsText(rawText) {
+                let text = OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(rawText));
+                let classes = ['chat-msg-text'];
+                let inlineStyle = '';
+
+                const prefixes = [
+                    { prefix: 'wave:', className: 'osrs-wave' },
+                    { prefix: 'flash1:', className: 'osrs-flash1' },
+                    { prefix: 'glow1:', className: 'osrs-glow1' },
+                    { prefix: 'red:', style: 'color: #cc0000;' },
+                    { prefix: 'green:', style: 'color: #007a00;' },
+                    { prefix: 'cyan:', style: 'color: #007a7a;' },
+                    { prefix: 'purple:', style: 'color: #6a0dad;' }
+                ];
+
+                let changed = true;
+                while (changed) {
+                    changed = false;
+                    for (const p of prefixes) {
+                        if (text.toLowerCase().startsWith(p.prefix)) {
+                            text = text.slice(p.prefix.length);
+                            if (p.className) classes.push(p.className);
+                            if (p.style) inlineStyle += p.style;
+                            changed = true;
+                        }
+                    }
+                }
+
+                return `<span class="${classes.join(' ')}" style="${inlineStyle}">${text}</span>`;
+            }
+
+            function renderChatMessages() {
+                const box = document.getElementById('chatMessages');
+                if (!box) return;
+                box.innerHTML = chatMessagesData.map(m => `
+                    <div class="chat-line">
+                        <span class="chat-user">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(m.username))}:</span> ${formatOsrsText(m.content)}
+                    </div>
+                `).join('');
+                box.scrollTop = box.scrollHeight;
+            }
+
+            async function sendChatMessage(event) {
+                event.preventDefault();
+
+                const input = document.getElementById('chatInput');
+                if (!input) return;
+                const content = input.value.trim();
+                if (!content) return;
+
+                if (!isChatUnlocked) {
+                    input.value = '';
+                    if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.verifyPassword === 'function') {
+                        const ok = await OSRS_TABS.news.verifyPassword(content);
+                        if (ok) {
+                            OSRS_CORE.showToast('Zalogowano! Mozesz teraz pisac na czacie oraz edytowac Panel Admina.');
+                        } else {
+                            OSRS_CORE.showToast('Nieprawidlowe haslo! Brak dostepu do czatu.');
+                        }
+                    }
+                    return;
+                }
+
+                chatMessagesData.push({
+                    username: CHAT_NICK,
+                    content: OSRS_CORE.stripPolishDiacritics(content)
+                });
+                input.value = '';
+                renderChatMessages();
+            }
+
+            function toggleChat() {
+                const chat = document.getElementById('osrsChat');
+                const toggleText = document.getElementById('chatToggleText');
+                if (!chat || !toggleText) return;
+                chat.classList.toggle('minimized');
+                const isMinimized = chat.classList.contains('minimized');
+                toggleText.textContent = isMinimized ? '[Rozwin ^]' : '[Zwin v]';
+                if (!isMinimized) {
+                    const box = document.getElementById('chatMessages');
+                    if (box) box.scrollTop = box.scrollHeight;
+                }
+            }
+
+            function initChatResize() {
+                const chat = document.getElementById('osrsChat');
+                const handle = document.getElementById('chatResizeHandle');
+                const body = document.getElementById('chatMessages');
+                if (!chat || !handle || !body || handle.dataset.bound === '1') return;
+                handle.dataset.bound = '1';
+
+                let isResizing = false;
+                let startX = 0;
+                let startY = 0;
+                let startWidth = 0;
+                let startHeight = 0;
+
+                const onStart = (clientX, clientY) => {
+                    isResizing = true;
+                    startX = clientX;
+                    startY = clientY;
+                    startWidth = chat.offsetWidth;
+                    startHeight = body.offsetHeight;
+                };
+
+                const onMove = (clientX, clientY) => {
+                    if (!isResizing) return;
+                    const newWidth = Math.min(window.innerWidth - 28, Math.max(300, startWidth + (clientX - startX)));
+                    const newHeight = Math.min(420, Math.max(70, startHeight + (startY - clientY)));
+                    chat.style.width = newWidth + 'px';
+                    body.style.height = newHeight + 'px';
+                };
+
+                const onEnd = () => {
+                    isResizing = false;
+                };
+
+                handle.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onStart(e.clientX, e.clientY);
+                });
+                window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+                window.addEventListener('mouseup', onEnd);
+
+                handle.addEventListener('touchstart', (e) => {
+                    if (!e.touches.length) return;
+                    e.stopPropagation();
+                    onStart(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                window.addEventListener('touchmove', (e) => {
+                    if (!isResizing || !e.touches.length) return;
+                    onMove(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                window.addEventListener('touchend', onEnd);
+            }
+
+            window.toggleChat = toggleChat;
+            window.sendChatMessage = sendChatMessage;
+
+            const api = Object.freeze({
+                setAdminChatAccess,
+                init() {
+                    if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.isUnlocked === 'function') {
+                        isChatUnlocked = Boolean(OSRS_TABS.news.isUnlocked());
+                    }
+                    renderAuth();
+                    renderChatMessages();
+                    initChatResize();
+                }
+            });
+            window.OSRS_AUTH_CHAT = api;
+            return api;
+        })());
+
+        // =========================================================================
         // PRZELACZANIE ZAKLADEK + EFEKTY WIZUALNE / DZWIEKOWE
         // =========================================================================
         function switchSideTab(tabName, evt) {
@@ -6834,47 +7071,6 @@
                     }
                 }
 
-                // Generuje fasetowane pasmo gorskie o wysokiej szczegolowosci
-                function drawFacetedMountainRange(targetCtx, w, h, config) {
-                    const rand = seeded(config.seed);
-                    const cols = config.segments;
-                    const stepX = w / cols;
-                    const ridge = [];
-
-                    for (let i = 0; i <= cols; i++) {
-                        const x = i * stepX;
-                        const wave = Math.sin(i * config.freq + config.phase) * config.amp +
-                                     Math.cos(i * (config.freq * 1.9) - config.phase) * (config.amp * 0.45);
-                        const jitter = (rand() - 0.5) * config.jitter;
-                        const y = h * config.baseY - Math.abs(wave) + jitter;
-                        ridge.push([x, y]);
-                    }
-
-                    const bottomY = h * config.bottomY;
-                    for (let i = 0; i < cols; i++) {
-                        const p1 = ridge[i];
-                        const p2 = ridge[i + 1];
-                        const midX = (p1[0] + p2[0]) * 0.5 + (rand() - 0.5) * stepX * 0.35;
-                        const midY = Math.max(p1[1], p2[1]) + (bottomY - Math.max(p1[1], p2[1])) * (0.42 + rand() * 0.22);
-                        const b1 = [p1[0], bottomY];
-                        const b2 = [p2[0], bottomY];
-
-                        // Lewa sciana (oswietlona) vs prawa sciana (zacieniona)
-                        const isLit = p2[1] >= p1[1];
-                        poly(targetCtx, [p1, p2, [midX, midY]], isLit ? config.litTop : config.shadeTop, config.edge, 0.6);
-                        poly(targetCtx, [p1, [midX, midY], b1], config.litSide, config.edge, 0.5);
-                        poly(targetCtx, [p2, b2, [midX, midY]], config.shadeSide, config.edge, 0.5);
-                        poly(targetCtx, [[midX, midY], b2, b1], config.baseColor, config.edge, 0.5);
-
-                        // Opcjonalna czapa sniezna na najwyzszych szczytach
-                        if (config.snow && (p1[1] < h * config.snowLine || p2[1] < h * config.snowLine)) {
-                            const s1 = [p1[0] + (midX - p1[0]) * 0.32, p1[1] + (midY - p1[1]) * 0.32];
-                            const s2 = [p2[0] + (midX - p2[0]) * 0.32, p2[1] + (midY - p2[1]) * 0.32];
-                            poly(targetCtx, [p1, p2, s2, s1], isLit ? 'rgba(228, 240, 252, 0.34)' : 'rgba(176, 198, 222, 0.22)');
-                        }
-                    }
-                }
-
                 // Rysuje zloze rudy OSRS w stylu low-poly (Runite, Gold, Adamant, Mithril, Amethyst)
                 function drawOreNode(targetCtx, cx, cy, scale, palette) {
                     targetCtx.save();
@@ -6902,74 +7098,206 @@
 
 
                 // =========================================================
-                // BIOMY BOSSOW: piec odrebnych krain Gielinor w jednej panoramie
+                // 5 BIOMOW GOD WARS DUNGEON (W SAMYM NAGLOWKU)
                 // =========================================================
-                function drawBossBiomes(c, w, h) {
-                    // Centralna panorama: pięć sąsiadujących krain z miękkimi przejściami.
-                    const centers=[.32,.41,.50,.59,.68];
-                    const palettes=[
-                        ['rgba(60,255,170,.25)','#102d25'],
-                        ['rgba(0,225,164,.23)','#0b3028'],
-                        ['rgba(235,42,88,.23)','#2b1520'],
-                        ['rgba(105,207,255,.25)','#142d40'],
-                        ['rgba(244,184,99,.25)','#342719']
-                    ];
-                    const ground=c.createLinearGradient(0,h*.55,0,h);
-                    ground.addColorStop(0,'rgba(8,10,12,0)');
-                    ground.addColorStop(.38,'rgba(8,10,12,.18)');
-                    ground.addColorStop(1,'rgba(5,7,9,.88)');
-                    c.fillStyle=ground;c.fillRect(0,h*.48,w,h*.52);
-                    const glow=(x,y,r,color)=>{
-                        const g=c.createRadialGradient(x,y,1,x,y,r);
-                        g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');
-                        c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+                function drawGodWarsHeaderBiomes(c, w, topH) {
+                    const glow = (x, y, rx, ry, color) => {
+                        c.save();
+                        c.translate(x, y);
+                        c.scale(1, ry / Math.max(1, rx));
+                        const g = c.createRadialGradient(0, 0, 1, 0, 0, rx);
+                        g.addColorStop(0, color);
+                        g.addColorStop(0.55, color.replace(/[\d.]+\)$/, '0.08)'));
+                        g.addColorStop(1, 'rgba(0,0,0,0)');
+                        c.fillStyle = g;
+                        c.beginPath();
+                        c.arc(0, 0, rx, 0, Math.PI * 2);
+                        c.fill();
+                        c.restore();
                     };
-                    centers.forEach((v,i)=>{
-                        const x=w*v,r=w*.17;
-                        glow(x,h*.70,r,palettes[i][0]);
-                        const g=c.createLinearGradient(0,h*.72,0,h);
-                        g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,palettes[i][1]);
-                        c.fillStyle=g;c.fillRect(x-r,h*.70,r*2,h*.30);
+
+                    const midX = [0.095, 0.295, 0.50, 0.705, 0.905].map(v => w * v);
+                    const auraCols = [
+                        'rgba(184, 134, 72, 0.24)',  // Bandos
+                        'rgba(255, 68, 28, 0.24)',   // Zamorak
+                        'rgba(168, 76, 255, 0.24)',  // Zaros / Nex
+                        'rgba(235, 218, 175, 0.22)', // Armadyl
+                        'rgba(78, 178, 255, 0.24)'   // Saradomin
+                    ];
+                    midX.forEach((cx, i) => glow(cx, topH * 0.45, w * 0.17, topH * 0.55, auraCols[i]));
+
+                    // 1. BIOM BANDOSA (0% - 23%): lewy szczyt gorski naglowka
+                    poly(c, [[0, topH], [0, topH * 0.22], [w * 0.055, topH * 0.14], [w * 0.125, topH * 0.30], [w * 0.22, topH * 0.52], [w * 0.24, topH]], 'rgba(74, 60, 44, 0.92)');
+                    poly(c, [[0, topH * 0.22], [w * 0.055, topH * 0.14], [w * 0.085, topH * 0.62], [0, topH * 0.58]], 'rgba(99, 81, 60, 0.86)');
+                    poly(c, [[w * 0.055, topH * 0.14], [w * 0.125, topH * 0.30], [w * 0.11, topH * 0.70], [w * 0.085, topH * 0.62]], 'rgba(59, 47, 34, 0.86)');
+                    const bTotem = midX[0] - 42;
+                    poly(c, [[bTotem - 4, topH * 0.44], [bTotem, topH * 0.12], [bTotem + 4, topH * 0.44]], '#382514', '#0f0904', 1);
+                    poly(c, [[bTotem - 13, topH * 0.19], [bTotem + 13, topH * 0.19], [bTotem + 10, topH * 0.23], [bTotem - 10, topH * 0.23]], '#876846');
+
+                    // 2. BIOM ZAMORAKA (14% - 42%): lewy wulkaniczny szczyt w gornej strefie naglowka
+                    poly(c, [[w * 0.14, topH], [w * 0.17, topH * 0.46], [w * 0.25, topH * 0.18], [w * 0.33, topH * 0.34], [w * 0.42, topH * 0.54], [w * 0.42, topH]], 'rgba(43, 18, 18, 0.88)');
+                    poly(c, [[w * 0.25, topH * 0.18], [w * 0.33, topH * 0.34], [w * 0.29, topH * 0.72], [w * 0.22, topH * 0.68]], 'rgba(69, 26, 26, 0.85)');
+                    poly(c, [[w * 0.19, topH * 0.30], [w * 0.25, topH * 0.22], [w * 0.31, topH * 0.31], [w * 0.28, topH * 0.46], [w * 0.21, topH * 0.44]], 'rgba(255, 72, 18, 0.42)');
+
+                    // 3. BIOM ZAROSA / ANCIENT PRISON (34% - 66%): gorny krystaliczny szczyt nad logo MENNICA
+                    poly(c, [[w * 0.34, topH], [w * 0.38, topH * 0.48], [w * 0.50, topH * 0.17], [w * 0.62, topH * 0.48], [w * 0.66, topH]], 'rgba(35, 23, 51, 0.86)');
+                    poly(c, [[w * 0.445, topH * 0.28], [w * 0.458, topH * 0.08], [w * 0.471, topH * 0.28]], 'rgba(143, 71, 235, 0.88)');
+                    poly(c, [[w * 0.529, topH * 0.28], [w * 0.542, topH * 0.07], [w * 0.555, topH * 0.28]], 'rgba(179, 117, 255, 0.88)');
+
+                    // 4. BIOM ARMADYLA (58% - 86%): prawy podniebny szczyt w gornej strefie naglowka
+                    poly(c, [[w * 0.58, topH], [w * 0.60, topH * 0.52], [w * 0.70, topH * 0.28], [w * 0.755, topH * 0.18], [w * 0.85, topH * 0.46], [w * 0.86, topH]], 'rgba(92, 82, 66, 0.86)');
+                    poly(c, [[w * 0.755, topH * 0.18], [w * 0.85, topH * 0.46], [w * 0.77, topH * 0.70], [w * 0.71, topH * 0.66]], 'rgba(133, 119, 97, 0.82)');
+                    const aSpire = midX[3] + 44;
+                    poly(c, [[aSpire - 7, topH * 0.34], [aSpire, topH * 0.10], [aSpire + 7, topH * 0.34]], 'rgba(223, 210, 181, 0.90)');
+
+                    // 5. BIOM SARADOMINA (77% - 100%): prawy szczyt swiatynny naglowka
+                    poly(c, [[w * 0.77, topH], [w * 0.79, topH * 0.52], [w * 0.89, topH * 0.30], [w * 0.945, topH * 0.16], [w, topH * 0.26], [w, topH]], 'rgba(38, 57, 77, 0.90)');
+                    poly(c, [[w * 0.945, topH * 0.16], [w, topH * 0.26], [w, topH * 0.64], [w * 0.92, topH * 0.62]], 'rgba(60, 91, 122, 0.85)');
+                    const sPillar = midX[4] + 38;
+                    poly(c, [[sPillar - 6, topH * 0.32], [sPillar, topH * 0.10], [sPillar + 6, topH * 0.32]], 'rgba(203, 227, 247, 0.90)');
+
+                    // Plynne mgly lacznikowe na granicach biomow GWD
+                    [0.19, 0.39, 0.61, 0.81].forEach(bx => {
+                        glow(w * bx, topH * 0.52, w * 0.085, topH * 0.48, 'rgba(28, 23, 18, 0.36)');
                     });
-                    const X=centers.map(v=>w*v);
-                    // 1. CHAMBERS OF XERIC — monumentalna jaskinia, kryształy i zielone żyły energii.
-                    poly(c,[[X[0]-w*.12,h*.70],[X[0]-w*.105,h*.52],[X[0]-w*.075,h*.43],[X[0]-w*.045,h*.55],[X[0],h*.39],[X[0]+w*.04,h*.55],[X[0]+w*.075,h*.45],[X[0]+w*.12,h*.70]],'#17372d','#0a1a15',1.4);
-                    poly(c,[[X[0]-w*.11,h*.69],[X[0]-w*.075,h*.59],[X[0]-w*.045,h*.69]],'#315b48','#10271e',1);
-                    poly(c,[[X[0]+w*.04,h*.69],[X[0]+w*.075,h*.57],[X[0]+w*.105,h*.69]],'#244d3b','#10271e',1);
-                    for(let i=-2;i<=2;i++){const q=X[0]+i*w*.035;poly(c,[[q-w*.012,h*.72],[q,h*(.58-(i%2)*.025)],[q+w*.014,h*.72]],i%2?'#51e9a7':'#9bffd5','#176b4a',.9);}
-                    for(let i=0;i<5;i++){const q=X[0]-w*.10+i*w*.05;poly(c,[[q,h*.56],[q+w*.012,h*.51],[q+w*.024,h*.56]],'rgba(123,255,196,.45)');}
-                    // 2. ZUL-ANDRA — kwaśne rozlewiska, mangrowce, korzenie i trująca mgła.
-                    poly(c,[[X[1]-w*.12,h*.73],[X[1]-w*.07,h*.67],[X[1]-w*.02,h*.72],[X[1]+w*.035,h*.65],[X[1]+w*.12,h*.73],[X[1]+w*.12,h*.80],[X[1]-w*.12,h*.80]],'#164d3d','#09251e',1);
-                    poly(c,[[X[1]-w*.10,h*.77],[X[1]-w*.03,h*.74],[X[1]+w*.04,h*.78],[X[1]+w*.10,h*.75]],'rgba(42,224,158,.42)');
-                    for(let i=-2;i<=2;i++){const q=X[1]+i*w*.036;poly(c,[[q,h*.72],[q-w*.009,h*.58],[q+w*.004,h*.64],[q+w*.015,h*.55],[q+w*.012,h*.74]],'#286d4b','#103321',.9);}
-                    for(let i=0;i<4;i++){const q=X[1]-w*.10+i*w*.065;glow(q,h*(.63+(i%2)*.06),w*.045,'rgba(78,255,180,.12)');}
-                    // 3. THEATRE OF BLOOD — krwawe niebo, gotyckie wieże, okna i czerwony księżyc.
-                    glow(X[2],h*.49,w*.11,'rgba(255,45,79,.16)');
-                    c.fillStyle='rgba(153,20,48,.20)';c.beginPath();c.arc(X[2],h*.48,w*.035,0,Math.PI*2);c.fill();
-                    for(let i=-2;i<=2;i++){const q=X[2]+i*w*.045,hh=i===0?.25:(Math.abs(i)===1?.19:.14);poly(c,[[q-w*.018,h*.71],[q-w*.018,h*(.71-hh)],[q,h*(.71-hh-.055)],[q+w*.018,h*(.71-hh)],[q+w*.018,h*.71]],i%2?'#43202f':'#301724','#160a12',1.2);}
-                    for(let i=-3;i<=3;i++){const q=X[2]+i*w*.026;poly(c,[[q-w*.006,h*.60],[q+w*.006,h*.60],[q+w*.006,h*.66],[q-w*.006,h*.66]],'rgba(255,71,112,.78)');}
-                    poly(c,[[X[2]-w*.13,h*.72],[X[2]-w*.08,h*.68],[X[2],h*.71],[X[2]+w*.08,h*.67],[X[2]+w*.13,h*.72]],'#21121b','#0e080d',1);
-                    // 4. UNGAEL — lodowe urwiska, błękitne szczeliny i skute lodem wybrzeże.
-                    poly(c,[[X[3]-w*.14,h*.73],[X[3]-w*.10,h*.56],[X[3]-w*.065,h*.65],[X[3]-w*.015,h*.44],[X[3]+w*.025,h*.62],[X[3]+w*.075,h*.51],[X[3]+w*.13,h*.73]],'#315a75','#102536',1.3);
-                    poly(c,[[X[3]-w*.015,h*.44],[X[3]+w*.025,h*.62],[X[3]+w*.045,h*.56]],'#d8f6ff','#5688a4',.8);
-                    poly(c,[[X[3]-w*.10,h*.56],[X[3]-w*.065,h*.65],[X[3]-w*.045,h*.61]],'#a8e8f7','#5688a4',.8);
-                    poly(c,[[X[3]-w*.13,h*.76],[X[3]-w*.04,h*.73],[X[3]+w*.04,h*.77],[X[3]+w*.13,h*.73],[X[3]+w*.13,h*.81],[X[3]-w*.13,h*.81]],'rgba(107,185,219,.48)');
-                    for(let i=0;i<6;i++){const q=X[3]-w*.11+i*w*.044;poly(c,[[q,h*.77],[q+w*.012,h*.73],[q+w*.025,h*.77]],'rgba(205,243,255,.65)');}
-                    // 5. TOMBS OF AMASCUT — złote wydmy, obeliski i monumentalna świątynia.
-                    poly(c,[[X[4]-w*.14,h*.75],[X[4]-w*.09,h*.69],[X[4]-w*.035,h*.73],[X[4]+w*.02,h*.67],[X[4]+w*.08,h*.73],[X[4]+w*.14,h*.69],[X[4]+w*.14,h*.81],[X[4]-w*.14,h*.81]],'#765632','#2c1e11',1);
-                    poly(c,[[X[4]-w*.075,h*.72],[X[4]-w*.045,h*.56],[X[4],h*.49],[X[4]+w*.045,h*.56],[X[4]+w*.075,h*.72]],'#9b7545','#493219',1.3);
-                    poly(c,[[X[4]-w*.045,h*.72],[X[4],h*.49],[X[4],h*.72]],'#d1a96b');
-                    for(let i=-2;i<=2;i++){const q=X[4]+i*w*.045;poly(c,[[q-w*.009,h*.74],[q-w*.007,h*.59],[q,h*.55],[q+w*.007,h*.59],[q+w*.009,h*.74]],'#c69b5d','#493219',.8);}
-                    poly(c,[[X[4]-w*.15,h*.79],[X[4]-w*.06,h*.75],[X[4]+w*.04,h*.79],[X[4]+w*.15,h*.75]],'rgba(226,178,103,.42)');
-                    // Płynne przejścia: szerokie, nakładające się mgły między paletami.
-                    for(let i=0;i<4;i++){const q=w*(.365+i*.09);glow(q,h*.69,w*.105,'rgba(125,151,154,.075)');}
-                    // Delikatny horyzont i ciemna podstawa porządkująca całą panoramę.
-                    const mist=c.createLinearGradient(0,h*.56,0,h*.82);
-                    mist.addColorStop(0,'rgba(8,12,14,0)');mist.addColorStop(.55,'rgba(8,12,14,.10)');mist.addColorStop(1,'rgba(4,7,8,.52)');
-                    c.fillStyle=mist;c.fillRect(w*.18,h*.56,w*.64,h*.26);
+
+                    // Ciemna podstawa skalna naglowka
+                    poly(c, [[0, topH], [0, topH * 0.82], [w * 0.25, topH * 0.78], [w * 0.50, topH * 0.84], [w * 0.75, topH * 0.78], [w, topH * 0.82], [w, topH]], 'rgba(18, 14, 10, 0.92)');
                 }
 
-                // Buduje statyczna, bogata scene wielokatow (gory + urwiska + rudy)
+                // =========================================================
+                // PELNOEKRANOWE 5 BIOMOW RAIDOW I BOSSOW (GLOWNE TLO STRONY)
+                // =========================================================
+                function drawBossBiomes(c, w, h) {
+                    const glow = (x, y, rx, ry, color) => {
+                        c.save();
+                        c.translate(x, y);
+                        c.scale(1, ry / Math.max(1, rx));
+                        const g = c.createRadialGradient(0, 0, 1, 0, 0, rx);
+                        g.addColorStop(0, color);
+                        g.addColorStop(0.55, color.replace(/[\d.]+\)$/, '0.07)'));
+                        g.addColorStop(1, 'rgba(0,0,0,0)');
+                        c.fillStyle = g;
+                        c.beginPath();
+                        c.arc(0, 0, rx, 0, Math.PI * 2);
+                        c.fill();
+                        c.restore();
+                    };
+
+                    const centers = [0.105, 0.30, 0.50, 0.70, 0.895];
+                    const palettes = [
+                        ['rgba(60,255,170,.24)', '#0d261f'],
+                        ['rgba(0,225,164,.22)', '#092922'],
+                        ['rgba(235,42,88,.22)', '#24111a'],
+                        ['rgba(105,207,255,.24)', '#112738'],
+                        ['rgba(244,184,99,.24)', '#2b2014']
+                    ];
+
+                    const ground = c.createLinearGradient(0, h * 0.12, 0, h);
+                    ground.addColorStop(0, 'rgba(8,10,12,0)');
+                    ground.addColorStop(0.35, 'rgba(8,10,12,.22)');
+                    ground.addColorStop(1, 'rgba(5,7,9,.90)');
+                    c.fillStyle = ground;
+                    c.fillRect(0, h * 0.12, w, h * 0.88);
+
+                    centers.forEach((v, i) => {
+                        const x = w * v, r = w * 0.22;
+                        glow(x, h * 0.56, r, h * 0.38, palettes[i][0]);
+                        const g = c.createLinearGradient(0, h * 0.50, 0, h);
+                        g.addColorStop(0, 'rgba(0,0,0,0)');
+                        g.addColorStop(1, palettes[i][1]);
+                        c.fillStyle = g;
+                        c.fillRect(x - r, h * 0.50, r * 2, h * 0.50);
+                    });
+                    const X = centers.map(v => w * v);
+
+                    // 1. CHAMBERS OF XERIC (0% - 24%): szmaragdowe skaly i krysztaly Olma (bez twardych pionowych krawedzi)
+                    poly(c, [[0, h * 0.86], [0, h * 0.34], [X[0] - w * 0.05, h * 0.25], [X[0], h * 0.19], [X[0] + w * 0.06, h * 0.28], [X[0] + w * 0.145, h * 0.48], [X[0] + w * 0.15, h * 0.86]], 'rgba(23, 55, 45, 0.86)');
+                    poly(c, [[0, h * 0.42], [X[0] - w * 0.03, h * 0.34], [X[0] + w * 0.04, h * 0.56], [0, h * 0.62]], 'rgba(49, 91, 72, 0.78)');
+                    poly(c, [[X[0], h * 0.19], [X[0] + w * 0.06, h * 0.28], [X[0] + w * 0.135, h * 0.64], [X[0] + w * 0.02, h * 0.60]], 'rgba(36, 77, 59, 0.78)');
+                    for (let i = -2; i <= 2; i++) {
+                        const q = X[0] + i * w * 0.036;
+                        poly(c, [[q - w * 0.012, h * 0.85], [q, h * (0.64 - Math.abs(i % 2) * 0.04)], [q + w * 0.014, h * 0.85]], i % 2 ? 'rgba(81, 233, 167, 0.85)' : 'rgba(155, 255, 213, 0.85)');
+                    }
+
+                    // 2. ZUL-ANDRA (17% - 43%): toksyczne moczary i mangrowce Zulraha
+                    poly(c, [[X[1] - w * 0.135, h * 0.86], [X[1] - w * 0.09, h * 0.52], [X[1] - w * 0.03, h * 0.44], [X[1] + w * 0.04, h * 0.48], [X[1] + w * 0.13, h * 0.62], [X[1] + w * 0.135, h * 0.86]], 'rgba(18, 56, 45, 0.82)');
+                    poly(c, [[X[1] - w * 0.13, h * 0.78], [X[1] - w * 0.05, h * 0.71], [X[1] + w * 0.03, h * 0.75], [X[1] + w * 0.13, h * 0.70], [X[1] + w * 0.135, h * 0.92], [X[1] - w * 0.135, h * 0.92]], 'rgba(22, 77, 61, 0.88)');
+                    poly(c, [[X[1] - w * 0.11, h * 0.83], [X[1] - w * 0.03, h * 0.79], [X[1] + w * 0.04, h * 0.84], [X[1] + w * 0.11, h * 0.80]], 'rgba(42, 224, 158, 0.42)');
+                    for (let i = -2; i <= 2; i++) {
+                        const q = X[1] + i * w * 0.036;
+                        poly(c, [[q, h * 0.82], [q - w * 0.009, h * 0.62], [q + w * 0.004, h * 0.69], [q + w * 0.015, h * 0.59], [q + w * 0.012, h * 0.84]], 'rgba(40, 109, 75, 0.86)');
+                    }
+
+                    // 3. THEATRE OF BLOOD (37% - 63%): krwawe niebo, gotyckie wieze i czerwony ksiezyc Verzik
+                    glow(X[2], h * 0.44, w * 0.13, h * 0.24, 'rgba(255,45,79,.16)');
+                    c.fillStyle = 'rgba(153,20,48,.22)';
+                    c.beginPath();
+                    c.arc(X[2], h * 0.36, w * 0.038, 0, Math.PI * 2);
+                    c.fill();
+                    for (let i = -2; i <= 2; i++) {
+                        const q = X[2] + i * w * 0.045, hh = i === 0 ? 0.32 : (Math.abs(i) === 1 ? 0.24 : 0.18);
+                        poly(c, [[q - w * 0.018, h * 0.85], [q - w * 0.018, h * (0.85 - hh)], [q, h * (0.85 - hh - 0.065)], [q + w * 0.018, h * (0.85 - hh)], [q + w * 0.018, h * 0.85]], i % 2 ? 'rgba(67, 32, 47, 0.88)' : 'rgba(48, 23, 36, 0.88)');
+                    }
+                    for (let i = -3; i <= 3; i++) {
+                        const q = X[2] + i * w * 0.026;
+                        poly(c, [[q - w * 0.006, h * 0.68], [q + w * 0.006, h * 0.68], [q + w * 0.006, h * 0.75], [q - w * 0.006, h * 0.75]], 'rgba(255,71,112,.76)');
+                    }
+
+                    // 4. UNGAEL (57% - 83%): lodowe urwiska i blekitne szczeliny Vorkatha
+                    poly(c, [[X[3] - w * 0.135, h * 0.86], [X[3] - w * 0.09, h * 0.56], [X[3] - w * 0.05, h * 0.65], [X[3] - w * 0.01, h * 0.38], [X[3] + w * 0.035, h * 0.60], [X[3] + w * 0.08, h * 0.48], [X[3] + w * 0.135, h * 0.86]], 'rgba(49, 90, 117, 0.86)');
+                    poly(c, [[X[3] - w * 0.01, h * 0.38], [X[3] + w * 0.035, h * 0.60], [X[3] + w * 0.055, h * 0.52]], 'rgba(216, 246, 255, 0.88)');
+                    poly(c, [[X[3] - w * 0.09, h * 0.56], [X[3] - w * 0.05, h * 0.65], [X[3] - w * 0.03, h * 0.59]], 'rgba(168, 232, 247, 0.84)');
+                    poly(c, [[X[3] - w * 0.13, h * 0.82], [X[3] - w * 0.04, h * 0.78], [X[3] + w * 0.04, h * 0.83], [X[3] + w * 0.13, h * 0.79], [X[3] + w * 0.135, h * 0.92], [X[3] - w * 0.135, h * 0.92]], 'rgba(107,185,219,.44)');
+
+                    // 5. TOMBS OF AMASCUT (76% - 100%): zlote wydmy, obeliski i piramida Wardens
+                    poly(c, [[X[4] - w * 0.145, h * 0.86], [X[4] - w * 0.08, h * 0.64], [X[4] - w * 0.02, h * 0.70], [X[4] + w * 0.03, h * 0.62], [X[4] + w * 0.09, h * 0.68], [w, h * 0.60], [w, h * 0.86]], 'rgba(118, 86, 50, 0.86)');
+                    poly(c, [[X[4] - w * 0.075, h * 0.84], [X[4] - w * 0.045, h * 0.54], [X[4], h * 0.42], [X[4] + w * 0.045, h * 0.54], [X[4] + w * 0.075, h * 0.84]], 'rgba(155, 117, 69, 0.90)');
+                    poly(c, [[X[4] - w * 0.045, h * 0.84], [X[4], h * 0.42], [X[4], h * 0.84]], 'rgba(209, 169, 107, 0.88)');
+                    for (let i = -2; i <= 2; i++) {
+                        const q = X[4] + i * w * 0.042;
+                        poly(c, [[q - w * 0.009, h * 0.85], [q - w * 0.007, h * 0.62], [q, h * 0.56], [q + w * 0.007, h * 0.62], [q + w * 0.009, h * 0.85]], 'rgba(198, 155, 93, 0.86)');
+                    }
+
+                    // Szerokie, delikatne mgly laczace strefy pogranicza wszystkich 5 biomow
+                    [0.20, 0.40, 0.60, 0.80].forEach(bx => {
+                        glow(w * bx, h * 0.64, w * 0.11, h * 0.36, 'rgba(18, 22, 24, 0.46)');
+                    });
+
+                    // Ciemna ziemia u dolu ekranu pod bossami
+                    const floorGrad = c.createLinearGradient(0, h * 0.78, 0, h);
+                    floorGrad.addColorStop(0, 'rgba(8, 10, 12, 0)');
+                    floorGrad.addColorStop(0.45, 'rgba(8, 10, 12, 0.72)');
+                    floorGrad.addColorStop(1, 'rgba(5, 6, 8, 0.98)');
+                    c.fillStyle = floorGrad;
+                    c.fillRect(0, h * 0.78, w, h * 0.22);
+                }
+
+                // Buduje statyczna scene biomow dla obu plotien (naglowek + tlo strony)
+                let headerCanvas = document.getElementById('headerBiomesCanvas');
+                let headerCtx = headerCanvas ? headerCanvas.getContext('2d') : null;
+                let headerW = 0;
+                let headerH = 0;
+                let headerStaticLayer = null;
+
+                function rebuildHeaderStaticScene() {
+                    if (!headerCanvas || !headerCtx) return;
+                    const headerEl = headerCanvas.parentElement;
+                    headerW = headerEl ? headerEl.clientWidth : width;
+                    headerH = headerEl ? headerEl.clientHeight : 360;
+                    headerCanvas.width = Math.max(1, Math.floor(headerW * dpr));
+                    headerCanvas.height = Math.max(1, Math.floor(headerH * dpr));
+
+                    const hoff = document.createElement('canvas');
+                    hoff.width = Math.max(1, Math.floor(headerW * dpr));
+                    hoff.height = Math.max(1, Math.floor(headerH * dpr));
+                    const hoctx = hoff.getContext('2d');
+                    hoctx.scale(dpr, dpr);
+
+                    drawGodWarsHeaderBiomes(hoctx, headerW, headerH);
+                    headerStaticLayer = hoff;
+                }
+
                 function rebuildStaticScene() {
                     const off = document.createElement('canvas');
                     off.width = Math.max(1, Math.floor(width * dpr));
@@ -7005,153 +7333,244 @@
                         octx.fillRect(sx, sy, sr, sr);
                     }
 
-                    // 2. Dalekie pasmo gorskie (ostre niskopoligonalne szczyty)
-                    drawFacetedMountainRange(octx, width, height, {
-                        seed: 101,
-                        segments: 22,
-                        baseY: 0.38,
-                        bottomY: 0.78,
-                        amp: height * 0.14,
-                        jitter: height * 0.035,
-                        freq: 0.62,
-                        phase: 0.4,
-                        litTop: '#4a3b2b',
-                        shadeTop: '#33281d',
-                        litSide: '#3a2e22',
-                        shadeSide: '#241c14',
-                        baseColor: '#1b150f',
-                        edge: 'rgba(14, 10, 7, 0.55)',
-                        snow: true,
-                        snowLine: 0.27
-                    });
+                    // 2. Pelnoekranowe 5 biomow raidow i bossow swiata (Chambers of Xeric, Zul-Andra, ToB, Ungael, ToA)
+                    drawBossBiomes(octx, width, height);
 
-                    // 3. Srodkowe pasmo skalne
-                    drawFacetedMountainRange(octx, width, height, {
-                        seed: 202,
-                        segments: 18,
-                        baseY: 0.52,
-                        bottomY: 0.96,
-                        amp: height * 0.11,
-                        jitter: height * 0.025,
-                        freq: 0.78,
-                        phase: 1.7,
-                        litTop: '#3d3023',
-                        shadeTop: '#292017',
-                        litSide: '#2f251b',
-                        shadeSide: '#1c1610',
-                        baseColor: '#14100b',
-                        edge: 'rgba(10, 8, 5, 0.65)',
-                        snow: false
-                    });
-
-                    // 4. Boczne potezne klify i tarasy pod bossow oraz rudy (bez zadnego prostokata na srodku!)
-                    const leftW = Math.min(430, width * 0.25);
-                    const rightX = width - leftW;
-
-                    // Lewy masywny klif (wulkaniczno-skalny pod TzTok-Jada, Olma i Zulraha)
-                    poly(octx, [[0, height * 0.42], [leftW * 0.55, height * 0.45], [leftW * 0.88, height * 0.56], [leftW * 0.76, height * 0.76], [leftW * 0.95, height], [0, height]], '#2b2218', '#0d0a07', 1.6);
-                    poly(octx, [[0, height * 0.42], [leftW * 0.55, height * 0.45], [leftW * 0.36, height * 0.58], [0, height * 0.55]], '#594734', '#120e0a', 1);
-                    poly(octx, [[leftW * 0.55, height * 0.45], [leftW * 0.88, height * 0.56], [leftW * 0.58, height * 0.68], [leftW * 0.36, height * 0.58]], '#453728', '#120e0a', 1);
-                    poly(octx, [[0, height * 0.55], [leftW * 0.36, height * 0.58], [leftW * 0.48, height * 0.78], [0, height * 0.74]], '#362b1f', '#120e0a', 1);
-                    poly(octx, [[leftW * 0.36, height * 0.58], [leftW * 0.58, height * 0.68], [leftW * 0.76, height * 0.76], [leftW * 0.48, height * 0.78]], '#261e15', '#120e0a', 1);
-                    poly(octx, [[0, height * 0.74], [leftW * 0.48, height * 0.78], [leftW * 0.65, height], [0, height]], '#1f1811', '#120e0a', 1);
-                    poly(octx, [[leftW * 0.48, height * 0.78], [leftW * 0.76, height * 0.76], [leftW * 0.95, height], [leftW * 0.65, height]], '#30261b', '#120e0a', 1);
-
-                    // Prawy masywny klif (lodowo-mroczny pod Vorkatha i Corporeal Beasta)
-                    poly(octx, [[width, height * 0.42], [width - leftW * 0.55, height * 0.45], [width - leftW * 0.88, height * 0.56], [width - leftW * 0.76, height * 0.76], [width - leftW * 0.95, height], [width, height]], '#2b2218', '#0d0a07', 1.6);
-                    poly(octx, [[width, height * 0.42], [width - leftW * 0.55, height * 0.45], [width - leftW * 0.36, height * 0.58], [width, height * 0.55]], '#594734', '#120e0a', 1);
-                    poly(octx, [[width - leftW * 0.55, height * 0.45], [width - leftW * 0.88, height * 0.56], [width - leftW * 0.58, height * 0.68], [width - leftW * 0.36, height * 0.58]], '#453728', '#120e0a', 1);
-                    poly(octx, [[width, height * 0.55], [width - leftW * 0.36, height * 0.58], [width - leftW * 0.48, height * 0.78], [width, height * 0.74]], '#362b1f', '#120e0a', 1);
-                    poly(octx, [[width - leftW * 0.36, height * 0.58], [width - leftW * 0.58, height * 0.68], [width - leftW * 0.76, height * 0.76], [width - leftW * 0.48, height * 0.78]], '#261e15', '#120e0a', 1);
-                    poly(octx, [[width, height * 0.74], [width - leftW * 0.48, height * 0.78], [width - leftW * 0.65, height], [width, height]], '#1f1811', '#120e0a', 1);
-                    poly(octx, [[width - leftW * 0.48, height * 0.78], [width - leftW * 0.76, height * 0.76], [width - leftW * 0.95, height], [width - leftW * 0.65, height]], '#30261b', '#120e0a', 1);
-
-                    // 5. Zloza rud OSRS wkomponowane w boczne klify
+                    // 3. Zloza rud OSRS wkomponowane w boczne klify
                     if (width >= 1180) {
-                        // Runite Ore (turkusowy)
-                        drawOreNode(octx, leftW * 0.24, height * 0.56, 1.05, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
-                        // Gold Ore (zloty)
-                        drawOreNode(octx, leftW * 0.52, height * 0.75, 0.95, { bright: '#ffe866', mid: '#e5b822', dark: '#5e4600' });
-                        // Amethyst Crystal Node (fioletowy)
-                        drawOreNode(octx, leftW * 0.22, height * 0.91, 1.0, { bright: '#d580ff', mid: '#9933cc', dark: '#330d47' });
-
-                        // Adamantite Ore (zielony)
-                        drawOreNode(octx, rightX + leftW * 0.76, height * 0.56, 1.05, { bright: '#66d96b', mid: '#3b8c3f', dark: '#113313' });
-                        // Mithril Ore (niebieski)
-                        drawOreNode(octx, rightX + leftW * 0.48, height * 0.75, 0.95, { bright: '#6b9cff', mid: '#3b5fa8', dark: '#101d3b' });
-                        // Runite Ore #2 po prawej
-                        drawOreNode(octx, rightX + leftW * 0.78, height * 0.91, 1.0, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
+                        const leftW = Math.min(430, width * 0.25);
+                        const rightX = width - leftW;
+                        drawOreNode(octx, leftW * 0.22, height * 0.56, 0.95, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
+                        drawOreNode(octx, leftW * 0.46, height * 0.72, 0.88, { bright: '#ffe866', mid: '#e5b822', dark: '#5e4600' });
+                        drawOreNode(octx, rightX + leftW * 0.78, height * 0.56, 0.95, { bright: '#66d96b', mid: '#3b8c3f', dark: '#113313' });
+                        drawOreNode(octx, rightX + leftW * 0.54, height * 0.72, 0.88, { bright: '#6b9cff', mid: '#3b5fa8', dark: '#101d3b' });
                     }
 
-                    // 5b. Piec czytelnych biomow bossow, z przejsciami swietlnymi po bokach
-                    drawBossBiomes(octx, width, height, leftW);
-
-                    // 6. Miekka, radialna winieta (zero prostokata - plynne przejscie)
-                    const vig = octx.createRadialGradient(width * 0.5, height * 0.5, width * 0.22, width * 0.5, height * 0.5, width * 0.78);
-                    vig.addColorStop(0, 'rgba(12, 9, 6, 0.22)');
-                    vig.addColorStop(1, 'rgba(6, 5, 3, 0.52)');
+                    // 4. Miekka, radialna winieta
+                    const vig = octx.createRadialGradient(width * 0.5, height * 0.5, width * 0.24, width * 0.5, height * 0.5, width * 0.80);
+                    vig.addColorStop(0, 'rgba(12, 9, 6, 0.14)');
+                    vig.addColorStop(1, 'rgba(6, 5, 3, 0.46)');
                     octx.fillStyle = vig;
                     octx.fillRect(0, 0, width, height);
 
                     staticLayer = off;
+                    rebuildHeaderStaticScene();
                 }
 
                 // =========================================================
                 // RENDEROWANIE LEGENDARNYCH BOSSOW OSRS W STYLU LOW-POLY
                 // =========================================================
 
-                // BOSS 1: TZTOK-JAD (Wulkaniczny gigant z Fight Caves)
-                function drawTzTokJad(c, x, y, sc, t) {
-                    const breath = Math.sin(t * 2.1) * 3.5;
-                    const magma = 0.75 + Math.sin(t * 4.2) * 0.25;
+                // BOSS GWD 1: GENERAL GRAARDOR (Bandos Stronghold)
+                function drawGeneralGraardor(c, x, y, sc, t) {
+                    const stomp = Math.sin(t * 2.0) * 2.5;
                     c.save();
                     c.translate(x, y);
                     c.scale(sc, sc);
 
-                    // Aura magmy
-                    const glow = c.createRadialGradient(0, -65, 10, 0, -65, 135);
-                    glow.addColorStop(0, `rgba(255, 90, 0, ${0.32 * magma})`);
-                    glow.addColorStop(0.6, 'rgba(179, 24, 14, 0.10)');
+                    const glow = c.createRadialGradient(0, -64, 8, 0, -64, 120);
+                    glow.addColorStop(0, 'rgba(205, 148, 72, 0.28)');
                     glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
                     c.fillStyle = glow;
                     c.beginPath();
-                    c.arc(0, -65, 135, 0, Math.PI * 2);
+                    c.arc(0, -64, 120, 0, Math.PI * 2);
                     c.fill();
 
-                    // Cien
-                    poly(c, [[-65, 6], [65, 6], [78, 16], [-78, 16]], 'rgba(0,0,0,0.68)');
+                    poly(c, [[-62, 6], [62, 6], [74, 15], [-74, 15]], 'rgba(0,0,0,0.68)');
+                    // Masywne nogi Ourga i Bandos tassets
+                    poly(c, [[-44, -40], [-20, -40], [-26, 2], [-50, 2]], '#5c4e3c', '#140f0a', 1.4);
+                    poly(c, [[20, -40], [44, -40], [50, 2], [26, 2]], '#473c2e', '#140f0a', 1.4);
+                    poly(c, [[-50, -66 + stomp], [50, -66 + stomp], [56, -32], [-56, -32]], '#6b5a45', '#140f0a', 1.5);
+                    poly(c, [[-44, -62 + stomp], [44, -62 + stomp], [42, -55 + stomp], [-42, -55 + stomp]], '#b88c46');
 
-                    // Nogi i ogniste pazury
-                    poly(c, [[-48, -42], [-22, -42], [-30, 0], [-56, 0]], '#630e0a', '#170403', 1.4);
-                    poly(c, [[-62, 0], [-26, 0], [-20, 11], [-68, 11]], '#ff7700', '#170403', 1.2);
-                    poly(c, [[22, -42], [48, -42], [56, 0], [30, 0]], '#4f0a07', '#170403', 1.4);
-                    poly(c, [[26, 0], [62, 0], [68, 11], [20, 11]], '#e65c00', '#170403', 1.2);
+                    // Szeroki tors Bandosa
+                    poly(c, [[-54, -114 + stomp], [54, -114 + stomp], [48, -64 + stomp], [-48, -64 + stomp]], '#73624d', '#140f0a', 1.6);
+                    poly(c, [[-34, -104 + stomp], [0, -110 + stomp], [-4, -68 + stomp], [-30, -68 + stomp]], '#8f7b62');
+                    poly(c, [[0, -110 + stomp], [34, -104 + stomp], [30, -68 + stomp], [-4, -68 + stomp]], '#5e4f3d');
 
-                    // Tulow (fasetowane plyty pancerza + rdzen lawy)
-                    poly(c, [[-56, -112 + breath], [56, -112 + breath], [48, -38], [-48, -38]], '#85130e', '#170403', 1.6);
-                    poly(c, [[-42, -102 + breath], [0, -108 + breath], [-6, -46], [-36, -46]], '#a61b14', '#170403', 1);
-                    poly(c, [[0, -108 + breath], [42, -102 + breath], [36, -46], [-6, -46]], '#73100b', '#170403', 1);
-                    // Ogniste pekniecie na piersi
-                    poly(c, [[-20, -94 + breath], [20, -94 + breath], [12, -54 + breath * 0.5], [-12, -54 + breath * 0.5]], `rgba(255, 95, 0, ${magma})`);
-                    poly(c, [[-9, -86 + breath], [9, -86 + breath], [4, -62 + breath * 0.5], [-4, -62 + breath * 0.5]], `rgba(255, 235, 90, ${magma})`);
+                    // Kultowy wielki naramiennik z kolcami na lewym ramieniu
+                    poly(c, [[-76, -118 + stomp], [-38, -124 + stomp], [-42, -84 + stomp], [-78, -90 + stomp]], '#8c7250', '#140f0a', 1.5);
+                    poly(c, [[-68, -118 + stomp], [-78, -138 + stomp], [-56, -120 + stomp]], '#e8dec8', '#140f0a', 1.1);
+                    poly(c, [[-52, -121 + stomp], [-56, -142 + stomp], [-42, -122 + stomp]], '#d4c7ae', '#140f0a', 1.1);
+                    // Prawa reka i piesc
+                    poly(c, [[48, -110 + stomp], [76, -104 + stomp], [82, -52 + stomp * 0.5], [54, -56 + stomp * 0.5]], '#635340', '#140f0a', 1.4);
+                    poly(c, [[-78, -90 + stomp], [-54, -90 + stomp], [-58, -46 + stomp * 0.5], [-84, -50 + stomp * 0.5]], '#6e5d48', '#140f0a', 1.4);
 
-                    // Muskularne ramiona z kolcami
-                    poly(c, [[-82, -104 + breath], [-54, -110 + breath], [-60, -50 + breath * 0.5], [-86, -56 + breath * 0.5]], '#78110c', '#170403', 1.4);
-                    poly(c, [[54, -110 + breath], [82, -104 + breath], [86, -56 + breath * 0.5], [60, -50 + breath * 0.5]], '#610d09', '#170403', 1.4);
-                    poly(c, [[-84, -98 + breath], [-98, -110 + breath], [-82, -84 + breath]], '#ff981f', '#170403', 1);
-                    poly(c, [[84, -98 + breath], [98, -110 + breath], [82, -84 + breath]], '#ff981f', '#170403', 1);
-
-                    // Glowa, potezne rogi i swiecace zolte oczy
-                    poly(c, [[-36, -146 + breath], [36, -146 + breath], [44, -112 + breath], [-44, -112 + breath]], '#9c1912', '#170403', 1.5);
-                    poly(c, [[-32, -146 + breath], [-52, -170 + breath], [-18, -146 + breath]], '#ff981f', '#170403', 1.2);
-                    poly(c, [[32, -146 + breath], [52, -170 + breath], [18, -146 + breath]], '#e67e00', '#170403', 1.2);
-                    poly(c, [[-24, -132 + breath], [-10, -132 + breath], [-12, -125 + breath], [-22, -125 + breath]], '#ffff00');
-                    poly(c, [[10, -132 + breath], [24, -132 + breath], [22, -125 + breath], [12, -125 + breath]], '#ffff00');
-                    poly(c, [[-22, -120 + breath], [22, -120 + breath], [16, -112 + breath], [-16, -112 + breath]], '#ff6600');
+                    // Glowa Ourga, szczeka i zolte oczy
+                    poly(c, [[-26, -142 + stomp], [26, -142 + stomp], [32, -114 + stomp], [-32, -114 + stomp]], '#7d6b54', '#140f0a', 1.5);
+                    poly(c, [[-18, -130 + stomp], [-7, -130 + stomp], [-8, -125 + stomp], [-17, -125 + stomp]], '#ffd700');
+                    poly(c, [[7, -130 + stomp], [18, -130 + stomp], [17, -125 + stomp], [8, -125 + stomp]], '#ffd700');
+                    // Kly
+                    poly(c, [[-20, -120 + stomp], [-25, -130 + stomp], [-15, -120 + stomp]], '#f5efe2');
+                    poly(c, [[20, -120 + stomp], [25, -130 + stomp], [15, -120 + stomp]], '#f5efe2');
 
                     c.restore();
                 }
 
+                // BOSS GWD 2: K'RIL TSUTSAROTH (Zamorak Fortress)
+                function drawKrilTsutsaroth(c, x, y, sc, t) {
+                    const flame = 0.76 + Math.sin(t * 4.0) * 0.24;
+                    const bob = Math.sin(t * 2.2) * 3;
+                    c.save();
+                    c.translate(x, y);
+                    c.scale(sc, sc);
+
+                    const glow = c.createRadialGradient(0, -68, 8, 0, -68, 125);
+                    glow.addColorStop(0, `rgba(255, 52, 20, ${0.32 * flame})`);
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -68, 125, 0, Math.PI * 2);
+                    c.fill();
+
+                    poly(c, [[-58, 6], [58, 6], [70, 14], [-70, 14]], 'rgba(0,0,0,0.68)');
+                    // Nogi demona i kopyta
+                    poly(c, [[-40, -44], [-18, -44], [-26, 2], [-48, 2]], '#590d0d', '#140303', 1.4);
+                    poly(c, [[18, -44], [40, -44], [48, 2], [26, 2]], '#450909', '#140303', 1.4);
+
+                    // Karmazynowy tors demona
+                    poly(c, [[-48, -112 + bob], [48, -112 + bob], [38, -42], [-38, -42]], '#8c1414', '#140303', 1.6);
+                    poly(c, [[-34, -102 + bob], [0, -108 + bob], [-4, -48], [-28, -48]], '#b31d1d');
+                    poly(c, [[0, -108 + bob], [34, -102 + bob], [28, -48], [-4, -48]], '#6e0e0e');
+
+                    // Cztery ramiona i ogniste miecze Zamoraka
+                    poly(c, [[-74, -104 + bob], [-46, -108 + bob], [-52, -62 + bob], [-78, -66 + bob]], '#7a1010', '#140303', 1.3);
+                    poly(c, [[46, -108 + bob], [74, -104 + bob], [78, -66 + bob], [52, -62 + bob]], '#610c0c', '#140303', 1.3);
+                    // Scimitary ognia
+                    poly(c, [[-78, -66 + bob], [-104, -116 + bob], [-94, -120 + bob], [-72, -68 + bob]], `rgba(255, 110, 20, ${flame})`, '#3b0808', 1);
+                    poly(c, [[78, -66 + bob], [104, -116 + bob], [94, -120 + bob], [72, -68 + bob]], `rgba(255, 110, 20, ${flame})`, '#3b0808', 1);
+
+                    // Glowa demona, wielkie zakrzywione rogi i zolta broda
+                    poly(c, [[-26, -142 + bob], [26, -142 + bob], [30, -112 + bob], [-30, -112 + bob]], '#9e1717', '#140303', 1.5);
+                    poly(c, [[-24, -140 + bob], [-54, -166 + bob], [-38, -134 + bob], [-16, -142 + bob]], '#2b1b17', '#0d0404', 1.2);
+                    poly(c, [[24, -140 + bob], [54, -166 + bob], [38, -134 + bob], [16, -142 + bob]], '#1f1310', '#0d0404', 1.2);
+                    poly(c, [[-17, -130 + bob], [-6, -130 + bob], [-8, -124 + bob], [-16, -124 + bob]], '#ffff00');
+                    poly(c, [[6, -130 + bob], [17, -130 + bob], [16, -124 + bob], [8, -124 + bob]], '#ffff00');
+
+                    c.restore();
+                }
+
+                // BOSS GWD 3: NEX (Ancient Prison / Zaros)
+                function drawNex(c, x, y, sc, t) {
+                    const hover = Math.sin(t * 2.4) * 5;
+                    const wing = Math.sin(t * 3.0) * 7;
+                    const pulse = 0.75 + Math.cos(t * 3.5) * 0.25;
+                    c.save();
+                    c.translate(x, y + hover);
+                    c.scale(sc, sc);
+
+                    const glow = c.createRadialGradient(0, -68, 8, 0, -68, 130);
+                    glow.addColorStop(0, `rgba(176, 82, 255, ${0.32 * pulse})`);
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -68, 130, 0, Math.PI * 2);
+                    c.fill();
+
+                    // Antyczne purpurowe skrzydla Zarosa
+                    poly(c, [[-24, -92], [-96, -136 + wing], [-78, -76 + wing * 0.5], [-30, -64]], '#4d1f7a', '#160726', 1.4);
+                    poly(c, [[-96, -136 + wing], [-64, -108 + wing * 0.6], [-78, -76 + wing * 0.5]], '#8c42d6');
+                    poly(c, [[24, -92], [96, -136 + wing], [78, -76 + wing * 0.5], [30, -64]], '#3b1661', '#160726', 1.4);
+                    poly(c, [[96, -136 + wing], [64, -108 + wing * 0.6], [78, -76 + wing * 0.5]], '#7532b8');
+
+                    // Smukla sylwetka w starozytnej zbroi Zarosa
+                    poly(c, [[-28, -98], [28, -98], [34, -34], [0, -18], [-34, -34]], '#36224a', '#12081c', 1.5);
+                    poly(c, [[-18, -92], [18, -92], [22, -42], [-22, -42]], '#643c8c');
+                    // Symbol Zarosa na piersi
+                    poly(c, [[0, -82], [10, -70], [0, -58], [-10, -70]], '#d580ff');
+
+                    // Ramiona i krysztalowe pazury
+                    poly(c, [[-46, -94], [-26, -98], [-32, -52], [-50, -56]], '#4a2b69', '#12081c', 1.2);
+                    poly(c, [[26, -98], [46, -94], [50, -56], [32, -52]], '#381f52', '#12081c', 1.2);
+
+                    // Glowa w masce, rogi i swiecace fioletowe oczy
+                    poly(c, [[-18, -128], [18, -128], [22, -100], [-22, -100]], '#59357d', '#12081c', 1.4);
+                    poly(c, [[-16, -126], [-32, -148], [-8, -128]], '#b366ff', '#12081c', 1.1);
+                    poly(c, [[16, -126], [32, -148], [8, -128]], '#9933ff', '#12081c', 1.1);
+                    poly(c, [[-12, -116], [-4, -116], [-5, -111], [-11, -111]], '#f0b3ff');
+                    poly(c, [[4, -116], [12, -116], [11, -111], [5, -111]], '#f0b3ff');
+
+                    c.restore();
+                }
+
+                // BOSS GWD 4: KREE'ARRA (Armadyl Eyrie)
+                function drawKreeArra(c, x, y, sc, t) {
+                    const hover = Math.sin(t * 2.1 + 0.8) * 4;
+                    const wing = Math.sin(t * 2.8) * 8;
+                    c.save();
+                    c.translate(x, y + hover);
+                    c.scale(sc, sc);
+
+                    const glow = c.createRadialGradient(0, -70, 8, 0, -70, 130);
+                    glow.addColorStop(0, 'rgba(235, 220, 185, 0.25)');
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -70, 130, 0, Math.PI * 2);
+                    c.fill();
+
+                    // Potezne bialo-zlote skrzydla Aviansie
+                    poly(c, [[-32, -98], [-112, -144 + wing], [-92, -74 + wing * 0.5], [-40, -64]], '#e6dec8', '#292218', 1.5);
+                    poly(c, [[-112, -144 + wing], [-76, -112 + wing * 0.6], [-92, -74 + wing * 0.5]], '#ffffff');
+                    poly(c, [[32, -98], [112, -144 + wing], [92, -74 + wing * 0.5], [40, -64]], '#cfc4a8', '#292218', 1.5);
+                    poly(c, [[112, -144 + wing], [76, -112 + wing * 0.6], [92, -74 + wing * 0.5]], '#f5f0e1');
+
+                    // Szpony i nogi ptaka
+                    poly(c, [[-34, -38], [-16, -38], [-24, 4], [-42, 4]], '#d4a024', '#292218', 1.3);
+                    poly(c, [[16, -38], [34, -38], [42, 4], [24, 4]], '#b88618', '#292218', 1.3);
+
+                    // Zbroja Armadyla na torsie
+                    poly(c, [[-44, -108], [44, -108], [36, -36], [-36, -36]], '#bfb293', '#292218', 1.6);
+                    poly(c, [[-28, -98], [28, -98], [22, -46], [-22, -46]], '#e8dec3');
+                    poly(c, [[-14, -84], [14, -84], [0, -60]], '#e5b822');
+
+                    // Orla glowa Kree'arry, dziob i helm
+                    poly(c, [[-24, -140], [24, -140], [28, -108], [-28, -108]], '#f5f2eb', '#292218', 1.5);
+                    poly(c, [[-10, -124], [10, -124], [0, -108]], '#f2b718', '#292218', 1.2);
+                    poly(c, [[-16, -130], [-7, -130], [-8, -125], [-15, -125]], '#00ffff');
+                    poly(c, [[7, -130], [16, -130], [15, -125], [8, -125]], '#00ffff');
+
+                    c.restore();
+                }
+
+                // BOSS GWD 5: COMMANDER ZILYANA (Saradomin Encampment)
+                function drawCommanderZilyana(c, x, y, sc, t) {
+                    const hover = Math.sin(t * 2.3 + 1.5) * 3.5;
+                    const wing = Math.sin(t * 2.9) * 5;
+                    c.save();
+                    c.translate(x, y + hover);
+                    c.scale(sc, sc);
+
+                    const glow = c.createRadialGradient(0, -66, 8, 0, -66, 120);
+                    glow.addColorStop(0, 'rgba(72, 178, 255, 0.28)');
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -66, 120, 0, Math.PI * 2);
+                    c.fill();
+
+                    // Anielskie skrzydla Icyene
+                    poly(c, [[-22, -94], [-82, -132 + wing], [-66, -74 + wing * 0.5], [-26, -66]], '#e6f3ff', '#162c42', 1.4);
+                    poly(c, [[22, -94], [82, -132 + wing], [66, -74 + wing * 0.5], [26, -66]], '#cce6ff', '#162c42', 1.4);
+
+                    // Bialo-niebieska zbroja Saradomina
+                    poly(c, [[-26, -96], [26, -96], [34, -22], [-34, -22]], '#f0f7ff', '#162c42', 1.5);
+                    poly(c, [[-18, -90], [18, -90], [22, -36], [-22, -36]], '#2b7de0');
+                    // Gwiazda Saradomina
+                    poly(c, [[0, -82], [6, -68], [0, -54], [-6, -68]], '#ffd700');
+                    poly(c, [[-12, -68], [12, -68], [0, -64]], '#ffd700');
+
+                    // Saradomin Sword w prawej rece i tarcza w lewej
+                    poly(c, [[-44, -92], [-48, -148], [-40, -148], [-38, -92]], '#99e6ff', '#0f2b45', 1.1);
+                    poly(c, [[28, -86], [52, -86], [52, -56], [40, -42], [28, -56]], '#2b7de0', '#0f2b45', 1.3);
+                    poly(c, [[40, -80], [44, -64], [40, -48], [36, -64]], '#ffd700');
+
+                    // Glowa i zlote wlosy
+                    poly(c, [[-16, -124], [16, -124], [18, -98], [-18, -98]], '#ffe0bd', '#162c42', 1.3);
+                    poly(c, [[-19, -128], [19, -128], [22, -104], [16, -116], [-16, -116], [-22, -104]], '#ffd700', '#162c42', 1.1);
+
+                    c.restore();
+                }
 
                 // BOSS: VERZIK VITUR — pajecza krolowa Theatre of Blood
                 function drawVerzik(c, x, y, sc, t) {
@@ -7270,7 +7689,6 @@
                     c.restore();
                 }
 
-                // BOSS 3: GREAT OLM (Krystaliczny smok z Chambers of Xeric)
                 // BOSS 3: GREAT OLM — pradawny smok Chambers of Xeric
                 function drawGreatOlm(c, x, y, sc, t) {
                     const sway=Math.sin(t*1.25)*3, pulse=.72+Math.sin(t*2.8)*.22;
@@ -7302,77 +7720,85 @@
                     c.restore();
                 }
 
-                // BOSS 4: CORPOREAL BEAST (Widmowy behemot z Spirit Shieldami)
-                function drawCorporealBeast(c, x, y, sc, t) {
-                    const pulse = Math.sin(t * 2.2 + 2) * 3;
-                    c.save();
-                    c.translate(x, y);
-                    c.scale(sc, sc);
-
-                    const glow = c.createRadialGradient(0, -50, 8, 0, -50, 115);
-                    glow.addColorStop(0, 'rgba(130, 170, 255, 0.24)');
-                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                    c.fillStyle = glow;
-                    c.beginPath();
-                    c.arc(0, -50, 115, 0, Math.PI * 2);
-                    c.fill();
-
-                    poly(c, [[-56, 6], [56, 6], [66, 14], [-66, 14]], 'rgba(0,0,0,0.65)');
-                    // Nogi behemota
-                    poly(c, [[-44, -36], [-24, -36], [-30, 4], [-50, 4]], '#2d3748', '#0d1117', 1.3);
-                    poly(c, [[24, -36], [44, -36], [50, 4], [30, 4]], '#1a202c', '#0d1117', 1.3);
-                    // Masywny widmowy tulow z bialymi zebrami
-                    poly(c, [[-52, -88 + pulse], [48, -88 + pulse], [42, -32], [-46, -32]], '#3b485e', '#0d1117', 1.5);
-                    poly(c, [[-34, -78 + pulse], [26, -78 + pulse], [20, -42], [-28, -42]], '#718096');
-                    // Zebra
-                    poly(c, [[-26, -72 + pulse], [18, -72 + pulse], [16, -67 + pulse], [-24, -67 + pulse]], '#e2e8f0');
-                    poly(c, [[-24, -61 + pulse], [16, -61 + pulse], [14, -56 + pulse], [-22, -56 + pulse]], '#cbd5e0');
-                    // Glowa i swiecace biale oczy
-                    poly(c, [[-64, -76 + pulse], [-36, -92 + pulse], [-32, -56 + pulse], [-60, -52 + pulse]], '#4a5568', '#0d1117', 1.4);
-                    poly(c, [[-56, -70 + pulse], [-46, -72 + pulse], [-47, -66 + pulse], [-57, -65 + pulse]], '#90cdf4');
-                    // Ogon
-                    poly(c, [[46, -74 + pulse], [78, -94 + pulse], [68, -64 + pulse]], '#2d3748', '#0d1117', 1.2);
-
-                    c.restore();
-                }
-
-                // BOSS 5: ZULRAH (Waz z bagien Zul-Andra)
+                // BOSS 5: ZULRAH (Waz morski / kobra z bagien Zul-Andra)
                 function drawZulrah(c, x, y, sc, t) {
-                    const bob = Math.sin(t * 2.4 + 1.2) * 4;
+                    const slither = Math.sin(t * 2.2) * 5;
+                    const bob = Math.cos(t * 2.5) * 3.5;
+                    const venom = 0.72 + Math.sin(t * 3.8) * 0.28;
                     c.save();
                     c.translate(x, y);
                     c.scale(sc, sc);
 
-                    const glow = c.createRadialGradient(0, -45, 6, 0, -45, 95);
-                    glow.addColorStop(0, 'rgba(0, 230, 153, 0.24)');
+                    // Toksyczna aura bagna i plusk wody
+                    const glow = c.createRadialGradient(0, -68, 8, 0, -68, 125);
+                    glow.addColorStop(0, `rgba(0, 235, 145, ${0.26 * venom})`);
                     glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
                     c.fillStyle = glow;
                     c.beginPath();
-                    c.arc(0, -45, 95, 0, Math.PI * 2);
+                    c.arc(0, -68, 125, 0, Math.PI * 2);
                     c.fill();
 
-                    // Wężowe sploty
-                    poly(c, [[-36, 8], [-22, -46 + bob], [4, -54 + bob], [22, -26 + bob], [32, 8]], '#147a5c', '#06291f', 1.4);
-                    poly(c, [[-22, -46 + bob], [4, -54 + bob], [-2, -14 + bob], [-26, -8 + bob]], '#1fa87e');
-                    // Grzebien i glowa kobry
-                    poly(c, [[-18, -86 + bob], [22, -86 + bob], [28, -56 + bob], [-22, -56 + bob]], '#19946f', '#06291f', 1.4);
-                    poly(c, [[-12, -80 + bob], [16, -80 + bob], [12, -62 + bob], [-8, -62 + bob]], '#48d1a8');
-                    // Oczy i kly
-                    poly(c, [[-6, -74 + bob], [2, -74 + bob], [1, -69 + bob], [-5, -69 + bob]], '#ffff00');
-                    poly(c, [[8, -74 + bob], [16, -74 + bob], [15, -69 + bob], [9, -69 + bob]], '#ffff00');
-                    poly(c, [[-4, -60 + bob], [-1, -50 + bob], [2, -60 + bob]], '#ffffff');
-                    poly(c, [[8, -60 + bob], [11, -50 + bob], [14, -60 + bob]], '#ffffff');
+                    // Kregi na wodzie u podstawy weza
+                    c.strokeStyle = 'rgba(72, 235, 178, 0.42)';
+                    c.lineWidth = 2;
+                    c.beginPath();
+                    c.ellipse(-4, 6, 62 + slither * 0.6, 10, 0, 0, Math.PI * 2);
+                    c.stroke();
+
+                    // Ogon weza wynurzajacy sie z bagna po prawej
+                    poly(c, [[34, 6], [56, -42 - bob * 0.6], [74, -68 - bob], [66, -34], [52, 6]], '#136e53', '#05241b', 1.4);
+                    poly(c, [[56, -42 - bob * 0.6], [74, -68 - bob], [62, -46]], '#2ec497');
+
+                    // Wygięte w ksztalt litery "S" wezowe cialo z luskami
+                    poly(c, [[-34, 8], [-54, -28 + bob * 0.4], [-38, -68 + bob * 0.6], [-8, -62 + bob * 0.6], [-18, -22 + bob * 0.3], [4, 8]], '#147a5c', '#05241b', 1.5);
+                    // Jasny brzuch weza w poprzeczne segmenty
+                    poly(c, [[-26, 4], [-42, -26 + bob * 0.4], [-30, -56 + bob * 0.6], [-20, -52 + bob * 0.6], [-30, -24 + bob * 0.3], [-14, 4]], '#47cfa4');
+                    // Grzbietowe kolce / pletwy wezowe
+                    poly(c, [[-54, -28 + bob * 0.4], [-68, -36 + bob * 0.4], [-50, -44 + bob * 0.5]], '#ffd166', '#05241b', 0.9);
+                    poly(c, [[-44, -56 + bob * 0.6], [-60, -66 + bob * 0.6], [-38, -68 + bob * 0.6]], '#ffd166', '#05241b', 0.9);
+
+                    // Wygieta szyja kobry
+                    poly(c, [[-36, -66 + bob * 0.6], [-22, -108 + bob + slither * 0.4], [14, -106 + bob + slither * 0.4], [2, -62 + bob * 0.6]], '#188c6a', '#05241b', 1.5);
+
+                    // Szeroki kolnierz / kaptur kobry (charakterystyczna grzywa Zulraha)
+                    poly(c, [[-42 + slither * 0.5, -128 + bob], [-24 + slither * 0.4, -152 + bob], [22 + slither * 0.4, -150 + bob], [38 + slither * 0.5, -124 + bob], [26 + slither * 0.4, -98 + bob], [-28 + slither * 0.4, -100 + bob]], '#11634b', '#05241b', 1.6);
+                    poly(c, [[-32 + slither * 0.5, -124 + bob], [-18 + slither * 0.4, -142 + bob], [16 + slither * 0.4, -140 + bob], [28 + slither * 0.5, -120 + bob], [18 + slither * 0.4, -104 + bob], [-20 + slither * 0.4, -106 + bob]], '#26b388');
+                    // Zlote kolce na kapturze
+                    poly(c, [[-36 + slither * 0.5, -134 + bob], [-52 + slither * 0.6, -146 + bob], [-28 + slither * 0.4, -146 + bob]], '#ffcf56', '#05241b', 1);
+                    poly(c, [[34 + slither * 0.5, -132 + bob], [50 + slither * 0.6, -144 + bob], [26 + slither * 0.4, -144 + bob]], '#ffcf56', '#05241b', 1);
+
+                    // Wydluzony wezowy pysk kobry
+                    poly(c, [[-16 + slither * 0.6, -138 + bob], [24 + slither * 0.6, -136 + bob], [34 + slither * 0.7, -120 + bob], [-14 + slither * 0.6, -116 + bob]], '#1fa37b', '#05241b', 1.5);
+                    poly(c, [[-10 + slither * 0.6, -134 + bob], [20 + slither * 0.6, -132 + bob], [26 + slither * 0.7, -122 + bob], [-8 + slither * 0.6, -120 + bob]], '#52e0b4');
+
+                    // Gadzina zrenica / zolte oczy
+                    poly(c, [[4 + slither * 0.65, -130 + bob], [15 + slither * 0.65, -129 + bob], [13 + slither * 0.65, -124 + bob], [3 + slither * 0.65, -125 + bob]], '#ffff00');
+
+                    // Ostre biale kly jadowe
+                    poly(c, [[10 + slither * 0.7, -118 + bob], [13 + slither * 0.7, -105 + bob], [16 + slither * 0.7, -118 + bob]], '#ffffff', '#05241b', 0.8);
+                    poly(c, [[22 + slither * 0.7, -118 + bob], [25 + slither * 0.7, -106 + bob], [28 + slither * 0.7, -118 + bob]], '#ffffff', '#05241b', 0.8);
+
+                    // Rozdwojony czerwony jezyk weza
+                    const tongueOut = 6 + Math.sin(t * 6.5) * 4;
+                    c.strokeStyle = '#ff3b5c';
+                    c.lineWidth = 2;
+                    c.beginPath();
+                    c.moveTo(28 + slither * 0.7, -116 + bob);
+                    c.lineTo(34 + slither * 0.7 + tongueOut, -110 + bob);
+                    c.lineTo(40 + slither * 0.7 + tongueOut, -113 + bob);
+                    c.moveTo(34 + slither * 0.7 + tongueOut, -110 + bob);
+                    c.lineTo(39 + slither * 0.7 + tongueOut, -106 + bob);
+                    c.stroke();
 
                     c.restore();
                 }
 
-                // Dynamiczne drobiny zarow wulkanicznych i lodowych iskier po bokach
-                const embers = Array.from({ length: 44 }, (_, i) => ({
-                    side: i % 2 === 0 ? 'left' : 'right',
+                // Dynamiczne drobiny energii unoszace sie nad biomami
+                const embers = Array.from({ length: 44 }, () => ({
                     rx: Math.random(),
-                    y: Math.random(),
-                    vy: 0.0008 + Math.random() * 0.0014,
-                    size: 1.5 + Math.random() * 2.2,
+                    y: 0.45 + Math.random() * 0.50,
+                    vy: 0.0007 + Math.random() * 0.0012,
+                    size: 1.5 + Math.random() * 2.0,
                     phase: Math.random() * Math.PI * 2
                 }));
 
@@ -7390,6 +7816,27 @@
 
                 function renderFrame(nowMs) {
                     const t = nowMs * 0.001;
+
+                    // 1. Renderowanie 5 biomow i 5 bossow God Wars Dungeon w samym <header>
+                    if (headerCtx && headerStaticLayer) {
+                        headerCtx.save();
+                        headerCtx.scale(dpr, dpr);
+                        headerCtx.clearRect(0, 0, headerW, headerH);
+                        headerCtx.drawImage(headerStaticLayer, 0, 0, headerW, headerH);
+
+                        if (headerW >= 1120) {
+                            // Bossowie GWD stoja na szczytach gor w gornej strefie tla naglowka,
+                            // poza logo MENNICA, postaciami po bokach, podium oraz kartami GE
+                            drawGeneralGraardor(headerCtx, headerW * 0.055, headerH * 0.19, 0.50, t);
+                            drawKrilTsutsaroth(headerCtx, headerW * 0.25, headerH * 0.22, 0.50, t);
+                            drawNex(headerCtx, headerW * 0.50, 74, 0.46, t);
+                            drawKreeArra(headerCtx, headerW * 0.755, headerH * 0.22, 0.50, t);
+                            drawCommanderZilyana(headerCtx, headerW * 0.945, headerH * 0.21, 0.50, t);
+                        }
+                        headerCtx.restore();
+                    }
+
+                    // 2. Renderowanie glownego tla strony (5 biomow + 5 bossow: Olm, Zulrah, Verzik, Vorkath, Wardens)
                     ctx.save();
                     ctx.scale(dpr, dpr);
                     ctx.clearRect(0, 0, width, height);
@@ -7398,24 +7845,28 @@
                         ctx.drawImage(staticLayer, 0, 0, width, height);
                     }
 
-                    // Zwarta, centralna linia bossów: 32–68% szerokości ekranu.
                     if (width >= 900) {
                         const fit = Math.min(1, width / 1440, height / 820);
-                        const scale = Math.max(0.58, 0.86 * fit);
+                        const scale = Math.max(0.56, 0.84 * fit);
                         const baseY = height * 0.91;
-                        const xs = [0.32,0.41,0.50,0.59,0.68].map(v => width * v);
+                        const xs = [0.105, 0.30, 0.50, 0.70, 0.895].map(v => width * v);
+
                         drawGreatOlm(ctx, xs[0], baseY, scale, t);
                         drawZulrah(ctx, xs[1], baseY, scale * 1.04, t);
                         drawVerzik(ctx, xs[2], baseY, scale * 1.02, t);
                         drawVorkath(ctx, xs[3], baseY, scale * 1.03, t);
                         drawWardens(ctx, xs[4], baseY, scale, t);
-                        // Świetliki i lodowe drobiny unoszą się wyłącznie nad panoramą.
-                        for (let i=0;i<embers.length;i++) {
-                            const e=embers[i]; e.y-=e.vy;
-                            if(e.y<0.50){e.y=0.96;e.rx=Math.random();}
-                            const px=width*(0.25+e.rx*0.50)+Math.sin(t*1.8+e.phase)*7;
-                            ctx.fillStyle=i%3===0?'rgba(108,255,197,.42)':(i%3===1?'rgba(255,91,129,.30)':'rgba(174,226,255,.38)');
-                            ctx.fillRect(px,e.y*height,e.size,e.size);
+
+                        for (let i = 0; i < embers.length; i++) {
+                            const e = embers[i];
+                            e.y -= e.vy;
+                            if (e.y < 0.34) {
+                                e.y = 0.95;
+                                e.rx = Math.random();
+                            }
+                            const px = width * (0.04 + e.rx * 0.92) + Math.sin(t * 1.8 + e.phase) * 8;
+                            ctx.fillStyle = i % 3 === 0 ? 'rgba(108,255,197,.40)' : (i % 3 === 1 ? 'rgba(255,91,129,.28)' : 'rgba(174,226,255,.36)');
+                            ctx.fillRect(px, e.y * height, e.size, e.size);
                         }
                     }
                     ctx.restore();
@@ -7572,247 +8023,6 @@
             }
 
             return { init: loadLeaderboard };
-        })());
-
-        // =========================================================================
-        // LOGOWANIE DISCORD OAUTH2 + CZAT OSRS
-        // =========================================================================
-        const OSRS_AUTH_CHAT = Object.freeze((() => {
-            const DISCORD_CLIENT_ID = 'TWOJ_DISCORD_CLIENT_ID';
-            let currentUser = null;
-            const chatMessagesData = [
-                { username: 'Zezima', content: 'wave:Wesolych Swiat w Gielinor!' },
-                { username: 'anna_nowak', content: 'glow1:Sprawdzcie najnowsze newsy w zakladce Newsy!' },
-                { username: 'marek_dev', content: 'flash1:Sprawdzcie kalkulatory w zakladkach po lewej!' }
-            ];
-
-            function loginWithDiscord() {
-                if (!DISCORD_CLIENT_ID || DISCORD_CLIENT_ID === 'TWOJ_DISCORD_CLIENT_ID') {
-                    OSRS_CORE.showToast('Skonfiguruj DISCORD_CLIENT_ID w kodzie strony!');
-                    return;
-                }
-                const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
-                const scope = encodeURIComponent('identify');
-                window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}`;
-            }
-
-            async function handleDiscordOAuthCallback() {
-                const hash = window.location.hash;
-                if (hash && hash.includes('access_token=')) {
-                    const params = new URLSearchParams(hash.substring(1));
-                    const accessToken = params.get('access_token');
-                    if (accessToken) {
-                        try {
-                            const res = await fetch('https://discord.com/api/users/@me', {
-                                headers: { Authorization: `Bearer ${accessToken}` }
-                            });
-                            if (res.ok) {
-                                const user = await res.json();
-                                const avatarUrl = user.avatar
-                                    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
-                                    : `https://cdn.discordapp.com/embed/avatars/0.png`;
-                                currentUser = {
-                                    id: user.id,
-                                    username: user.global_name || user.username,
-                                    avatar: avatarUrl
-                                };
-                                localStorage.setItem('osrsDiscordUser', JSON.stringify(currentUser));
-                                window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-                                OSRS_CORE.showToast(`Zalogowano jako ${currentUser.username}!`);
-                            }
-                        } catch (err) {
-                            OSRS_CORE.showToast('Blad podczas pobierania profilu z Discord API.');
-                        }
-                    }
-                }
-
-                try {
-                    const savedUser = JSON.parse(localStorage.getItem('osrsDiscordUser'));
-                    if (savedUser && savedUser.id && savedUser.username) {
-                        currentUser = savedUser;
-                    }
-                } catch (e) {
-                    localStorage.removeItem('osrsDiscordUser');
-                }
-                renderAuth();
-            }
-
-            function logout() {
-                currentUser = null;
-                localStorage.removeItem('osrsDiscordUser');
-                OSRS_CORE.showToast('Wylogowano z konta Discord.');
-                renderAuth();
-            }
-
-            function renderAuth() {
-                const authContainer = document.getElementById('authContainer');
-                const chatInput = document.getElementById('chatInput');
-                const chatSendBtn = document.getElementById('chatSendBtn');
-                const chatUserLabel = document.getElementById('chatUserLabel');
-                if (!authContainer || !chatInput || !chatSendBtn || !chatUserLabel) return;
-
-                if (currentUser) {
-                    authContainer.innerHTML = `
-                        <div class="user-profile">
-                            <img src="${OSRS_CORE.escapeHtml(currentUser.avatar)}" alt="Avatar" class="user-avatar">
-                            <span class="osrs-text" style="color: var(--osrs-green); font-size: 0.82rem;">
-                                Gracz: ${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(currentUser.username))}
-                            </span>
-                            <button class="btn-logout" onclick="logout()">Wyloguj</button>
-                        </div>
-                    `;
-                    chatUserLabel.textContent = `${OSRS_CORE.stripPolishDiacritics(currentUser.username)}:`;
-                    chatInput.disabled = false;
-                    chatInput.placeholder = 'Napisz wiadomosc (np. wave:Super!)...';
-                    chatSendBtn.disabled = false;
-                } else {
-                    authContainer.innerHTML = `
-                        <button class="btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
-                    `;
-                    chatUserLabel.textContent = 'Gosc:';
-                    chatInput.disabled = true;
-                    chatInput.placeholder = 'Zaloguj sie przez Discord...';
-                    chatSendBtn.disabled = true;
-                }
-            }
-
-            function formatOsrsText(rawText) {
-                let text = OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(rawText));
-                let classes = ['chat-msg-text'];
-                let inlineStyle = '';
-
-                const prefixes = [
-                    { prefix: 'wave:', className: 'osrs-wave' },
-                    { prefix: 'flash1:', className: 'osrs-flash1' },
-                    { prefix: 'glow1:', className: 'osrs-glow1' },
-                    { prefix: 'red:', style: 'color: #cc0000;' },
-                    { prefix: 'green:', style: 'color: #007a00;' },
-                    { prefix: 'cyan:', style: 'color: #007a7a;' },
-                    { prefix: 'purple:', style: 'color: #6a0dad;' }
-                ];
-
-                let changed = true;
-                while (changed) {
-                    changed = false;
-                    for (const p of prefixes) {
-                        if (text.toLowerCase().startsWith(p.prefix)) {
-                            text = text.slice(p.prefix.length);
-                            if (p.className) classes.push(p.className);
-                            if (p.style) inlineStyle += p.style;
-                            changed = true;
-                        }
-                    }
-                }
-
-                return `<span class="${classes.join(' ')}" style="${inlineStyle}">${text}</span>`;
-            }
-
-            function renderChatMessages() {
-                const box = document.getElementById('chatMessages');
-                if (!box) return;
-                box.innerHTML = chatMessagesData.map(m => `
-                    <div class="chat-line">
-                        <span class="chat-user">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(m.username))}:</span> ${formatOsrsText(m.content)}
-                    </div>
-                `).join('');
-                box.scrollTop = box.scrollHeight;
-            }
-
-            function sendChatMessage(event) {
-                event.preventDefault();
-                if (!currentUser) return;
-
-                const input = document.getElementById('chatInput');
-                if (!input) return;
-                const content = input.value.trim();
-                if (!content) return;
-
-                chatMessagesData.push({
-                    username: currentUser.username,
-                    content: OSRS_CORE.stripPolishDiacritics(content)
-                });
-                input.value = '';
-                renderChatMessages();
-            }
-
-            function toggleChat() {
-                const chat = document.getElementById('osrsChat');
-                const toggleText = document.getElementById('chatToggleText');
-                if (!chat || !toggleText) return;
-                chat.classList.toggle('minimized');
-                const isMinimized = chat.classList.contains('minimized');
-                toggleText.textContent = isMinimized ? '[Rozwin ^]' : '[Zwin v]';
-                if (!isMinimized) {
-                    const box = document.getElementById('chatMessages');
-                    if (box) box.scrollTop = box.scrollHeight;
-                }
-            }
-
-            function initChatResize() {
-                const chat = document.getElementById('osrsChat');
-                const handle = document.getElementById('chatResizeHandle');
-                const body = document.getElementById('chatMessages');
-                if (!chat || !handle || !body || handle.dataset.bound === '1') return;
-                handle.dataset.bound = '1';
-
-                let isResizing = false;
-                let startX = 0;
-                let startY = 0;
-                let startWidth = 0;
-                let startHeight = 0;
-
-                const onStart = (clientX, clientY) => {
-                    isResizing = true;
-                    startX = clientX;
-                    startY = clientY;
-                    startWidth = chat.offsetWidth;
-                    startHeight = body.offsetHeight;
-                };
-
-                const onMove = (clientX, clientY) => {
-                    if (!isResizing) return;
-                    const newWidth = Math.min(window.innerWidth - 28, Math.max(300, startWidth + (clientX - startX)));
-                    const newHeight = Math.min(420, Math.max(70, startHeight + (startY - clientY)));
-                    chat.style.width = newWidth + 'px';
-                    body.style.height = newHeight + 'px';
-                };
-
-                const onEnd = () => {
-                    isResizing = false;
-                };
-
-                handle.addEventListener('mousedown', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onStart(e.clientX, e.clientY);
-                });
-                window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
-                window.addEventListener('mouseup', onEnd);
-
-                handle.addEventListener('touchstart', (e) => {
-                    if (!e.touches.length) return;
-                    e.stopPropagation();
-                    onStart(e.touches[0].clientX, e.touches[0].clientY);
-                }, { passive: true });
-                window.addEventListener('touchmove', (e) => {
-                    if (!isResizing || !e.touches.length) return;
-                    onMove(e.touches[0].clientX, e.touches[0].clientY);
-                }, { passive: true });
-                window.addEventListener('touchend', onEnd);
-            }
-
-            window.loginWithDiscord = loginWithDiscord;
-            window.logout = logout;
-            window.toggleChat = toggleChat;
-            window.sendChatMessage = sendChatMessage;
-
-            return {
-                init() {
-                    handleDiscordOAuthCallback();
-                    renderChatMessages();
-                    initChatResize();
-                }
-            };
         })());
 
         // =========================================================================
