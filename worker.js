@@ -223,7 +223,8 @@ export default {
         try {
           const body = await request.json();
           const rawUrl = String(body.url || "").trim();
-          const requestedBy = String(body.requestedBy || "Gosc").trim().replace(/[<>]/g, "").slice(0, 24) || "Gosc";
+          const requestedBy = String(body.requestedBy || "").trim().replace(/[<>]/g, "").replace(/\\s+/g, " ").slice(0, 20);
+          if (requestedBy.length < 2) return Response.json({ error: "Podaj nick (od 2 do 20 znakow), aby dodac utwor." }, { status: 400 });
           let videoId = "";
           try {
             const parsed = new URL(rawUrl);
@@ -234,13 +235,7 @@ export default {
           } catch (_) {}
           if (!/^[\w-]{11}$/.test(videoId)) return Response.json({ error: "Wklej prawidlowy link do filmu YouTube." }, { status: 400 });
 
-          const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-          const ipHash = await sha256(ip + (env.RADIO_RATE_SALT || "mennica-radio"));
           const now = Date.now();
-          const recent = await env.DB.prepare(
-            "SELECT COUNT(*) AS count FROM radio_requests WHERE ip_hash = ? AND requested_at > ?"
-          ).bind(ipHash, now - 10 * 60 * 1000).first();
-          if ((recent?.count || 0) >= 3) return Response.json({ error: "Limit zgloszen: 3 utwory na 10 minut z jednego adresu." }, { status: 429 });
 
           const duplicate = await env.DB.prepare(
             "SELECT id FROM radio_queue WHERE video_id = ? AND status IN ('queued','playing')"
@@ -257,8 +252,6 @@ export default {
           await env.DB.prepare(
             "INSERT INTO radio_queue (video_id, title, thumbnail_url, requested_by, status, created_at) VALUES (?, ?, ?, ?, 'queued', ?)"
           ).bind(videoId, title, thumbnail, requestedBy, now).run();
-          await env.DB.prepare("INSERT INTO radio_requests (ip_hash, requested_at) VALUES (?, ?)").bind(ipHash, now).run();
-
           const current = await env.DB.prepare("SELECT video_id FROM radio_state WHERE id = 1").first();
           if (!current?.video_id) {
             const first = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
