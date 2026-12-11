@@ -216,7 +216,7 @@ export default {
           const { results: queue } = await env.DB.prepare(
             "SELECT id, video_id AS videoId, title, thumbnail_url AS thumbnailUrl, requested_by AS requestedBy, created_at AS createdAt FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 30"
           ).all();
-          return Response.json({ state: state || null, queue }, {
+          return Response.json({ state: state || null, queue, serverNow: Date.now() }, {
             headers: { "Cache-Control": "no-store" }
           });
         } catch (err) {
