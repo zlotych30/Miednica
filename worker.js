@@ -405,10 +405,11 @@ export default {
         if (Date.now() - expectedStartedAt < 20000) return Response.json({ error: "Utwor nie mogl sie jeszcze zakonczyc." }, { status: 409 });
         const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
         const now = Date.now();
+        const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, now, now, expectedVideoId, expectedStartedAt).run();
+        if (Number(changed.meta?.changes || 0) === 0) return Response.json({ success: false, stale: true }, { status: 409 });
         await env.DB.batch([
-          env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, expectedVideoId, expectedStartedAt),
-          env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ? AND EXISTS (SELECT 1 FROM radio_state WHERE current_queue_id IS NOT ?)").bind(state.current_queue_id, state.current_queue_id),
-          env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ? AND EXISTS (SELECT 1 FROM radio_state WHERE current_queue_id = ?)").bind(next?.id || -1, next?.id || -1)
+          env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(state.current_queue_id),
+          env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ?").bind(next?.id || -1)
         ]);
         return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
@@ -434,17 +435,21 @@ export default {
         try {
           const body = await request.json().catch(() => ({}));
           const action = String(body.action || "skip");
-          if (action !== "skip") return Response.json({ error: "Nieznana operacja radia." }, { status: 400 });
+          if (action !== "skip" && action !== "remove-current") return Response.json({ error: "Nieznana operacja radia." }, { status: 400 });
           const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) return Response.json({ success: true, message: "Radio jest puste." });
           const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
           const now = Date.now();
-          await env.DB.batch([
-            env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(state.current_queue_id),
-            env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, state.video_id, state.started_at),
-            env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ?").bind(next?.id || -1)
-          ]);
-          return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+          const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, now, now, state.video_id, state.started_at).run();
+          if (Number(changed.meta?.changes || 0) === 0) return Response.json({ error: "Utwór zdążył się zmienić. Odśwież radio." }, { status: 409 });
+          if (action === "remove-current") {
+            if (state.current_queue_id) await env.DB.prepare("DELETE FROM radio_queue WHERE id = ?").bind(state.current_queue_id).run();
+          } else if (state.current_queue_id) {
+            await env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(state.current_queue_id).run();
+          }
+          if (next?.id) await env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ? AND status = 'queued'").bind(next.id).run();
+          if (state.video_id && state.started_at) await env.DB.prepare("DELETE FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(state.video_id, state.started_at).run().catch(() => {});
+          return Response.json({ success: true, removed: action === "remove-current", next: !!next }, { headers: { "Cache-Control": "no-store" } });
         } catch (err) {
           return Response.json({ error: "Nie udalo sie pominac utworu: " + err.message }, { status: 500 });
         }
