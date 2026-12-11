@@ -266,7 +266,7 @@ export default {
       } catch (err) {
         const message = String(err?.message || err);
         if (/no such table:\s*radio_skip_votes/i.test(message)) {
-          return Response.json({ error: "Głosowanie SKIP wymaga zastosowania migracji migration_radio_listeners.sql w bazie D1." }, { status: 503 });
+          return Response.json({ error: "Nie udało się przygotować tabeli głosów SKIP w D1: " + message }, { status: 503 });
         }
         return Response.json({ error: "Nie udało się przetworzyć głosu SKIP: " + message }, { status: 500 });
       }
