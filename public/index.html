@@ -2488,8 +2488,7 @@
         }
     
 /* OSRS clan roster ticker */
-#clan-roster-ticker{position:relative;z-index:5;display:flex;align-items:center;gap:14px;min-height:42px;padding:7px 0;background:linear-gradient(180deg,#30261a,#17120d);border-top:1px solid #8a6b36;border-bottom:2px solid #9a773c;box-shadow:0 3px 12px #0009;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif}
-#clan-roster-ticker .ticker-label{flex:0 0 auto;padding:0 14px;color:#ffcf65;font:800 11px 'Cinzel',serif;letter-spacing:1.2px;text-shadow:0 1px #000}
+#clan-roster-ticker{position:relative;z-index:5;display:flex;align-items:center;gap:0;min-height:42px;padding:7px 0;background:linear-gradient(180deg,#30261a,#17120d);border-top:1px solid #8a6b36;border-bottom:2px solid #9a773c;box-shadow:0 3px 12px #0009;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif}
 #clan-roster-ticker .ticker-window{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
 #clan-roster-ticker .ticker-track{display:flex;width:max-content;align-items:center;animation:clanRosterScroll 900s linear infinite}
 #clan-roster-ticker:hover .ticker-track{animation-play-state:paused}
@@ -2497,14 +2496,13 @@
 #clan-roster-ticker .ticker-member{display:inline-flex;align-items:center;gap:6px;padding:0 15px;color:#f0dfbd;font-size:12px;font-weight:700;white-space:nowrap;border-right:1px solid #80643b66;text-shadow:0 1px 2px #000}
 #clan-roster-ticker .ticker-member img{width:19px;height:19px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #000)}
 @keyframes clanRosterScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:600px){#clan-roster-ticker{gap:4px;min-height:38px}#clan-roster-ticker .ticker-label{padding:0 8px;font-size:9px}#clan-roster-ticker .ticker-member{padding:0 10px;font-size:11px}}
+@media(max-width:600px){#clan-roster-ticker{gap:0;min-height:38px}#clan-roster-ticker .ticker-member{padding:0 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){#clan-roster-ticker .ticker-track{animation:none;overflow-x:auto}}
 
 </style>
 </head>
 <body>
 <div id="clan-roster-ticker" aria-label="Lista członków klanu">
-  <div class="ticker-label">CLAN ROSTER</div>
   <div class="ticker-window"><div class="ticker-track" id="clan-roster-track"><div class="ticker-group" id="clan-roster-group"></div><div class="ticker-group" id="clan-roster-copy" aria-hidden="true"></div></div></div>
 </div>
 
@@ -2565,7 +2563,7 @@
 
         <!-- DRUGA LEWA POSTAC OSRS (ZWROCONA W LEWO/PRZODEM): FULL DRAGON -->
         <div class="osrs-header-scene left-scene-dragon" id="osrsLeftDragonActor" onclick="cycleHeaderActor('dragon')" title="Kliknij wojownika w Full Dragon!">
-            <div class="osrs-xp-drop" id="leftDragonXp"><span class="osrs-xp-drop-dot" style="background:#cc2222;"></span>+352 Str XP</div>
+            <div class="osrs-xp-drop" id="leftDragonXp"><span class="osrs-xp-drop-dot" style="background:#cc2222;"></span>+352 XP</div>
             <svg width="150" height="160" viewBox="0 0 165 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <ellipse cx="82" cy="162" rx="34" ry="8" fill="rgba(0,0,0,0.58)"/>
                 <g class="osrs-char-breathe">
@@ -2608,7 +2606,7 @@
 
         <!-- DRUGA PRAWA POSTAC OSRS (ZWROCONA W LEWO <-): FULL RUNE -->
         <div class="osrs-header-scene right-scene-rune" id="osrsRightRuneActor" onclick="cycleHeaderActor('rune')" title="Kliknij rycerza w Full Rune!">
-            <div class="osrs-xp-drop" id="rightRuneXp"><span class="osrs-xp-drop-dot" style="background:#38a8c7;"></span>+240 Def XP</div>
+            <div class="osrs-xp-drop" id="rightRuneXp"><span class="osrs-xp-drop-dot" style="background:#38a8c7;"></span>+240 XP</div>
             <svg class="osrs-flip-left" width="150" height="160" viewBox="0 0 165 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <ellipse cx="82" cy="162" rx="34" ry="8" fill="rgba(0,0,0,0.58)"/>
                 <g class="osrs-char-breathe">
@@ -2645,7 +2643,7 @@
 
         <!-- PRAWA POSTAC OSRS (ZWROCONA W LEWO <- KU OGNISKU): LOWCA Z TWISTED BOW -->
         <div class="osrs-header-scene right-scene" id="osrsRightActor" onclick="cycleHeaderActor('right')" title="Kliknij postac OSRS, aby zmienic czynnosc!">
-            <div class="osrs-xp-drop" id="rightActorXp"><span class="osrs-xp-drop-dot" style="background:#a855f7;"></span>+210 Cook XP</div>
+            <div class="osrs-xp-drop" id="rightActorXp"><span class="osrs-xp-drop-dot" style="background:#a855f7;"></span>+210 XP</div>
             <svg width="180" height="165" viewBox="0 0 190 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <g transform="translate(8, 128)">
                     <ellipse cx="32" cy="30" rx="24" ry="7" fill="rgba(0,0,0,0.6)"/>
@@ -3476,27 +3474,27 @@
         const OSRS_HEADER_ACTORS = (() => {
             const leftActions = [
                 { xp: '+684 XP', color: '#00cc44' },
-                { xp: '+336 Ranged', color: '#00cc44' },
-                { xp: '+25,200 Slayer', color: '#8c8c8c' },
-                { xp: 'Collection Log', color: '#ffd700' }
+                { xp: '+336 XP', color: '#00cc44' },
+                { xp: '+25,200 XP', color: '#8c8c8c' },
+                { xp: '+1,200 XP', color: '#ffd700' }
             ];
             const dragonActions = [
                 { xp: '+352 Str XP', color: '#cc2222' },
-                { xp: '+20,000 Atk', color: '#ff981f' },
-                { xp: '+180 Slayer', color: '#8c8c8c' },
-                { xp: '+88 HP XP', color: '#00ff00' }
+                { xp: '+20,000 XP', color: '#ff981f' },
+                { xp: '+180 XP', color: '#8c8c8c' },
+                { xp: '+88 XP', color: '#00ff00' }
             ];
             const runeActions = [
                 { xp: '+240 Def XP', color: '#38a8c7' },
-                { xp: '+18,650 Def', color: '#38a8c7' },
-                { xp: '+75 Smithing', color: '#b8a892' },
-                { xp: '+320 Str XP', color: '#cc2222' }
+                { xp: '+18,650 XP', color: '#38a8c7' },
+                { xp: '+75 XP', color: '#b8a892' },
+                { xp: '+320 XP', color: '#cc2222' }
             ];
             const rightActions = [
                 { xp: '+210 Cook XP', color: '#a855f7' },
-                { xp: '+65 Magic XP', color: '#3b82f6' },
-                { xp: '+303.8 FM XP', color: '#ff981f' },
-                { xp: '+1,250 Total', color: '#00ffff' }
+                { xp: '+65 XP', color: '#3b82f6' },
+                { xp: '+303 XP', color: '#ff981f' },
+                { xp: '+1,250 XP', color: '#00ffff' }
             ];
             let leftIdx = 0;
             let dragonIdx = 0;
