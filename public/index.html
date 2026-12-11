@@ -2486,9 +2486,28 @@
             .np-article { flex-direction: column; align-items: center; }
             .np-photo { width: 112px; }
         }
-    </style>
+    
+/* OSRS clan roster ticker */
+#clan-roster-ticker{position:relative;z-index:5;display:flex;align-items:center;gap:14px;min-height:42px;padding:7px 0;background:linear-gradient(180deg,#30261a,#17120d);border-top:1px solid #8a6b36;border-bottom:2px solid #9a773c;box-shadow:0 3px 12px #0009;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif}
+#clan-roster-ticker .ticker-label{flex:0 0 auto;padding:0 14px;color:#ffcf65;font:800 11px 'Cinzel',serif;letter-spacing:1.2px;text-shadow:0 1px #000}
+#clan-roster-ticker .ticker-window{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+#clan-roster-ticker .ticker-track{display:flex;width:max-content;align-items:center;animation:clanRosterScroll 190s linear infinite}
+#clan-roster-ticker:hover .ticker-track{animation-play-state:paused}
+#clan-roster-ticker .ticker-group{display:flex;align-items:center;flex:0 0 auto}
+#clan-roster-ticker .ticker-member{display:inline-flex;align-items:center;gap:6px;padding:0 15px;color:#f0dfbd;font-size:12px;font-weight:700;white-space:nowrap;border-right:1px solid #80643b66;text-shadow:0 1px 2px #000}
+#clan-roster-ticker .ticker-member img{width:19px;height:19px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #000)}
+@keyframes clanRosterScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:600px){#clan-roster-ticker{gap:4px;min-height:38px}#clan-roster-ticker .ticker-label{padding:0 8px;font-size:9px}#clan-roster-ticker .ticker-member{padding:0 10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){#clan-roster-ticker .ticker-track{animation:none;overflow-x:auto}}
+
+</style>
 </head>
 <body>
+<div id="clan-roster-ticker" aria-label="Lista członków klanu">
+  <div class="ticker-label">CLAN ROSTER</div>
+  <div class="ticker-window"><div class="ticker-track" id="clan-roster-track"><div class="ticker-group" id="clan-roster-group"></div><div class="ticker-group" id="clan-roster-copy" aria-hidden="true"></div></div></div>
+</div>
+
 
     <!-- PELNOEKRANOWE, FASETOWANE TLO LOW-POLY GIELINOR RENDEROWANE W CANVAS -->
     <canvas id="worldBgCanvas" aria-hidden="true"></canvas>
@@ -8668,5 +8687,39 @@
             }, true);
         })();
     </script>
+
+<script>
+(async function(){
+ const rankIcon={
+  "Owner":"Owner","Deputy Owner":"Deputy_Owner","Administrator":"Administrator",
+  "Kitten":"Kitten","Proselyte":"Proselyte","Lieutenant":"Lieutenant","Captain":"Captain",
+  "General":"General","Master":"Master","Major":"Major","Imp":"Imp","Defiler":"Defiler"
+ };
+ const base="https://oldschool.runescape.wiki/w/Special:FilePath/";
+ const group=document.getElementById("clan-roster-group");
+ const copy=document.getElementById("clan-roster-copy");
+ try{
+  const response=await fetch("/clan-members.json",{cache:"force-cache"});
+  if(!response.ok) throw new Error("Roster unavailable");
+  const members=await response.json();
+  function fill(target){
+   const fragment=document.createDocumentFragment();
+   members.forEach(member=>{
+    const item=document.createElement("span");item.className="ticker-member";
+    const icon=document.createElement("img");
+    const file=rankIcon[member.rank]||member.rank.replace(/\s+/g,"_");
+    icon.src=base+"Clan_rank_icon_-_"+encodeURIComponent(file)+".png";
+    icon.alt=member.rank;icon.loading="lazy";
+    icon.onerror=function(){this.onerror=null;this.src=base+encodeURIComponent(member.rank)+".png";};
+    const name=document.createElement("span");name.textContent=member.name;
+    item.title=member.rank;item.append(icon,name);fragment.append(item);
+   });
+   target.append(fragment);
+  }
+  fill(group);fill(copy);
+ }catch(error){console.warn("Nie udało się wczytać listy członków klanu",error);}
+})();
+</script>
+
 </body>
 </html>
