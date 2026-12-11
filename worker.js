@@ -193,6 +193,148 @@ export default {
       return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
     }
 
+
+    // Mennica Radio: status sesji administratora dla kontrolek moderacji
+    if (url.pathname === "/api/admin/status" && request.method === "GET") {
+      return Response.json({ isAdmin: await isAdmin(request, env) }, {
+        headers: { "Cache-Control": "no-store" }
+      });
+    }
+
+    // Mennica Radio: wspolna kolejka YouTube i zsynchronizowany stan utworu
+    if (url.pathname === "/api/radio") {
+      if (request.method === "GET") {
+        try {
+          const state = await env.DB.prepare(
+            "SELECT s.current_queue_id, s.video_id, s.started_at, q.title, q.thumbnail_url, q.requested_by FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1"
+          ).first();
+          const { results: queue } = await env.DB.prepare(
+            "SELECT id, video_id AS videoId, title, thumbnail_url AS thumbnailUrl, requested_by AS requestedBy, created_at AS createdAt FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 30"
+          ).all();
+          return Response.json({ state: state || null, queue }, {
+            headers: { "Cache-Control": "no-store" }
+          });
+        } catch (err) {
+          return Response.json({ error: "Nie udalo sie pobrac radia: " + err.message }, { status: 500 });
+        }
+      }
+
+      if (request.method === "POST") {
+        try {
+          const body = await request.json();
+          const rawUrl = String(body.url || "").trim();
+          const requestedBy = String(body.requestedBy || "Gosc").trim().replace(/[<>]/g, "").slice(0, 24) || "Gosc";
+          let videoId = "";
+          try {
+            const parsed = new URL(rawUrl);
+            if (parsed.hostname === "youtu.be" || parsed.hostname.endsWith(".youtu.be")) videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+            else if (parsed.hostname === "youtube.com" || parsed.hostname.endsWith(".youtube.com") || parsed.hostname === "m.youtube.com") {
+              videoId = parsed.searchParams.get("v") || (parsed.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})/) || [])[1] || "";
+            }
+          } catch (_) {}
+          if (!/^[\w-]{11}$/.test(videoId)) return Response.json({ error: "Wklej prawidlowy link do filmu YouTube." }, { status: 400 });
+
+          const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+          const ipHash = await sha256(ip + (env.RADIO_RATE_SALT || "mennica-radio"));
+          const now = Date.now();
+          const recent = await env.DB.prepare(
+            "SELECT COUNT(*) AS count FROM radio_requests WHERE ip_hash = ? AND requested_at > ?"
+          ).bind(ipHash, now - 10 * 60 * 1000).first();
+          if ((recent?.count || 0) >= 3) return Response.json({ error: "Limit zgloszen: 3 utwory na 10 minut z jednego adresu." }, { status: 429 });
+
+          const duplicate = await env.DB.prepare(
+            "SELECT id FROM radio_queue WHERE video_id = ? AND status IN ('queued','playing')"
+          ).bind(videoId).first();
+          if (duplicate) return Response.json({ error: "Ten utwor jest juz w radiu lub kolejce." }, { status: 409 });
+
+          const oembedUrl = "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + videoId);
+          const metaRes = await fetch(oembedUrl);
+          if (!metaRes.ok) return Response.json({ error: "YouTube nie udostepnia tego filmu. Sprawdz link lub ustawienia prywatnosci." }, { status: 422 });
+          const meta = await metaRes.json();
+          const title = String(meta.title || "Utwor YouTube").slice(0, 180);
+          const thumbnail = String(meta.thumbnail_url || "").startsWith("https://") ? meta.thumbnail_url : null;
+
+          await env.DB.prepare(
+            "INSERT INTO radio_queue (video_id, title, thumbnail_url, requested_by, status, created_at) VALUES (?, ?, ?, ?, 'queued', ?)"
+          ).bind(videoId, title, thumbnail, requestedBy, now).run();
+          await env.DB.prepare("INSERT INTO radio_requests (ip_hash, requested_at) VALUES (?, ?)").bind(ipHash, now).run();
+
+          const current = await env.DB.prepare("SELECT video_id FROM radio_state WHERE id = 1").first();
+          if (!current?.video_id) {
+            const first = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+            if (first) {
+              await env.DB.batch([
+                env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ? AND status = 'queued'").bind(first.id),
+                env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id IS NULL").bind(first.id, first.video_id, now, now)
+              ]);
+            }
+          }
+          return Response.json({ success: true, title, videoId }, { headers: { "Cache-Control": "no-store" } });
+        } catch (err) {
+          return Response.json({ error: "Nie udalo sie dodac utworu: " + err.message }, { status: 500 });
+        }
+      }
+
+      return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
+    }
+
+    // Automatyczne przejscie po zdarzeniu ENDED; expectedStartedAt zabezpiecza przed starymi klientami.
+    if (url.pathname === "/api/radio/advance" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const expectedVideoId = String(body.videoId || "");
+        const expectedStartedAt = Number(body.startedAt);
+        const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
+        if (!state?.video_id || state.video_id !== expectedVideoId || Number(state.started_at) !== expectedStartedAt) {
+          return Response.json({ success: false, stale: true }, { status: 409 });
+        }
+        if (Date.now() - expectedStartedAt < 20000) return Response.json({ error: "Utwor nie mogl sie jeszcze zakonczyc." }, { status: 409 });
+        const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+        const now = Date.now();
+        await env.DB.batch([
+          env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, expectedVideoId, expectedStartedAt),
+          env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ? AND EXISTS (SELECT 1 FROM radio_state WHERE current_queue_id IS NOT ?)").bind(state.current_queue_id, state.current_queue_id),
+          env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ? AND EXISTS (SELECT 1 FROM radio_state WHERE current_queue_id = ?)").bind(next?.id || -1, next?.id || -1)
+        ]);
+        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie zmienic utworu: " + err.message }, { status: 500 });
+      }
+    }
+
+    // Moderacja kolejki dostepna tylko dla administratora
+    if (url.pathname === "/api/radio/admin") {
+      if (!(await isAdmin(request, env))) return Response.json({ error: "Wymagane logowanie administratora." }, { status: 401 });
+      if (request.method === "DELETE") {
+        try {
+          const body = await request.json();
+          const id = Number(body.id);
+          if (!Number.isInteger(id) || id <= 0) return Response.json({ error: "Nieprawidlowe ID utworu." }, { status: 400 });
+          await env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(id).run();
+          return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+        } catch (err) {
+          return Response.json({ error: "Nie udalo sie usunac utworu: " + err.message }, { status: 500 });
+        }
+      }
+      if (request.method === "POST") {
+        try {
+          const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
+          if (!state?.video_id) return Response.json({ success: true, message: "Radio jest puste." });
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+          const now = Date.now();
+          await env.DB.batch([
+            env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(state.current_queue_id),
+            env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, state.video_id, state.started_at),
+            env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ?").bind(next?.id || -1)
+          ]);
+          return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+        } catch (err) {
+          return Response.json({ error: "Nie udalo sie pominac utworu: " + err.message }, { status: 500 });
+        }
+      }
+      return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
+    }
+
     // 4. AKTUALNE CENY PRZEDMIOTÓW GE Z OSRS WIKI API (20997, 22486, 27277, 34717)
     if (url.pathname === "/api/ge-prices" && request.method === "GET") {
       try {
