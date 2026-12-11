@@ -6637,11 +6637,9 @@
         const OSRS_AUTH_CHAT = Object.freeze((() => {
             const CHAT_NICK = '30zl';
             let isChatUnlocked = false;
-            const chatMessagesData = [
-                { username: 'Zezima', content: 'wave:Wesolych Swiat w Gielinor!' },
-                { username: 'anna_nowak', content: 'glow1:Sprawdzcie najnowsze newsy na Stronie glownej!' },
-                { username: 'marek_dev', content: 'flash1:Sprawdzcie kalkulatory w zakladkach po lewej!' }
-            ];
+            const chatMessagesData = [];
+            let chatRefreshTimer = null;
+            let chatLoading = false;
 
             function renderAuth() {
                 const chatInput = document.getElementById('chatInput');
@@ -6716,10 +6714,35 @@
                 if (!box) return;
                 box.innerHTML = chatMessagesData.map(m => `
                     <div class="chat-line">
-                        <span class="chat-user">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(m.username))}:</span> ${formatOsrsText(m.content)}
+                        <span class="chat-user">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(m.username || 'Guest'))}:</span> ${formatOsrsText(m.content || '')}
                     </div>
                 `).join('');
                 box.scrollTop = box.scrollHeight;
+            }
+
+            async function loadChatMessages() {
+                if (chatLoading) return;
+                chatLoading = true;
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'GET',
+                        cache: 'no-store',
+                        credentials: 'same-origin'
+                    });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const messages = await response.json();
+                    if (!Array.isArray(messages)) throw new Error('Nieprawidłowa odpowiedź serwera.');
+                    chatMessagesData.splice(0, chatMessagesData.length, ...messages);
+                    renderChatMessages();
+                } catch (error) {
+                    const box = document.getElementById('chatMessages');
+                    if (box && !chatMessagesData.length) {
+                        box.innerHTML = '<div class="chat-line">Nie udało się połączyć z czatem. Spróbuj ponownie później.</div>';
+                    }
+                    console.error('OSRS chat load error:', error);
+                } finally {
+                    chatLoading = false;
+                }
             }
 
             async function sendChatMessage(event) {
@@ -6743,12 +6766,30 @@
                     return;
                 }
 
-                chatMessagesData.push({
-                    username: CHAT_NICK,
-                    content: OSRS_CORE.stripPolishDiacritics(content)
-                });
-                input.value = '';
-                renderChatMessages();
+                input.disabled = true;
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ content: OSRS_CORE.stripPolishDiacritics(content) })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            isChatUnlocked = false;
+                            renderAuth();
+                        }
+                        throw new Error(result.error || 'Nie udało się wysłać wiadomości.');
+                    }
+                    input.value = '';
+                    await loadChatMessages();
+                } catch (error) {
+                    OSRS_CORE.showToast(error.message || 'Błąd wysyłania wiadomości.');
+                } finally {
+                    input.disabled = false;
+                    input.focus();
+                }
             }
 
             function toggleChat() {
@@ -6827,7 +6868,10 @@
                         isChatUnlocked = Boolean(OSRS_TABS.news.isUnlocked());
                     }
                     renderAuth();
-                    renderChatMessages();
+                    loadChatMessages();
+                    if (!chatRefreshTimer) {
+                        chatRefreshTimer = window.setInterval(loadChatMessages, 10000);
+                    }
                     updateChatClock();
                     if (!window.__osrsChatClockTimer) {
                         window.__osrsChatClockTimer = window.setInterval(updateChatClock, 1000);
