@@ -158,7 +158,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 18px;
+            gap: 22px;
             flex-wrap: wrap;
             margin-bottom: 18px;
         }
@@ -190,16 +190,43 @@
             overflow: visible;
         }
 
-        .pixel-icon {
-            width: 52px;
-            height: 52px;
-            image-rendering: pixelated;
-            filter: drop-shadow(2px 3px 0px #000);
-            transition: transform 0.2s ease;
+        /* =========================================================
+           MONUMENTALNE POCHODNIE / KOKSOWNIKI OSRS LOGIN SCREEN
+           ========================================================= */
+        .osrs-brazier-wrap {
+            position: relative;
+            width: 154px;
+            height: 236px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.95));
+            transition: transform 0.25s ease, filter 0.25s ease;
         }
 
-        .pixel-icon:hover {
-            transform: scale(1.15) rotate(-4deg);
+        .osrs-brazier-wrap:hover {
+            transform: scale(1.04);
+            filter: drop-shadow(0 0 26px rgba(255, 175, 40, 0.6));
+        }
+
+        .osrs-brazier-canvas {
+            width: 154px;
+            height: 236px;
+            display: block;
+        }
+
+        @media (max-width: 820px) {
+            .osrs-brazier-wrap {
+                width: 108px;
+                height: 166px;
+            }
+            .osrs-brazier-canvas {
+                width: 108px;
+                height: 166px;
+            }
         }
 
         .auth-bar {
@@ -281,35 +308,23 @@
             height: 190px;
         }
 
-        .osrs-overhead-chat {
-            font-family: var(--font-ui);
-            font-weight: 700;
-            font-size: 0.72rem;
-            color: #ffff00;
-            text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-            margin-bottom: 2px;
-            white-space: nowrap;
-            animation: osrsOverheadBob 2.4s ease-in-out infinite;
-            pointer-events: none;
-        }
-
         .osrs-xp-drop {
             position: absolute;
-            top: 18px;
+            top: 28px;
             right: 12px;
             font-family: var(--font-ui);
             font-weight: 700;
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             color: #ffffff;
             text-shadow: 1px 1px 0 #000;
-            background: rgba(16, 13, 9, 0.78);
+            background: rgba(16, 13, 9, 0.82);
             border: 1px solid #6e604f;
             border-radius: 4px;
             padding: 1px 6px;
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            animation: osrsXpFloat 3.6s ease-in-out infinite;
+            animation: osrsXpFloat 3.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
             pointer-events: none;
         }
 
@@ -320,14 +335,11 @@
             display: inline-block;
         }
 
-        @keyframes osrsOverheadBob {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-3px); }
-        }
-
         @keyframes osrsXpFloat {
-            0%, 100% { transform: translateY(0); opacity: 0.92; }
-            50% { transform: translateY(-7px); opacity: 1; }
+            0% { transform: translateY(10px); opacity: 0; }
+            16% { transform: translateY(0px); opacity: 1; }
+            72% { transform: translateY(-28px); opacity: 0.95; }
+            100% { transform: translateY(-44px); opacity: 0; }
         }
 
         .osrs-char-breathe {
@@ -796,16 +808,16 @@
         .osrs-side-stones {
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            width: 220px;
+            gap: 7px;
+            width: 238px;
             position: sticky;
             top: 16px;
             max-height: calc(100vh - 32px);
             overflow-y: auto;
             overflow-x: visible;
-            padding: 4px 10px 4px 4px;
-            margin-left: -246px;
-            margin-right: 26px;
+            padding: 6px 12px 6px 18px;
+            margin-left: -262px;
+            margin-right: 24px;
             flex-shrink: 0;
             z-index: 10;
         }
@@ -872,9 +884,11 @@
 
         .osrs-stone-tab#tabBtn-news {
             padding: 12px 15px;
-            font-size: 1rem;
+            font-size: 1.02rem;
             border-width: 3px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+            margin-left: -12px;
+            width: calc(100% + 12px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
         }
 
         .osrs-stone-tab#tabBtn-news svg {
@@ -1043,12 +1057,10 @@
         }
 
         #panel-news {
-            background-color: rgba(43, 36, 27, 0.5);
-            background-image:
-                radial-gradient(circle at 12% 0%, rgba(255, 215, 0, 0.07), transparent 45%),
-                radial-gradient(circle at 100% 100%, rgba(0, 255, 255, 0.05), transparent 45%);
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
+            display: none !important;
+            background: transparent;
+            border: none;
+            box-shadow: none;
         }
 
         #panel-news .news-list {
@@ -2491,7 +2503,6 @@
 
         <!-- LEWA POSTAC OSRS (ZWROCONA W PRAWO ->): LOWCZYNI Z TWISTED BOW -->
         <div class="osrs-header-scene left-scene" id="osrsLeftActor" onclick="cycleHeaderActor('left')" title="Kliknij postac OSRS, aby zmienic czynnosc!">
-            <div class="osrs-overhead-chat" id="leftActorChat">wave:Celuje w TzTok-Jada!</div>
             <div class="osrs-xp-drop" id="leftActorXp"><span class="osrs-xp-drop-dot" style="background:#00cc44;"></span>+684 XP</div>
             <svg width="170" height="175" viewBox="0 0 180 185" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <ellipse cx="78" cy="172" rx="34" ry="8" fill="rgba(0,0,0,0.55)"/>
@@ -2535,7 +2546,6 @@
 
         <!-- DRUGA LEWA POSTAC OSRS (ZWROCONA W LEWO/PRZODEM): FULL DRAGON -->
         <div class="osrs-header-scene left-scene-dragon" id="osrsLeftDragonActor" onclick="cycleHeaderActor('dragon')" title="Kliknij wojownika w Full Dragon!">
-            <div class="osrs-overhead-chat" id="leftDragonChat">flash1:Spec 44-44!</div>
             <div class="osrs-xp-drop" id="leftDragonXp"><span class="osrs-xp-drop-dot" style="background:#cc2222;"></span>+352 Str XP</div>
             <svg width="150" height="160" viewBox="0 0 165 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <ellipse cx="82" cy="162" rx="34" ry="8" fill="rgba(0,0,0,0.58)"/>
@@ -2579,7 +2589,6 @@
 
         <!-- DRUGA PRAWA POSTAC OSRS (ZWROCONA W LEWO <-): FULL RUNE -->
         <div class="osrs-header-scene right-scene-rune" id="osrsRightRuneActor" onclick="cycleHeaderActor('rune')" title="Kliknij rycerza w Full Rune!">
-            <div class="osrs-overhead-chat" id="rightRuneChat">cyan:Buying gf 10k!</div>
             <div class="osrs-xp-drop" id="rightRuneXp"><span class="osrs-xp-drop-dot" style="background:#38a8c7;"></span>+240 Def XP</div>
             <svg class="osrs-flip-left" width="150" height="160" viewBox="0 0 165 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <ellipse cx="82" cy="162" rx="34" ry="8" fill="rgba(0,0,0,0.58)"/>
@@ -2617,7 +2626,6 @@
 
         <!-- PRAWA POSTAC OSRS (ZWROCONA W LEWO <- KU OGNISKU): LOWCA Z TWISTED BOW -->
         <div class="osrs-header-scene right-scene" id="osrsRightActor" onclick="cycleHeaderActor('right')" title="Kliknij postac OSRS, aby zmienic czynnosc!">
-            <div class="osrs-overhead-chat" id="rightActorChat">glow1:Cooking Sharks!</div>
             <div class="osrs-xp-drop" id="rightActorXp"><span class="osrs-xp-drop-dot" style="background:#a855f7;"></span>+210 Cook XP</div>
             <svg width="180" height="165" viewBox="0 0 190 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <g transform="translate(8, 128)">
@@ -2667,30 +2675,10 @@
         </div>
 
         <div class="title-wrapper">
-            <!-- Pixel-art TzTok-Jad -->
-            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="TzTok-Jad (Lvl 702)">
-                <rect x="2" y="2" width="2" height="3" fill="#ff981f"/>
-                <rect x="12" y="2" width="2" height="3" fill="#ff981f"/>
-                <rect x="5" y="3" width="6" height="2" fill="#b31b1b"/>
-                <rect x="3" y="5" width="10" height="5" fill="#8f1111"/>
-                <rect x="5" y="6" width="2" height="2" fill="#ffff00"/>
-                <rect x="9" y="6" width="2" height="2" fill="#ffff00"/>
-                <rect x="4" y="9" width="8" height="2" fill="#ff6600"/>
-                <rect x="5" y="11" width="6" height="3" fill="#590a0a"/>
-                <rect x="6" y="11" width="1" height="2" fill="#ffffff"/>
-                <rect x="9" y="11" width="1" height="2" fill="#ffffff"/>
-            </svg>
-
-            <!-- Pixel-art Santa Hat -->
-            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Santa Hat">
-                <rect x="6" y="2" width="4" height="2" fill="#d91e18"/>
-                <rect x="4" y="4" width="7" height="2" fill="#d91e18"/>
-                <rect x="11" y="5" width="3" height="3" fill="#ffffff"/>
-                <rect x="3" y="6" width="8" height="3" fill="#d91e18"/>
-                <rect x="2" y="9" width="10" height="2" fill="#b01510"/>
-                <rect x="1" y="11" width="12" height="3" fill="#ffffff"/>
-                <rect x="2" y="13" width="10" height="1" fill="#dcdcdc"/>
-            </svg>
+            <!-- LEWA MONUMENTALNA POCHODNIA OSRS LOGIN SCREEN -->
+            <div class="osrs-brazier-wrap" onclick="OSRS_BRAZIERS.cycleTheme()" title="Kliknij pochodnie klanu, aby zmienic barwe plomienia igrzysk!">
+                <canvas class="osrs-brazier-canvas" id="osrsBrazierLeft" width="308" height="472"></canvas>
+            </div>
 
             <h1 class="osrs-logo-emblem" aria-label="MENNICA">
                 <svg viewBox="0 0 420 88" xmlns="http://www.w3.org/2000/svg" role="img">
@@ -2772,33 +2760,12 @@
                 </svg>
             </h1>
 
-            <!-- Pixel-art Red Partyhat -->
-            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Red Partyhat">
-                <rect x="2" y="5" width="1" height="2" fill="#ff1a1a"/>
-                <rect x="7" y="4" width="2" height="3" fill="#ff1a1a"/>
-                <rect x="13" y="5" width="1" height="2" fill="#ff1a1a"/>
-                <rect x="2" y="7" width="3" height="2" fill="#e60000"/>
-                <rect x="6" y="7" width="4" height="2" fill="#e60000"/>
-                <rect x="11" y="7" width="3" height="2" fill="#e60000"/>
-                <rect x="2" y="9" width="12" height="3" fill="#cc0000"/>
-                <rect x="2" y="12" width="12" height="1" fill="#990000"/>
-            </svg>
-
-            <!-- Pixel-art Vorkath -->
-            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="Vorkath (Lvl 732)">
-                <rect x="2" y="2" width="2" height="4" fill="#d9e6f2"/>
-                <rect x="12" y="2" width="2" height="4" fill="#d9e6f2"/>
-                <rect x="4" y="4" width="8" height="3" fill="#2b6cb0"/>
-                <rect x="3" y="7" width="10" height="4" fill="#3182ce"/>
-                <rect x="5" y="7" width="2" height="2" fill="#00ffff"/>
-                <rect x="9" y="7" width="2" height="2" fill="#00ffff"/>
-                <rect x="5" y="11" width="6" height="3" fill="#1a365d"/>
-                <rect x="6" y="12" width="1" height="2" fill="#ffffff"/>
-                <rect x="9" y="12" width="1" height="2" fill="#ffffff"/>
-            </svg>
+            <!-- PRAWA MONUMENTALNA POCHODNIA OSRS LOGIN SCREEN -->
+            <div class="osrs-brazier-wrap" onclick="OSRS_BRAZIERS.cycleTheme()" title="Kliknij pochodnie klanu, aby zmienic barwe plomienia igrzysk!">
+                <canvas class="osrs-brazier-canvas" id="osrsBrazierRight" width="308" height="472"></canvas>
+            </div>
         </div>
 
-        <!-- PRAWY GORNY ROG: LOGOWANIE + ZAPROSZENIE NA DISCORDA -->
         <!-- PRAWY GORNY ROG: ZAPROSZENIE NA DISCORDA -->
         <div class="header-corner">
             <a class="btn-discord-invite" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">
@@ -3150,54 +3117,8 @@
             </aside>
 
             <main class="osrs-tab-content-area">
-                <!-- PANEL 1: STRONA GLOWNA -->
-                <section id="panel-news" class="osrs-tab-panel active osrs-box">
-                    <div class="news-board-header">
-                        <h2 class="osrs-text">Portal OSRS - Strona glowna</h2>
-                        <div class="news-header-actions">
-                            <span id="newsSyncStatus" class="osrs-text" style="font-size: 0.74rem; color: var(--osrs-green);">Gotowy</span>
-                            <button type="button" class="btn-refresh-news" id="btnToggleNewsAdmin" onclick="OSRS_TABS.news.toggleAdminBar()" style="display: none;">Panel Admina</button>
-                        </div>
-                    </div>
-
-                    <div id="newsAdminWrapper" class="news-admin-bar" style="display: none;">
-                        <div id="newsAdminLoginBox" class="news-admin-login-row">
-                            <span class="osrs-text" style="font-size: 0.76rem; color: var(--osrs-orange);">Aby odblokowac Panel Admina, wpisz haslo na czacie w lewym dolnym rogu.</span>
-                        </div>
-
-                        <div id="newsAdminEditorBox" style="display: none;">
-                            <div class="news-admin-login-row">
-                                <span class="osrs-text" style="font-size: 0.78rem; color: var(--osrs-green);">[ADMIN] Dodaj nowe zdjecie z podpisem</span>
-                                <div style="display: flex; gap: 8px;">
-                                    <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.changeAdminPassword()">Zmien haslo</button>
-                                    <button type="button" class="btn-admin-danger" onclick="OSRS_TABS.news.lockAdmin()">Wyloguj Admina</button>
-                                </div>
-                            </div>
-
-                            <form class="news-admin-form" onsubmit="OSRS_TABS.news.publishPost(event)">
-                                <input type="text" id="newsPostTitleInput" class="news-admin-input" maxlength="100" placeholder="Tytul wpisu (opcjonalnie)...">
-                                
-                                <div class="news-admin-file-row">
-                                    <label for="newsPostFileInput" class="btn-refresh-news" style="cursor: pointer;">Wybierz zdjecie z dysku</label>
-                                    <input type="file" id="newsPostFileInput" accept="image/*" style="display: none;" onchange="OSRS_TABS.news.handleImageFileSelect(event)">
-                                    <span>lub wklej link URL:</span>
-                                    <input type="url" id="newsPostUrlInput" class="news-admin-input" style="flex: 1; min-width: 200px;" placeholder="https://..." oninput="OSRS_TABS.news.handleImageUrlInput(event)">
-                                </div>
-
-                                <img id="newsPostPreviewImg" class="news-admin-preview" alt="Podglad zdjecia">
-
-                                <textarea id="newsPostCaptionInput" class="news-admin-textarea" maxlength="600" placeholder="Podpis pod zdjeciem..." required></textarea>
-
-                                <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                                    <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.news.resetForm()">Wyczysc</button>
-                                    <button type="submit" class="btn-refresh-news" id="btnPublishNewsPost" style="color: var(--osrs-green);">Opublikuj w Newsach</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div id="newsListContainer" class="news-list"></div>
-                </section>
+                <!-- PANEL 1: STRONA GLOWNA (PUSTY) -->
+                <section id="panel-news" class="osrs-tab-panel active"></section>
 
                 <!-- PANEL 2: PRAYER -->
                 <section id="panel-prayer" class="osrs-tab-panel osrs-box prayer-book-panel">
@@ -3535,28 +3456,28 @@
         // =========================================================================
         const OSRS_HEADER_ACTORS = (() => {
             const leftActions = [
-                { chat: 'wave:Celuje w TzTok-Jada!', xp: '+684 XP', color: '#00cc44' },
-                { chat: 'flash1:Twisted Bow hit 84!', xp: '+336 Ranged', color: '#00cc44' },
-                { chat: 'cyan:Jad task prawie gotowy!', xp: '+25,200 Slayer', color: '#8c8c8c' },
-                { chat: 'glow1:Drop: Pet Tzrek-Jad!', xp: 'Collection Log', color: '#ffd700' }
+                { xp: '+684 XP', color: '#00cc44' },
+                { xp: '+336 Ranged', color: '#00cc44' },
+                { xp: '+25,200 Slayer', color: '#8c8c8c' },
+                { xp: 'Collection Log', color: '#ffd700' }
             ];
             const dragonActions = [
-                { chat: 'flash1:Spec 44-44!', xp: '+352 Str XP', color: '#cc2222' },
-                { chat: 'wave:Monkey Madness done!', xp: '+20,000 Atk', color: '#ff981f' },
-                { chat: 'glow1:Dragon Scimitar on!', xp: '+180 Slayer', color: '#8c8c8c' },
-                { chat: 'red:Protect from Melee!', xp: '+88 HP XP', color: '#00ff00' }
+                { xp: '+352 Str XP', color: '#cc2222' },
+                { xp: '+20,000 Atk', color: '#ff981f' },
+                { xp: '+180 Slayer', color: '#8c8c8c' },
+                { xp: '+88 HP XP', color: '#00ff00' }
             ];
             const runeActions = [
-                { chat: 'cyan:Buying gf 10k!', xp: '+240 Def XP', color: '#38a8c7' },
-                { chat: 'wave:Dragon Slayer completed!', xp: '+18,650 Def', color: '#38a8c7' },
-                { chat: 'flash1:Trimming Rune armor!', xp: '+75 Smithing', color: '#b8a892' },
-                { chat: 'glow1:Full Rune (g) flex!', xp: '+320 Str XP', color: '#cc2222' }
+                { xp: '+240 Def XP', color: '#38a8c7' },
+                { xp: '+18,650 Def', color: '#38a8c7' },
+                { xp: '+75 Smithing', color: '#b8a892' },
+                { xp: '+320 Str XP', color: '#cc2222' }
             ];
             const rightActions = [
-                { chat: 'glow1:Cooking Sharks!', xp: '+210 Cook XP', color: '#a855f7' },
-                { chat: 'wave:High Alching yew bows!', xp: '+65 Magic XP', color: '#3b82f6' },
-                { chat: 'flash1:99 Firemaking incoming!', xp: '+303.8 FM XP', color: '#ff981f' },
-                { chat: 'cyan:Kto na CoX / ToA?', xp: '+1,250 Total', color: '#00ffff' }
+                { xp: '+210 Cook XP', color: '#a855f7' },
+                { xp: '+65 Magic XP', color: '#3b82f6' },
+                { xp: '+303.8 FM XP', color: '#ff981f' },
+                { xp: '+1,250 Total', color: '#00ffff' }
             ];
             let leftIdx = 0;
             let dragonIdx = 0;
@@ -3564,31 +3485,29 @@
             let rightIdx = 0;
 
             function cycle(side) {
-                let list, idx, chatEl, xpEl;
+                let list, idx, xpEl;
                 if (side === 'left') {
                     leftIdx = (leftIdx + 1) % leftActions.length;
                     list = leftActions; idx = leftIdx;
-                    chatEl = document.getElementById('leftActorChat');
                     xpEl = document.getElementById('leftActorXp');
                 } else if (side === 'dragon') {
                     dragonIdx = (dragonIdx + 1) % dragonActions.length;
                     list = dragonActions; idx = dragonIdx;
-                    chatEl = document.getElementById('leftDragonChat');
                     xpEl = document.getElementById('leftDragonXp');
                 } else if (side === 'rune') {
                     runeIdx = (runeIdx + 1) % runeActions.length;
                     list = runeActions; idx = runeIdx;
-                    chatEl = document.getElementById('rightRuneChat');
                     xpEl = document.getElementById('rightRuneXp');
                 } else {
                     rightIdx = (rightIdx + 1) % rightActions.length;
                     list = rightActions; idx = rightIdx;
-                    chatEl = document.getElementById('rightActorChat');
                     xpEl = document.getElementById('rightActorXp');
                 }
                 const item = list[idx];
-                if (chatEl) chatEl.textContent = item.chat;
                 if (xpEl) {
+                    xpEl.style.animation = 'none';
+                    void xpEl.offsetWidth;
+                    xpEl.style.animation = '';
                     xpEl.innerHTML = `<span class="osrs-xp-drop-dot" style="background:${item.color};"></span>${item.xp}`;
                 }
             }
@@ -4955,6 +4874,30 @@
                     const extract16ColSection = (startRowIdx, startCol) => {
                         const out = [];
                         const seen = new Set();
+                        const subRowRef = subHeaderIdx !== -1 ? rows[subHeaderIdx] : [];
+                        const firstRunCol = (() => {
+                            for (let offset = 4; offset <= 7; offset++) {
+                                if (/^52$/.test(String(subRowRef[startCol + offset] || '').trim())) {
+                                    return offset;
+                                }
+                            }
+                            return 5;
+                        })();
+                        const firstSeedCol = (() => {
+                            for (let offset = firstRunCol + 6; offset <= firstRunCol + 9; offset++) {
+                                if (/^6$/.test(String(subRowRef[startCol + offset] || '').trim())) {
+                                    return offset;
+                                }
+                            }
+                            return firstRunCol + 7;
+                        })();
+
+                        const colOffsets = [
+                            0, 1, 2, 3,
+                            firstRunCol, firstRunCol + 1, firstRunCol + 2, firstRunCol + 3, firstRunCol + 4, firstRunCol + 5, firstRunCol + 6,
+                            firstSeedCol, firstSeedCol + 1, firstSeedCol + 2, firstSeedCol + 3, firstSeedCol + 4
+                        ];
+
                         for (let r = startRowIdx; r < rows.length; r++) {
                             const row = rows[r];
                             const name = String(row[startCol] || '').trim();
@@ -4963,10 +4906,7 @@
                             const matchedHerb = herbNamesOrder.find(h => lower === h || lower.includes(h));
                             if (!matchedHerb || seen.has(matchedHerb)) continue;
 
-                            const slice = [];
-                            for (let offset = 0; offset < 16; offset++) {
-                                slice.push(String(row[startCol + offset] || '').trim());
-                            }
+                            const slice = colOffsets.map(off => String(row[startCol + off] || '').trim());
                             if (slice.slice(1).some(v => v && v !== '-')) {
                                 seen.add(matchedHerb);
                                 out.push(slice);
@@ -4976,14 +4916,39 @@
                         return out;
                     };
 
+                    const extractSubHeaders = (subRowSource, startCol) => {
+                        const firstRunCol = (() => {
+                            for (let offset = 4; offset <= 7; offset++) {
+                                if (/^52$/.test(String(subRowSource[startCol + offset] || '').trim())) {
+                                    return offset;
+                                }
+                            }
+                            return 5;
+                        })();
+                        const firstSeedCol = (() => {
+                            for (let offset = firstRunCol + 6; offset <= firstRunCol + 9; offset++) {
+                                if (/^6$/.test(String(subRowSource[startCol + offset] || '').trim())) {
+                                    return offset;
+                                }
+                            }
+                            return firstRunCol + 7;
+                        })();
+                        const offsets = [
+                            1, 2, 3,
+                            firstRunCol, firstRunCol + 1, firstRunCol + 2, firstRunCol + 3, firstRunCol + 4, firstRunCol + 5, firstRunCol + 6,
+                            firstSeedCol, firstSeedCol + 1, firstSeedCol + 2, firstSeedCol + 3, firstSeedCol + 4
+                        ];
+                        return offsets.map(off => String(subRowSource[startCol + off] || '').trim());
+                    };
+
                     const dataStartRow = subHeaderIdx !== -1 ? subHeaderIdx + 1 : 0;
                     const grimyCol = blockStarts[0];
-                    grimyState.headers = Array.from({ length: 15 }, (_, k) => String(subRow[grimyCol + 1 + k] || '').trim());
+                    grimyState.headers = extractSubHeaders(subRow, grimyCol);
                     grimyState.rows = extract16ColSection(dataStartRow, grimyCol);
 
                     if (blockStarts.length >= 2) {
                         const cleanCol = blockStarts[1];
-                        cleanState.headers = Array.from({ length: 15 }, (_, k) => String(subRow[cleanCol + 1 + k] || '').trim());
+                        cleanState.headers = extractSubHeaders(subRow, cleanCol);
                         cleanState.rows = extract16ColSection(dataStartRow, cleanCol);
                     } else {
                         const secondSubHeaderIdx = rows.findIndex((r, idx) =>
@@ -4994,7 +4959,7 @@
                         if (secondSubHeaderIdx !== -1) {
                             const subRow2 = rows[secondSubHeaderIdx];
                             const c2 = Math.max(0, subRow2.findIndex(c => /^herb$/i.test(String(c || '').trim())) - 1);
-                            cleanState.headers = Array.from({ length: 15 }, (_, k) => String(subRow2[c2 + 1 + k] || '').trim());
+                            cleanState.headers = extractSubHeaders(subRow2, c2);
                             cleanState.rows = extract16ColSection(secondSubHeaderIdx + 1, c2);
                         } else {
                             cleanState.headers = [...grimyState.headers];
@@ -7211,7 +7176,7 @@
                     });
                     const X = centers.map(v => w * v);
 
-                    // 1. CHAMBERS OF XERIC (0% - 24%): szmaragdowe skaly i krysztaly Olma (bez twardych pionowych krawedzi)
+                    // 1. CHAMBERS OF XERIC (0% - 24%): szmaragdowe skaly i krysztaly Olma
                     poly(c, [[0, h * 0.86], [0, h * 0.34], [X[0] - w * 0.05, h * 0.25], [X[0], h * 0.19], [X[0] + w * 0.06, h * 0.28], [X[0] + w * 0.145, h * 0.48], [X[0] + w * 0.15, h * 0.86]], 'rgba(23, 55, 45, 0.86)');
                     poly(c, [[0, h * 0.42], [X[0] - w * 0.03, h * 0.34], [X[0] + w * 0.04, h * 0.56], [0, h * 0.62]], 'rgba(49, 91, 72, 0.78)');
                     poly(c, [[X[0], h * 0.19], [X[0] + w * 0.06, h * 0.28], [X[0] + w * 0.135, h * 0.64], [X[0] + w * 0.02, h * 0.60]], 'rgba(36, 77, 59, 0.78)');
@@ -7825,8 +7790,6 @@
                         headerCtx.drawImage(headerStaticLayer, 0, 0, headerW, headerH);
 
                         if (headerW >= 1120) {
-                            // Bossowie GWD stoja na szczytach gor w gornej strefie tla naglowka,
-                            // poza logo MENNICA, postaciami po bokach, podium oraz kartami GE
                             drawGeneralGraardor(headerCtx, headerW * 0.055, headerH * 0.19, 0.50, t);
                             drawKrilTsutsaroth(headerCtx, headerW * 0.25, headerH * 0.22, 0.50, t);
                             drawNex(headerCtx, headerW * 0.50, 74, 0.46, t);
@@ -8026,6 +7989,371 @@
         })());
 
         // =========================================================================
+        // MONUMENTALNE POCHODNIE / KOKSOWNIKI OSRS LOGIN SCREEN (CANVAS HD)
+        // =========================================================================
+        const OSRS_BRAZIERS = Object.freeze((() => {
+            const THEMES = [
+                {
+                    name: 'Ogien Igrzysk (Klasyczny OSRS)',
+                    auraInner: 'rgba(255, 200, 65, 0.65)',
+                    auraMid: 'rgba(255, 95, 12, 0.28)',
+                    coalGlow: '#ff6e00',
+                    outer: [235, 58, 8],
+                    mid: [255, 162, 24],
+                    core: [255, 248, 175],
+                    spark: '#ffd866'
+                },
+                {
+                    name: 'Szmaragdowy Ogien (Jak na wzorze)',
+                    auraInner: 'rgba(65, 255, 130, 0.62)',
+                    auraMid: 'rgba(10, 195, 85, 0.26)',
+                    coalGlow: '#18e068',
+                    outer: [12, 165, 68],
+                    mid: [65, 240, 118],
+                    core: [215, 255, 225],
+                    spark: '#7affaa'
+                },
+                {
+                    name: 'Blekitny Ogien Saradomina',
+                    auraInner: 'rgba(80, 210, 255, 0.62)',
+                    auraMid: 'rgba(25, 125, 245, 0.26)',
+                    coalGlow: '#29a3ff',
+                    outer: [22, 110, 225],
+                    mid: [75, 200, 255],
+                    core: [225, 248, 255],
+                    spark: '#99e6ff'
+                }
+            ];
+
+            let themeIndex = 0;
+
+            function cycleTheme() {
+                themeIndex = (themeIndex + 1) % THEMES.length;
+                OSRS_CORE.showToast(`Plomien klanu: ${THEMES[themeIndex].name}`);
+            }
+
+            function createBrazierInstance(canvas, seedOffset) {
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return null;
+
+                const W = canvas.width;
+                const H = canvas.height;
+                const cx = W * 0.5;
+                const bowlTopY = H * 0.48;
+                const bowlBottomY = H * 0.665;
+
+                // Wolniejszy, dostojny ruch gestego ognia olimpijskiego / igrzysk
+                const particles = Array.from({ length: 54 }, (_, i) => ({
+                    x: cx + (Math.random() - 0.5) * 102,
+                    y: bowlTopY - Math.random() * 165,
+                    vx: (Math.random() - 0.5) * 0.42,
+                    vy: -(0.85 + Math.random() * 1.15),
+                    size: 14 + Math.random() * 24,
+                    life: Math.random(),
+                    decay: 0.0055 + Math.random() * 0.0055,
+                    wobble: i * 0.7 + seedOffset
+                }));
+
+                const sparks = Array.from({ length: 22 }, (_, i) => ({
+                    x: cx + (Math.random() - 0.5) * 90,
+                    y: bowlTopY - Math.random() * 180,
+                    vx: (Math.random() - 0.5) * 0.7,
+                    vy: -(1.0 + Math.random() * 1.3),
+                    r: 2.0 + Math.random() * 2.8,
+                    life: Math.random(),
+                    decay: 0.005 + Math.random() * 0.006,
+                    phase: i * 1.1 + seedOffset
+                }));
+
+                function drawOrnateStand(theme) {
+                    const shaftTop = bowlBottomY - 6;
+                    const shaftBottom = H - 10;
+                    const shaftW = 36;
+
+                    // 1. Masywna, kuta kolumna / trzon ze stali i zloceniami
+                    const shaftGrad = ctx.createLinearGradient(cx - shaftW * 0.5, 0, cx + shaftW * 0.5, 0);
+                    shaftGrad.addColorStop(0, '#2c2e33');
+                    shaftGrad.addColorStop(0.25, '#a8aeb5');
+                    shaftGrad.addColorStop(0.5, '#e2e7ed');
+                    shaftGrad.addColorStop(0.75, '#737880');
+                    shaftGrad.addColorStop(1, '#1d1f22');
+
+                    ctx.fillStyle = shaftGrad;
+                    ctx.strokeStyle = '#0d0e10';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.rect(cx - shaftW * 0.5, shaftTop, shaftW, shaftBottom - shaftTop);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Spiralny splot rycerski na kolumnie
+                    for (let y = shaftTop + 18; y < shaftBottom - 8; y += 11) {
+                        ctx.strokeStyle = 'rgba(20, 22, 25, 0.85)';
+                        ctx.lineWidth = 2.8;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - shaftW * 0.48, y);
+                        ctx.bezierCurveTo(cx - 6, y + 6, cx + 6, y + 6, cx + shaftW * 0.48, y + 10);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(245, 248, 252, 0.5)';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - shaftW * 0.44, y + 3);
+                        ctx.lineTo(cx + shaftW * 0.44, y + 11);
+                        ctx.stroke();
+                    }
+
+                    // Zdobione zlote pierscienie wzmacniajace na trzonie
+                    [shaftTop + 26, shaftBottom - 18].forEach(ry => {
+                        const ringGrad = ctx.createLinearGradient(cx - 26, ry, cx + 26, ry);
+                        ringGrad.addColorStop(0, '#593d08');
+                        ringGrad.addColorStop(0.35, '#ffd966');
+                        ringGrad.addColorStop(0.65, '#d49b1a');
+                        ringGrad.addColorStop(1, '#422c04');
+                        ctx.fillStyle = ringGrad;
+                        ctx.strokeStyle = '#0d0e10';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.roundRect(cx - 24, ry - 5, 48, 10, 4);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+
+                    // Masywna glowica pod misa
+                    const collarGrad = ctx.createLinearGradient(cx - 34, 0, cx + 34, 0);
+                    collarGrad.addColorStop(0, '#2e3034');
+                    collarGrad.addColorStop(0.35, '#d2d7de');
+                    collarGrad.addColorStop(0.7, '#6c7178');
+                    collarGrad.addColorStop(1, '#1c1e21');
+                    ctx.fillStyle = collarGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, shaftTop + 5, 30, 16, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#0d0e10';
+                    ctx.lineWidth = 2.4;
+                    ctx.stroke();
+
+                    // 2. Monumentalna, szeroka misa koksownika
+                    const bowlGrad = ctx.createLinearGradient(cx - 82, bowlTopY, cx + 82, bowlBottomY);
+                    bowlGrad.addColorStop(0, '#4f5257');
+                    bowlGrad.addColorStop(0.24, '#c4cad2');
+                    bowlGrad.addColorStop(0.5, '#686c73');
+                    bowlGrad.addColorStop(0.78, '#9aa0a8');
+                    bowlGrad.addColorStop(1, '#232528');
+
+                    ctx.fillStyle = bowlGrad;
+                    ctx.strokeStyle = '#0d0e10';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 80, bowlTopY);
+                    ctx.bezierCurveTo(cx - 80, bowlBottomY - 6, cx - 34, bowlBottomY + 6, cx, bowlBottomY + 6);
+                    ctx.bezierCurveTo(cx + 34, bowlBottomY + 6, cx + 80, bowlBottomY - 6, cx + 80, bowlTopY);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Kute skrzydla / wsporniki po bokach
+                    const drawWingBracket = (dir) => {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(cx + dir * 20, shaftTop + 12);
+                        ctx.bezierCurveTo(cx + dir * 36, shaftTop - 12, cx + dir * 70, bowlTopY + 34, cx + dir * 88, bowlTopY + 10);
+                        ctx.lineTo(cx + dir * 80, bowlTopY + 2);
+                        ctx.bezierCurveTo(cx + dir * 62, bowlTopY + 22, cx + dir * 34, shaftTop - 22, cx + dir * 16, shaftTop + 2);
+                        ctx.closePath();
+                        ctx.fillStyle = '#b9c0c8';
+                        ctx.fill();
+                        ctx.strokeStyle = '#0d0e10';
+                        ctx.lineWidth = 2.2;
+                        ctx.stroke();
+
+                        // Rzezbiony medalion na koncu wspornika
+                        ctx.beginPath();
+                        ctx.arc(cx + dir * 85, bowlTopY + 10, 9.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#e5b822';
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(cx + dir * 85, bowlTopY + 10, 4.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#fff3b0';
+                        ctx.fill();
+                        ctx.restore();
+                    };
+                    drawWingBracket(-1);
+                    drawWingBracket(1);
+
+                    // Centralny klanowy herb / tarcza z diamentem na misie
+                    ctx.fillStyle = '#d4dae2';
+                    ctx.strokeStyle = '#0d0e10';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 16, bowlTopY + 14);
+                    ctx.lineTo(cx + 16, bowlTopY + 14);
+                    ctx.lineTo(cx + 14, bowlTopY + 36);
+                    ctx.lineTo(cx, bowlTopY + 48);
+                    ctx.lineTo(cx - 14, bowlTopY + 36);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Zloty klejnot na tarczy
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, bowlTopY + 19);
+                    ctx.lineTo(cx + 8, bowlTopY + 29);
+                    ctx.lineTo(cx, bowlTopY + 40);
+                    ctx.lineTo(cx - 8, bowlTopY + 29);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Krawedz / korona misy z odbiciem plomieni
+                    const rimGrad = ctx.createLinearGradient(cx - 84, bowlTopY - 6, cx + 84, bowlTopY + 6);
+                    rimGrad.addColorStop(0, '#3d4045');
+                    rimGrad.addColorStop(0.22, '#e6ebf0');
+                    rimGrad.addColorStop(0.5, theme.coalGlow);
+                    rimGrad.addColorStop(0.78, '#e6ebf0');
+                    rimGrad.addColorStop(1, '#32353a');
+
+                    ctx.fillStyle = rimGrad;
+                    ctx.strokeStyle = '#0d0e10';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - 84, bowlTopY - 7, 168, 13, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Rozzarzone wegle nad krawedzia misy
+                    ctx.fillStyle = theme.coalGlow;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, bowlTopY - 6, 68, 10, 0, Math.PI, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                return function render(t) {
+                    const theme = THEMES[themeIndex];
+                    ctx.clearRect(0, 0, W, H);
+
+                    // 1. Potezna poswiata plomienia igrzysk
+                    const pulse = 0.92 + Math.sin(t * 2.8 + seedOffset) * 0.08;
+                    const aura = ctx.createRadialGradient(cx, bowlTopY - 72, 12, cx, bowlTopY - 72, 152 * pulse);
+                    aura.addColorStop(0, theme.auraInner);
+                    aura.addColorStop(0.45, theme.auraMid);
+                    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = aura;
+                    ctx.beginPath();
+                    ctx.arc(cx, bowlTopY - 72, 152 * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 2. Monumentalny kuty stojak i misa
+                    drawOrnateStand(theme);
+
+                    // 3. Dostojny, wysoki ogien igrzysk (powolny, gesty, epicki)
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        p.life += p.decay;
+                        if (p.life >= 1) {
+                            p.life = 0;
+                            p.x = cx + (Math.random() - 0.5) * 106;
+                            p.y = bowlTopY - 6;
+                            p.vx = (Math.random() - 0.5) * 0.45;
+                            p.vy = -(0.9 + Math.random() * 1.2);
+                            p.size = 16 + Math.random() * 24;
+                        }
+
+                        const sway = Math.sin(t * 2.6 + p.wobble + p.life * 3.5) * 0.65;
+                        const pullToCenter = (cx - p.x) * 0.015;
+                        p.x += p.vx + sway + pullToCenter;
+                        p.y += p.vy;
+
+                        const radius = p.size * (1 - p.life * 0.64);
+                        const alpha = Math.sin(p.life * Math.PI) * 0.74;
+                        if (radius <= 0.5 || alpha <= 0.01) continue;
+
+                        const rgb = p.life < 0.34 ? theme.core : (p.life < 0.7 ? theme.mid : theme.outer);
+                        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+                        g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`);
+                        g.addColorStop(0.55, `rgba(${theme.mid[0]}, ${theme.mid[1]}, ${theme.mid[2]}, ${alpha * 0.55})`);
+                        g.addColorStop(1, `rgba(${theme.outer[0]}, ${theme.outer[1]}, ${theme.outer[2]}, 0)`);
+
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Wysokie, majestatyczne jezyki ognia w rdzeniu
+                    for (let f = -2; f <= 2; f++) {
+                        const fx = cx + f * 22;
+                        const fh = (92 - Math.abs(f) * 13) + Math.sin(t * 4.2 + f * 1.7 + seedOffset) * 14;
+                        const tipX = fx + Math.sin(t * 3.1 + f + seedOffset) * 11;
+                        const tipY = bowlTopY - 8 - fh;
+
+                        const tongueGrad = ctx.createLinearGradient(fx, bowlTopY - 6, tipX, tipY);
+                        tongueGrad.addColorStop(0, `rgba(${theme.core[0]}, ${theme.core[1]}, ${theme.core[2]}, 0.88)`);
+                        tongueGrad.addColorStop(0.6, `rgba(${theme.mid[0]}, ${theme.mid[1]}, ${theme.mid[2]}, 0.48)`);
+                        tongueGrad.addColorStop(1, `rgba(${theme.outer[0]}, ${theme.outer[1]}, ${theme.outer[2]}, 0)`);
+
+                        ctx.fillStyle = tongueGrad;
+                        ctx.beginPath();
+                        ctx.moveTo(fx - 15, bowlTopY - 6);
+                        ctx.quadraticCurveTo(fx - 7, bowlTopY - fh * 0.55, tipX, tipY);
+                        ctx.quadraticCurveTo(fx + 7, bowlTopY - fh * 0.55, fx + 15, bowlTopY - 6);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    // Iskry unoszace sie powoli nad pochodnia
+                    for (let i = 0; i < sparks.length; i++) {
+                        const s = sparks[i];
+                        s.life += s.decay;
+                        if (s.life >= 1) {
+                            s.life = 0;
+                            s.x = cx + (Math.random() - 0.5) * 96;
+                            s.y = bowlTopY - 16;
+                            s.vx = (Math.random() - 0.5) * 0.75;
+                            s.vy = -(1.05 + Math.random() * 1.4);
+                        }
+                        s.x += s.vx + Math.sin(t * 2.8 + s.phase) * 0.55;
+                        s.y += s.vy;
+
+                        ctx.globalAlpha = (1 - s.life) * 0.95;
+                        ctx.fillStyle = theme.spark;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r * (1 - s.life * 0.35), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                };
+            }
+
+            function init() {
+                const leftCanvas = document.getElementById('osrsBrazierLeft');
+                const rightCanvas = document.getElementById('osrsBrazierRight');
+                if (!leftCanvas || !rightCanvas || leftCanvas.dataset.brazierInit === '1') return;
+                leftCanvas.dataset.brazierInit = '1';
+
+                const renderLeft = createBrazierInstance(leftCanvas, 0.3);
+                const renderRight = createBrazierInstance(rightCanvas, 2.7);
+                if (!renderLeft || !renderRight) return;
+
+                function loop(nowMs) {
+                    const t = nowMs * 0.001;
+                    renderLeft(t);
+                    renderRight(t);
+                    requestAnimationFrame(loop);
+                }
+                requestAnimationFrame(loop);
+            }
+
+            return { init, cycleTheme };
+        })());
+
+        // =========================================================================
         // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK
         // =========================================================================
         function initAllOsrsModules() {
@@ -8048,7 +8376,7 @@
                 }
             });
 
-            [OSRS_WORLD_POLY_BG, OSRS_SNOW, OSRS_AUTH_CHAT, OSRS_GE, OSRS_WOM_LEADERBOARD].forEach(mod => {
+            [OSRS_WORLD_POLY_BG, OSRS_BRAZIERS, OSRS_SNOW, OSRS_AUTH_CHAT, OSRS_GE, OSRS_WOM_LEADERBOARD].forEach(mod => {
                 try {
                     if (mod && typeof mod.init === 'function') {
                         Promise.resolve(mod.init()).catch(err => {
