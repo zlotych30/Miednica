@@ -2143,6 +2143,361 @@
             background: linear-gradient(180deg, #e53935 0%, #a81f1f 100%);
             border-color: #5e0f0f;
         }
+
+        /* TRZECIE OKIENKO: "WRZUCONE" NA SRODEK EKRANU POD KATEM */
+        .tbow-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            transition: background 0.4s;
+        }
+
+        .tbow-overlay.show {
+            display: flex;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+
+        .tbow-overlay.show .tbow-popup {
+            animation: tbowSlam 0.62s cubic-bezier(.2, .8, .3, 1) both;
+        }
+
+        @keyframes tbowSlam {
+            0%   { transform: scale(0.04) rotate(-48deg); opacity: 0; }
+            12%  { opacity: 1; }
+            58%  { transform: scale(1.3) rotate(6deg); }
+            76%  { transform: scale(0.93) rotate(-8deg); }
+            90%  { transform: scale(1.03) rotate(-4deg); }
+            100% { transform: scale(1) rotate(-5deg); opacity: 1; }
+        }
+
+        .tbow-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 1001;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tbow-flash.go {
+            animation: tbowFlash 0.4s ease-out;
+        }
+
+        @keyframes tbowFlash {
+            0%   { opacity: 0; }
+            30%  { opacity: 0.55; }
+            100% { opacity: 0; }
+        }
+
+        body.screen-shake header,
+        body.screen-shake .container {
+            animation: screenShake 0.5s linear;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            15% { transform: translate(-7px, 4px) rotate(-0.3deg); }
+            30% { transform: translate(6px, -5px) rotate(0.25deg); }
+            45% { transform: translate(-5px, -3px); }
+            60% { transform: translate(4px, 4px); }
+            80% { transform: translate(-2px, 2px); }
+        }
+
+        .tbow-cracks {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            animation: tbowCracks 0.3s 0.5s forwards;
+        }
+
+        @keyframes tbowCracks {
+            to { opacity: 0.8; }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+        @media (prefers-reduced-motion: reduce) {
+            .tbow-overlay.show .tbow-popup { animation: none; }
+            body.screen-shake header, body.screen-shake .container { animation: none; }
+            .tbow-flash.go { animation: none; }
+        }
+
+        /* OKIENKO W STYLU STAREJ GAZETY */
+        .tbow-popup {
+            position: relative;
+            width: 430px;
+            max-width: 100%;
+            padding: 12px 16px 12px 16px;
+            background-color: #e6d6ab;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' seed='8'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.24  0 0 0 0 0.08  0 0 0 0.42 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+                radial-gradient(ellipse at center, rgba(255, 246, 215, 0.55) 0%, rgba(120, 78, 22, 0.35) 100%);
+            color: #231a0e;
+            border: 3px double #2a1d10;
+            border-radius: 3px;
+            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.85), inset 0 0 46px rgba(110, 70, 18, 0.55);
+            font-family: Georgia, 'Times New Roman', serif;
+            overflow: hidden;
+            transform: rotate(-5deg);
+        }
+
+        .np-close {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            background: transparent;
+            border: 1.5px solid #2a1d10;
+            border-radius: 50%;
+            color: #2a1d10;
+            font-size: 0.75rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .np-close:hover {
+            background: #2a1d10;
+            color: #e6d6ab;
+        }
+
+        .np-masthead {
+            text-align: center;
+            padding: 0 26px 4px 26px;
+            border-bottom: 3px double #2a1d10;
+        }
+
+        .np-masthead-title {
+            font-family: var(--font-rpg);
+            font-weight: 800;
+            font-size: 1.55rem;
+            letter-spacing: 2px;
+            line-height: 1.1;
+            color: #1a1109;
+            text-transform: uppercase;
+        }
+
+        .np-dateline {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 4px;
+            padding: 2px 0;
+            border-top: 1px solid #2a1d10;
+            font-size: 0.64rem;
+            font-style: italic;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .np-headline {
+            margin: 8px 0 6px 0;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            line-height: 1.12;
+            text-align: center;
+            color: #120b05;
+        }
+
+        .np-rule {
+            height: 0;
+            border-top: 1px solid #2a1d10;
+            border-bottom: 1px solid #2a1d10;
+            padding-top: 2px;
+            margin-bottom: 8px;
+        }
+
+        .np-article {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .np-photo {
+            flex: 0 0 auto;
+            width: 112px;
+            margin: 0;
+            padding: 4px;
+            border: 1.5px solid #2a1d10;
+            background: #d6c493;
+        }
+
+        .np-photo svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: radial-gradient(circle at 50% 40%, #efe2bb 0%, #b9a46f 100%);
+            filter: sepia(0.45) contrast(1.05);
+            image-rendering: pixelated;
+        }
+
+        .np-photo figcaption {
+            margin-top: 3px;
+            font-size: 0.58rem;
+            font-style: italic;
+            line-height: 1.25;
+            text-align: center;
+        }
+
+        .np-text {
+            font-size: 0.88rem;
+            line-height: 1.42;
+            text-align: justify;
+            hyphens: auto;
+        }
+
+        .np-text::first-letter {
+            float: left;
+            font-family: var(--font-rpg);
+            font-weight: 800;
+            font-size: 2.5rem;
+            line-height: 0.85;
+            padding: 3px 5px 0 0;
+        }
+
+        .np-stamp {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 1px 8px;
+            border: 2px solid #8a1c1c;
+            color: #8a1c1c;
+            font-family: var(--font-rpg);
+            font-weight: 800;
+            font-size: 0.7rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            transform: rotate(-3deg);
+            opacity: 0.88;
+        }
+
+        .np-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #2a1d10;
+        }
+
+        .np-btn {
+            flex: 1;
+            padding: 8px 12px;
+            text-align: center;
+            background: #231a0e;
+            color: #f2e6c4;
+            border: 2px solid #231a0e;
+            border-radius: 2px;
+            font-family: var(--font-rpg);
+            font-weight: 800;
+            font-size: 0.86rem;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .np-btn:hover {
+            background: #3a2a15;
+        }
+
+        .np-btn.ghost {
+            flex: 0 0 auto;
+            background: transparent;
+            color: #231a0e;
+        }
+
+        .np-btn.ghost:hover {
+            background: rgba(35, 26, 14, 0.12);
+        }
+
+        @media (max-width: 460px) {
+            .np-article { flex-direction: column; align-items: center; }
+            .np-photo { width: 96px; }
+        }
+
+        /* PRAWY GORNY ROG NAGLOWKA: LOGOWANIE + DISCO */
+        .header-corner {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 22px;
+            min-width: 184px;
+        }
+
+        .header-corner .auth-bar-corner {
+            position: static;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .header-corner .btn-discord-invite {
+            margin: 0;
+            padding: 9px 18px;
+            gap: 9px;
+            font-size: 1rem;
+            border-radius: 10px;
+            border-width: 2px;
+            box-shadow: 0 4px 0 #343c99, 0 6px 16px rgba(88, 101, 242, 0.5), 0 0 14px rgba(160, 220, 255, 0.3);
+        }
+
+        .header-corner .btn-discord-invite:hover {
+            box-shadow: 0 5px 0 #343c99, 0 9px 20px rgba(88, 101, 242, 0.65);
+        }
+
+        .header-corner .btn-discord-invite:active {
+            box-shadow: 0 1px 0 #343c99;
+        }
+
+        .header-corner .btn-discord-invite svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .header-corner .invite-flake {
+            font-size: 0.95rem;
+        }
+
+        .header-corner .invite-snowcap {
+            top: -10px;
+            height: 18px;
+        }
+
+        .header-corner .invite-icicles {
+            bottom: -12px;
+            height: 15px;
+        }
+
+        @media (max-width: 1100px) {
+            .header-corner {
+                position: static;
+                margin-top: 16px;
+                width: 100%;
+                max-width: 260px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2290,8 +2645,10 @@
             </svg>
         </div>
 
-        <!-- DUZY PRZYCISK ZAPROSZENIA NA DISCORDA -->
-        <a class="btn-discord-invite" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">
+        <!-- PRAWY GORNY ROG: LOGOWANIE + ZAPROSZENIE NA DISCORDA -->
+        <div class="header-corner">
+            <div class="auth-bar auth-bar-corner" id="authContainer"></div>
+            <a class="btn-discord-invite" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">
             <svg class="invite-snowcap" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q10 3 20 7 Q30 3 40 7 Q56 3 72 7 Q82 3 92 7 Q105 3 118 7 Q131 3 144 7 Q154 3 164 7 Q177 3 190 7 Q200 3 210 7 Q220 3 230 7 Q240 3 250 7 Q266 3 282 7 Q298 3 300 7 L300 12 Q291 16 282 12 Q275 16 268 12 Q261 16 254 12 Q247 16 240 12 Q233 19 226 12 Q217 16 208 12 Q196 22 184 12 Q172 16 160 12 Q153 22 146 12 Q139 19 132 12 Q123 16 114 12 Q105 19 96 12 Q89 16 82 12 Q73 16 64 12 Q55 19 46 12 Q34 22 22 12 Q15 22 8 12 Q4 22 0 12 Z" fill="#f4fbff" stroke="#a9cfe8" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
             <svg class="invite-icicles" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L12 0 L14 16 L17 0 L29 0 L32 20 L35 0 L50 0 L53 12 L56 0 L68 0 L71 12 L74 0 L84 0 L87 8 L90 0 L105 0 L108 20 L111 0 L121 0 L125 20 L129 0 L141 0 L144 8 L147 0 L159 0 L161 12 L164 0 L179 0 L181 8 L184 0 L194 0 L197 16 L200 0 L215 0 L218 16 L221 0 L233 0 L235 16 L238 0 L250 0 L252 20 L255 0 L265 0 L267 16 L270 0 L285 0 L289 16 L293 0 L303 0 L306 16 L309 0 L300 0 Z" fill="#dff2ff" stroke="#8fc3e3" stroke-width="0.8" vector-effect="non-scaling-stroke"/></svg>
             <span class="invite-flake f1" aria-hidden="true">&#10052;</span>
@@ -2299,9 +2656,7 @@
             <span>Wejdz na disco!</span>
             <span class="invite-flake f2" aria-hidden="true">&#10052;</span>
         </a>
-
-        <!-- LOGOWANIE DISCORD: MALY PRZYCISK W PRAWYM GORNYM ROGU -->
-        <div class="auth-bar auth-bar-corner" id="authContainer"></div>
+        </div>
 
         <!-- KOMPAKTOWE PODIUM TOP 3 WEEKLY EXPERIENCE (WISE OLD MAN GRUPA 14406) -->
         <div class="osrs-wom-section" aria-label="Wise Old Man Weekly Experience Top 3">
@@ -6941,6 +7296,130 @@
                     }
                 }
             });
+        })();
+    </script>
+
+    <!-- TRZECIE OKIENKO: N1UNKI CHCA TBOWA (WLATUJE NA SRODEK EKRANU) -->
+    <div class="tbow-flash" id="tbowFlash"></div>
+    <div class="tbow-overlay" id="tbowOverlay">
+        <div class="tbow-popup" id="tbowPopup" role="dialog" aria-label="Gorące N1uńki chcą Twojego tbowa">
+            <svg class="tbow-cracks" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+                    <path d="M400 0 L318 62 L296 54 L240 112 M318 62 L330 118 L300 150 M296 54 L262 28 L226 36"/>
+                    <path d="M0 300 L70 236 L62 208 L112 176 M70 236 L112 250 L130 280 M62 208 L24 190"/>
+                </g>
+                <g fill="none" stroke="#2a1d10" stroke-width="0.8" opacity="0.5">
+                    <path d="M400 3 L320 66 L298 58 L243 115 M320 66 L333 121"/>
+                    <path d="M0 297 L72 240 L64 212 L115 180"/>
+                </g>
+            </svg>
+            <button type="button" class="np-close" id="tbowClose" aria-label="Zamknij">&#10005;</button>
+
+            <div class="np-masthead">
+                <div class="np-masthead-title">The Gielinor Times</div>
+                <div class="np-dateline">
+                    <span>Wydanie specjalne</span>
+                    <span>Lumbridge &bull; Nr 2007</span>
+                    <span>Cena: 1 gp</span>
+                </div>
+            </div>
+
+            <h2 class="np-headline">Gorące N1uńki w Twojej okolicy chcą Twojego tbowa</h2>
+            <div class="np-rule"></div>
+
+            <div class="np-article">
+                <figure class="np-photo">
+                    <svg viewBox="0 0 22 27" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">
+                        <rect x="15" y="3" width="1" height="22" fill="#f4efe2"/>
+                        <g fill="#7b2fa3" stroke="#1a0b26" stroke-width="0.35">
+                            <rect x="14" y="2" width="2" height="2"/>
+                            <rect x="15" y="4" width="2" height="2"/>
+                            <rect x="16" y="6" width="2" height="2"/>
+                            <rect x="17" y="8" width="2" height="2"/>
+                            <rect x="18" y="10" width="2" height="2"/>
+                            <rect x="18" y="12" width="2" height="2"/>
+                            <rect x="18" y="14" width="2" height="2"/>
+                            <rect x="18" y="16" width="2" height="2"/>
+                            <rect x="17" y="18" width="2" height="2"/>
+                            <rect x="16" y="20" width="2" height="2"/>
+                            <rect x="15" y="22" width="2" height="2"/>
+                            <rect x="14" y="24" width="2" height="2"/>
+                        </g>
+                        <g fill="#d9a8f5">
+                            <rect x="14" y="2" width="1" height="1"/>
+                            <rect x="16" y="6" width="1" height="1"/>
+                            <rect x="18" y="10" width="1" height="1"/>
+                            <rect x="18" y="16" width="1" height="1"/>
+                        </g>
+                        <g fill="#2eff6b">
+                            <rect x="18" y="13" width="1" height="2"/>
+                            <rect x="17" y="9" width="1" height="1"/>
+                            <rect x="17" y="19" width="1" height="1"/>
+                        </g>
+                        <rect x="6" y="1" width="7" height="2" fill="#5a3a1a"/>
+                        <rect x="5" y="2" width="1" height="4" fill="#5a3a1a"/>
+                        <rect x="6" y="3" width="7" height="5" fill="#f1c27d"/>
+                        <rect x="7" y="5" width="1" height="1" fill="#000"/>
+                        <rect x="11" y="5" width="1" height="1" fill="#000"/>
+                        <rect x="8" y="7" width="3" height="1" fill="#a05a3c"/>
+                        <rect x="5" y="8" width="9" height="7" fill="#3b5b2e"/>
+                        <rect x="7" y="9" width="5" height="2" fill="#4f7a3e"/>
+                        <rect x="5" y="13" width="9" height="1" fill="#7a491e"/>
+                        <rect x="9" y="13" width="1" height="1" fill="#ffd700"/>
+                        <rect x="3" y="8" width="2" height="6" fill="#3b5b2e"/>
+                        <rect x="3" y="14" width="2" height="2" fill="#f1c27d"/>
+                        <rect x="14" y="9" width="2" height="4" fill="#3b5b2e"/>
+                        <rect x="15" y="12" width="4" height="2" fill="#f1c27d"/>
+                        <rect x="6" y="15" width="3" height="7" fill="#2e3f5a"/>
+                        <rect x="10" y="15" width="3" height="7" fill="#2e3f5a"/>
+                        <rect x="6" y="22" width="3" height="3" fill="#2b1d10"/>
+                        <rect x="10" y="22" width="3" height="3" fill="#2b1d10"/>
+                    </svg>
+                    <figcaption>Poszukiwany: gracz z tbowem</figcaption>
+                </figure>
+                <div class="np-text">
+                    Zbliżają się szybko. Podobno już stoją pod Twoim Grand Exchange i pytają: „Ej, a dasz za darmo?”. Świadkowie donoszą, że jest ich już 99.
+                    <div class="np-stamp">99 N1uńków online</div>
+                </div>
+            </div>
+
+            <div class="np-actions">
+                <a class="np-btn" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">Oddaj tbowa &raquo;</a>
+                <button type="button" class="np-btn ghost" id="tbowNope">Nigdy!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var overlay = document.getElementById('tbowOverlay');
+            var flash = document.getElementById('tbowFlash');
+            var closeBtn = document.getElementById('tbowClose');
+            var nopeBtn = document.getElementById('tbowNope');
+            if (!overlay || !closeBtn || !nopeBtn) return;
+            var timer = setTimeout(show, 11000);
+
+            function show() {
+                overlay.classList.add('show');
+                setTimeout(function () {
+                    document.body.classList.add('screen-shake');
+                    if (flash) { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); }
+                    setTimeout(function () { document.body.classList.remove('screen-shake'); }, 550);
+                }, 380);
+            }
+            function hide() {
+                clearTimeout(timer);
+                overlay.classList.remove('show');
+            }
+            closeBtn.addEventListener('click', hide);
+            nopeBtn.addEventListener('click', hide);
+            overlay.addEventListener('click', function (e) { if (e.target === overlay) hide(); });
+            window.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && overlay.classList.contains('show')) {
+                    e.stopPropagation();
+                    hide();
+                }
+            }, true);
         })();
     </script>
 </body>
