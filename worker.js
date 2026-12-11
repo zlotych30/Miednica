@@ -262,7 +262,11 @@ export default {
         }
         return Response.json({ success: true, votes, listeners, skipped }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
-        return Response.json({ error: "Nie udało się przetworzyć głosu SKIP: " + err.message }, { status: 500 });
+        const message = String(err?.message || err);
+        if (/no such table:\s*radio_skip_votes/i.test(message)) {
+          return Response.json({ error: "Głosowanie SKIP wymaga zastosowania migracji migration_radio_listeners.sql w bazie D1." }, { status: 503 });
+        }
+        return Response.json({ error: "Nie udało się przetworzyć głosu SKIP: " + message }, { status: 500 });
       }
     }
 
@@ -280,8 +284,14 @@ export default {
           const now = Date.now();
           const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
           const clientId = String(url.searchParams.get("clientId") || "");
-          const skipVotes = state?.video_id ? await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(state.video_id, state.started_at).first() : null;
-          const ownVote = state?.video_id && /^[a-zA-Z0-9_-]{12,80}$/.test(clientId) ? await env.DB.prepare("SELECT 1 AS voted FROM radio_skip_votes WHERE client_id = ? AND video_id = ? AND started_at = ?").bind(clientId, state.video_id, state.started_at).first() : null;
+          let skipVotes = null, ownVote = null;
+          try {
+            skipVotes = state?.video_id ? await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(state.video_id, state.started_at).first() : null;
+            ownVote = state?.video_id && /^[a-zA-Z0-9_-]{12,80}$/.test(clientId) ? await env.DB.prepare("SELECT 1 AS voted FROM radio_skip_votes WHERE client_id = ? AND video_id = ? AND started_at = ?").bind(clientId, state.video_id, state.started_at).first() : null;
+          } catch (voteError) {
+            if (!/no such table:\s*radio_skip_votes/i.test(String(voteError?.message || voteError))) throw voteError;
+            // Brak tabeli głosów nie może zatrzymywać odtwarzania ani pobierania kolejki.
+          }
           return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), skipVoteCount: Number(skipVotes?.count || 0), skipVotedByMe: !!ownVote, serverNow: now }, {
             headers: { "Cache-Control": "no-store" }
           });
