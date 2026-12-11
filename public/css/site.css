@@ -2657,3 +2657,9 @@
         .mennica-radio-dock.collapsed .mennica-radio-main{display:none}
         .mennica-radio-dock.collapsed{width:min(300px,calc(100vw - 32px))}
         @media(max-width:700px){.mennica-radio-dock{right:10px;bottom:10px;width:min(390px,calc(100vw - 20px))}.mennica-radio-dock:not(.collapsed){bottom:10px}.mennica-radio-brand{font-size:13px}.mennica-radio-main{padding:8px}.mennica-radio-art{height:50px}}
+
+/* Wylogowanie administratora i DJ w pasku czatu */
+.chat-logout-btn{flex:0 0 auto;padding:3px 7px;border:1px solid #5b211b;background:linear-gradient(#9b3428,#5a1d17);color:#fff1d0;font:700 10px var(--font-ui);cursor:pointer}
+.chat-logout-btn:hover{background:linear-gradient(#bd4534,#78251d)}
+.chat-logout-btn[hidden]{display:none}
+@media (max-width:520px){.chat-logout-btn{display:inline-flex;align-items:center;justify-content:center;padding:3px 5px;font-size:9px}}
