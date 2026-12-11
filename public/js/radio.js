@@ -33,7 +33,7 @@
   if(listenerCount&&Number.isFinite(Number(state.listenerCount)))listenerCount.textContent=String(Math.max(0,Number(state.listenerCount)));
   const list=$('radioQueueList');list.replaceChildren();
   state.queue.forEach((q,i)=>{
-   const row=document.createElement('div');row.className='mennica-radio-queue-row';
+   const row=document.createElement('div');row.className='mennica-radio-queue-row';row.classList.toggle('is-admin',isAdmin);
    const number=document.createElement('span');number.className='mennica-radio-queue-number';number.textContent=String(i+1).padStart(2,'0');
    const details=document.createElement('div');details.className='mennica-radio-queue-details';
    const title=document.createElement('strong');title.textContent=q.title;
