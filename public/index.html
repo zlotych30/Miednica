@@ -74,42 +74,6 @@
             letter-spacing: 2.2px;
         }
 
-        .osrs-stone-title {
-            position: relative;
-            display: inline-block;
-            color: #9c9284;
-            background-image:
-                radial-gradient(circle at 18% 25%, rgba(255, 255, 255, 0.14) 0%, transparent 38%),
-                radial-gradient(circle at 78% 65%, rgba(0, 0, 0, 0.35) 0%, transparent 45%),
-                repeating-linear-gradient(
-                    -22deg,
-                    rgba(255, 255, 255, 0.045) 0px,
-                    rgba(255, 255, 255, 0.045) 2px,
-                    rgba(0, 0, 0, 0.08) 2px,
-                    rgba(0, 0, 0, 0.08) 5px
-                ),
-                linear-gradient(180deg, #b8aea0 0%, #8c8172 48%, #635a4e 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            -webkit-text-stroke: 1.4px #241e17;
-            filter:
-                drop-shadow(0px 2px 0px #14100c)
-                drop-shadow(0px 5px 1px #050403)
-                drop-shadow(0px 7px 8px rgba(0, 0, 0, 0.9));
-        }
-
-        .osrs-stone-title::after {
-            content: attr(data-text);
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            -webkit-text-fill-color: transparent;
-            -webkit-text-stroke: 0.7px rgba(255, 215, 0, 0.24);
-            transform: translateY(-1px);
-            pointer-events: none;
-        }
-
         .osrs-box {
             background-color: var(--osrs-panel);
             border-top: 3px solid var(--osrs-border-light);
@@ -139,12 +103,31 @@
             z-index: 2;
             text-align: center;
             padding: 38px 24px 32px 24px;
-            background: linear-gradient(180deg, #13100c 0%, #2a2219 100%);
+            background:
+                radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 178, 64, 0.13) 0%, rgba(120, 74, 28, 0.06) 48%, transparent 80%),
+                radial-gradient(circle at 14% 78%, rgba(92, 68, 44, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 86% 78%, rgba(92, 68, 44, 0.24) 0%, transparent 42%),
+                linear-gradient(180deg, #100d09 0%, #1d1711 52%, #292118 100%);
             border-bottom: 4px solid var(--osrs-border-light);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
             display: flex;
             flex-direction: column;
             align-items: center;
+            overflow: hidden;
+        }
+
+        .osrs-header-rock-backdrop {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header > *:not(.osrs-header-rock-backdrop):not(.osrs-header-scene):not(.header-corner) {
+            position: relative;
+            z-index: 3;
         }
 
         .title-wrapper {
@@ -183,23 +166,6 @@
             overflow: visible;
         }
 
-        .osrs-rs-mini-badge {
-            display: inline-flex;
-            align-items: center;
-            vertical-align: middle;
-            padding: 1px 6px;
-            background: linear-gradient(180deg, #2d251c 0%, #17120d 100%);
-            border: 1px solid #8a7353;
-            outline: 1px solid #000000;
-            border-radius: 4px;
-        }
-
-        .osrs-rs-mini-badge svg {
-            display: block;
-            height: 18px;
-            width: auto;
-        }
-
         .pixel-icon {
             width: 52px;
             height: 52px;
@@ -220,6 +186,214 @@
             padding: 10px 20px;
             border: 2px solid var(--osrs-border-light);
             border-radius: 4px;
+        }
+
+        /* =========================================================
+           ANIMOWANE POSTACIE OSRS W PUSTYCH PRZESTRZENIACH NAGLOWKA
+           ========================================================= */
+        .osrs-header-scene {
+            position: absolute;
+            bottom: 10px;
+            width: 155px;
+            height: 190px;
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            user-select: none;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .osrs-header-scene:hover {
+            filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.35));
+        }
+
+        .osrs-flip-left {
+            transform-box: fill-box;
+            transform-origin: center;
+            transform: scaleX(-1);
+        }
+
+        /* Lewa zewnetrzna: Lowczyni z Twisted Bow (zwrocona w prawo -> ku srodkowi) */
+        .osrs-header-scene.left-scene {
+            right: calc(50% + 770px);
+            left: auto;
+            top: 26px;
+            bottom: auto;
+            width: 170px;
+            height: 205px;
+        }
+
+        /* Lewa wewnetrzna: Wojownik Full Dragon (scisle poza krawedzia GE 560px) */
+        .osrs-header-scene.left-scene-dragon {
+            right: calc(50% + 600px);
+            left: auto;
+            top: auto;
+            bottom: 10px;
+            width: 155px;
+            height: 190px;
+        }
+
+        /* Prawa wewnetrzna: Rycerz Full Rune (scisle poza krawedzia GE 560px) */
+        .osrs-header-scene.right-scene-rune {
+            left: calc(50% + 600px);
+            right: auto;
+            top: auto;
+            bottom: 10px;
+            width: 155px;
+            height: 190px;
+        }
+
+        /* Prawa zewnetrzna: Lowca przy ognisku (zwrocony w lewo <-, ponizej przycisku Discord) */
+        .osrs-header-scene.right-scene {
+            left: calc(50% + 765px);
+            right: auto;
+            top: auto;
+            bottom: 8px;
+            width: 180px;
+            height: 190px;
+        }
+
+        .osrs-overhead-chat {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.72rem;
+            color: #ffff00;
+            text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            animation: osrsOverheadBob 2.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .osrs-xp-drop {
+            position: absolute;
+            top: 18px;
+            right: 12px;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: #ffffff;
+            text-shadow: 1px 1px 0 #000;
+            background: rgba(16, 13, 9, 0.78);
+            border: 1px solid #6e604f;
+            border-radius: 4px;
+            padding: 1px 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            animation: osrsXpFloat 3.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .osrs-xp-drop-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        @keyframes osrsOverheadBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @keyframes osrsXpFloat {
+            0%, 100% { transform: translateY(0); opacity: 0.92; }
+            50% { transform: translateY(-7px); opacity: 1; }
+        }
+
+        .osrs-char-breathe {
+            transform-origin: 50% 88%;
+            animation: osrsCharIdle 2.8s ease-in-out infinite;
+        }
+
+        @keyframes osrsCharIdle {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-2px) scaleY(1.015); }
+        }
+
+        .osrs-bow-draw {
+            transform-origin: 48% 54%;
+            animation: osrsBowAim 3.6s ease-in-out infinite;
+        }
+
+        @keyframes osrsBowAim {
+            0%, 100% { transform: rotate(0deg); }
+            35% { transform: rotate(-6deg); }
+            55% { transform: rotate(-7deg); }
+            72% { transform: rotate(2deg); }
+        }
+
+        .osrs-magic-arrow {
+            animation: osrsArrowShoot 3.6s ease-in infinite;
+        }
+
+        @keyframes osrsArrowShoot {
+            0%, 48% { opacity: 0; transform: translate(0, 0); }
+            54% { opacity: 1; transform: translate(4px, -2px); }
+            78% { opacity: 1; transform: translate(56px, -22px); }
+            84%, 100% { opacity: 0; transform: translate(68px, -27px); }
+        }
+
+        .osrs-dragon-slash {
+            transform-origin: 36% 48%;
+            animation: osrsSlashAnim 2.8s ease-in-out infinite;
+        }
+
+        @keyframes osrsSlashAnim {
+            0%, 100% { transform: rotate(0deg); }
+            35% { transform: rotate(-16deg); }
+            55% { transform: rotate(12deg); }
+        }
+
+        .osrs-rune-guard {
+            transform-origin: 64% 48%;
+            animation: osrsGuardAnim 3.2s ease-in-out infinite;
+        }
+
+        @keyframes osrsGuardAnim {
+            0%, 100% { transform: rotate(0deg); }
+            45% { transform: rotate(10deg); }
+            75% { transform: rotate(-6deg); }
+        }
+
+        .osrs-flame-flicker {
+            transform-origin: 50% 100%;
+            animation: osrsFlameDance 0.9s ease-in-out infinite alternate;
+        }
+
+        @keyframes osrsFlameDance {
+            0% { transform: scaleY(0.92) skewX(-2deg); }
+            100% { transform: scaleY(1.08) skewX(3deg); }
+        }
+
+        @media (max-width: 1900px) {
+            .osrs-header-scene.left-scene-dragon,
+            .osrs-header-scene.right-scene-rune {
+                display: none;
+            }
+            .osrs-header-scene.left-scene {
+                right: calc(50% + 605px);
+                width: 175px;
+                height: 210px;
+                top: 34px;
+            }
+            .osrs-header-scene.right-scene {
+                left: calc(50% + 605px);
+                width: 185px;
+                height: 190px;
+                bottom: 8px;
+            }
+        }
+
+        @media (max-width: 1580px) {
+            .osrs-header-scene {
+                display: none;
+            }
         }
 
         /* =========================================================
@@ -491,19 +665,6 @@
             filter: drop-shadow(1px 2px 0px #000000);
         }
 
-        .osrs-inv-stack {
-            position: absolute;
-            top: 2px;
-            left: 3px;
-            font-family: var(--font-ui);
-            font-weight: 700;
-            font-size: 0.62rem;
-            color: var(--osrs-green);
-            text-shadow: 1px 1px 0 #000;
-            line-height: 1;
-            z-index: 2;
-        }
-
         .osrs-inv-details {
             flex: 1;
             min-width: 0;
@@ -694,7 +855,7 @@
         .osrs-tab-panel {
             display: none;
             width: 100%;
-            min-height: 520px;
+            min-height: 0;
             padding: 18px;
             box-sizing: border-box;
         }
@@ -710,7 +871,7 @@
         }
 
         /* =========================================================
-           ZAKLADKA 1: NEWSY ZE STRONY OLDSCHOOL.RUNESCAPE.COM
+           ZAKLADKA 1: NEWSY (MINIMALISTYCZNE SZKLANE KARTY)
            ========================================================= */
         .news-board-header {
             display: flex;
@@ -753,204 +914,6 @@
         .btn-refresh-news:hover {
             background-color: #5c4e3c;
             color: #ffffff;
-        }
-
-        .news-list {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .news-scroll-card {
-            position: relative;
-            background-color: #362e23;
-            background-image:
-                radial-gradient(circle at top right, rgba(255, 215, 0, 0.08), transparent 55%),
-                linear-gradient(180deg, #423729 0%, #2b2319 100%);
-            border-top: 3px solid #7c6b56;
-            border-left: 3px solid #7c6b56;
-            border-right: 3px solid #17120d;
-            border-bottom: 3px solid #17120d;
-            outline: 2px solid #000000;
-            border-radius: 6px;
-            padding: 18px 22px;
-            color: var(--text-light);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(0, 0, 0, 0.35);
-            overflow: hidden;
-        }
-
-        .news-scroll-card::before,
-        .news-scroll-card::after {
-            content: "";
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            border-color: #ffd700;
-            border-style: solid;
-            pointer-events: none;
-            opacity: 0.75;
-        }
-
-        .news-scroll-card::before {
-            top: 6px;
-            left: 6px;
-            border-width: 2px 0 0 2px;
-        }
-
-        .news-scroll-card::after {
-            bottom: 6px;
-            right: 6px;
-            border-width: 0 2px 2px 0;
-        }
-
-        .news-card-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            font-size: 0.78rem;
-            color: #c2b29b;
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-            border-bottom: 2px solid #1d1812;
-            box-shadow: 0 1px 0 rgba(124, 107, 86, 0.35);
-        }
-
-        .news-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: linear-gradient(180deg, #594a36 0%, #382e21 100%);
-            color: var(--osrs-yellow);
-            padding: 4px 12px;
-            border: 1px solid #8c775e;
-            outline: 1px solid #000000;
-            border-radius: 4px;
-            text-shadow: 1px 1px 0 #000;
-            letter-spacing: 0.4px;
-        }
-
-        .news-date-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background-color: #211b14;
-            border: 1px solid #594c3b;
-            border-radius: 4px;
-            padding: 3px 10px;
-            color: var(--osrs-orange);
-            font-size: 0.75rem;
-        }
-
-        .news-card-layout {
-            display: grid;
-            grid-template-columns: minmax(260px, 440px) minmax(0, 1fr);
-            gap: 22px;
-            align-items: stretch;
-        }
-
-        .news-card-layout.no-image {
-            grid-template-columns: 1fr;
-        }
-
-        @media (max-width: 860px) {
-            .news-card-layout {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-        }
-
-        .news-media-frame {
-            position: relative;
-            background-color: #1c1711;
-            background-image: radial-gradient(circle at center, #292219 0%, #14100b 100%);
-            border-top: 3px solid #14100b;
-            border-left: 3px solid #14100b;
-            border-right: 3px solid #6e604f;
-            border-bottom: 3px solid #6e604f;
-            outline: 2px solid #000000;
-            border-radius: 6px;
-            padding: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
-        }
-
-        .news-post-image {
-            display: block;
-            width: 100%;
-            max-width: 100%;
-            max-height: 440px;
-            object-fit: contain;
-            border-radius: 4px;
-            border: 1px solid #4f4334;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
-        }
-
-        .news-parchment-panel {
-            background-color: #c9b794;
-            background-image:
-                radial-gradient(circle at top left, rgba(255, 250, 235, 0.35), transparent 60%),
-                linear-gradient(180deg, #d6c5a3 0%, #bda880 100%);
-            border-top: 3px solid #ebdcb9;
-            border-left: 3px solid #ebdcb9;
-            border-right: 3px solid #756345;
-            border-bottom: 3px solid #756345;
-            outline: 2px solid #14100c;
-            border-radius: 6px;
-            padding: 18px 22px;
-            color: #1f1912;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: inset 0 0 18px rgba(92, 70, 40, 0.25);
-        }
-
-        .news-card-title {
-            font-family: var(--font-rpg);
-            font-weight: 800;
-            font-size: 1.32rem;
-            color: #5e140d;
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid rgba(94, 20, 13, 0.25);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
-        }
-
-        .news-card-body {
-            font-family: var(--font-ui);
-            font-weight: 600;
-            font-size: 0.98rem;
-            color: #241c13;
-            line-height: 1.65;
-            margin-bottom: 14px;
-            flex: 1;
-        }
-
-        .news-osrs-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding-top: 10px;
-            border-top: 1px dashed rgba(94, 73, 46, 0.45);
-            font-size: 0.74rem;
-            color: #59462f;
-        }
-
-        .news-osrs-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: var(--font-rpg);
-            font-weight: 700;
-            color: #4a3822;
         }
 
         .news-admin-bar {
@@ -1040,6 +1003,135 @@
         .btn-admin-danger:hover {
             background-color: #872b21;
             color: #ffffff;
+        }
+
+        #panel-news {
+            background-color: rgba(43, 36, 27, 0.5);
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(255, 215, 0, 0.07), transparent 45%),
+                radial-gradient(circle at 100% 100%, rgba(0, 255, 255, 0.05), transparent 45%);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+        }
+
+        #panel-news .news-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .news-glass-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            backdrop-filter: blur(14px) saturate(140%);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .news-glass-card:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 215, 0, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .news-glass-card.is-empty {
+            grid-column: 1 / -1;
+        }
+
+        .news-glass-media {
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .news-glass-media img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 380px;
+            object-fit: contain;
+        }
+
+        .news-glass-content {
+            min-width: 0;
+            padding: 0 4px 4px 4px;
+            flex: 1;
+        }
+
+        .news-glass-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+            min-height: 20px;
+        }
+
+        .news-glass-date {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: rgba(255, 255, 255, 0.55);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .news-glass-title {
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 1.08rem;
+            line-height: 1.3;
+            color: var(--osrs-yellow);
+            margin-bottom: 4px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        .news-glass-body {
+            font-family: var(--font-ui);
+            font-weight: 500;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.86);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .news-glass-delete {
+            background: rgba(179, 0, 0, 0.25);
+            border: 1px solid rgba(255, 90, 90, 0.5);
+            border-radius: 999px;
+            color: #ff9b9b;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 0.68rem;
+            padding: 2px 10px;
+            cursor: pointer;
+        }
+
+        .news-glass-delete:hover {
+            background: rgba(179, 0, 0, 0.5);
+            color: #fff;
+        }
+
+        @media (max-width: 1100px) {
+            #panel-news .news-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            #panel-news .news-list {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* =========================================================
@@ -1134,7 +1226,9 @@
         }
 
         #panel-prayer .prayer-table-wrapper,
-        #panel-herblore .prayer-table-wrapper {
+        #panel-herblore .prayer-table-wrapper,
+        #panel-cooking .prayer-table-wrapper,
+        #panel-runecraft .prayer-table-wrapper {
             max-height: none;
             overflow-y: visible;
         }
@@ -1257,8 +1351,8 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            min-height: 260px;
-            padding: 34px 24px;
+            min-height: 220px;
+            padding: 28px 24px;
             background-color: var(--osrs-panel-dark);
             border-top: 2px solid #6e604f;
             border-left: 2px solid #6e604f;
@@ -1319,9 +1413,6 @@
             color: var(--osrs-green);
         }
 
-        /* =========================================================
-           EFEKT SPADAJACYCH WIOROW DREWNA (WOODCUTTING / FARMING TREES)
-           ========================================================= */
         .wood-chip-particle {
             position: fixed;
             pointer-events: none;
@@ -1383,13 +1474,10 @@
             .osrs-stone-tab.active {
                 transform: none;
             }
-            .osrs-tab-panel {
-                min-height: 380px;
-            }
         }
 
         /* =========================================================
-           OLDSCHOOL RUNESCAPE CHATBOX (Z MOZLIWOSCIA ZMIANY ROZMIARU)
+           OLDSCHOOL RUNESCAPE CHATBOX
            ========================================================= */
         .osrs-chat-wrapper {
             position: fixed;
@@ -1616,200 +1704,19 @@
         }
         @media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } }
 
-        /* =========================================================
-           NEWSY: MINIMALISTYCZNE SZKLANE KARTY (GLASSMORPHISM)
-           ========================================================= */
-        #panel-news {
-            background-color: rgba(43, 36, 27, 0.5);
-            background-image:
-                radial-gradient(circle at 12% 0%, rgba(255, 215, 0, 0.07), transparent 45%),
-                radial-gradient(circle at 100% 100%, rgba(0, 255, 255, 0.05), transparent 45%);
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
-            min-height: 0;
-        }
-
-        #panel-news .news-list {
-            gap: 12px;
-        }
-
-        .news-glass-card {
-            display: grid;
-            grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
-            gap: 16px;
-            align-items: start;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 14px;
-            -webkit-backdrop-filter: blur(14px) saturate(140%);
-            backdrop-filter: blur(14px) saturate(140%);
-            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            transition: background 0.2s, border-color 0.2s, transform 0.2s;
-        }
-
-        .news-glass-card:hover {
-            background: rgba(255, 255, 255, 0.11);
-            border-color: rgba(255, 215, 0, 0.4);
-            transform: translateY(-1px);
-        }
-
-        .news-glass-card.no-image {
-            grid-template-columns: 1fr;
-        }
-
-        .news-glass-media {
-            border-radius: 10px;
-            overflow: hidden;
-            background: rgba(0, 0, 0, 0.3);
-            aspect-ratio: 4 / 3;
-        }
-
-        .news-glass-media img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .news-glass-content {
-            min-width: 0;
-            padding: 2px 4px 2px 0;
-        }
-
-        .news-glass-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 4px;
-            min-height: 20px;
-        }
-
-        .news-glass-date {
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.4px;
-            color: rgba(255, 255, 255, 0.55);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .news-glass-title {
-            font-family: var(--font-ui);
-            font-weight: 700;
-            font-size: 1.08rem;
-            line-height: 1.3;
-            color: var(--osrs-yellow);
-            margin-bottom: 4px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-        }
-
-        .news-glass-body {
-            font-family: var(--font-ui);
-            font-weight: 500;
-            font-size: 0.9rem;
-            line-height: 1.55;
-            color: rgba(255, 255, 255, 0.86);
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .news-glass-delete {
-            background: rgba(179, 0, 0, 0.25);
-            border: 1px solid rgba(255, 90, 90, 0.5);
-            border-radius: 999px;
-            color: #ff9b9b;
-            font-family: var(--font-ui);
-            font-weight: 700;
-            font-size: 0.68rem;
-            padding: 2px 10px;
-            cursor: pointer;
-        }
-
-        .news-glass-delete:hover {
-            background: rgba(179, 0, 0, 0.5);
-            color: #fff;
-        }
-
-        @media (max-width: 640px) {
-            .news-glass-card {
-                grid-template-columns: 1fr;
-            }
-            .news-glass-media {
-                aspect-ratio: 16 / 9;
-            }
-        }
-
-        /* NEWSY: SIATKA 3 KART W RZEDZIE */
-        #panel-news .news-list {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px;
-            align-items: stretch;
-        }
-
-        #panel-news .news-glass-card {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 10px;
-        }
-
-        #panel-news .news-glass-card.is-empty {
-            grid-column: 1 / -1;
-        }
-
-        #panel-news .news-glass-media {
-            aspect-ratio: 4 / 3;
-            flex-shrink: 0;
-        }
-
-        #panel-news .news-glass-content {
-            padding: 0 4px 4px 4px;
-            flex: 1;
-        }
-
-        @media (max-width: 1100px) {
-            #panel-news .news-list {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 640px) {
-            #panel-news .news-list {
-                grid-template-columns: 1fr;
-            }
-            #panel-news .news-glass-media {
-                aspect-ratio: 16 / 9;
-            }
-        }
-
-        /* NEWSY: ZDJECIA W CALOSCI (BEZ PRZYCINANIA) */
-        #panel-news .news-glass-media,
-        #panel-news .news-glass-media {
-            aspect-ratio: auto !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #panel-news .news-glass-media img {
-            width: 100%;
-            height: auto;
-            max-height: 380px;
-            object-fit: contain;
-        }
-
         /* DUZY PRZYCISK "WEJDZ NA DISCO!" */
         .btn-discord-invite {
+            position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 14px;
             padding: 16px 44px;
+            margin-top: 6px;
+            margin-bottom: 8px;
             background: linear-gradient(180deg, #6b77f6 0%, var(--discord-blurple) 55%, #4752c4 100%);
             color: #ffffff;
-            border: 2px solid #8b95ff;
+            border: 2px solid #bfe6ff;
             border-radius: 14px;
             font-family: var(--font-ui);
             font-weight: 700;
@@ -1817,7 +1724,7 @@
             letter-spacing: 0.3px;
             text-decoration: none;
             text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
-            box-shadow: 0 6px 0 #343c99, 0 10px 26px rgba(88, 101, 242, 0.55);
+            box-shadow: 0 6px 0 #343c99, 0 10px 26px rgba(88, 101, 242, 0.55), 0 0 22px rgba(160, 220, 255, 0.35);
             transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
         }
 
@@ -1839,11 +1746,10 @@
             box-shadow: 0 2px 0 #343c99, 0 4px 12px rgba(88, 101, 242, 0.5);
         }
 
-        /* LOGOWANIE W ROGU NAGLOWKA */
         .auth-bar-corner {
-            position: absolute;
-            top: 14px;
-            right: 18px;
+            position: static;
+            justify-content: center;
+            margin: 0;
             padding: 6px 10px;
             gap: 10px;
             background-color: rgba(27, 23, 18, 0.7);
@@ -1861,26 +1767,6 @@
         .auth-bar-corner .user-avatar {
             width: 28px;
             height: 28px;
-        }
-
-        @media (max-width: 760px) {
-            .auth-bar-corner {
-                position: static;
-                margin-top: 14px;
-            }
-            .btn-discord-invite {
-                font-size: 1.2rem;
-                padding: 14px 30px;
-            }
-        }
-
-        /* ZIMOWE AKCENTY PRZYCISKU DISCORD */
-        .btn-discord-invite {
-            position: relative;
-            margin-top: 6px;
-            margin-bottom: 8px;
-            border-color: #bfe6ff;
-            box-shadow: 0 6px 0 #343c99, 0 10px 26px rgba(88, 101, 242, 0.55), 0 0 22px rgba(160, 220, 255, 0.35);
         }
 
         .invite-snowcap {
@@ -1919,6 +1805,65 @@
             from { transform: rotate(0deg) scale(1); }
             50% { transform: rotate(180deg) scale(1.2); }
             to { transform: rotate(360deg) scale(1); }
+        }
+
+        /* PRAWY GORNY ROG NAGLOWKA: LOGOWANIE + DISCO */
+        .header-corner {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 22px;
+            min-width: 184px;
+        }
+
+        .header-corner .btn-discord-invite {
+            margin: 0;
+            padding: 9px 18px;
+            gap: 9px;
+            font-size: 1rem;
+            border-radius: 10px;
+            border-width: 2px;
+            box-shadow: 0 4px 0 #343c99, 0 6px 16px rgba(88, 101, 242, 0.5), 0 0 14px rgba(160, 220, 255, 0.3);
+        }
+
+        .header-corner .btn-discord-invite:hover {
+            box-shadow: 0 5px 0 #343c99, 0 9px 20px rgba(88, 101, 242, 0.65);
+        }
+
+        .header-corner .btn-discord-invite:active {
+            box-shadow: 0 1px 0 #343c99;
+        }
+
+        .header-corner .btn-discord-invite svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .header-corner .invite-flake {
+            font-size: 0.95rem;
+        }
+
+        .header-corner .invite-snowcap {
+            top: -10px;
+            height: 18px;
+        }
+
+        .header-corner .invite-icicles {
+            bottom: -12px;
+            height: 15px;
+        }
+
+        @media (max-width: 1100px) {
+            .header-corner {
+                position: static;
+                margin-top: 16px;
+                width: 100%;
+                max-width: 260px;
+            }
         }
 
         /* ZARTOWNE OKIENKO: ELFKI W TWOJEJ OKOLICY */
@@ -2073,7 +2018,7 @@
             .invite-flake, .elf-popup-cta { animation: none; }
         }
 
-        /* STOS WYSKAKUJACYCH OKIENEK (NOWE PRZEPYCHA STARE DO GORY) */
+        /* STOS WYSKAKUJACYCH OKIENEK */
         .popup-stack {
             position: fixed;
             right: 18px;
@@ -2111,7 +2056,6 @@
             min-height: 0;
         }
 
-        /* WARIANT MIKOLAJOWY */
         .santa-popup {
             border-color: #a81f1f;
             background: linear-gradient(180deg, #fffdf8 0%, #f6e7d8 100%);
@@ -2161,7 +2105,6 @@
             display: flex;
             background: rgba(0, 0, 0, 0.5);
         }
-
 
         .tbow-overlay.show .tbow-popup {
             animation: tbowSlam 0.62s cubic-bezier(.2, .8, .3, 1) both;
@@ -2223,17 +2166,6 @@
             to { opacity: 0.8; }
         }
 
-
-
-
-
-
-
-
-
-
-
-
         @media (prefers-reduced-motion: reduce) {
             .tbow-overlay.show .tbow-popup { animation: none; }
             body.screen-shake header, body.screen-shake .container { animation: none; }
@@ -2243,7 +2175,7 @@
         /* OKIENKO W STYLU STAREJ GAZETY */
         .tbow-popup {
             position: relative;
-            width: 430px;
+            width: 450px;
             max-width: 100%;
             padding: 12px 16px 12px 16px;
             background-color: #e6d6ab;
@@ -2314,7 +2246,7 @@
             margin: 8px 0 6px 0;
             font-family: Georgia, 'Times New Roman', serif;
             font-weight: 900;
-            font-size: 1.5rem;
+            font-size: 1.48rem;
             line-height: 1.12;
             text-align: center;
             color: #120b05;
@@ -2336,7 +2268,7 @@
 
         .np-photo {
             flex: 0 0 auto;
-            width: 112px;
+            width: 124px;
             margin: 0;
             padding: 4px;
             border: 1.5px solid #2a1d10;
@@ -2347,9 +2279,8 @@
             display: block;
             width: 100%;
             height: auto;
-            background: radial-gradient(circle at 50% 40%, #efe2bb 0%, #b9a46f 100%);
-            filter: sepia(0.45) contrast(1.05);
-            image-rendering: pixelated;
+            background: radial-gradient(circle at 50% 35%, #2a2117 0%, #140f0a 100%);
+            border: 1px solid #2a1d10;
         }
 
         .np-photo figcaption {
@@ -2431,72 +2362,7 @@
 
         @media (max-width: 460px) {
             .np-article { flex-direction: column; align-items: center; }
-            .np-photo { width: 96px; }
-        }
-
-        /* PRAWY GORNY ROG NAGLOWKA: LOGOWANIE + DISCO */
-        .header-corner {
-            position: absolute;
-            top: 14px;
-            right: 18px;
-            z-index: 5;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            gap: 22px;
-            min-width: 184px;
-        }
-
-        .header-corner .auth-bar-corner {
-            position: static;
-            justify-content: center;
-            margin: 0;
-        }
-
-        .header-corner .btn-discord-invite {
-            margin: 0;
-            padding: 9px 18px;
-            gap: 9px;
-            font-size: 1rem;
-            border-radius: 10px;
-            border-width: 2px;
-            box-shadow: 0 4px 0 #343c99, 0 6px 16px rgba(88, 101, 242, 0.5), 0 0 14px rgba(160, 220, 255, 0.3);
-        }
-
-        .header-corner .btn-discord-invite:hover {
-            box-shadow: 0 5px 0 #343c99, 0 9px 20px rgba(88, 101, 242, 0.65);
-        }
-
-        .header-corner .btn-discord-invite:active {
-            box-shadow: 0 1px 0 #343c99;
-        }
-
-        .header-corner .btn-discord-invite svg {
-            width: 22px;
-            height: 22px;
-        }
-
-        .header-corner .invite-flake {
-            font-size: 0.95rem;
-        }
-
-        .header-corner .invite-snowcap {
-            top: -10px;
-            height: 18px;
-        }
-
-        .header-corner .invite-icicles {
-            bottom: -12px;
-            height: 15px;
-        }
-
-        @media (max-width: 1100px) {
-            .header-corner {
-                position: static;
-                margin-top: 16px;
-                width: 100%;
-                max-width: 260px;
-            }
+            .np-photo { width: 112px; }
         }
     </style>
 </head>
@@ -2507,6 +2373,240 @@
     <div id="osrsToast" class="osrs-toast osrs-text"></div>
 
     <header>
+        <!-- NISKOPOLIGONALNE SKALY I SZCZYTY GIELINOR W TLE NAGLOWKA -->
+        <svg class="osrs-header-rock-backdrop" viewBox="0 0 1920 360" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="osrsRockFarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3c3124" stop-opacity="0.72"/>
+                    <stop offset="55%" stop-color="#261f17" stop-opacity="0.88"/>
+                    <stop offset="100%" stop-color="#17120d" stop-opacity="0.98"/>
+                </linearGradient>
+                <linearGradient id="osrsRockMidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#4d3f2e" stop-opacity="0.85"/>
+                    <stop offset="50%" stop-color="#2f261c" stop-opacity="0.94"/>
+                    <stop offset="100%" stop-color="#18130e" stop-opacity="1"/>
+                </linearGradient>
+                <linearGradient id="osrsRockFrontLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#5c4b37"/>
+                    <stop offset="48%" stop-color="#3a2f22"/>
+                    <stop offset="100%" stop-color="#1b150f"/>
+                </linearGradient>
+                <linearGradient id="osrsRockFrontRight" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#5c4b37"/>
+                    <stop offset="48%" stop-color="#3a2f22"/>
+                    <stop offset="100%" stop-color="#1b150f"/>
+                </linearGradient>
+                <linearGradient id="osrsRockRidgeLight" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#8c7558" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#3b3023" stop-opacity="0.05"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Dalekie pasmo gorskie na horyzoncie -->
+            <polygon points="0,360 0,210 110,145 235,195 375,112 520,185 670,130 820,175 960,108 1110,172 1265,124 1410,188 1565,115 1715,185 1840,140 1920,180 1920,360" fill="url(#osrsRockFarGrad)"/>
+            <polygon points="110,145 148,162 118,225 72,218" fill="url(#osrsRockRidgeLight)"/>
+            <polygon points="375,112 425,140 385,220 335,205" fill="url(#osrsRockRidgeLight)"/>
+            <polygon points="960,108 1012,138 968,215 920,198" fill="url(#osrsRockRidgeLight)"/>
+            <polygon points="1565,115 1615,144 1572,220 1525,202" fill="url(#osrsRockRidgeLight)"/>
+
+            <!-- Srodkowe skalne grzbiety i polki -->
+            <polygon points="0,360 0,248 95,192 220,245 340,178 485,252 630,205 790,258 960,196 1130,256 1290,202 1440,250 1590,176 1735,244 1845,190 1920,235 1920,360" fill="url(#osrsRockMidGrad)"/>
+
+            <!-- Lewa masywna skala pod postaciami -->
+            <polygon points="0,360 0,155 62,126 145,172 232,148 315,205 405,235 465,360" fill="url(#osrsRockFrontLeft)" stroke="#14100b" stroke-width="1.5"/>
+            <polygon points="62,126 115,156 96,245 34,230" fill="#6b5841" opacity="0.42"/>
+            <polygon points="232,148 278,180 254,275 195,258" fill="#6b5841" opacity="0.34"/>
+            <polygon points="46,134 62,126 84,138 69,144 55,140" fill="#dce8f2" opacity="0.45"/>
+            <polygon points="214,154 232,148 254,162 237,166 223,161" fill="#dce8f2" opacity="0.4"/>
+
+            <!-- Prawa masywna skala pod postaciami -->
+            <polygon points="1920,360 1920,150 1852,122 1768,170 1682,146 1598,204 1510,236 1452,360" fill="url(#osrsRockFrontRight)" stroke="#14100b" stroke-width="1.5"/>
+            <polygon points="1852,122 1802,154 1822,245 1884,230" fill="#6b5841" opacity="0.42"/>
+            <polygon points="1682,146 1636,178 1660,275 1718,258" fill="#6b5841" opacity="0.34"/>
+            <polygon points="1868,130 1852,122 1830,135 1845,141 1859,137" fill="#dce8f2" opacity="0.45"/>
+            <polygon points="1700,152 1682,146 1660,160 1677,164 1691,159" fill="#dce8f2" opacity="0.4"/>
+
+            <!-- Ciemna podstawa skalna -->
+            <polygon points="0,360 0,305 260,282 540,312 960,295 1380,312 1660,282 1920,305 1920,360" fill="#17120d" opacity="0.92"/>
+        </svg>
+
+        <!-- LEWA POSTAC OSRS (ZWROCONA W PRAWO ->): LOWCZYNI Z TWISTED BOW -->
+        <div class="osrs-header-scene left-scene" id="osrsLeftActor" onclick="cycleHeaderActor('left')" title="Kliknij postac OSRS, aby zmienic czynnosc!">
+            <div class="osrs-overhead-chat" id="leftActorChat">wave:Celuje w TzTok-Jada!</div>
+            <div class="osrs-xp-drop" id="leftActorXp"><span class="osrs-xp-drop-dot" style="background:#00cc44;"></span>+684 XP</div>
+            <svg width="170" height="175" viewBox="0 0 180 185" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <ellipse cx="78" cy="172" rx="34" ry="8" fill="rgba(0,0,0,0.55)"/>
+                <g class="osrs-char-breathe">
+                    <polygon points="64,116 74,116 68,154 57,154" fill="#3a3634" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="57,154 68,154 74,166 50,166" fill="#9c8a72" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="78,116 90,116 95,156 83,156" fill="#46413e" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="83,156 95,156 105,169 81,169" fill="#b39f84" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="65,78 90,78 92,118 63,118" fill="#4f4946" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="66,76 89,76 90,82 65,82" fill="#707824" stroke="#181512" stroke-width="1"/>
+                    <polygon points="69,50 86,50 93,76 63,76" fill="#385c58" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="86,54 96,62 88,69" fill="#47736e" stroke="#181512" stroke-width="1"/>
+                    <polygon points="60,55 69,53 66,73 56,71" fill="#385c58" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="56,71 64,72 72,96 64,98" fill="#a88356" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="73,41 82,41 84,51 71,51" fill="#a88356"/>
+                    <polygon points="69,24 85,24 88,36 81,43 71,43 68,34" fill="#b89162" stroke="#181512" stroke-width="1.2"/>
+                    <polygon points="84,31 87,31 87,33 84,33" fill="#14100c"/>
+                    <polygon points="68,20 84,18 89,25 83,27 72,27 67,25" fill="#6e563a" stroke="#181512" stroke-width="1.1"/>
+                    <polygon points="68,23 56,19 59,26" fill="#7d6243" stroke="#181512" stroke-width="1"/>
+                    <polygon points="67,27 54,28 58,34" fill="#6e563a" stroke="#181512" stroke-width="1"/>
+                    <polygon points="68,31 57,36 62,40" fill="#59452e" stroke="#181512" stroke-width="1"/>
+                    <g class="osrs-bow-draw">
+                        <path d="M 30,118 Q 52,126 74,98 Q 106,84 134,54" fill="none" stroke="#e8ecef" stroke-width="3"/>
+                        <path d="M 24,116 C 34,128 56,120 74,98 C 96,74 118,52 138,52" fill="none" stroke="#3b383c" stroke-width="6.5" stroke-linecap="round"/>
+                        <path d="M 32,114 C 46,118 62,108 74,98 C 90,82 108,64 128,58" fill="none" stroke="#575359" stroke-width="2.5"/>
+                        <polygon points="24,116 17,122 23,126 28,120" fill="#2b292c" stroke="#121012" stroke-width="1"/>
+                        <polygon points="138,52 146,48 144,56 137,56" fill="#2b292c" stroke="#121012" stroke-width="1"/>
+                        <polygon points="34,112 29,105 38,108" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                        <polygon points="64,108 61,116 69,111" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                        <polygon points="94,86 102,89 96,81" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                        <polygon points="122,56 121,48 128,52" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                        <circle cx="74" cy="98" r="4.5" fill="#b89162" stroke="#181512" stroke-width="1.1"/>
+                    </g>
+                    <g class="osrs-magic-arrow">
+                        <line x1="78" y1="92" x2="108" y2="78" stroke="#66ff99" stroke-width="2.5" stroke-linecap="round"/>
+                        <polygon points="108,78 100,77 103,84" fill="#ccffdd"/>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- DRUGA LEWA POSTAC OSRS (ZWROCONA W LEWO/PRZODEM): FULL DRAGON -->
+        <div class="osrs-header-scene left-scene-dragon" id="osrsLeftDragonActor" onclick="cycleHeaderActor('dragon')" title="Kliknij wojownika w Full Dragon!">
+            <div class="osrs-overhead-chat" id="leftDragonChat">flash1:Spec 44-44!</div>
+            <div class="osrs-xp-drop" id="leftDragonXp"><span class="osrs-xp-drop-dot" style="background:#cc2222;"></span>+352 Str XP</div>
+            <svg width="150" height="160" viewBox="0 0 165 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <ellipse cx="82" cy="162" rx="34" ry="8" fill="rgba(0,0,0,0.58)"/>
+                <g class="osrs-char-breathe">
+                    <polygon points="64,106 78,106 73,144 60,144" fill="#8f1414" stroke="#1a0505" stroke-width="1.3"/>
+                    <polygon points="65,112 75,112 72,136 63,136" fill="#b31b1b"/>
+                    <polygon points="56,144 74,144 77,158 51,158" fill="#a81818" stroke="#1a0505" stroke-width="1.3"/>
+                    <polygon points="53,146 60,144 58,152" fill="#e6b822"/>
+                    <polygon points="84,106 98,106 102,144 89,144" fill="#7a1010" stroke="#1a0505" stroke-width="1.3"/>
+                    <polygon points="87,112 96,112 99,136 90,136" fill="#9e1717"/>
+                    <polygon points="88,144 104,144 109,158 86,158" fill="#8f1414" stroke="#1a0505" stroke-width="1.3"/>
+                    <polygon points="99,146 106,144 104,152" fill="#e6b822"/>
+                    <polygon points="62,54 100,54 97,106 65,106" fill="#9e1717" stroke="#1a0505" stroke-width="1.4"/>
+                    <polygon points="68,62 94,62 91,98 71,98" fill="#b81d1d"/>
+                    <polygon points="73,68 89,68 87,90 75,90" fill="#7a1010"/>
+                    <polygon points="65,100 97,100 97,106 65,106" fill="#4a2c11" stroke="#1a0505" stroke-width="1"/>
+                    <rect x="78" y="100" width="6" height="6" fill="#ffd700"/>
+                    <polygon points="52,54 65,52 63,70 49,68" fill="#b81d1d" stroke="#1a0505" stroke-width="1.3"/>
+                    <polygon points="49,68 61,69 57,96 46,94" fill="#8f1414" stroke="#1a0505" stroke-width="1.2"/>
+                    <polygon points="97,52 110,54 113,68 99,70" fill="#9e1717" stroke="#1a0505" stroke-width="1.3"/>
+                    <polygon points="70,24 92,24 95,46 88,52 74,52 67,46" fill="#a81818" stroke="#1a0505" stroke-width="1.4"/>
+                    <polygon points="74,36 88,36 86,44 76,44" fill="#1c0808"/>
+                    <polygon points="76,38 80,38 80,41 76,41" fill="#ffff00"/>
+                    <polygon points="83,38 87,38 87,41 83,41" fill="#ffff00"/>
+                    <polygon points="68,28 58,15 66,22" fill="#e8e2d5" stroke="#1a0505" stroke-width="1.1"/>
+                    <polygon points="94,28 104,15 96,22" fill="#e8e2d5" stroke="#1a0505" stroke-width="1.1"/>
+                    <g transform="translate(96, 62)">
+                        <path d="M 4,4 L 28,4 L 28,28 C 28,42 16,52 16,52 C 16,52 4,42 4,28 Z" fill="#a81818" stroke="#1a0505" stroke-width="1.5"/>
+                        <path d="M 8,8 L 24,8 L 24,26 C 24,36 16,44 16,44 C 16,44 8,36 8,26 Z" fill="#7a1010"/>
+                        <polygon points="16,12 21,22 16,34 11,22" fill="#e6b822"/>
+                    </g>
+                    <g class="osrs-dragon-slash">
+                        <rect x="47" y="92" width="9" height="4" fill="#ffd700" stroke="#1a0505" stroke-width="1"/>
+                        <rect x="50" y="96" width="3" height="8" fill="#4a2c11"/>
+                        <path d="M 50,92 L 42,58 C 40,46 46,36 56,30 C 53,42 52,56 54,92 Z" fill="#c41d1d" stroke="#1a0505" stroke-width="1.3"/>
+                        <path d="M 51,88 L 46,58 C 45,48 49,40 54,35" fill="none" stroke="#ff6666" stroke-width="1.3"/>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- DRUGA PRAWA POSTAC OSRS (ZWROCONA W LEWO <-): FULL RUNE -->
+        <div class="osrs-header-scene right-scene-rune" id="osrsRightRuneActor" onclick="cycleHeaderActor('rune')" title="Kliknij rycerza w Full Rune!">
+            <div class="osrs-overhead-chat" id="rightRuneChat">cyan:Buying gf 10k!</div>
+            <div class="osrs-xp-drop" id="rightRuneXp"><span class="osrs-xp-drop-dot" style="background:#38a8c7;"></span>+240 Def XP</div>
+            <svg class="osrs-flip-left" width="150" height="160" viewBox="0 0 165 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <ellipse cx="82" cy="162" rx="34" ry="8" fill="rgba(0,0,0,0.58)"/>
+                <g class="osrs-char-breathe">
+                    <polygon points="64,106 78,106 73,144 60,144" fill="#2d7a94" stroke="#0c2229" stroke-width="1.3"/>
+                    <polygon points="65,112 75,112 72,136 63,136" fill="#3c9ab8"/>
+                    <polygon points="56,144 74,144 77,158 51,158" fill="#246378" stroke="#0c2229" stroke-width="1.3"/>
+                    <polygon points="84,106 98,106 102,144 89,144" fill="#246378" stroke="#0c2229" stroke-width="1.3"/>
+                    <polygon points="87,112 96,112 99,136 90,136" fill="#3287a3"/>
+                    <polygon points="88,144 104,144 109,158 86,158" fill="#1d5163" stroke="#0c2229" stroke-width="1.3"/>
+                    <polygon points="61,54 101,54 97,106 65,106" fill="#3287a3" stroke="#0c2229" stroke-width="1.4"/>
+                    <polygon points="67,60 95,60 92,98 70,98" fill="#46add0"/>
+                    <polygon points="73,66 89,66 87,90 75,90" fill="#28718a"/>
+                    <polygon points="52,54 65,52 63,70 49,68" fill="#46add0" stroke="#0c2229" stroke-width="1.3"/>
+                    <polygon points="49,68 61,69 57,96 46,94" fill="#3287a3" stroke="#0c2229" stroke-width="1.2"/>
+                    <polygon points="97,52 110,54 113,68 99,70" fill="#3287a3" stroke="#0c2229" stroke-width="1.3"/>
+                    <polygon points="79,11 84,11 86,24 77,24" fill="#d9e2ec" stroke="#0c2229" stroke-width="1"/>
+                    <polygon points="69,24 93,24 95,48 86,53 76,53 67,48" fill="#3c9ab8" stroke="#0c2229" stroke-width="1.4"/>
+                    <polygon points="72,35 90,35 90,39 83,39 83,49 79,49 79,39 72,39" fill="#0d1e24"/>
+                    <g class="osrs-rune-guard" transform="translate(96, 60)">
+                        <polygon points="2,2 28,2 28,32 15,52 2,32" fill="#3c9ab8" stroke="#0c2229" stroke-width="1.5"/>
+                        <polygon points="6,6 24,6 24,30 15,45 6,30" fill="#46add0"/>
+                        <rect x="13" y="8" width="4" height="32" fill="#1d5163"/>
+                        <rect x="7" y="18" width="16" height="4" fill="#1d5163"/>
+                    </g>
+                    <g class="osrs-dragon-slash">
+                        <rect x="47" y="92" width="9" height="4" fill="#b8973d" stroke="#0c2229" stroke-width="1"/>
+                        <rect x="50" y="96" width="3" height="8" fill="#4a2c11"/>
+                        <path d="M 50,92 L 42,58 C 40,46 46,36 56,30 C 53,42 52,56 54,92 Z" fill="#46add0" stroke="#0c2229" stroke-width="1.3"/>
+                        <path d="M 51,88 L 46,58 C 45,48 49,40 54,35" fill="none" stroke="#9be7ff" stroke-width="1.3"/>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- PRAWA POSTAC OSRS (ZWROCONA W LEWO <- KU OGNISKU): LOWCA Z TWISTED BOW -->
+        <div class="osrs-header-scene right-scene" id="osrsRightActor" onclick="cycleHeaderActor('right')" title="Kliknij postac OSRS, aby zmienic czynnosc!">
+            <div class="osrs-overhead-chat" id="rightActorChat">glow1:Cooking Sharks!</div>
+            <div class="osrs-xp-drop" id="rightActorXp"><span class="osrs-xp-drop-dot" style="background:#a855f7;"></span>+210 Cook XP</div>
+            <svg width="180" height="165" viewBox="0 0 190 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g transform="translate(8, 128)">
+                    <ellipse cx="32" cy="30" rx="24" ry="7" fill="rgba(0,0,0,0.6)"/>
+                    <polygon points="14,26 48,18 52,23 18,31" fill="#5c3614" stroke="#181008" stroke-width="1.1"/>
+                    <polygon points="18,17 50,27 46,32 14,22" fill="#78481d" stroke="#181008" stroke-width="1.1"/>
+                    <g class="osrs-flame-flicker">
+                        <polygon points="32,0 21,16 25,25 39,25 43,16" fill="#ff5500"/>
+                        <polygon points="32,5 25,17 28,24 36,24 39,17" fill="#ffaa00"/>
+                        <polygon points="32,11 28,19 32,24 36,19" fill="#ffff66"/>
+                    </g>
+                </g>
+                <g class="osrs-flip-left">
+                    <ellipse cx="106" cy="158" rx="34" ry="8" fill="rgba(0,0,0,0.55)"/>
+                    <g class="osrs-char-breathe">
+                        <polygon points="94,104 104,104 98,136 87,136" fill="#5e96ba" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="85,134 99,134 95,152 78,154" fill="#4f5219" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="84,132 100,132 101,138 83,138" fill="#635847" stroke="#181512" stroke-width="1"/>
+                        <polygon points="108,104 120,104 124,138 112,138" fill="#73abd1" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="111,136 125,136 134,155 110,155" fill="#5e611e" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="110,134 126,134 127,140 109,140" fill="#736652" stroke="#181512" stroke-width="1"/>
+                        <polygon points="94,98 119,98 120,105 93,105" fill="#6b6e22" stroke="#181512" stroke-width="1.1"/>
+                        <polygon points="94,46 119,46 121,98 93,98" fill="#464d63" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="97,45 117,45 113,53 101,53" fill="#e8ecef" stroke="#181512" stroke-width="1"/>
+                        <polygon points="93,94 121,94 121,98 93,98" fill="#e8ecef"/>
+                        <polygon points="88,50 97,48 94,76 83,74" fill="#d9dee3" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="84,74 93,75 101,94 93,96" fill="#a88356" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="102,37 111,37 113,47 100,47" fill="#a88356"/>
+                        <polygon points="98,20 115,20 117,32 110,39 100,39 97,30" fill="#b89162" stroke="#181512" stroke-width="1.2"/>
+                        <polygon points="113,27 116,27 116,29 113,29" fill="#14100c"/>
+                        <polygon points="96,15 116,14 121,23 116,26 113,20 104,22 100,28 95,24" fill="#e6e9ed" stroke="#181512" stroke-width="1.1"/>
+                        <g class="osrs-bow-draw">
+                            <path d="M 56,112 Q 78,120 100,92 Q 132,78 160,48" fill="none" stroke="#e8ecef" stroke-width="3"/>
+                            <path d="M 50,110 C 60,122 82,114 100,92 C 122,68 144,46 164,46" fill="none" stroke="#3b383c" stroke-width="6.5" stroke-linecap="round"/>
+                            <path d="M 58,108 C 72,112 88,102 100,92 C 116,76 134,58 154,52" fill="none" stroke="#575359" stroke-width="2.5"/>
+                            <polygon points="50,110 43,116 49,120 54,114" fill="#2b292c" stroke="#121012" stroke-width="1"/>
+                            <polygon points="164,46 172,42 170,50 163,50" fill="#2b292c" stroke="#121012" stroke-width="1"/>
+                            <polygon points="60,106 55,99 64,102" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                            <polygon points="90,102 87,110 95,105" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                            <polygon points="120,80 128,83 122,75" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                            <polygon points="148,50 147,42 154,46" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                            <circle cx="101" cy="94" r="4.5" fill="#b89162" stroke="#181512" stroke-width="1.1"/>
+                        </g>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
         <div class="title-wrapper">
             <!-- Pixel-art TzTok-Jad -->
             <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" title="TzTok-Jad (Lvl 702)">
@@ -2536,7 +2636,6 @@
             <h1 class="osrs-logo-emblem" aria-label="MENNICA">
                 <svg viewBox="0 0 420 88" xmlns="http://www.w3.org/2000/svg" role="img">
                     <defs>
-                        <!-- Kamienna faktura + wyryte, fazowane litery -->
                         <filter id="osrsStoneCarve" x="-4%" y="-15%" width="108%" height="140%" color-interpolation-filters="sRGB">
                             <feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="4" seed="11" result="noise"/>
                             <feDiffuseLighting in="noise" lighting-color="#d8cfbb" surfaceScale="2.6" diffuseConstant="1.05" result="tex">
@@ -2563,7 +2662,6 @@
                             <stop offset="75%" stop-color="#e5b822"/>
                             <stop offset="100%" stop-color="#8c6200" stop-opacity="0"/>
                         </linearGradient>
-                        <!-- Moneta OSRS (mennica = mint) -->
                         <g id="osrsCoin">
                             <circle r="15" fill="#4a3300" stroke="#000" stroke-width="2"/>
                             <circle r="12" fill="#e5b822" stroke="#7a5900" stroke-width="1.5"/>
@@ -2573,7 +2671,6 @@
                         </g>
                     </defs>
 
-                    <!-- Swiateczna girlanda z lampkami -->
                     <g class="xmas-lights">
                         <path d="M24 9 Q55 24 86 9 Q117 24 148 9 Q179 24 210 9 Q241 24 272 9 Q303 24 334 9 Q365 24 396 9" fill="none" stroke="#0b0805" stroke-width="2.4" stroke-linecap="round"/>
                         <path d="M24 9 Q55 24 86 9 Q117 24 148 9 Q179 24 210 9 Q241 24 272 9 Q303 24 334 9 Q365 24 396 9" fill="none" stroke="#2f6b2a" stroke-width="1.1" stroke-linecap="round"/>
@@ -2600,17 +2697,14 @@
                     <use href="#osrsCoin" x="30" y="50"/>
                     <use href="#osrsCoin" x="390" y="50"/>
 
-                    <!-- Cien i obrys pod kamienny napis -->
                     <text x="210" y="66" text-anchor="middle" textLength="310" lengthAdjust="spacingAndGlyphs"
                           font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="56"
                           fill="#0d0a07" stroke="#000" stroke-width="8" stroke-linejoin="round"
                           filter="url(#osrsCarveShadow)">MENNICA</text>
-                    <!-- Wlasciwy kamienny napis -->
                     <text x="210" y="66" text-anchor="middle" textLength="310" lengthAdjust="spacingAndGlyphs"
                           font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="56"
                           fill="#a89f8c" stroke="#1d1812" stroke-width="1.6" stroke-linejoin="round"
                           filter="url(#osrsStoneCarve)">MENNICA</text>
-                    <!-- Zlote zyly w kamieniu -->
                     <text x="210" y="65" text-anchor="middle" textLength="310" lengthAdjust="spacingAndGlyphs"
                           font-family="'Cinzel', Georgia, serif" font-weight="800" font-size="56"
                           fill="none" stroke="#ffd700" stroke-width="0.7" stroke-opacity="0.35">MENNICA</text>
@@ -2649,13 +2743,13 @@
         <div class="header-corner">
             <div class="auth-bar auth-bar-corner" id="authContainer"></div>
             <a class="btn-discord-invite" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">
-            <svg class="invite-snowcap" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q10 3 20 7 Q30 3 40 7 Q56 3 72 7 Q82 3 92 7 Q105 3 118 7 Q131 3 144 7 Q154 3 164 7 Q177 3 190 7 Q200 3 210 7 Q220 3 230 7 Q240 3 250 7 Q266 3 282 7 Q298 3 300 7 L300 12 Q291 16 282 12 Q275 16 268 12 Q261 16 254 12 Q247 16 240 12 Q233 19 226 12 Q217 16 208 12 Q196 22 184 12 Q172 16 160 12 Q153 22 146 12 Q139 19 132 12 Q123 16 114 12 Q105 19 96 12 Q89 16 82 12 Q73 16 64 12 Q55 19 46 12 Q34 22 22 12 Q15 22 8 12 Q4 22 0 12 Z" fill="#f4fbff" stroke="#a9cfe8" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
-            <svg class="invite-icicles" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L12 0 L14 16 L17 0 L29 0 L32 20 L35 0 L50 0 L53 12 L56 0 L68 0 L71 12 L74 0 L84 0 L87 8 L90 0 L105 0 L108 20 L111 0 L121 0 L125 20 L129 0 L141 0 L144 8 L147 0 L159 0 L161 12 L164 0 L179 0 L181 8 L184 0 L194 0 L197 16 L200 0 L215 0 L218 16 L221 0 L233 0 L235 16 L238 0 L250 0 L252 20 L255 0 L265 0 L267 16 L270 0 L285 0 L289 16 L293 0 L303 0 L306 16 L309 0 L300 0 Z" fill="#dff2ff" stroke="#8fc3e3" stroke-width="0.8" vector-effect="non-scaling-stroke"/></svg>
-            <span class="invite-flake f1" aria-hidden="true">&#10052;</span>
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
-            <span>Wejdz na disco!</span>
-            <span class="invite-flake f2" aria-hidden="true">&#10052;</span>
-        </a>
+                <svg class="invite-snowcap" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q10 3 20 7 Q30 3 40 7 Q56 3 72 7 Q82 3 92 7 Q105 3 118 7 Q131 3 144 7 Q154 3 164 7 Q177 3 190 7 Q200 3 210 7 Q220 3 230 7 Q240 3 250 7 Q266 3 282 7 Q298 3 300 7 L300 12 Q291 16 282 12 Q275 16 268 12 Q261 16 254 12 Q247 16 240 12 Q233 19 226 12 Q217 16 208 12 Q196 22 184 12 Q172 16 160 12 Q153 22 146 12 Q139 19 132 12 Q123 16 114 12 Q105 19 96 12 Q89 16 82 12 Q73 16 64 12 Q55 19 46 12 Q34 22 22 12 Q15 22 8 12 Q4 22 0 12 Z" fill="#f4fbff" stroke="#a9cfe8" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+                <svg class="invite-icicles" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L12 0 L14 16 L17 0 L29 0 L32 20 L35 0 L50 0 L53 12 L56 0 L68 0 L71 12 L74 0 L84 0 L87 8 L90 0 L105 0 L108 20 L111 0 L121 0 L125 20 L129 0 L141 0 L144 8 L147 0 L159 0 L161 12 L164 0 L179 0 L181 8 L184 0 L194 0 L197 16 L200 0 L215 0 L218 16 L221 0 L233 0 L235 16 L238 0 L250 0 L252 20 L255 0 L265 0 L267 16 L270 0 L285 0 L289 16 L293 0 L303 0 L306 16 L309 0 L300 0 Z" fill="#dff2ff" stroke="#8fc3e3" stroke-width="0.8" vector-effect="non-scaling-stroke"/></svg>
+                <span class="invite-flake f1" aria-hidden="true">&#10052;</span>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
+                <span>Wejdz na disco!</span>
+                <span class="invite-flake f2" aria-hidden="true">&#10052;</span>
+            </a>
         </div>
 
         <!-- KOMPAKTOWE PODIUM TOP 3 WEEKLY EXPERIENCE (WISE OLD MAN GRUPA 14406) -->
@@ -2664,7 +2758,6 @@
                 <span>Weekly Experience &bull; Top 3</span>
             </div>
             <div class="osrs-wom-row" id="osrsWomRow">
-                <!-- 1. Miejsce (Zloty pucharek) -->
                 <a href="https://wiseoldman.net/groups/14406/gained" target="_blank" rel="noopener noreferrer" class="osrs-wom-card rank-1" title="Wise Old Man - Grupa #14406">
                     <div class="osrs-wom-trophy-slot">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2683,7 +2776,6 @@
                     </div>
                 </a>
 
-                <!-- 2. Miejsce (Srebrny pucharek) -->
                 <a href="https://wiseoldman.net/groups/14406/gained" target="_blank" rel="noopener noreferrer" class="osrs-wom-card rank-2" title="Wise Old Man - Grupa #14406">
                     <div class="osrs-wom-trophy-slot">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2702,7 +2794,6 @@
                     </div>
                 </a>
 
-                <!-- 3. Miejsce (Brazowy pucharek) -->
                 <a href="https://wiseoldman.net/groups/14406/gained" target="_blank" rel="noopener noreferrer" class="osrs-wom-card rank-3" title="Wise Old Man - Grupa #14406">
                     <div class="osrs-wom-trophy-slot">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2732,7 +2823,6 @@
 
         <!-- RZAD 4 OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE -->
         <div class="osrs-ge-row">
-            <!-- 1. Twisted bow (20997) -->
             <a href="https://prices.runescape.wiki/osrs/item/20997" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Twisted bow (ID: 20997)">
                 <div class="osrs-inv-topbar osrs-text">
                     <span class="osrs-inv-tab-icon">
@@ -2761,7 +2851,6 @@
                 </div>
             </a>
 
-            <!-- 2. Scythe of vitur (22486) -->
             <a href="https://prices.runescape.wiki/osrs/item/22486" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Scythe of vitur (ID: 22486)">
                 <div class="osrs-inv-topbar osrs-text">
                     <span class="osrs-inv-tab-icon">
@@ -2790,7 +2879,6 @@
                 </div>
             </a>
 
-            <!-- 3. Tumeken's shadow (27277) -->
             <a href="https://prices.runescape.wiki/osrs/item/27277" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Tumeken's shadow (ID: 27277)">
                 <div class="osrs-inv-topbar osrs-text">
                     <span class="osrs-inv-tab-icon">
@@ -2819,7 +2907,6 @@
                 </div>
             </a>
 
-            <!-- 4. Obligator (34717) -->
             <a href="https://prices.runescape.wiki/osrs/item/34717" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Obligator (ID: 34717)">
                 <div class="osrs-inv-topbar osrs-text">
                     <span class="osrs-inv-tab-icon">
@@ -2851,7 +2938,6 @@
     </header>
 
     <div class="container">
-        <!-- GLOWNA PRZESTRZEN ROBOCZA Z ZAKLADKAMI OSRS PO LEWEJ STRONIE -->
         <div class="osrs-workspace">
             <aside class="osrs-side-stones" aria-label="Zakladki interfejsu OSRS">
                 <button type="button" class="osrs-stone-tab active" id="tabBtn-news" onclick="switchSideTab('news', event)">
@@ -3005,7 +3091,7 @@
             </aside>
 
             <main class="osrs-tab-content-area">
-                <!-- PANEL 1: NEWSY (GALERIA ZDJEC Z PODPISEM + PANEL ADMINA) -->
+                <!-- PANEL 1: NEWSY -->
                 <section id="panel-news" class="osrs-tab-panel active osrs-box">
                     <div class="news-board-header">
                         <h2 class="osrs-text">Portal OSRS - Aktualnosci &amp; Galeria</h2>
@@ -3015,7 +3101,6 @@
                         </div>
                     </div>
 
-                    <!-- UKRYWANY PANEL ADMINISTRACYJNY (TYLKO DLA ADMINA) -->
                     <div id="newsAdminWrapper" class="news-admin-bar" style="display: none;">
                         <div id="newsAdminLoginBox" class="news-admin-login-row">
                             <span class="osrs-text" style="font-size: 0.76rem; color: var(--osrs-orange);">Dostep administratora:</span>
@@ -3067,17 +3152,9 @@
                                 <span>Prayer</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="prayerSheetSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj..." 
-                                    oninput="OSRS_TABS.prayer.filter()"
-                                >
+                                <input type="text" id="prayerSheetSearch" class="prayer-search-input" placeholder="Szukaj..." oninput="OSRS_TABS.prayer.filter()">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.prayer.refresh()">Odswiez</button>
-                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                    Arkusz &raquo;
-                                </a>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                             </div>
                         </div>
 
@@ -3090,7 +3167,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL: HERBLORE (TABELA POTIONOW Z ARKUSZA HERBLORE) -->
+                <!-- PANEL 3: HERBLORE -->
                 <section id="panel-herblore" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section">
                         <div class="prayer-sheet-header">
@@ -3098,17 +3175,9 @@
                                 <span>Herblore</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="herbloreSheetSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj potiona lub skladnika..." 
-                                    oninput="OSRS_TABS.herblore.filter()"
-                                >
+                                <input type="text" id="herbloreSheetSearch" class="prayer-search-input" placeholder="Szukaj potiona lub skladnika..." oninput="OSRS_TABS.herblore.filter()">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.herblore.refresh()">Odswiez</button>
-                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                    Arkusz &raquo;
-                                </a>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                             </div>
                         </div>
 
@@ -3121,7 +3190,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL 3: HERBY (GRIMY HERB I CLEAN HERBS) -->
+                <!-- PANEL 4: HERBY -->
                 <section id="panel-herby" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section" style="margin-bottom: 14px;">
                         <div class="prayer-sheet-header">
@@ -3129,17 +3198,9 @@
                                 <span>Grimy Herb</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="grimyHerbsSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj..." 
-                                    oninput="OSRS_TABS.herby.filterGrimy()"
-                                >
+                                <input type="text" id="grimyHerbsSearch" class="prayer-search-input" placeholder="Szukaj..." oninput="OSRS_TABS.herby.filterGrimy()">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.herby.refresh()">Odswiez</button>
-                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                    Arkusz &raquo;
-                                </a>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                             </div>
                         </div>
 
@@ -3157,13 +3218,7 @@
                                 <span>Clean Herbs</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="cleanHerbsSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj..." 
-                                    oninput="OSRS_TABS.herby.filterClean()"
-                                >
+                                <input type="text" id="cleanHerbsSearch" class="prayer-search-input" placeholder="Szukaj..." oninput="OSRS_TABS.herby.filterClean()">
                             </div>
                         </div>
 
@@ -3176,24 +3231,16 @@
                     </div>
                 </section>
 
-                <!-- PANEL 4: FARMING TREES -->
+                <!-- PANEL 5: FARMING TREES -->
                 <section id="panel-trees" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
                         <div class="prayer-sheet-title osrs-text">
                             <span>Farming Trees</span>
                         </div>
                         <div class="prayer-sheet-controls">
-                            <input 
-                                type="text" 
-                                id="farmingTreesSearch" 
-                                class="prayer-search-input" 
-                                placeholder="Szukaj drzewa..." 
-                                oninput="OSRS_TABS.trees.filter()"
-                            >
+                            <input type="text" id="farmingTreesSearch" class="prayer-search-input" placeholder="Szukaj drzewa..." oninput="OSRS_TABS.trees.filter()">
                             <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.trees.refresh()">Odswiez</button>
-                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                Arkusz &raquo;
-                            </a>
+                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                         </div>
                     </div>
 
@@ -3240,7 +3287,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL 5: MISCELLANIA -->
+                <!-- PANEL 6: MISCELLANIA -->
                 <section id="panel-miscallenia" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="miscallenia-best-box">
                         <div class="miscallenia-cards-grid">
@@ -3259,7 +3306,7 @@
                     </div>
                 </section>
 
-                <!-- PANEL 6: SMITHING -->
+                <!-- PANEL 7: SMITHING -->
                 <section id="panel-smithing" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section" style="margin-bottom: 14px;">
                         <div class="prayer-sheet-header">
@@ -3267,17 +3314,9 @@
                                 <span>Blast Furnace</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="blastFurnaceSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj..." 
-                                    oninput="OSRS_TABS.smithing.filterBlastFurnace()"
-                                >
+                                <input type="text" id="blastFurnaceSearch" class="prayer-search-input" placeholder="Szukaj..." oninput="OSRS_TABS.smithing.filterBlastFurnace()">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.smithing.refresh()">Odswiez</button>
-                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                    Arkusz &raquo;
-                                </a>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                             </div>
                         </div>
 
@@ -3295,13 +3334,7 @@
                                 <span>Smithing</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="smithingItemsSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj..." 
-                                    oninput="OSRS_TABS.smithing.filterSmithingItems()"
-                                >
+                                <input type="text" id="smithingItemsSearch" class="prayer-search-input" placeholder="Szukaj..." oninput="OSRS_TABS.smithing.filterSmithingItems()">
                             </div>
                         </div>
 
@@ -3314,55 +3347,39 @@
                     </div>
                 </section>
 
-                <!-- PANEL 7: LUNARS -->
+                <!-- PANEL 8: LUNARS (BEZ SUPERGLASS I BEZ KOLUMNY REQUIRED) -->
                 <section id="panel-lunars" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
                         <div class="prayer-sheet-title osrs-text">
                             <span>Lunars</span>
                         </div>
                         <div class="prayer-sheet-controls">
-                            <input 
-                                type="text" 
-                                id="lunarsSheetSearch" 
-                                class="prayer-search-input" 
-                                placeholder="Szukaj materialu..." 
-                                oninput="OSRS_TABS.lunars.filter()"
-                            >
+                            <input type="text" id="lunarsSheetSearch" class="prayer-search-input" placeholder="Szukaj materialu..." oninput="OSRS_TABS.lunars.filter()">
                             <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.lunars.refresh()">Odswiez</button>
-                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                Arkusz &raquo;
-                            </a>
+                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                         </div>
                     </div>
 
                     <div id="lunarsSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
                 </section>
 
-                <!-- PANEL 8: CRAFTING -->
+                <!-- PANEL 9: CRAFTING -->
                 <section id="panel-crafting" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
                         <div class="prayer-sheet-title osrs-text">
                             <span>Crafting</span>
                         </div>
                         <div class="prayer-sheet-controls">
-                            <input 
-                                type="text" 
-                                id="craftingSheetSearch" 
-                                class="prayer-search-input" 
-                                placeholder="Szukaj..." 
-                                oninput="OSRS_TABS.crafting.filter()"
-                            >
+                            <input type="text" id="craftingSheetSearch" class="prayer-search-input" placeholder="Szukaj..." oninput="OSRS_TABS.crafting.filter()">
                             <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.crafting.refresh()">Odswiez</button>
-                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                Arkusz &raquo;
-                            </a>
+                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                         </div>
                     </div>
 
                     <div id="craftingSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
                 </section>
 
-                <!-- PANEL 9: RUNECRAFT (TABELA Z ARKUSZA RUNECRAFT) -->
+                <!-- PANEL 10: RUNECRAFT -->
                 <section id="panel-runecraft" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section">
                         <div class="prayer-sheet-header">
@@ -3370,21 +3387,13 @@
                                 <span>Runecraft</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="runecraftSheetSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj runy..." 
-                                    oninput="OSRS_TABS.runecraft.filter()"
-                                >
+                                <input type="text" id="runecraftSheetSearch" class="prayer-search-input" placeholder="Szukaj runy..." oninput="OSRS_TABS.runecraft.filter()">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.runecraft.refresh()">Odswiez</button>
-                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                    Arkusz &raquo;
-                                </a>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                             </div>
                         </div>
 
-                        <div class="prayer-table-wrapper" style="max-height: none; overflow-y: visible;">
+                        <div class="prayer-table-wrapper">
                             <table class="osrs-data-table" id="runecraftSheetTable">
                                 <thead id="runecraftSheetThead"></thead>
                                 <tbody id="runecraftSheetTbody"></tbody>
@@ -3393,31 +3402,23 @@
                     </div>
                 </section>
 
-                <!-- PANEL 10: FLETCHING (BOWS, DARTS, BOLTS, ARROWS Z ARKUSZA FLETCHING) -->
+                <!-- PANEL 11: FLETCHING -->
                 <section id="panel-fletching" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-header" style="margin-bottom: 12px; border: 1px solid #6e604f; outline: 2px solid #000;">
                         <div class="prayer-sheet-title osrs-text">
                             <span>Fletching</span>
                         </div>
                         <div class="prayer-sheet-controls">
-                            <input 
-                                type="text" 
-                                id="fletchingSheetSearch" 
-                                class="prayer-search-input" 
-                                placeholder="Szukaj luku, darta, bolta..." 
-                                oninput="OSRS_TABS.fletching.filter()"
-                            >
+                            <input type="text" id="fletchingSheetSearch" class="prayer-search-input" placeholder="Szukaj luku, darta, bolta..." oninput="OSRS_TABS.fletching.filter()">
                             <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.fletching.refresh()">Odswiez</button>
-                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                Arkusz &raquo;
-                            </a>
+                            <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                         </div>
                     </div>
 
                     <div id="fletchingSeparatedContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
                 </section>
 
-                <!-- PANEL 11: COOKING (TABELA Z ARKUSZA COOKING) -->
+                <!-- PANEL 12: COOKING -->
                 <section id="panel-cooking" class="osrs-tab-panel osrs-box prayer-book-panel">
                     <div class="prayer-sheet-section">
                         <div class="prayer-sheet-header">
@@ -3425,21 +3426,13 @@
                                 <span>Cooking</span>
                             </div>
                             <div class="prayer-sheet-controls">
-                                <input 
-                                    type="text" 
-                                    id="cookingSheetSearch" 
-                                    class="prayer-search-input" 
-                                    placeholder="Szukaj jedzenia..." 
-                                    oninput="OSRS_TABS.cooking.filter()"
-                                >
+                                <input type="text" id="cookingSheetSearch" class="prayer-search-input" placeholder="Szukaj jedzenia..." oninput="OSRS_TABS.cooking.filter()">
                                 <button type="button" class="btn-refresh-news" onclick="OSRS_TABS.cooking.refresh()">Odswiez</button>
-                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">
-                                    Arkusz &raquo;
-                                </a>
+                                <a href="https://docs.google.com/spreadsheets/u/0/d/1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA/htmlview" target="_blank" rel="noopener noreferrer" class="prayer-sheet-link">Arkusz &raquo;</a>
                             </div>
                         </div>
 
-                        <div class="prayer-table-wrapper" style="max-height: none; overflow-y: visible;">
+                        <div class="prayer-table-wrapper">
                             <table class="osrs-data-table" id="cookingSheetTable">
                                 <thead id="cookingSheetThead"></thead>
                                 <tbody id="cookingSheetTbody"></tbody>
@@ -3466,14 +3459,7 @@
 
         <form class="osrs-chat-input-row" onsubmit="sendChatMessage(event)">
             <span class="chat-prompt-name" id="chatUserLabel">Gosc:</span>
-            <input 
-                type="text" 
-                id="chatInput" 
-                class="chat-input" 
-                maxlength="140" 
-                placeholder="Zaloguj sie przez Discord..." 
-                disabled
-            >
+            <input type="text" id="chatInput" class="chat-input" maxlength="140" placeholder="Zaloguj sie przez Discord..." disabled>
             <button type="submit" id="chatSendBtn" class="chat-send-btn" disabled>Wyslij</button>
         </form>
 
@@ -3488,6 +3474,73 @@
 
     <script>
         'use strict';
+
+        // =========================================================================
+        // INTERAKTYWNE POSTACIE OSRS W NAGLOWKU
+        // =========================================================================
+        const OSRS_HEADER_ACTORS = (() => {
+            const leftActions = [
+                { chat: 'wave:Celuje w TzTok-Jada!', xp: '+684 XP', color: '#00cc44' },
+                { chat: 'flash1:Twisted Bow hit 84!', xp: '+336 Ranged', color: '#00cc44' },
+                { chat: 'cyan:Jad task prawie gotowy!', xp: '+25,200 Slayer', color: '#8c8c8c' },
+                { chat: 'glow1:Drop: Pet Tzrek-Jad!', xp: 'Collection Log', color: '#ffd700' }
+            ];
+            const dragonActions = [
+                { chat: 'flash1:Spec 44-44!', xp: '+352 Str XP', color: '#cc2222' },
+                { chat: 'wave:Monkey Madness done!', xp: '+20,000 Atk', color: '#ff981f' },
+                { chat: 'glow1:Dragon Scimitar on!', xp: '+180 Slayer', color: '#8c8c8c' },
+                { chat: 'red:Protect from Melee!', xp: '+88 HP XP', color: '#00ff00' }
+            ];
+            const runeActions = [
+                { chat: 'cyan:Buying gf 10k!', xp: '+240 Def XP', color: '#38a8c7' },
+                { chat: 'wave:Dragon Slayer completed!', xp: '+18,650 Def', color: '#38a8c7' },
+                { chat: 'flash1:Trimming Rune armor!', xp: '+75 Smithing', color: '#b8a892' },
+                { chat: 'glow1:Full Rune (g) flex!', xp: '+320 Str XP', color: '#cc2222' }
+            ];
+            const rightActions = [
+                { chat: 'glow1:Cooking Sharks!', xp: '+210 Cook XP', color: '#a855f7' },
+                { chat: 'wave:High Alching yew bows!', xp: '+65 Magic XP', color: '#3b82f6' },
+                { chat: 'flash1:99 Firemaking incoming!', xp: '+303.8 FM XP', color: '#ff981f' },
+                { chat: 'cyan:Kto na CoX / ToA?', xp: '+1,250 Total', color: '#00ffff' }
+            ];
+            let leftIdx = 0;
+            let dragonIdx = 0;
+            let runeIdx = 0;
+            let rightIdx = 0;
+
+            function cycle(side) {
+                let list, idx, chatEl, xpEl;
+                if (side === 'left') {
+                    leftIdx = (leftIdx + 1) % leftActions.length;
+                    list = leftActions; idx = leftIdx;
+                    chatEl = document.getElementById('leftActorChat');
+                    xpEl = document.getElementById('leftActorXp');
+                } else if (side === 'dragon') {
+                    dragonIdx = (dragonIdx + 1) % dragonActions.length;
+                    list = dragonActions; idx = dragonIdx;
+                    chatEl = document.getElementById('leftDragonChat');
+                    xpEl = document.getElementById('leftDragonXp');
+                } else if (side === 'rune') {
+                    runeIdx = (runeIdx + 1) % runeActions.length;
+                    list = runeActions; idx = runeIdx;
+                    chatEl = document.getElementById('rightRuneChat');
+                    xpEl = document.getElementById('rightRuneXp');
+                } else {
+                    rightIdx = (rightIdx + 1) % rightActions.length;
+                    list = rightActions; idx = rightIdx;
+                    chatEl = document.getElementById('rightActorChat');
+                    xpEl = document.getElementById('rightActorXp');
+                }
+                const item = list[idx];
+                if (chatEl) chatEl.textContent = item.chat;
+                if (xpEl) {
+                    xpEl.innerHTML = `<span class="osrs-xp-drop-dot" style="background:${item.color};"></span>${item.xp}`;
+                }
+            }
+
+            window.cycleHeaderActor = cycle;
+            return Object.freeze({ cycle });
+        })();
 
         // =========================================================================
         // RDZEN WSPOLNYCH NARZEDZI (NIEMUTOWALNY + SCOPED DOM + DEFENSIVE CLONING)
@@ -3517,6 +3570,12 @@
                     queryAll(selector) {
                         const root = getRoot();
                         return root ? Array.from(root.querySelectorAll(selector)) : [];
+                    },
+                    renderError(tbodyId, colSpan, message) {
+                        const tbody = this.byId(tbodyId);
+                        if (tbody) {
+                            tbody.innerHTML = `<tr><td colspan="${Math.max(1, colSpan)}" style="padding:10px; color:#ff6666;">${escapeHtml(message)}</td></tr>`;
+                        }
                     }
                 });
             }
@@ -3838,7 +3897,7 @@
         const OSRS_TABS_REGISTRY = {};
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: NEWSY (TRWALY ZAPIS W LOCALSTORAGE + OPCJONALNE API)
+        // MODUL 1: NEWSY
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.news = OSRS_CORE.safeModule('news', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-news');
@@ -4233,7 +4292,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: PRAYER (LVL NA POCZATKU JESLI ISTNIEJE)
+        // MODUL 2: PRAYER
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.prayer = OSRS_CORE.safeModule('prayer', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-prayer');
@@ -4352,9 +4411,7 @@
                     state.render();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Prayer!');
                 } catch (err) {
-                    if (tbody) {
-                        tbody.innerHTML = `<tr><td style="padding:10px; color: #ff6666;">Blad pobierania arkusza Prayer. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
-                    }
+                    dom.renderError('prayerSheetTbody', 7, 'Blad pobierania arkusza Prayer. Kliknij Odswiez lub otworz Arkusz.');
                 }
             }
 
@@ -4366,7 +4423,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: HERBLORE (TABELA POTIONOW Z ARKUSZA HERBLORE)
+        // MODUL 3: HERBLORE
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.herblore = OSRS_CORE.safeModule('herblore', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-herblore');
@@ -4595,9 +4652,7 @@
                     state.render();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Herblore!');
                 } catch (err) {
-                    if (tbody) {
-                        tbody.innerHTML = `<tr><td colspan="8" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Herblore. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
-                    }
+                    dom.renderError('herbloreSheetTbody', 8, 'Blad pobierania arkusza Herblore. Kliknij Odswiez lub otworz Arkusz.');
                 }
             }
 
@@ -4609,7 +4664,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: HERBY (GRIMY HERB & CLEAN HERBS Z KOLUMNA LVL)
+        // MODUL 4: HERBY
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.herby = OSRS_CORE.safeModule('herby', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-herby');
@@ -4869,9 +4924,7 @@
                     cleanState.render();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Farming Herbs!');
                 } catch (err) {
-                    if (grimyBody) {
-                        grimyBody.innerHTML = `<tr><td colspan="17" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Farming Herbs.</td></tr>`;
-                    }
+                    dom.renderError('grimyHerbsTbody', 17, 'Blad pobierania arkusza Farming Herbs.');
                 }
             }
 
@@ -4884,7 +4937,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: FARMING TREES (KOLUMNA LVL NA POCZATKU JESLI ISTNIEJE)
+        // MODUL 5: FARMING TREES
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.trees = OSRS_CORE.safeModule('trees', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-trees');
@@ -4935,27 +4988,20 @@
                     const validCols = rawHeaders.map((h, i) => h ? i : -1).filter(i => i !== -1).slice(0, 8);
                     let headers = validCols.map(i => rawHeaders[i]);
 
-                    // Normalizacja liczb z kropka dziesietna w arkuszu Farming Trees (zachowanie cyfr po kropce np. -4.50 / 13,768.3)
                     const normalizeTreeCell = (val, colHeader) => {
                         let s = String(val || '').trim();
                         if (!s || s === '-' || s === '—') return s;
-
                         const headerLower = String(colHeader || '').toLowerCase();
                         const isGpXpCol = /gp\s*\/\s*xp/.test(headerLower);
-
-                        // Usuwa pojedyncza wiszaca kropke na koncu liczby bez cyfr po niej (np. "14,500." -> "14,500")
                         if (/^-?[\d,]+\.$/.test(s)) {
                             s = s.slice(0, -1);
                         }
-
-                        // Dla kolumny GP/XP zachowuje dokladnie 2 miejsca po kropce (np. "-4.5" -> "-4.50", "-4" -> "-4.00")
                         if (isGpXpCol && OSRS_CORE.isNumericLike(s)) {
                             const num = OSRS_CORE.parseNumericValue(s);
                             if (!isNaN(num)) {
                                 return num.toFixed(2);
                             }
                         }
-
                         return s;
                     };
 
@@ -5028,9 +5074,7 @@
                     renderFiltered();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Farming Trees!');
                 } catch (err) {
-                    if (tbody) {
-                        tbody.innerHTML = `<tr><td style="padding:10px; color: #ff6666;">Blad pobierania arkusza Farming Trees.</td></tr>`;
-                    }
+                    dom.renderError('woodTreesTbody', 8, 'Blad pobierania arkusza Farming Trees.');
                 }
             }
 
@@ -5042,7 +5086,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: MISCELLANIA
+        // MODUL 6: MISCELLANIA
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.miscallenia = OSRS_CORE.safeModule('miscallenia', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-miscallenia');
@@ -5156,7 +5200,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: SMITHING (LVL NA POCZATKU JESLI ISTNIEJE)
+        // MODUL 7: SMITHING
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.smithing = OSRS_CORE.safeModule('smithing', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-smithing');
@@ -5279,9 +5323,7 @@
                     itemsState.render();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Blast Furnace i Smithing!');
                 } catch (err) {
-                    if (bfBody) {
-                        bfBody.innerHTML = `<tr><td style="padding:10px; color: #ff6666;">Blad pobierania arkusza Smithing.</td></tr>`;
-                    }
+                    dom.renderError('blastFurnaceTbody', 7, 'Blad pobierania arkusza Smithing.');
                 }
             }
 
@@ -5294,7 +5336,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: LUNARS (LVL NA POCZATKU JESLI ISTNIEJE)
+        // MODUL 8: LUNARS (BEZ SUPERGLASS I BEZ KOLUMNY REQUIRED)
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.lunars = OSRS_CORE.safeModule('lunars', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-lunars');
@@ -5308,6 +5350,8 @@
                 container.innerHTML = '';
 
                 groupedData.forEach((group, gIdx) => {
+                    if (/superglass/i.test(group.spellName)) return;
+
                     const filteredRows = q
                         ? group.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q)))
                         : group.rows;
@@ -5360,12 +5404,14 @@
 
                     rawHeaders.forEach((h, idx) => {
                         if (idx === 0) return;
-                        if (/^(level|lvl)$/i.test(String(h || '').trim())) {
+                        const label = String(h || '').trim();
+                        if (/^(level|lvl)$/i.test(label)) {
                             lvlColIndex = idx;
                             return;
                         }
-                        if (/spell\s*(cost|price)/i.test(h)) return;
-                        if (h) keepColIndices.push(idx);
+                        if (/spell\s*(cost|price)/i.test(label)) return;
+                        if (/^required$/i.test(label)) return;
+                        if (label) keepColIndices.push(idx);
                     });
 
                     if (lvlColIndex !== -1) {
@@ -5384,6 +5430,8 @@
 
                         const spellCell = (row[0] || '').trim();
                         if (spellCell) currentSpell = spellCell;
+
+                        if (/superglass/i.test(currentSpell)) continue;
 
                         const materialCell = (row[1] || '').trim();
                         if (!materialCell || /^material$/i.test(materialCell)) continue;
@@ -5429,7 +5477,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: CRAFTING (KOLUMNA LVL NA POCZATKU KAZDEJ TABELI)
+        // MODUL 9: CRAFTING
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.crafting = OSRS_CORE.safeModule('crafting', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-crafting');
@@ -5515,34 +5563,6 @@
                     container.appendChild(box);
 
                     OSRS_CORE.renderInteractiveOsrsTable(theadId, tbodyId, sec.headers, filteredRows, sec.sortState, dom);
-
-                    // Wyroznienie najwyzszej wartosci w XP/Hr oraz Profit/Hr w tabeli Bows
-                    if (sec.title === 'Bows') {
-                        const tbody = dom.byId(tbodyId);
-                        if (tbody) {
-                            const targetCols = [4, 5]; // 4: XP/Hr, 5: Profit/Hr
-                            targetCols.forEach(colIdx => {
-                                let maxVal = -Infinity;
-                                const cellPairs = [];
-                                Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
-                                    const td = tr.children[colIdx];
-                                    if (!td) return;
-                                    const num = OSRS_CORE.parseNumericValue(td.textContent);
-                                    if (!isNaN(num)) {
-                                        if (num > maxVal) maxVal = num;
-                                        cellPairs.push({ td, num });
-                                    }
-                                });
-                                if (maxVal > -Infinity) {
-                                    cellPairs.forEach(({ td, num }) => {
-                                        if (num === maxVal) {
-                                            td.classList.add('osrs-cell-top-profit');
-                                        }
-                                    });
-                                }
-                            });
-                        }
-                    }
                 });
 
                 if (container.children.length === 0) {
@@ -5764,7 +5784,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: RUNECRAFT (TABELA Z ARKUSZA RUNECRAFT)
+        // MODUL 10: RUNECRAFT
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.runecraft = OSRS_CORE.safeModule('runecraft', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-runecraft');
@@ -5897,9 +5917,7 @@
                     state.render();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Runecraft!');
                 } catch (err) {
-                    if (tbody) {
-                        tbody.innerHTML = `<tr><td colspan="8" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Runecraft. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
-                    }
+                    dom.renderError('runecraftSheetTbody', 8, 'Blad pobierania arkusza Runecraft. Kliknij Odswiez lub otworz Arkusz.');
                 }
             }
 
@@ -5911,7 +5929,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: FLETCHING (BOWS, DARTS, BOLTS, ARROWS)
+        // MODUL 11: FLETCHING
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.fletching = OSRS_CORE.safeModule('fletching', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-fletching');
@@ -5962,7 +5980,6 @@
 
                     OSRS_CORE.renderInteractiveOsrsTable(theadId, tbodyId, sec.headers, filteredRows, sec.sortState, dom);
 
-                    // Wyroznienie najwyzszej wartosci w kolumnach XP/Hr (4) oraz Profit/Hr (5) dla tabeli Bows
                     if (sec.title === 'Bows') {
                         const tbody = dom.byId(tbodyId);
                         if (tbody) {
@@ -6103,7 +6120,6 @@
                 let nameColIdx = -1;
                 let levelColIdx = -1;
 
-                // 1. Szukanie naglowka sekcji (np. Darts / Bolts / Arrows) wraz z kolumna Level/Lvl
                 for (let r = 0; r < rows.length; r++) {
                     const row = rows[r];
                     for (let c = 0; c < row.length; c++) {
@@ -6135,7 +6151,6 @@
                     if (headerRowIdx !== -1) break;
                 }
 
-                // 2. Fallback: wykrywanie po charakterystycznej pozycji (np. Broad / Amethyst) + naglowku Level wyzej
                 if (headerRowIdx === -1 && itemHintRegex) {
                     for (let r = 1; r < rows.length; r++) {
                         const row = rows[r];
@@ -6176,7 +6191,6 @@
                     if (extraCols.length >= fallbackHeaders.length) break;
                 }
 
-                // Jezeli w arkuszu sa puste kolumny lub mniej naglowkow niz oczekiwano, uzupelniamy brakujace kolumny z wiersza danych
                 let resolvedExtraHeaders = extraHeaders.length >= fallbackHeaders.length
                     ? extraHeaders.slice(0, fallbackHeaders.length)
                     : fallbackHeaders.slice();
@@ -6280,31 +6294,13 @@
                     const bowSec = parseBowSection(rows);
                     if (bowSec && bowSec.rows.length > 0) builtSections.push(bowSec);
 
-                    const dartsSec = parseSimpleSection(
-                        rows,
-                        'Darts',
-                        /^darts$/i,
-                        null,
-                        ['XP/Action', 'XP', 'Profit', 'GP/XP']
-                    );
+                    const dartsSec = parseSimpleSection(rows, 'Darts', /^darts$/i, null, ['XP/Action', 'XP', 'Profit', 'GP/XP']);
                     if (dartsSec && dartsSec.rows.length > 0) builtSections.push(dartsSec);
 
-                    const boltsSec = parseSimpleSection(
-                        rows,
-                        'Bolts',
-                        /^bolts$/i,
-                        /^broad$/i,
-                        ['XP/Action', 'XP', 'Profit', 'GP/XP']
-                    );
+                    const boltsSec = parseSimpleSection(rows, 'Bolts', /^bolts$/i, /^broad$/i, ['XP/Action', 'XP', 'Profit', 'GP/XP']);
                     if (boltsSec && boltsSec.rows.length > 0) builtSections.push(boltsSec);
 
-                    const arrowsSec = parseSimpleSection(
-                        rows,
-                        'Arrows',
-                        /^arrows$/i,
-                        /^amethyst$/i,
-                        ['XP/Action', 'XP', 'Profit', 'GP/XP', 'XP/Hr', 'Profit/Hr']
-                    );
+                    const arrowsSec = parseSimpleSection(rows, 'Arrows', /^arrows$/i, /^amethyst$/i, ['XP/Action', 'XP', 'Profit', 'GP/XP', 'XP/Hr', 'Profit/Hr']);
                     if (arrowsSec && arrowsSec.rows.length > 0) builtSections.push(arrowsSec);
 
                     sectionsData = builtSections;
@@ -6325,7 +6321,7 @@
         })());
 
         // -------------------------------------------------------------------------
-        // MODUL ZAKLADKI: COOKING (TABELA Z ARKUSZA COOKING)
+        // MODUL 12: COOKING
         // -------------------------------------------------------------------------
         OSRS_TABS_REGISTRY.cooking = OSRS_CORE.safeModule('cooking', (() => {
             const dom = OSRS_CORE.createPanelScope('panel-cooking');
@@ -6446,9 +6442,7 @@
                     state.render();
                     if (manual) OSRS_CORE.showToast('Odswiezono tabele Cooking!');
                 } catch (err) {
-                    if (tbody) {
-                        tbody.innerHTML = `<tr><td colspan="7" style="padding:10px; color: #ff6666;">Blad pobierania arkusza Cooking. Kliknij Odswiez lub otworz Arkusz.</td></tr>`;
-                    }
+                    dom.renderError('cookingSheetTbody', 7, 'Blad pobierania arkusza Cooking. Kliknij Odswiez lub otworz Arkusz.');
                 }
             }
 
@@ -6462,7 +6456,7 @@
         const OSRS_TABS = Object.freeze(OSRS_TABS_REGISTRY);
 
         // =========================================================================
-        // PRZELACZANIE ZAKLADEK PO LEWEJ STRONIE + EFEKTY WIZUALNE / DZWIEKOWE
+        // PRZELACZANIE ZAKLADEK + EFEKTY WIZUALNE / DZWIEKOWE
         // =========================================================================
         function switchSideTab(tabName, evt) {
             document.querySelectorAll('.osrs-stone-tab').forEach(btn => btn.classList.remove('active'));
@@ -6483,9 +6477,7 @@
                 } else if (tabName === 'prayer') {
                     spawnPrayerAmenFly(evt);
                 }
-            } catch (err) {
-                console.warn('Efekt animacji zakladki:', err);
-            }
+            } catch (err) {}
         }
         window.switchSideTab = switchSideTab;
 
@@ -6696,7 +6688,7 @@
         }
 
         // =========================================================================
-        // IZOLOWANY MODUL DELIKATNIE PADAJACEGO SNIEGU (#snowCanvas)
+        // DELIKATNIE PADAJACY SNIEG (#snowCanvas)
         // =========================================================================
         const OSRS_SNOW = Object.freeze((() => {
             function initSnow() {
@@ -6758,7 +6750,7 @@
         })());
 
         // =========================================================================
-        // IZOLOWANY MODUL GRAND EXCHANGE LIVE WIDGETS
+        // GRAND EXCHANGE LIVE WIDGETS
         // =========================================================================
         const OSRS_GE = Object.freeze((() => {
             function formatGpCompact(num) {
@@ -6810,7 +6802,7 @@
         })());
 
         // =========================================================================
-        // IZOLOWANY MODUL WISE OLD MAN LEADERBOARD (GRUPA #14406 - WEEKLY XP TOP 3)
+        // WISE OLD MAN LEADERBOARD (GRUPA #14406 - WEEKLY XP TOP 3)
         // =========================================================================
         const OSRS_WOM_LEADERBOARD = Object.freeze((() => {
             const WOM_GROUP_ID = '14406';
@@ -6904,7 +6896,7 @@
         })());
 
         // =========================================================================
-        // IZOLOWANY MODUL LOGOWANIA DISCORD OAUTH2 + CZAT OSRS
+        // LOGOWANIE DISCORD OAUTH2 + CZAT OSRS
         // =========================================================================
         const OSRS_AUTH_CHAT = Object.freeze((() => {
             const DISCORD_CLIENT_ID = 'TWOJ_DISCORD_CLIENT_ID';
@@ -7145,7 +7137,7 @@
         })());
 
         // =========================================================================
-        // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK (ZABEZPIECZONA)
+        // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK
         // =========================================================================
         function initAllOsrsModules() {
             const chats = document.querySelectorAll('.osrs-chat-wrapper');
@@ -7187,84 +7179,100 @@
         }
     </script>
 
-    <!-- STOS ZARTOWNYCH OKIENEK: ELFKI + MIKOLAJE -->
+    <!-- STOS ZARTOWNYCH OKIENEK: ELFKI + MIKOLAJE (POJAWIAJA SIE RAZ DO MOMENTU ZAMKNIECIA) -->
     <div class="popup-stack" id="popupStack">
         <div class="popup-slot" id="slotElf"><div class="popup-slot-inner">
-    <div class="elf-popup" id="elfPopup" role="dialog" aria-label="Elfki w Twojej okolicy">
-        <div class="elf-popup-top">
-            <span>&#127876; Pilne ogloszenie</span>
-            <button type="button" class="elf-popup-close" id="elfPopupClose" aria-label="Zamknij">&#10005;</button>
-        </div>
-        <div class="elf-popup-body">
-            <div class="elf-popup-avatar">
-                <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect x="7" y="0" width="3" height="2" fill="#ffffff"/>
-                    <rect x="6" y="2" width="4" height="2" fill="#1f9e3f"/>
-                    <rect x="4" y="4" width="8" height="2" fill="#188a35"/>
-                    <rect x="3" y="6" width="10" height="1" fill="#d91e18"/>
-                    <rect x="4" y="7" width="8" height="5" fill="#ffd9b3"/>
-                    <rect x="1" y="8" width="3" height="2" fill="#ffd9b3"/>
-                    <rect x="12" y="8" width="3" height="2" fill="#ffd9b3"/>
-                    <rect x="5" y="8" width="2" height="2" fill="#2b241b"/>
-                    <rect x="9" y="8" width="2" height="2" fill="#2b241b"/>
-                    <rect x="6" y="11" width="4" height="1" fill="#c0392b"/>
-                    <rect x="4" y="12" width="8" height="3" fill="#d91e18"/>
-                    <rect x="7" y="12" width="2" height="3" fill="#ffd700"/>
-                </svg>
+            <div class="elf-popup" id="elfPopup" role="dialog" aria-label="Elfki w Twojej okolicy">
+                <div class="elf-popup-top">
+                    <span>&#127876; Pilne ogloszenie</span>
+                    <button type="button" class="elf-popup-close" id="elfPopupClose" aria-label="Zamknij">&#10005;</button>
+                </div>
+                <div class="elf-popup-body">
+                    <div class="elf-popup-avatar">
+                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect x="7" y="0" width="3" height="2" fill="#ffffff"/>
+                            <rect x="6" y="2" width="4" height="2" fill="#1f9e3f"/>
+                            <rect x="4" y="4" width="8" height="2" fill="#188a35"/>
+                            <rect x="3" y="6" width="10" height="1" fill="#d91e18"/>
+                            <rect x="4" y="7" width="8" height="5" fill="#ffd9b3"/>
+                            <rect x="1" y="8" width="3" height="2" fill="#ffd9b3"/>
+                            <rect x="12" y="8" width="3" height="2" fill="#ffd9b3"/>
+                            <rect x="5" y="8" width="2" height="2" fill="#2b241b"/>
+                            <rect x="9" y="8" width="2" height="2" fill="#2b241b"/>
+                            <rect x="6" y="11" width="4" height="1" fill="#c0392b"/>
+                            <rect x="4" y="12" width="8" height="3" fill="#d91e18"/>
+                            <rect x="7" y="12" width="2" height="3" fill="#ffd700"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="elf-popup-title">Elfki w Twojej okolicy!</div>
+                        <div class="elf-popup-text">Pakuja prezenty zaledwie 0,4 km od Ciebie i szukaja kogos do pomocy. Lista grzecznych konczy sie dzis!</div>
+                    </div>
+                </div>
+                <div class="elf-popup-online">7 elfek online teraz</div>
+                <a class="elf-popup-cta" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">Poznaj elfki &raquo;</a>
+                <div class="elf-popup-fine">*Zart swiateczny. Elfki nie odpowiadaja za brak sniegu i zjedzone pierniki.</div>
             </div>
-            <div>
-                <div class="elf-popup-title">Elfki w Twojej okolicy!</div>
-                <div class="elf-popup-text">Pakuja prezenty zaledwie 0,4 km od Ciebie i szukaja kogos do pomocy. Lista grzecznych konczy sie dzis!</div>
-            </div>
-        </div>
-        <div class="elf-popup-online">7 elfek online teraz</div>
-        <a class="elf-popup-cta" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">Poznaj elfki &raquo;</a>
-        <div class="elf-popup-fine">*Zart swiateczny. Elfki nie odpowiadaja za brak sniegu i zjedzone pierniki.</div>
-    </div>
         </div></div>
         <div class="popup-slot" id="slotSanta"><div class="popup-slot-inner">
-                <div class="elf-popup santa-popup" id="santaPopup" role="dialog" aria-label="Goracy Mikolaje w Twojej okolicy">
-                    <div class="elf-popup-top">
-                        <span>&#127877; Alarm swiateczny</span>
-                        <button type="button" class="elf-popup-close" id="santaPopupClose" aria-label="Zamknij">&#10005;</button>
-                    </div>
-                    <div class="elf-popup-body">
-                        <div class="elf-popup-avatar">
-                            <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <rect x="9" y="0" width="4" height="3" fill="#ffffff"/>
-                                <rect x="4" y="2" width="8" height="2" fill="#d91e18"/>
-                                <rect x="3" y="4" width="10" height="2" fill="#b01510"/>
-                                <rect x="2" y="5" width="12" height="2" fill="#ffffff"/>
-                                <rect x="4" y="7" width="8" height="3" fill="#ffd9b3"/>
-                                <rect x="5" y="8" width="2" height="1" fill="#2b241b"/>
-                                <rect x="9" y="8" width="2" height="1" fill="#2b241b"/>
-                                <rect x="2" y="8" width="2" height="6" fill="#ffffff"/>
-                                <rect x="12" y="8" width="2" height="6" fill="#ffffff"/>
-                                <rect x="4" y="10" width="8" height="5" fill="#ffffff"/>
-                                <rect x="7" y="10" width="2" height="1" fill="#e08a7a"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="elf-popup-title">Goracy Mikolaje w Twojej okolicy!</div>
-                            <div class="elf-popup-text">Tak goracy, ze broda im sie topi! Stoja 0,2 km od Ciebie z workiem prezentow i pytaja: "Ho ho ho, a kto byl grzeczny?"</div>
-                        </div>
-                    </div>
-                    <div class="elf-popup-online">12 Mikolajow online teraz</div>
-                    <a class="elf-popup-cta" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">Ho ho ho, sprawdz! &raquo;</a>
-                    <div class="elf-popup-fine">*Zart swiateczny. Mikolaje goraco polecaja mleko i ciasteczka. Brody sie nie zdejmuja.</div>
+            <div class="elf-popup santa-popup" id="santaPopup" role="dialog" aria-label="Goracy Mikolaje w Twojej okolicy">
+                <div class="elf-popup-top">
+                    <span>&#127877; Alarm swiateczny</span>
+                    <button type="button" class="elf-popup-close" id="santaPopupClose" aria-label="Zamknij">&#10005;</button>
                 </div>
+                <div class="elf-popup-body">
+                    <div class="elf-popup-avatar">
+                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect x="9" y="0" width="4" height="3" fill="#ffffff"/>
+                            <rect x="4" y="2" width="8" height="2" fill="#d91e18"/>
+                            <rect x="3" y="4" width="10" height="2" fill="#b01510"/>
+                            <rect x="2" y="5" width="12" height="2" fill="#ffffff"/>
+                            <rect x="4" y="7" width="8" height="3" fill="#ffd9b3"/>
+                            <rect x="5" y="8" width="2" height="1" fill="#2b241b"/>
+                            <rect x="9" y="8" width="2" height="1" fill="#2b241b"/>
+                            <rect x="2" y="8" width="2" height="6" fill="#ffffff"/>
+                            <rect x="12" y="8" width="2" height="6" fill="#ffffff"/>
+                            <rect x="4" y="10" width="8" height="5" fill="#ffffff"/>
+                            <rect x="7" y="10" width="2" height="1" fill="#e08a7a"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="elf-popup-title">Goracy Mikolaje w Twojej okolicy!</div>
+                        <div class="elf-popup-text">Tak goracy, ze broda im sie topi! Stoja 0,2 km od Ciebie z workiem prezentow i pytaja: "Ho ho ho, a kto byl grzeczny?"</div>
+                    </div>
+                </div>
+                <div class="elf-popup-online">12 Mikolajow online teraz</div>
+                <a class="elf-popup-cta" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">Ho ho ho, sprawdz! &raquo;</a>
+                <div class="elf-popup-fine">*Zart swiateczny. Mikolaje goraco polecaja mleko i ciasteczka. Brody sie nie zdejmuja.</div>
+            </div>
         </div></div>
     </div>
 
     <script>
         (function () {
+            var DISMISSED_KEY = 'mennica_osrs_dismissed_popups_v1';
+            var dismissed = {};
+            try {
+                dismissed = JSON.parse(localStorage.getItem(DISMISSED_KEY) || '{}') || {};
+            } catch (e) {
+                dismissed = {};
+            }
+
+            function markDismissed(id) {
+                dismissed[id] = true;
+                try {
+                    localStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissed));
+                } catch (e) {}
+            }
+
             var stack = [
-                { slot: document.getElementById('slotElf'), popup: document.getElementById('elfPopup'), close: document.getElementById('elfPopupClose'), delay: 5000 },
-                { slot: document.getElementById('slotSanta'), popup: document.getElementById('santaPopup'), close: document.getElementById('santaPopupClose'), delay: 8000 }
+                { id: 'elf', slot: document.getElementById('slotElf'), popup: document.getElementById('elfPopup'), close: document.getElementById('elfPopupClose'), delay: 5000 },
+                { id: 'santa', slot: document.getElementById('slotSanta'), popup: document.getElementById('santaPopup'), close: document.getElementById('santaPopupClose'), delay: 8000 }
             ];
             var timers = [];
 
             function openItem(item) {
+                if (dismissed[item.id]) return;
                 item.slot.classList.add('open');
                 item.popup.classList.add('show');
                 setTimeout(function () {
@@ -7273,13 +7281,14 @@
             }
 
             function closeItem(item) {
+                markDismissed(item.id);
                 item.slot.classList.remove('settled');
                 item.popup.classList.remove('show');
                 item.slot.classList.remove('open');
             }
 
             stack.forEach(function (item, i) {
-                if (!item.slot || !item.popup || !item.close) return;
+                if (!item.slot || !item.popup || !item.close || dismissed[item.id]) return;
                 timers[i] = setTimeout(function () { openItem(item); }, item.delay);
                 item.close.addEventListener('click', function () {
                     clearTimeout(timers[i]);
@@ -7299,7 +7308,7 @@
         })();
     </script>
 
-    <!-- TRZECIE OKIENKO: N1UNKI CHCA TBOWA (WLATUJE NA SRODEK EKRANU) -->
+    <!-- TRZECIE OKIENKO: FULL ARMADYL Z TWISTED BOW (WLATUJE RAZ NA SRODEK EKRANU) -->
     <div class="tbow-flash" id="tbowFlash"></div>
     <div class="tbow-overlay" id="tbowOverlay">
         <div class="tbow-popup" id="tbowPopup" role="dialog" aria-label="Gorące N1uńki chcą Twojego tbowa">
@@ -7329,56 +7338,63 @@
 
             <div class="np-article">
                 <figure class="np-photo">
-                    <svg viewBox="0 0 22 27" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">
-                        <rect x="15" y="3" width="1" height="22" fill="#f4efe2"/>
-                        <g fill="#7b2fa3" stroke="#1a0b26" stroke-width="0.35">
-                            <rect x="14" y="2" width="2" height="2"/>
-                            <rect x="15" y="4" width="2" height="2"/>
-                            <rect x="16" y="6" width="2" height="2"/>
-                            <rect x="17" y="8" width="2" height="2"/>
-                            <rect x="18" y="10" width="2" height="2"/>
-                            <rect x="18" y="12" width="2" height="2"/>
-                            <rect x="18" y="14" width="2" height="2"/>
-                            <rect x="18" y="16" width="2" height="2"/>
-                            <rect x="17" y="18" width="2" height="2"/>
-                            <rect x="16" y="20" width="2" height="2"/>
-                            <rect x="15" y="22" width="2" height="2"/>
-                            <rect x="14" y="24" width="2" height="2"/>
+                    <!-- NISKOPOLIGONALNY LOWCA W FULL ARMADYL Z TWISTED BOW (OSRS) -->
+                    <svg viewBox="0 0 180 185" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <ellipse cx="82" cy="172" rx="36" ry="8" fill="rgba(0,0,0,0.65)"/>
+                        <g class="osrs-char-breathe">
+                            <polygon points="62,118 75,118 70,152 58,152" fill="#9e937c" stroke="#181512" stroke-width="1.2"/>
+                            <polygon points="53,152 72,152 76,167 48,167" fill="#1d7a38" stroke="#0b2e15" stroke-width="1.3"/>
+                            <polygon points="51,154 57,151 55,160" fill="#e8ecef"/>
+                            <polygon points="81,118 94,118 99,154 86,154" fill="#b5a990" stroke="#181512" stroke-width="1.2"/>
+                            <polygon points="84,154 102,154 110,169 82,169" fill="#249445" stroke="#0b2e15" stroke-width="1.3"/>
+                            <polygon points="103,156 109,153 107,162" fill="#e8ecef"/>
+
+                            <!-- Armadyl chainskirt -->
+                            <polygon points="60,82 96,82 103,124 84,121 76,125 56,121" fill="#c7bc9f" stroke="#181512" stroke-width="1.4"/>
+                            <polygon points="66,88 78,88 75,119 62,118" fill="#dfd5ba"/>
+                            <polygon points="81,88 92,88 96,119 84,118" fill="#afa386"/>
+                            <polygon points="62,79 94,79 95,85 61,85" fill="#6b5c43" stroke="#181512" stroke-width="1.1"/>
+                            <rect x="75" y="79" width="6" height="6" fill="#ffd700"/>
+
+                            <!-- Armadyl chestplate -->
+                            <polygon points="61,48 95,48 94,80 62,80" fill="#bfb395" stroke="#181512" stroke-width="1.4"/>
+                            <polygon points="67,54 89,54 86,74 70,74" fill="#e3dac2"/>
+                            <polygon points="73,58 83,58 78,70" fill="#8f8368"/>
+                            <polygon points="50,48 64,46 62,64 47,62" fill="#dfd5ba" stroke="#181512" stroke-width="1.3"/>
+                            <polygon points="92,46 106,48 109,62 94,64" fill="#cfc3a6" stroke="#181512" stroke-width="1.3"/>
+                            <polygon points="48,62 60,64 68,94 58,96" fill="#8f8368" stroke="#181512" stroke-width="1.2"/>
+
+                            <!-- Armadyl helmet ze skrzydlami po bokach -->
+                            <polygon points="67,22 89,22 92,42 84,48 72,48 64,42" fill="#d9ceb2" stroke="#181512" stroke-width="1.4"/>
+                            <polygon points="87,28 97,33 88,37" fill="#e5b822" stroke="#181512" stroke-width="1.1"/>
+                            <polygon points="76,34 86,34 86,38 76,38" fill="#14100c"/>
+                            <polygon points="81,35 85,35 85,37 81,37" fill="#ffff00"/>
+                            <polygon points="67,25 51,14 55,25 48,30 64,33" fill="#f5f3ed" stroke="#181512" stroke-width="1.2"/>
+                            <polygon points="88,24 102,13 98,24 104,29 90,32" fill="#e6e2d8" stroke="#181512" stroke-width="1.2"/>
+
+                            <!-- Twisted bow -->
+                            <g class="osrs-bow-draw">
+                                <path d="M 28,118 Q 50,126 72,98 Q 104,84 132,54" fill="none" stroke="#e8ecef" stroke-width="3"/>
+                                <path d="M 22,116 C 32,128 54,120 72,98 C 94,74 116,52 136,52" fill="none" stroke="#3b383c" stroke-width="6.5" stroke-linecap="round"/>
+                                <path d="M 30,114 C 44,118 60,108 72,98 C 88,82 106,64 126,58" fill="none" stroke="#575359" stroke-width="2.5"/>
+                                <polygon points="22,116 15,122 21,126 26,120" fill="#2b292c" stroke="#121012" stroke-width="1"/>
+                                <polygon points="136,52 144,48 142,56 135,56" fill="#2b292c" stroke="#121012" stroke-width="1"/>
+                                <polygon points="32,112 27,105 36,108" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                                <polygon points="62,108 59,116 67,111" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                                <polygon points="92,86 100,89 94,81" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                                <polygon points="120,56 119,48 126,52" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
+                                <circle cx="72" cy="98" r="4.5" fill="#249445" stroke="#181512" stroke-width="1.1"/>
+                            </g>
+                            <g class="osrs-magic-arrow">
+                                <line x1="76" y1="92" x2="106" y2="78" stroke="#66ff99" stroke-width="2.5" stroke-linecap="round"/>
+                                <polygon points="106,78 98,77 101,84" fill="#ccffdd"/>
+                            </g>
                         </g>
-                        <g fill="#d9a8f5">
-                            <rect x="14" y="2" width="1" height="1"/>
-                            <rect x="16" y="6" width="1" height="1"/>
-                            <rect x="18" y="10" width="1" height="1"/>
-                            <rect x="18" y="16" width="1" height="1"/>
-                        </g>
-                        <g fill="#2eff6b">
-                            <rect x="18" y="13" width="1" height="2"/>
-                            <rect x="17" y="9" width="1" height="1"/>
-                            <rect x="17" y="19" width="1" height="1"/>
-                        </g>
-                        <rect x="6" y="1" width="7" height="2" fill="#5a3a1a"/>
-                        <rect x="5" y="2" width="1" height="4" fill="#5a3a1a"/>
-                        <rect x="6" y="3" width="7" height="5" fill="#f1c27d"/>
-                        <rect x="7" y="5" width="1" height="1" fill="#000"/>
-                        <rect x="11" y="5" width="1" height="1" fill="#000"/>
-                        <rect x="8" y="7" width="3" height="1" fill="#a05a3c"/>
-                        <rect x="5" y="8" width="9" height="7" fill="#3b5b2e"/>
-                        <rect x="7" y="9" width="5" height="2" fill="#4f7a3e"/>
-                        <rect x="5" y="13" width="9" height="1" fill="#7a491e"/>
-                        <rect x="9" y="13" width="1" height="1" fill="#ffd700"/>
-                        <rect x="3" y="8" width="2" height="6" fill="#3b5b2e"/>
-                        <rect x="3" y="14" width="2" height="2" fill="#f1c27d"/>
-                        <rect x="14" y="9" width="2" height="4" fill="#3b5b2e"/>
-                        <rect x="15" y="12" width="4" height="2" fill="#f1c27d"/>
-                        <rect x="6" y="15" width="3" height="7" fill="#2e3f5a"/>
-                        <rect x="10" y="15" width="3" height="7" fill="#2e3f5a"/>
-                        <rect x="6" y="22" width="3" height="3" fill="#2b1d10"/>
-                        <rect x="10" y="22" width="3" height="3" fill="#2b1d10"/>
                     </svg>
-                    <figcaption>Poszukiwany: gracz z tbowem</figcaption>
+                    <figcaption>Full Armadyl + Twisted Bow</figcaption>
                 </figure>
                 <div class="np-text">
-                    Zbliżają się szybko. Podobno już stoją pod Twoim Grand Exchange i pytają: „Ej, a dasz za darmo?”. Świadkowie donoszą, że jest ich już 99.
+                    Zbliżają się szybko. Podobno już stoją na Grand Exchange i pytają: „Ej, a dasz za darmo?”. Świadkowie donoszą, że jest ich już 99.
                     <div class="np-stamp">99 N1uńków online</div>
                 </div>
             </div>
@@ -7392,14 +7408,23 @@
 
     <script>
         (function () {
+            var DISMISSED_KEY = 'mennica_osrs_dismissed_popups_v1';
+            var dismissed = {};
+            try {
+                dismissed = JSON.parse(localStorage.getItem(DISMISSED_KEY) || '{}') || {};
+            } catch (e) {
+                dismissed = {};
+            }
+
             var overlay = document.getElementById('tbowOverlay');
             var flash = document.getElementById('tbowFlash');
             var closeBtn = document.getElementById('tbowClose');
             var nopeBtn = document.getElementById('tbowNope');
-            if (!overlay || !closeBtn || !nopeBtn) return;
+            if (!overlay || !closeBtn || !nopeBtn || dismissed.tbow) return;
             var timer = setTimeout(show, 11000);
 
             function show() {
+                if (dismissed.tbow) return;
                 overlay.classList.add('show');
                 setTimeout(function () {
                     document.body.classList.add('screen-shake');
@@ -7408,6 +7433,10 @@
                 }, 380);
             }
             function hide() {
+                dismissed.tbow = true;
+                try {
+                    localStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissed));
+                } catch (e) {}
                 clearTimeout(timer);
                 overlay.classList.remove('show');
             }
