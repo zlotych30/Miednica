@@ -83,3 +83,9 @@
 .mennica-radio-listener-live{display:flex;align-items:center;gap:5px;margin-top:3px;color:#8fdb8b;font-size:8px;letter-spacing:1px}
 .mennica-radio-listener-live i{width:6px;height:6px;border-radius:50%;background:#55d66b;box-shadow:0 0 7px #55d66b}
 @media(max-width:760px){.mennica-radio-listener-panel{grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:3px 12px;border-left:0!important;border-top:1px solid #766247!important;margin-top:4px;padding:8px 0 0!important;min-height:0!important;text-align:left}.mennica-radio-listener-panel .mennica-radio-next-label{grid-column:1}.mennica-radio-listener-number{grid-column:2;grid-row:1/3;font-size:28px!important}.mennica-radio-listener-caption{grid-column:1}.mennica-radio-listener-live{grid-column:1}}
+
+/* Liczba utworów jest informacją drugorzędną — przeniesiona nad listę kolejki. */
+.mennica-radio-track{grid-template-columns:140px minmax(0,1fr) 150px!important}
+.mennica-radio-queue-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:5px 9px;background:rgba(15,10,6,.45);border:1px solid #6c573b;color:#cbb78f;font-size:10px;font-weight:700;letter-spacing:1px}
+.mennica-radio-queue-heading strong{color:#ffdc65;font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.mennica-radio-track{grid-template-columns:112px minmax(0,1fr)!important}.mennica-radio-queue-heading{margin-top:8px}}
