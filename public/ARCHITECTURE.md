@@ -11,8 +11,8 @@ Każdy obszar interfejsu ma własny plik stylów i/lub skrypt. Zmiany w jednym k
 - `js/seasonal-popups.js` — sezonowe popupy postaci.
 - `js/tbow-popup.js` — popup Twisted Bow.
 - `js/clan-roster.js` — pobieranie i renderowanie listy członków/tickera.
-- `js/radio.js` — odtwarzacz, lokalne włączanie/wyłączanie, kolejka i synchronizacja.
-- `../worker.js` — API i logika serwerowa; oddzielona od kodu przeglądarki.
+- `js/radio.js` — odtwarzacz, domyślnie wyłączone lokalne słuchanie, kolejka, synchronizacja i heartbeat licznika słuchaczy.
+- `../worker.js` — API i logika serwerowa; oddzielona od kodu przeglądarki.\n- `../migration_radio_listeners.sql` — tabela obecności słuchaczy Mennica Radio (wymaga zastosowania w D1).
 
 ## Konwencje zmian
 1. Zmiana wyglądu komponentu trafia do jego arkusza CSS.
