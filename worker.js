@@ -25,6 +25,10 @@ async function isAdmin(request, env) {
 }
 function sessionCookie(token, maxAge=43200) { return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`; }
 
+async function isDJ(request, env) {
+  // Logowanie DJ korzysta z tego samego hasla i sesji co administrator na czacie.
+  return isAdmin(request, env);
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -196,7 +200,8 @@ export default {
 
     // Mennica Radio: status sesji administratora dla kontrolek moderacji
     if (url.pathname === "/api/admin/status" && request.method === "GET") {
-      return Response.json({ isAdmin: await isAdmin(request, env) }, {
+      const admin = await isAdmin(request, env);
+      return Response.json({ isAdmin: admin, isDJ: admin }, {
         headers: { "Cache-Control": "no-store" }
       });
     }
@@ -297,7 +302,7 @@ export default {
 
     // Moderacja kolejki dostepna tylko dla administratora
     if (url.pathname === "/api/radio/admin") {
-      if (!(await isAdmin(request, env))) return Response.json({ error: "Wymagane logowanie administratora." }, { status: 401 });
+      if (!(await isDJ(request, env))) return Response.json({ error: "Wymagane zalogowanie jako DJ. Wpisz haslo administratora w oknie logowania na czacie." }, { status: 401 });
       if (request.method === "DELETE") {
         try {
           const body = await request.json();
