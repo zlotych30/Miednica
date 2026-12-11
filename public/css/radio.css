@@ -1,247 +1,290 @@
-/* MENNICA RADIO — spójny panel w stylistyce Old School RuneScape */
+/* ==========================================================================
+   MENNICA RADIO — „Gildia Bardów”, wersja Old School
+   Płaskie, matowe panele z interfejsu OSRS (ciemny brąz, fazowane krawędzie
+   1–2 px), żelazne nity, kamienna faktura. Bez połysku i poświat.
+   Prefiks .mennica-radio-* (patrz ARCHITECTURE.md).
+   ========================================================================== */
 .mennica-radio-dock{
+ --o-panel:#3e3529;--o-panel-d:#2b241b;--o-deep:#1d1812;--o-edge:#110d09;--o-hi:#6e604f;--o-mid:#5a4d3c;
+ --o-orange:#ff981f;--o-text:#e0d5c0;--o-muted:#9a8b6e;--o-green:#2fa12f;--o-red:#b32b1f;
+ --o-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .08  0 0 0 0 .06  0 0 0 0 .04  0 0 0 .38 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
  position:fixed;right:16px;bottom:14px;z-index:49;
- width:min(720px,calc(100vw - 28px));max-width:calc(100vw - 20px);
- box-sizing:border-box;color:#f2dfb2;font-family:var(--font-ui,Arial,sans-serif);
- filter:drop-shadow(0 9px 18px rgba(0,0,0,.78));
+ width:min(740px,calc(100vw - 28px));max-width:calc(100vw - 20px);
+ box-sizing:border-box;color:var(--o-text);font-family:var(--font-ui,Arial,sans-serif);
+ box-shadow:0 10px 26px rgba(0,0,0,.75);
 }
 .mennica-radio-dock *{box-sizing:border-box}
-.mennica-radio-frame{
- overflow:hidden;border:3px solid #17120d;outline:1px solid #9a8058;
- background:linear-gradient(180deg,#493a29 0%,#2b2117 100%);
- box-shadow:inset 0 1px 0 #b29a6d,inset 0 -2px 0 #100c08,0 0 0 2px rgba(0,0,0,.5);
+
+/* ---------- RAMA: kamienna płyta z fazą OSRS ---------- */
+.mennica-radio-dock .mennica-radio-frame{
+ position:relative;overflow:hidden;border:3px solid var(--o-edge);
+ background:var(--o-grain),var(--o-panel);
+ box-shadow:inset 2px 2px 0 var(--o-hi),inset -2px -2px 0 #17120d;
 }
-.mennica-radio-head{
- min-height:43px;display:flex;align-items:center;justify-content:space-between;gap:12px;
- padding:7px 12px;background:linear-gradient(180deg,#655238 0%,#3b2d1d 100%);
- border-bottom:2px solid #17120d;box-shadow:inset 0 1px 0 #a78b5c;
+.mennica-radio-dock .mennica-radio-frame:before{
+ content:"";position:absolute;inset:6px;pointer-events:none;z-index:3;border:1px solid rgba(0,0,0,.5)
 }
-.mennica-radio-brand{
- display:flex;align-items:center;gap:9px;color:#ffdc54;
- font-family:var(--font-rpg,Georgia,serif);font-weight:900;font-size:16px;
- letter-spacing:1.2px;text-shadow:1px 2px #100b05,0 0 8px rgba(255,208,65,.2)
+/* żelazne nity w narożnikach */
+.mennica-radio-corner{position:absolute;width:10px;height:10px;z-index:4;pointer-events:none;border-radius:50%;
+ background:#51463a;border:1px solid #0d0a06;box-shadow:inset 1px 1px 0 #8a7a62,1px 1px 0 rgba(0,0,0,.6)}
+.mennica-radio-corner:before,.mennica-radio-corner:after{content:none}
+.mennica-radio-corner.tl{left:9px;top:9px}.mennica-radio-corner.tr{right:9px;top:9px}
+.mennica-radio-corner.bl{left:9px;bottom:9px}.mennica-radio-corner.br{right:9px;bottom:9px}
+
+/* ---------- NAGŁÓWEK ---------- */
+.mennica-radio-dock .mennica-radio-head{
+ position:relative;z-index:2;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:8px 26px 8px 26px;background:var(--o-grain),var(--o-panel-d);
+ border-bottom:2px solid var(--o-edge);box-shadow:0 1px 0 var(--o-mid),inset 0 1px 0 rgba(110,96,79,.55);
 }
-.mennica-radio-head-actions{display:flex;align-items:center;gap:11px;min-width:0}
-.mennica-radio-online{display:inline-flex;align-items:center;gap:6px;color:#8ee078;font-size:9px;font-weight:900;letter-spacing:1px;white-space:nowrap;text-shadow:1px 1px #000}
-.mennica-radio-online:before{content:"";width:7px;height:7px;border-radius:50%;background:#59dc4d;box-shadow:0 0 7px #59dc4d}
+.mennica-radio-head:after{content:none}
+.mennica-radio-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mennica-radio-sigil{
+ flex:none;display:grid;place-items:center;width:36px;height:36px;font-size:18px;color:var(--o-orange);text-shadow:1px 1px 0 #000;
+ background:var(--o-deep);border:2px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-hi),inset 2px 2px 0 rgba(0,0,0,.65)
+}
+.mennica-radio-brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mennica-radio-brand-text{font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-weight:800;font-size:19px;line-height:1.05;letter-spacing:3px;white-space:nowrap;color:var(--o-orange);text-shadow:2px 2px 0 #000}
+.mennica-radio-brand-sub{display:flex;align-items:center;gap:7px;font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--o-muted);text-shadow:1px 1px 0 #000}
+.mennica-radio-brand-sub:before,.mennica-radio-brand-sub:after{content:"";height:1px;width:12px;background:var(--o-mid)}
+.mennica-radio-head-actions{display:flex;align-items:center;gap:12px;min-width:0}
+
+.mennica-radio-online{
+ display:inline-flex;align-items:center;gap:8px;padding:5px 10px;white-space:nowrap;
+ font-size:9px;font-weight:800;letter-spacing:1.4px;color:#86c477;text-shadow:1px 1px 0 #000;
+ background:var(--o-deep);border:2px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-mid),inset 2px 2px 0 rgba(0,0,0,.6)
+}
+.mennica-radio-online:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--o-green);border:1px solid #000}
+.mennica-radio-online[data-state="offline"]{color:#c7776b}
+.mennica-radio-online[data-state="offline"]:before{background:var(--o-red)}
 .mennica-radio-toggle{
- width:27px;height:26px;border:1px solid #92774c;background:linear-gradient(#78613d,#3d2e1d);
- color:#ffe39a;font-weight:900;font-size:16px;cursor:pointer;box-shadow:inset 1px 1px #b39768,1px 1px #120d08
+ width:30px;height:30px;display:grid;place-items:center;cursor:pointer;color:var(--o-orange);font:800 18px/1 var(--font-ui,Arial,sans-serif);text-shadow:1px 1px 0 #000;
+ background:var(--o-panel);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
 }
-.mennica-radio-main{padding:12px;background:linear-gradient(180deg,#30271d,#241b13)}
-.mennica-radio-track{
- display:grid;grid-template-columns:164px minmax(0,1fr) 116px;
- align-items:stretch;gap:13px;min-width:0;padding:9px;
- border:1px solid #7d6745;background:linear-gradient(135deg,rgba(95,73,43,.5),rgba(22,16,10,.5));
- box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 1px 0 rgba(206,171,105,.12);
+.mennica-radio-toggle:hover{background:#4a4033}
+.mennica-radio-toggle:active{box-shadow:inset 1px 1px 0 #17120d,inset -1px -1px 0 var(--o-hi)}
+
+/* ---------- CIAŁO ---------- */
+.mennica-radio-dock .mennica-radio-main{position:relative;z-index:2;padding:14px 16px 16px;background:transparent}
+.mennica-radio-dock .mennica-radio-track{
+ position:relative;display:grid;grid-template-columns:184px minmax(0,1fr) 124px;align-items:stretch;gap:16px;min-width:0;padding:12px;
+ background:var(--o-grain),var(--o-panel-d);border:2px solid var(--o-edge);
+ box-shadow:0 0 0 1px var(--o-mid),inset 2px 2px 0 rgba(0,0,0,.5)
 }
-.mennica-radio-art,#radioYoutubePlayer{
- position:relative;display:block;width:100%!important;height:auto!important;min-width:0;
- aspect-ratio:16/9;align-self:center;overflow:hidden;
- border:2px solid #a48a5b;outline:1px solid #120d08;
- background:radial-gradient(circle at 50% 45%,#a1844c 0 7%,#21180f 8% 35%,#604827 36% 39%,#17110b 40% 100%);
- box-shadow:0 2px 7px #080604,inset 0 0 0 2px rgba(0,0,0,.55);
+.mennica-radio-art-wrap{position:relative;align-self:center;width:100%;aspect-ratio:16/9;padding:4px;background:var(--o-mid);box-shadow:0 0 0 2px var(--o-edge),2px 3px 0 2px rgba(0,0,0,.45)}
+.mennica-radio-art-wrap:before{content:"";position:absolute;inset:4px;border:1px solid var(--o-edge);z-index:3;pointer-events:none}
+.mennica-radio-art-glow{display:none}
+.mennica-radio-dock #radioYoutubePlayer,.mennica-radio-dock .mennica-radio-art{
+ position:absolute!important;inset:4px!important;display:flex;align-items:center;justify-content:center;
+ width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;max-width:none!important;min-width:0;
+ border:0!important;outline:0;overflow:hidden;pointer-events:none;font-size:40px;color:var(--o-mid);background:#120d08
 }
-#radioYoutubePlayer{height:auto!important;max-width:100%!important;object-fit:cover}
-.mennica-radio-art iframe,.mennica-radio-art #radioYoutubePlayer{
- position:absolute!important;inset:0!important;display:block!important;
- width:100%!important;height:100%!important;max-width:100%!important;
- border:0!important;pointer-events:none!important
+.mennica-radio-dock iframe#radioYoutubePlayer{display:block!important;background:#000}
+
+.mennica-radio-dock .mennica-radio-track-info{display:flex;flex-direction:column;justify-content:center;min-width:0;max-width:100%;padding:0;overflow:hidden}
+.mennica-radio-dock .mennica-radio-track-title{
+ min-width:0;font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:16px;font-weight:800;line-height:1.3;letter-spacing:.3px;color:var(--o-orange);text-shadow:1px 1px 0 #000;
+ overflow-wrap:anywhere;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
 }
-.mennica-radio-art{isolation:isolate}
-.mennica-radio-art.is-empty:after{content:"♫";position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#e5c477;font:900 48px/1 Georgia,serif;text-shadow:0 2px 5px #000,0 0 18px rgba(229,196,119,.35);pointer-events:none}
-.mennica-radio-art.is-empty #radioYoutubePlayer{visibility:hidden!important}
-.mennica-radio-track-info{
- display:flex;flex-direction:column;justify-content:center;min-width:0;max-width:100%;
- padding:2px 0;overflow:hidden
+.mennica-radio-dock .mennica-radio-track-sub{margin-top:5px;color:var(--o-muted);font-size:11px;line-height:1.4;overflow-wrap:anywhere;text-shadow:1px 1px 0 #000}
+.mennica-radio-timebar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:11px}
+.mennica-radio-dock .mennica-radio-time{margin:0;color:var(--o-text);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;text-shadow:1px 1px 0 #000}
+
+.mennica-radio-eq{display:flex;align-items:flex-end;gap:3px;height:20px}
+.mennica-radio-eq i{display:block;width:4px;height:4px;background:#b7791f;border:1px solid #000;opacity:.4}
+.mennica-radio-dock:has(#radioPowerBtn[aria-pressed="true"]) .mennica-radio-eq i{opacity:1;animation:radioEq 900ms steps(6,end) infinite alternate}
+.mennica-radio-eq i:nth-child(2){animation-duration:620ms!important;animation-delay:-.2s!important}
+.mennica-radio-eq i:nth-child(3){animation-duration:1100ms!important;animation-delay:-.5s!important}
+.mennica-radio-eq i:nth-child(4){animation-duration:730ms!important;animation-delay:-.1s!important}
+.mennica-radio-eq i:nth-child(5){animation-duration:980ms!important;animation-delay:-.7s!important}
+.mennica-radio-eq i:nth-child(6){animation-duration:560ms!important;animation-delay:-.3s!important}
+.mennica-radio-eq i:nth-child(7){animation-duration:840ms!important;animation-delay:-.6s!important}
+
+/* pasek postępu: płaski, jak pasek w OSRS */
+.mennica-radio-dock .mennica-radio-progress{position:relative;width:100%;height:12px;margin:7px 0 10px;overflow:hidden;background:var(--o-deep);border:2px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-mid),inset 1px 1px 0 rgba(0,0,0,.7)}
+.mennica-radio-dock .mennica-radio-progress span{position:relative;display:block;width:0;height:100%;background:#b0791f;border-right:2px solid #6b470e;transition:width .25s linear}
+.mennica-radio-progress span:after{content:none}
+
+.mennica-radio-dock .mennica-radio-volume{display:flex;align-items:center;gap:9px;min-width:0;margin:0 0 11px;color:var(--o-text);font-size:12px}
+.mennica-radio-dock .mennica-radio-volume input{-webkit-appearance:none;appearance:none;flex:1;min-width:35px;width:100%;height:16px;margin:0;background:transparent;cursor:pointer}
+.mennica-radio-volume input::-webkit-slider-runnable-track{height:6px;background:var(--o-deep);border:1px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-mid)}
+.mennica-radio-volume input::-moz-range-track{height:6px;background:var(--o-deep);border:1px solid var(--o-edge)}
+.mennica-radio-volume input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:16px;margin-top:-6px;background:#7d6f5a;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #a39378}
+.mennica-radio-volume input::-moz-range-thumb{width:8px;height:12px;border-radius:0;background:#7d6f5a;border:2px solid var(--o-edge)}
+.mennica-radio-dock .mennica-radio-volume output{width:38px;color:var(--o-orange);text-align:right;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:1px 1px 0 #000}
+
+/* ---------- PRZYCISKI ---------- */
+.mennica-radio-dock .mennica-radio-controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+.mennica-radio-dock .mennica-radio-control{
+ min-height:34px;padding:4px 14px;cursor:pointer;font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--o-orange);text-shadow:1px 1px 0 #000;
+ background:var(--o-panel);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
 }
-.mennica-radio-track-title{
- min-width:0;color:#ffdc54;font-family:var(--font-rpg,Georgia,serif);
- font-size:15px;font-weight:900;line-height:1.3;text-shadow:1px 2px #000;
- overflow-wrap:anywhere;white-space:normal
-}
-.mennica-radio-track-sub{margin-top:4px;color:#c8b38b;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
-.mennica-radio-time{margin-top:10px;color:#f1dba8;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
-.mennica-radio-progress{
- width:100%;height:8px;margin:5px 0 8px;overflow:hidden;
- border:1px solid #92774e;background:#120e09;box-shadow:inset 0 1px 3px #000
-}
-.mennica-radio-progress span{
- display:block;width:0;height:100%;background:linear-gradient(90deg,#9c671e,#e4b83f 65%,#ffe47a);
- box-shadow:0 0 7px rgba(255,207,75,.5);transition:width .2s linear
-}
-.mennica-radio-volume{display:flex;align-items:center;gap:8px;min-width:0;margin:1px 0 8px;color:#e5d3ad;font-size:11px}
-.mennica-radio-volume input{flex:1;min-width:35px;width:100%;height:14px;margin:0;accent-color:#e4b83f;cursor:pointer}
-.mennica-radio-volume output{width:34px;color:#ffdc54;text-align:right;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
-.mennica-radio-controls{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;min-width:0}
-.mennica-radio-control{
- min-height:30px;padding:3px 10px;border:2px solid #17120d;outline:1px solid #806b49;
- background:linear-gradient(#75603d,#392b1b);color:#f4d995;font-size:11px;font-weight:900;
- text-shadow:1px 1px #000;box-shadow:inset 1px 1px #aa9164,1px 2px 2px #100b06;cursor:pointer
-}
-.mennica-radio-control:focus-visible,.mennica-radio-toggle:focus-visible,.mennica-radio-skip:focus-visible{outline:2px solid #ffe27a;outline-offset:2px}
-.mennica-radio-power-button{display:inline-flex;align-items:center;gap:7px;max-width:100%;cursor:pointer!important}
-.mennica-radio-notes{display:inline-flex;align-items:center;gap:1px;min-width:27px;font-size:19px;line-height:1}
+.mennica-radio-dock .mennica-radio-control:hover{background:#4a4033}
+.mennica-radio-dock .mennica-radio-control:active{box-shadow:inset 1px 1px 0 #17120d,inset -1px -1px 0 var(--o-hi)}
+.mennica-radio-control:focus-visible,.mennica-radio-toggle:focus-visible,.mennica-radio-skip:focus-visible,.mennica-radio-add button:focus-visible{outline:2px solid var(--o-orange);outline-offset:2px}
+.mennica-radio-power-button{display:inline-flex;align-items:center;gap:8px;max-width:100%}
+.mennica-radio-power-button[aria-pressed="true"]{background:var(--o-panel-d);color:#e8b84a;box-shadow:inset 1px 1px 0 #0a0705,inset -1px -1px 0 var(--o-mid)}
+.mennica-radio-notes{display:inline-flex;align-items:center;gap:1px;min-width:27px;font-size:18px;line-height:1}
 .mennica-radio-notes span{display:inline-block}
-.mennica-radio-power-button[aria-pressed="true"] .mennica-radio-notes span:first-child{animation:radioNoteDance 650ms ease-in-out infinite alternate}
-.mennica-radio-power-button[aria-pressed="true"] .mennica-radio-notes span:last-child{animation:radioNoteDance 520ms ease-in-out infinite alternate-reverse}
-.mennica-radio-power-button[aria-pressed="false"] .mennica-radio-notes{opacity:.48;filter:grayscale(1)}
+.mennica-radio-power-button[aria-pressed="true"] .mennica-radio-notes span:first-child{animation:radioNoteDance 650ms steps(4,end) infinite alternate}
+.mennica-radio-power-button[aria-pressed="true"] .mennica-radio-notes span:last-child{animation:radioNoteDance 520ms steps(4,end) infinite alternate-reverse}
+.mennica-radio-power-button[aria-pressed="false"] .mennica-radio-notes{opacity:.5;filter:grayscale(1)}
 .mennica-radio-power-button[aria-pressed="false"] .mennica-radio-notes span{animation:radioNoteSleep 2.8s ease-in-out infinite}
 .mennica-radio-power-button[aria-pressed="false"] .mennica-radio-notes span:last-child{animation-delay:.25s}
-.mennica-radio-power{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;color:#ed4138;font-size:12px;font-weight:900;line-height:1;text-shadow:0 0 6px rgba(237,65,56,.5)}
-.mennica-radio-power[data-state="on"]{color:#39e34c;text-shadow:0 0 7px rgba(57,227,76,.65)}
-@keyframes radioNoteDance{from{transform:translateY(3px) rotate(-12deg)}to{transform:translateY(-5px) rotate(12deg)}}
-@keyframes radioNoteSleep{0%,100%{transform:translateY(0) rotate(0);opacity:.48}50%{transform:translateY(2px) rotate(-8deg);opacity:.25}}
-.mennica-radio-listener-panel{
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
- min-width:0;padding:8px 7px;border-left:1px solid #806b49;text-align:center
-}
-.mennica-radio-listener-panel .mennica-radio-next-label{margin:0;color:#d8c49c;font-size:9px;font-weight:900;letter-spacing:1px;line-height:1.35}
-.mennica-radio-listener-number{color:#ffdc54;font-family:var(--font-rpg,Georgia,serif);font-size:35px;line-height:1;text-shadow:0 0 12px rgba(255,204,65,.25);font-variant-numeric:tabular-nums}
-.mennica-radio-listener-live{display:flex;align-items:center;gap:5px;margin-top:3px;color:#8fdb8b;font-size:8px;letter-spacing:.8px;white-space:nowrap}
-.mennica-radio-listener-live i{width:6px;height:6px;border-radius:50%;background:#55d66b;box-shadow:0 0 7px #55d66b}
-.mennica-radio-queue-heading{
- display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:7px 9px;
- border:1px solid #78613e;background:linear-gradient(90deg,#493722,#2a2016);
- color:#e3c991;font-size:10px;font-weight:900;letter-spacing:1.1px;text-shadow:1px 1px #000
-}
+.mennica-radio-power{display:inline-flex;width:13px;height:13px;border-radius:50%;font-size:0;background:var(--o-red);border:2px solid #000}
+.mennica-radio-power[data-state="on"]{background:var(--o-green)}
+
 .mennica-radio-skip{
- display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:31px;padding:4px 10px;
- border:1px solid #7d332c;border-radius:2px;background:linear-gradient(#54221d,#2a100e);
- color:#e5b7ad;font:900 10px var(--font-ui,Arial,sans-serif);letter-spacing:1px;cursor:pointer;
- box-shadow:inset 1px 1px rgba(255,255,255,.12),1px 2px 3px #100805;transition:background .15s,box-shadow .15s,color .15s
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:4px 13px;cursor:pointer;
+ font:800 10px var(--font-ui,Arial,sans-serif);letter-spacing:1.2px;color:#e3c6bb;text-shadow:1px 1px 0 #000;
+ background:#5b2119;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #8a3a2e,inset -1px -1px 0 #2a0c08
 }
-.mennica-radio-skip svg{width:17px;height:17px;fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
-.mennica-radio-controls .mennica-radio-skip{min-height:30px;padding:3px 8px;gap:5px}
-.mennica-radio-controls .mennica-radio-skip svg{width:15px;height:15px}
-.mennica-radio-skip small{color:#c5a79f;font-size:9px;letter-spacing:0;font-variant-numeric:tabular-nums}
-.mennica-radio-skip:disabled{opacity:.48;cursor:not-allowed}
-.mennica-radio-skip.is-voted{color:#fff;background:linear-gradient(#ed3028,#9e1512);border-color:#ff6259;box-shadow:0 0 7px #f22,0 0 15px rgba(255,25,15,.55);text-shadow:0 0 5px #fff}
-.mennica-radio-skip.is-voted small{color:#fff}
-.mennica-radio-queue{
- max-height:150px;overflow-y:auto;margin-top:0;padding:4px 8px;
- border:1px solid #665238;border-top:0;background:rgba(15,10,6,.45);
- box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)
+.mennica-radio-skip:hover:not(:disabled){background:#6b281e}
+.mennica-radio-skip svg{width:14px;height:14px;fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+.mennica-radio-skip small{color:#c9a69b;font-size:10px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.mennica-radio-skip:disabled{opacity:.45;cursor:not-allowed}
+.mennica-radio-skip.is-voted{color:#f3dcd4;background:#7d281d;border-color:#2a0c08;box-shadow:inset 1px 1px 0 #b0493a,inset -1px -1px 0 #3a110b}
+.mennica-radio-skip.is-voted small{color:#f3dcd4}
+
+/* ---------- LICZNIK SŁUCHACZY ---------- */
+.mennica-radio-dock .mennica-radio-listener-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;padding:6px 4px;border:0;border-left:1px solid var(--o-mid);text-align:center}
+.mennica-radio-dock .mennica-radio-listener-panel .mennica-radio-next-label{margin:0;color:var(--o-muted);font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:9px;font-weight:700;letter-spacing:1.6px;line-height:1.4;text-shadow:1px 1px 0 #000}
+.mennica-radio-dock .mennica-radio-listener-number{
+ display:grid;place-items:center;width:64px;height:64px;font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:28px;font-weight:800;line-height:1;color:var(--o-orange);font-variant-numeric:tabular-nums;text-shadow:2px 2px 0 #000;
+ background:var(--o-deep);border:2px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-hi),inset 2px 2px 0 rgba(0,0,0,.65)
 }
-.mennica-radio-queue-row{
- display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:9px;
- min-height:35px;padding:6px 4px;border-top:1px solid rgba(188,151,91,.22);color:#e5d3ad;font-size:11px
+.mennica-radio-dock .mennica-radio-listener-live{display:flex;align-items:center;gap:6px;margin-top:2px;color:#86c477;font-size:8px;font-weight:800;letter-spacing:1px;white-space:nowrap;text-shadow:1px 1px 0 #000}
+.mennica-radio-listener-live i{width:7px;height:7px;border-radius:50%;background:var(--o-green);border:1px solid #000}
+
+/* ---------- KOLEJKA ---------- */
+.mennica-radio-dock .mennica-radio-queue-heading{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:13px;padding:8px 12px;
+ font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:12px;font-weight:800;letter-spacing:3px;color:var(--o-orange);text-shadow:1px 1px 0 #000;
+ background:var(--o-grain),var(--o-panel-d);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #0a0705
 }
-.mennica-radio-queue-row:first-child{border-top:0}
-.mennica-radio-queue-row.is-admin{grid-template-columns:27px minmax(0,1fr) auto auto;gap:7px}
-.mennica-radio-queue-number{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid #80683e;background:linear-gradient(#59452a,#302317);color:#f4ce58;font-weight:900;font-variant-numeric:tabular-nums}
-.mennica-radio-queue-details{display:flex;flex-direction:column;gap:3px;min-width:0}
-.mennica-radio-queue-details strong{color:#ffdc65;font-size:11px;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
-.mennica-radio-queue-details small{color:#c6b28d;font-size:9px}
-.mennica-radio-queue-delete{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:28px;min-width:28px;height:27px;padding:0 5px;border:1px solid #1b1009;background:linear-gradient(#713329,#3d1712);color:#ffe1b4;font:900 9px var(--font-ui,Arial,sans-serif);white-space:nowrap;cursor:pointer}
-.mennica-radio-add-area{margin-top:10px;padding-top:9px;border-top:1px solid #766247}
-.mennica-radio-add-label{display:block;margin-bottom:6px;color:#e5cf9f;font-size:10px;font-weight:900;letter-spacing:.5px;text-shadow:1px 1px #000}
-.mennica-radio-add{
- display:grid;grid-template-columns:minmax(90px,.65fr) minmax(140px,2fr) auto;
- align-items:stretch;gap:7px;min-width:0;margin:0
+.mennica-radio-queue-heading:before,.mennica-radio-queue-heading:after{content:"✠";font-size:11px;color:var(--o-hi);text-shadow:1px 1px 0 #000}
+.mennica-radio-dock .mennica-radio-queue{
+ max-height:168px;overflow-y:auto;margin:0;padding:6px;background:var(--o-deep);border:2px solid var(--o-edge);border-top:0;
+ box-shadow:0 0 0 1px var(--o-mid),inset 0 4px 8px rgba(0,0,0,.55);scrollbar-width:thin;scrollbar-color:#6e604f #17120d
 }
-.mennica-radio-add input{
- box-sizing:border-box;width:100%;min-width:0;height:37px;padding:7px 9px;
- border:2px solid #17120d;outline:1px solid #8a7655;background:linear-gradient(#f0dfb8,#cbb58a);
- color:#332719;font:11px var(--font-ui,Arial,sans-serif)
+.mennica-radio-queue::-webkit-scrollbar{width:11px}
+.mennica-radio-queue::-webkit-scrollbar-track{background:#120d08;border-left:1px solid #000}
+.mennica-radio-queue::-webkit-scrollbar-thumb{background:#6e604f;border:2px solid #120d08}
+.mennica-radio-queue:empty:before{content:"Kolejka jest pusta — dodaj pieśń, bardzie!";display:block;padding:14px 6px;text-align:center;color:var(--o-muted);font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:11px;letter-spacing:1px}
+.mennica-radio-dock .mennica-radio-queue-row{
+ position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:46px;margin:0 0 4px;padding:7px 9px 7px 8px;
+ color:var(--o-text);font-size:11px;background:var(--o-panel-d);border:1px solid #0a0705;box-shadow:inset 1px 1px 0 rgba(110,96,79,.4)
 }
-.mennica-radio-add input::placeholder{color:#766344}
-.mennica-radio-add button{
- min-width:76px;padding:0 12px;border:2px solid #17120d;outline:1px solid #8c754b;
- background:linear-gradient(#76623a,#3c321d);color:#ffdf4f;font-size:10px;font-weight:900;
- text-shadow:1px 1px #000;cursor:pointer
+.mennica-radio-queue-row:nth-child(even){background:#322a20}
+.mennica-radio-queue-row:last-child{margin-bottom:0}
+.mennica-radio-queue-row:hover{background:#40372b}
+.mennica-radio-queue-row.is-admin{grid-template-columns:34px minmax(0,1fr) auto auto;gap:8px}
+.mennica-radio-queue-number{display:grid;place-items:center;width:30px;height:30px;font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:11px;font-weight:800;color:var(--o-orange);text-shadow:1px 1px 0 #000;font-variant-numeric:tabular-nums;background:var(--o-deep);border:1px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-mid),inset 1px 1px 0 rgba(0,0,0,.7)}
+.mennica-radio-queue-details{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mennica-radio-dock .mennica-radio-queue-details strong{color:var(--o-text);font-size:12px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-shadow:1px 1px 0 #000}
+.mennica-radio-dock .mennica-radio-queue-details small{color:var(--o-muted);font-size:10px;text-shadow:1px 1px 0 #000}
+.mennica-radio-queue-skip{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:50px;min-height:32px;padding:3px 7px;cursor:pointer;
+ font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:1px;color:#e3c6bb;text-shadow:1px 1px 0 #000;
+ background:#5b2119;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #8a3a2e,inset -1px -1px 0 #2a0c08
 }
-.mennica-radio-add button:disabled{opacity:.5;cursor:wait}
-.mennica-radio-feedback{min-height:15px;margin-top:7px;color:#cbb78f;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
-.mennica-radio-dock.collapsed{width:min(330px,calc(100vw - 20px))}
+.mennica-radio-queue-skip small{font-size:8px;color:#c9a69b;font-variant-numeric:tabular-nums}
+.mennica-radio-queue-skip:hover:not(:disabled){background:#6b281e}
+.mennica-radio-queue-skip.is-voted{background:#7d281d;color:#f3dcd4;box-shadow:inset 1px 1px 0 #b0493a,inset -1px -1px 0 #3a110b}
+.mennica-radio-queue-skip:disabled{opacity:.7;cursor:default}
+.mennica-radio-dock .mennica-radio-queue-delete{
+ display:inline-flex;align-items:center;justify-content:center;min-width:46px;width:auto;height:30px;padding:0 8px;cursor:pointer;
+ font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:.8px;color:#e0c9a8;text-shadow:1px 1px 0 #000;
+ background:var(--o-panel);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
+}
+.mennica-radio-dock .mennica-radio-queue-delete:hover{background:#6b281e}
+.mennica-radio-dock .mennica-radio-remove-current{
+ display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:8px;padding:5px 11px;cursor:pointer;
+ font:800 9px/1.2 var(--font-ui,Arial,sans-serif);letter-spacing:.8px;color:#e3c6bb;text-shadow:1px 1px 0 #000;
+ background:#5b2119;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #8a3a2e,inset -1px -1px 0 #2a0c08
+}
+.mennica-radio-remove-current:hover:not(:disabled){background:#6b281e}
+.mennica-radio-remove-current:disabled{opacity:.55;cursor:wait}
+.mennica-radio-remove-current[hidden]{display:none}
+
+/* ---------- DODAWANIE ---------- */
+.mennica-radio-dock .mennica-radio-add-area{margin-top:14px;padding-top:12px;border-top:0;position:relative}
+.mennica-radio-add-area:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-top:1px solid var(--o-edge);border-bottom:1px solid var(--o-mid)}
+.mennica-radio-dock .mennica-radio-add-label{display:block;margin-bottom:8px;padding:0 4px;font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--o-orange);text-shadow:1px 1px 0 #000}
+.mennica-radio-dock .mennica-radio-add{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(140px,2fr) auto;align-items:stretch;gap:8px;min-width:0;margin:0}
+.mennica-radio-dock .mennica-radio-add input{
+ width:100%;min-width:0;height:38px;padding:8px 11px;font:600 12px var(--font-ui,Arial,sans-serif);color:var(--o-text);
+ background:var(--o-deep);border:2px solid var(--o-edge);border-radius:0;box-shadow:0 0 0 1px var(--o-mid),inset 2px 2px 0 rgba(0,0,0,.65)
+}
+.mennica-radio-add input::placeholder{color:#7d705a}
+.mennica-radio-dock .mennica-radio-add input:focus{outline:0;box-shadow:0 0 0 1px var(--o-orange),inset 2px 2px 0 rgba(0,0,0,.65)}
+.mennica-radio-dock .mennica-radio-add button{
+ min-width:92px;padding:0 16px;cursor:pointer;font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:12px;font-weight:800;letter-spacing:1.4px;color:var(--o-orange);text-shadow:1px 1px 0 #000;
+ background:#4f4332;border:2px solid var(--o-edge);border-radius:0;box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
+}
+.mennica-radio-add button:hover:not(:disabled){background:#5d4f3b}
+.mennica-radio-add button:active:not(:disabled){box-shadow:inset 1px 1px 0 #17120d,inset -1px -1px 0 var(--o-hi)}
+.mennica-radio-add button:disabled{opacity:.55;cursor:wait}
+.mennica-radio-dock .mennica-radio-feedback{min-height:16px;margin-top:9px;padding:0 4px;font-size:11px;line-height:1.45;color:var(--o-muted);overflow-wrap:anywhere;text-shadow:1px 1px 0 #000}
+
+/* ---------- ZWINIĘTE ---------- */
+.mennica-radio-dock.collapsed{width:min(400px,calc(100vw - 20px))}
 .mennica-radio-dock.collapsed .mennica-radio-main{display:none}
+.mennica-radio-dock.collapsed .mennica-radio-head{border-bottom:0;gap:8px;padding:7px 24px 7px 22px;min-height:48px}
+.mennica-radio-dock.collapsed .mennica-radio-brand{gap:8px;flex:1 1 auto}
+.mennica-radio-dock.collapsed .mennica-radio-head-actions{flex:none;gap:8px}
+.mennica-radio-dock.collapsed .mennica-radio-brand-sub{display:none}
+.mennica-radio-dock.collapsed .mennica-radio-brand-text{font-size:14px;letter-spacing:2px}
+.mennica-radio-dock.collapsed .mennica-radio-sigil{width:32px;height:32px;font-size:16px}
+.mennica-radio-dock.collapsed .mennica-radio-online{font-size:8px;letter-spacing:1px;padding:4px 8px}
+
+/* ---------- ANIMACJE ---------- */
+@keyframes radioEq{from{height:3px}to{height:20px}}
+@keyframes radioNoteDance{from{transform:translateY(3px) rotate(-12deg)}to{transform:translateY(-4px) rotate(12deg)}}
+@keyframes radioNoteSleep{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(2px);opacity:.28}}
+
+/* ---------- RESPONSYWNOŚĆ ---------- */
 @media(max-width:760px){
- .mennica-radio-dock{right:10px;bottom:10px;left:auto;width:min(560px,calc(100vw - 20px));max-width:calc(100vw - 20px)}
- .mennica-radio-main{padding:9px}
- .mennica-radio-track{grid-template-columns:128px minmax(0,1fr);gap:10px;padding:8px}
- .mennica-radio-listener-panel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 10px;border-left:0;border-top:1px solid #806b49;padding:8px 0 0;text-align:left}
- .mennica-radio-listener-panel .mennica-radio-next-label{grid-column:1}
- .mennica-radio-listener-number{grid-column:2;grid-row:1/3;font-size:28px}
- .mennica-radio-listener-caption,.mennica-radio-listener-live{grid-column:1}
- .mennica-radio-listener-live{margin-top:0}
- .mennica-radio-queue{max-height:125px}
+ .mennica-radio-dock{right:10px;bottom:10px;left:auto;width:min(580px,calc(100vw - 20px));max-width:calc(100vw - 20px)}
+ .mennica-radio-dock .mennica-radio-main{padding:11px}
+ .mennica-radio-dock .mennica-radio-track{grid-template-columns:136px minmax(0,1fr);gap:12px;padding:10px}
+ .mennica-radio-dock .mennica-radio-listener-panel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 12px;border-left:0;border-top:1px solid var(--o-mid);padding:10px 0 0;text-align:left}
+ .mennica-radio-dock .mennica-radio-listener-panel .mennica-radio-next-label{grid-column:1;align-self:end}
+ .mennica-radio-dock .mennica-radio-listener-number{grid-column:2;grid-row:1/3;width:52px;height:52px;font-size:24px}
+ .mennica-radio-dock .mennica-radio-listener-live{grid-column:1;margin-top:0}
+ .mennica-radio-dock .mennica-radio-queue{max-height:140px}
 }
 @media(max-width:480px){
  .mennica-radio-dock{right:8px;bottom:8px;width:calc(100vw - 16px);max-width:calc(100vw - 16px)}
- .mennica-radio-head{padding:6px 8px}
- .mennica-radio-brand{font-size:13px}
- .mennica-radio-main{padding:7px}
- .mennica-radio-track{grid-template-columns:104px minmax(0,1fr);gap:8px;padding:7px}
- .mennica-radio-track-title{font-size:12px}
- .mennica-radio-track-sub{font-size:9px}
- .mennica-radio-time{margin-top:7px;font-size:9px}
- .mennica-radio-volume{gap:5px}
- .mennica-radio-controls{gap:5px}
- .mennica-radio-control{min-height:27px;padding:3px 7px;font-size:9px}
- .mennica-radio-queue-heading{font-size:9px;padding:6px 7px}
- .mennica-radio-add{grid-template-columns:minmax(0,1fr) auto;gap:6px}
- .mennica-radio-add input:first-child{grid-column:1/-1}
- .mennica-radio-add input:nth-child(2){grid-column:1}
- .mennica-radio-add button{grid-column:2;grid-row:2;min-width:66px;padding:0 8px}
+ .mennica-radio-dock .mennica-radio-head{padding:7px 24px 7px 22px;min-height:50px}
+ .mennica-radio-brand{gap:9px}
+ .mennica-radio-sigil{width:32px;height:32px;font-size:16px}
+ .mennica-radio-brand-text{font-size:15px;letter-spacing:2px}
+ .mennica-radio-brand-sub{font-size:8px;letter-spacing:2.5px}
+ .mennica-radio-online{font-size:8px;padding:4px 7px;letter-spacing:1px}
+ .mennica-radio-dock .mennica-radio-main{padding:8px}
+ .mennica-radio-dock .mennica-radio-track{grid-template-columns:108px minmax(0,1fr);gap:9px;padding:8px}
+ .mennica-radio-dock .mennica-radio-track-title{font-size:13px}
+ .mennica-radio-dock .mennica-radio-track-sub{font-size:10px}
+ .mennica-radio-timebar{margin-top:7px}
+ .mennica-radio-eq{height:16px}
+ .mennica-radio-dock .mennica-radio-controls{gap:6px}
+ .mennica-radio-dock .mennica-radio-control{min-height:32px;padding:3px 9px;font-size:9px;letter-spacing:.8px}
+ .mennica-radio-skip{min-height:32px;padding:3px 9px}
+ .mennica-radio-dock .mennica-radio-queue-heading{font-size:10px;letter-spacing:2px;padding:7px}
+ .mennica-radio-dock .mennica-radio-add-label,.mennica-radio-dock .mennica-radio-feedback{padding:0 6px}
+ .mennica-radio-dock .mennica-radio-add{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+ .mennica-radio-dock .mennica-radio-add input:first-child{grid-column:1/-1}
+ .mennica-radio-dock .mennica-radio-add input:nth-child(2){grid-column:1}
+ .mennica-radio-dock .mennica-radio-add button{grid-column:2;grid-row:2;min-width:72px;padding:0 10px}
+ .mennica-radio-dock .mennica-radio-brand-sub{display:none}
+ .mennica-radio-dock .mennica-radio-brand-text{font-size:14px;letter-spacing:1.5px}
+ .mennica-radio-dock .mennica-radio-head-actions{gap:8px}
+ .mennica-radio-dock .mennica-radio-feedback{padding:0 14px 8px 14px}
+ .mennica-radio-dock.collapsed .mennica-radio-online{font-size:0;gap:0;padding:6px}
+ .mennica-radio-dock.collapsed .mennica-radio-brand-text{font-size:13px;letter-spacing:1.5px}
 }
 @media(prefers-reduced-motion:reduce){
- .mennica-radio-power-button .mennica-radio-notes span{animation:none!important}
+ .mennica-radio-eq i,.mennica-radio-power-button .mennica-radio-notes span{animation:none!important}
  .mennica-radio-progress span{transition:none}
 }
-
-/* Głosowanie SKIP dla pojedynczych pozycji kolejki */
-.mennica-radio-queue-skip{
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
- min-width:48px;min-height:29px;padding:3px 5px;border:1px solid #8a3026;
- background:linear-gradient(#6f241d,#35120f);color:#ffe0b0;font-size:9px;font-weight:900;
- cursor:pointer;box-shadow:inset 0 1px rgba(255,220,170,.15)
-}
-.mennica-radio-queue-skip small{font-size:8px;color:#e9b9a2;font-variant-numeric:tabular-nums}
-.mennica-radio-queue-skip:hover:not(:disabled){filter:brightness(1.25);border-color:#e35a43}
-.mennica-radio-queue-skip.is-voted{background:linear-gradient(#d72e25,#751710);border-color:#ff5b4b;color:#fff;box-shadow:0 0 9px rgba(255,35,20,.65),inset 0 0 7px rgba(255,100,70,.3)}
-.mennica-radio-queue-skip:disabled{opacity:.78;cursor:default}
-
-/* Moderacja radia: czytelne akcje administratora */
-.mennica-radio-remove-current{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:5px;padding:4px 9px;border:1px solid #a34a37;border-radius:2px;background:linear-gradient(#6f2a20,#3d1712);color:#ffe0b0;font:700 9px/1.2 Arial,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:inset 0 1px rgba(255,220,170,.15)}
-.mennica-radio-remove-current:hover:not(:disabled){background:linear-gradient(#a33b2c,#641b14);border-color:#ed8a60}
-.mennica-radio-remove-current:disabled{opacity:.55;cursor:wait}
-.mennica-radio-remove-current[hidden]{display:none}
-.mennica-radio-queue-delete{min-width:42px;width:auto;height:26px;padding:0 6px;border:1px solid #8e3d2c;background:linear-gradient(#713329,#3d1712);color:#ffe1b4;font:700 9px Arial,sans-serif;cursor:pointer}
-.mennica-radio-queue-delete:hover{background:linear-gradient(#a33b2c,#641b14);border-color:#ed8a60}
-
-/* Status dostępności radia zależny od liczby aktywnych słuchaczy. */
-.mennica-radio-online[data-state="online"]{color:#8ee078}
-.mennica-radio-online[data-state="online"]:before{background:#59dc4d;box-shadow:0 0 7px #59dc4d}
-.mennica-radio-online[data-state="offline"]{color:#ff6666}
-.mennica-radio-online[data-state="offline"]:before{background:#ef3434;box-shadow:0 0 8px rgba(255,45,45,.9)}
-
-/* Zwinięty pasek i muzyczny logotyp */
-.mennica-radio-dock.collapsed{width:min(286px,calc(100vw - 20px))}
-.mennica-radio-dock.collapsed .mennica-radio-head{min-height:48px;padding:7px 9px 7px 13px;gap:8px}
-.mennica-radio-dock.collapsed .mennica-radio-brand{gap:7px;font-size:15px;letter-spacing:1px;white-space:nowrap}
-.mennica-radio-brand-title{white-space:nowrap}
-.mennica-radio-brand-notes{display:inline-flex;align-items:center;gap:1px;height:26px;color:#ffe27a;font-family:Georgia,serif;font-size:17px;line-height:1;text-shadow:0 0 7px rgba(255,210,82,.5),1px 2px #100b05}
-.mennica-radio-brand-notes i{display:inline-block;font-style:normal;animation:radioBrandNote 850ms ease-in-out infinite alternate}
-.mennica-radio-brand-notes i:nth-child(2){animation-delay:-.22s;font-size:14px}
-.mennica-radio-brand-notes i:nth-child(3){animation-delay:-.48s;font-size:19px}
-.mennica-radio-brand-notes i:nth-child(4){animation-delay:-.12s;font-size:13px}
-.mennica-radio-brand-notes i:nth-child(5){animation-delay:-.62s;font-size:16px}
-@keyframes radioBrandNote{0%{transform:translateY(4px) rotate(-12deg);opacity:.68}100%{transform:translateY(-5px) rotate(12deg);opacity:1}}
-.mennica-radio-toggle{position:relative;display:grid;place-items:center;flex:0 0 32px;width:32px;height:31px;padding:0;border:1px solid #b39255;border-radius:4px;background:linear-gradient(145deg,#8b7044,#44331e);color:#ffe28a;cursor:pointer;box-shadow:inset 0 1px rgba(255,232,174,.3),0 1px 3px #100b06}
-.mennica-radio-toggle span:before{content:"⌄";display:block;font:900 20px/1 Arial,sans-serif;text-shadow:0 1px #21170d}
-.mennica-radio-dock.collapsed .mennica-radio-toggle{border-radius:50%;background:radial-gradient(circle at 35% 25%,#a88a53,#4a351d 72%);box-shadow:inset 0 1px rgba(255,232,174,.4),0 0 0 2px #21170e,0 0 0 3px #8c7046}
-.mennica-radio-dock.collapsed .mennica-radio-toggle span:before{content:"♫";font:900 18px/1 Georgia,serif;color:#ffe58c}
-.mennica-radio-dock.collapsed .mennica-radio-head-actions{gap:9px}
-@media(prefers-reduced-motion:reduce){.mennica-radio-brand-notes i{animation:none!important}}
-
-/* Korekta zwiniętego nagłówka: pełny status i niezawodnie widoczny przycisk */
-.mennica-radio-dock.collapsed{width:min(390px,calc(100vw - 20px))}
-.mennica-radio-dock.collapsed .mennica-radio-head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:7px 10px}
-.mennica-radio-dock.collapsed .mennica-radio-brand{flex:0 0 auto;min-width:0;gap:6px;font-size:14px;letter-spacing:.7px}
-.mennica-radio-dock.collapsed .mennica-radio-brand-notes{gap:0;font-size:15px}
-.mennica-radio-dock.collapsed .mennica-radio-brand-notes i:nth-child(3){font-size:17px}
-.mennica-radio-dock.collapsed .mennica-radio-head-actions{display:flex;flex:0 0 auto;align-items:center;gap:9px;min-width:max-content}
-.mennica-radio-dock.collapsed .mennica-radio-online{display:inline-flex;flex:0 0 auto;white-space:nowrap;overflow:visible;font-size:9px;letter-spacing:.7px}
-.mennica-radio-dock.collapsed .mennica-radio-toggle{z-index:5;pointer-events:auto;position:relative;flex:0 0 34px;width:34px;height:34px;cursor:pointer;touch-action:manipulation}
-.mennica-radio-dock.collapsed .mennica-radio-toggle span{display:grid;place-items:center;width:100%;height:100%;pointer-events:none}
-@media(max-width:390px){.mennica-radio-dock.collapsed{width:calc(100vw - 16px)}.mennica-radio-dock.collapsed .mennica-radio-head{gap:6px;padding:6px}.mennica-radio-dock.collapsed .mennica-radio-brand{font-size:12px;letter-spacing:.3px;gap:4px}.mennica-radio-dock.collapsed .mennica-radio-brand-notes{font-size:13px}.mennica-radio-dock.collapsed .mennica-radio-online{font-size:8px;letter-spacing:.2px}.mennica-radio-dock.collapsed .mennica-radio-head-actions{gap:6px}}
