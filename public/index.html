@@ -34,8 +34,7 @@
         }
 
         body {
-            background-color: var(--osrs-bg);
-            background-image: radial-gradient(circle at top, #2c241b 0%, #14110d 100%);
+            background-color: #100c08;
             color: var(--text-light);
             font-family: var(--font-ui);
             line-height: 1.55;
@@ -44,6 +43,19 @@
             position: relative;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
+        }
+
+        /* =========================================================
+           EPICKIE NISKOPOLIGONALNE TLO GIELINOR (CANVAS LOW-POLY 3D)
+           ========================================================= */
+        #worldBgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            display: block;
         }
 
         #snowCanvas {
@@ -104,12 +116,10 @@
             text-align: center;
             padding: 38px 24px 32px 24px;
             background:
-                radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 178, 64, 0.13) 0%, rgba(120, 74, 28, 0.06) 48%, transparent 80%),
-                radial-gradient(circle at 14% 78%, rgba(92, 68, 44, 0.24) 0%, transparent 42%),
-                radial-gradient(circle at 86% 78%, rgba(92, 68, 44, 0.24) 0%, transparent 42%),
-                linear-gradient(180deg, #100d09 0%, #1d1711 52%, #292118 100%);
+                radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 178, 64, 0.14) 0%, rgba(120, 74, 28, 0.05) 48%, transparent 80%),
+                linear-gradient(180deg, rgba(14, 11, 8, 0.72) 0%, rgba(26, 20, 14, 0.56) 60%, rgba(18, 14, 10, 0.25) 100%);
             border-bottom: 4px solid var(--osrs-border-light);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1269,6 +1279,32 @@
             padding: 7px 6px;
         }
 
+        /* Wyrównanie szerokości kolumn we wszystkich tabelach w zakładce Lunars */
+        #panel-lunars .osrs-data-table {
+            table-layout: fixed;
+            min-width: 780px;
+        }
+
+        #panel-lunars .osrs-data-table th:nth-child(1),
+        #panel-lunars .osrs-data-table td:nth-child(1) {
+            width: 56px;
+            text-align: center;
+        }
+
+        #panel-lunars .osrs-data-table th:nth-child(2),
+        #panel-lunars .osrs-data-table td:nth-child(2) {
+            width: 210px;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #panel-lunars .osrs-data-table th:nth-child(n+3),
+        #panel-lunars .osrs-data-table td:nth-child(n+3) {
+            width: 112px;
+            text-align: right;
+        }
+
         .osrs-data-table th {
             background: linear-gradient(180deg, #4f4334 0%, #362d22 100%);
             color: var(--osrs-yellow);
@@ -2367,6 +2403,9 @@
     </style>
 </head>
 <body>
+
+    <!-- PELNOEKRANOWE, FASETOWANE TLO LOW-POLY GIELINOR RENDEROWANE W CANVAS -->
+    <canvas id="worldBgCanvas" aria-hidden="true"></canvas>
 
     <canvas id="snowCanvas"></canvas>
 
@@ -6750,7 +6789,520 @@
         })());
 
         // =========================================================================
-        // GRAND EXCHANGE LIVE WIDGETS
+        // EPICKIE NISKOPOLIGONALNE TLO SWIATA GIELINOR (CANVAS LOW-POLY ENGINE)
+        // =========================================================================
+        const OSRS_WORLD_POLY_BG = Object.freeze((() => {
+            function initWorldBg() {
+                const canvas = document.getElementById('worldBgCanvas');
+                if (!canvas || canvas.dataset.worldInit === '1') return;
+                canvas.dataset.worldInit = '1';
+
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                let width = 0;
+                let height = 0;
+                let dpr = 1;
+                let staticLayer = null;
+
+                // Deterministyczny generator pseudo-losowy dla powtarzalnych faset
+                function seeded(seed) {
+                    let s = seed % 2147483647;
+                    if (s <= 0) s += 2147483646;
+                    return () => {
+                        s = (s * 16807) % 2147483647;
+                        return (s - 1) / 2147483646;
+                    };
+                }
+
+                // Rysowanie pojedynczego fasetowanego trojkata low-poly z delikatnym obrysem
+                function poly(targetCtx, pts, fill, stroke = null, lineWidth = 0.7) {
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(pts[0][0], pts[0][1]);
+                    for (let i = 1; i < pts.length; i++) {
+                        targetCtx.lineTo(pts[i][0], pts[i][1]);
+                    }
+                    targetCtx.closePath();
+                    targetCtx.fillStyle = fill;
+                    targetCtx.fill();
+                    if (stroke) {
+                        targetCtx.strokeStyle = stroke;
+                        targetCtx.lineWidth = lineWidth;
+                        targetCtx.lineJoin = 'round';
+                        targetCtx.stroke();
+                    }
+                }
+
+                // Generuje fasetowane pasmo gorskie o wysokiej szczegolowosci
+                function drawFacetedMountainRange(targetCtx, w, h, config) {
+                    const rand = seeded(config.seed);
+                    const cols = config.segments;
+                    const stepX = w / cols;
+                    const ridge = [];
+
+                    for (let i = 0; i <= cols; i++) {
+                        const x = i * stepX;
+                        const wave = Math.sin(i * config.freq + config.phase) * config.amp +
+                                     Math.cos(i * (config.freq * 1.9) - config.phase) * (config.amp * 0.45);
+                        const jitter = (rand() - 0.5) * config.jitter;
+                        const y = h * config.baseY - Math.abs(wave) + jitter;
+                        ridge.push([x, y]);
+                    }
+
+                    const bottomY = h * config.bottomY;
+                    for (let i = 0; i < cols; i++) {
+                        const p1 = ridge[i];
+                        const p2 = ridge[i + 1];
+                        const midX = (p1[0] + p2[0]) * 0.5 + (rand() - 0.5) * stepX * 0.35;
+                        const midY = Math.max(p1[1], p2[1]) + (bottomY - Math.max(p1[1], p2[1])) * (0.42 + rand() * 0.22);
+                        const b1 = [p1[0], bottomY];
+                        const b2 = [p2[0], bottomY];
+
+                        // Lewa sciana (oswietlona) vs prawa sciana (zacieniona)
+                        const isLit = p2[1] >= p1[1];
+                        poly(targetCtx, [p1, p2, [midX, midY]], isLit ? config.litTop : config.shadeTop, config.edge, 0.6);
+                        poly(targetCtx, [p1, [midX, midY], b1], config.litSide, config.edge, 0.5);
+                        poly(targetCtx, [p2, b2, [midX, midY]], config.shadeSide, config.edge, 0.5);
+                        poly(targetCtx, [[midX, midY], b2, b1], config.baseColor, config.edge, 0.5);
+
+                        // Opcjonalna czapa sniezna na najwyzszych szczytach
+                        if (config.snow && (p1[1] < h * config.snowLine || p2[1] < h * config.snowLine)) {
+                            const s1 = [p1[0] + (midX - p1[0]) * 0.32, p1[1] + (midY - p1[1]) * 0.32];
+                            const s2 = [p2[0] + (midX - p2[0]) * 0.32, p2[1] + (midY - p2[1]) * 0.32];
+                            poly(targetCtx, [p1, p2, s2, s1], isLit ? 'rgba(228, 240, 252, 0.34)' : 'rgba(176, 198, 222, 0.22)');
+                        }
+                    }
+                }
+
+                // Rysuje zloze rudy OSRS w stylu low-poly (Runite, Gold, Adamant, Mithril, Amethyst)
+                function drawOreNode(targetCtx, cx, cy, scale, palette) {
+                    targetCtx.save();
+                    targetCtx.translate(cx, cy);
+                    targetCtx.scale(scale, scale);
+
+                    // Cien pod skala
+                    poly(targetCtx, [[-34, 24], [36, 24], [44, 32], [-28, 32]], 'rgba(0,0,0,0.6)');
+
+                    // Fasetowana skala bazowa
+                    poly(targetCtx, [[-30, 24], [-36, 4], [-18, -22], [10, -26], [34, -6], [30, 24]], '#3b3530', '#120f0c', 1.4);
+                    poly(targetCtx, [[-18, -22], [10, -26], [4, -4], [-22, -6]], '#574e47', '#120f0c', 0.9);
+                    poly(targetCtx, [[10, -26], [34, -6], [16, 8], [4, -4]], '#47403a', '#120f0c', 0.9);
+                    poly(targetCtx, [[-36, 4], [-18, -22], [-22, -6], [-30, 24]], '#4f4740', '#120f0c', 0.9);
+                    poly(targetCtx, [[-22, -6], [4, -4], [16, 8], [30, 24], [-30, 24]], '#2d2824', '#120f0c', 0.9);
+
+                    // Byszczace zyly rudy
+                    poly(targetCtx, [[-15, -16], [-2, -18], [-6, -7], [-18, -9]], palette.bright, palette.dark, 0.9);
+                    poly(targetCtx, [[12, -10], [26, -3], [20, 9], [9, 3]], palette.mid, palette.dark, 0.9);
+                    poly(targetCtx, [[-22, 6], [-8, 4], [-11, 17], [-24, 15]], palette.bright, palette.dark, 0.9);
+                    poly(targetCtx, [[2, 10], [16, 12], [12, 21], [-1, 19]], palette.mid, palette.dark, 0.9);
+
+                    targetCtx.restore();
+                }
+
+                // Buduje statyczna, bogata scene wielokatow (gory + urwiska + rudy)
+                function rebuildStaticScene() {
+                    const off = document.createElement('canvas');
+                    off.width = Math.max(1, Math.floor(width * dpr));
+                    off.height = Math.max(1, Math.floor(height * dpr));
+                    const octx = off.getContext('2d');
+                    octx.scale(dpr, dpr);
+
+                    // 1. Glebokie epickie niebo Gielinor + promienista luna na horyzoncie
+                    const sky = octx.createLinearGradient(0, 0, 0, height);
+                    sky.addColorStop(0, '#090705');
+                    sky.addColorStop(0.24, '#1b140d');
+                    sky.addColorStop(0.55, '#15100b');
+                    sky.addColorStop(0.85, '#100c08');
+                    sky.addColorStop(1, '#080604');
+                    octx.fillStyle = sky;
+                    octx.fillRect(0, 0, width, height);
+
+                    const sunGlow = octx.createRadialGradient(width * 0.5, height * 0.25, 10, width * 0.5, height * 0.25, Math.max(width, height) * 0.62);
+                    sunGlow.addColorStop(0, 'rgba(255, 178, 64, 0.19)');
+                    sunGlow.addColorStop(0.35, 'rgba(184, 92, 28, 0.09)');
+                    sunGlow.addColorStop(0.7, 'rgba(58, 36, 18, 0.03)');
+                    sunGlow.addColorStop(1, 'rgba(10, 8, 6, 0)');
+                    octx.fillStyle = sunGlow;
+                    octx.fillRect(0, 0, width, height);
+
+                    // Subtelne gwiazdy na gornym niebie
+                    const starRand = seeded(9001);
+                    for (let i = 0; i < 95; i++) {
+                        const sx = starRand() * width;
+                        const sy = starRand() * (height * 0.36);
+                        const sr = 0.6 + starRand() * 1.3;
+                        octx.fillStyle = `rgba(255, 244, 214, ${0.15 + starRand() * 0.45})`;
+                        octx.fillRect(sx, sy, sr, sr);
+                    }
+
+                    // 2. Dalekie pasmo gorskie (ostre niskopoligonalne szczyty)
+                    drawFacetedMountainRange(octx, width, height, {
+                        seed: 101,
+                        segments: 22,
+                        baseY: 0.38,
+                        bottomY: 0.78,
+                        amp: height * 0.14,
+                        jitter: height * 0.035,
+                        freq: 0.62,
+                        phase: 0.4,
+                        litTop: '#4a3b2b',
+                        shadeTop: '#33281d',
+                        litSide: '#3a2e22',
+                        shadeSide: '#241c14',
+                        baseColor: '#1b150f',
+                        edge: 'rgba(14, 10, 7, 0.55)',
+                        snow: true,
+                        snowLine: 0.27
+                    });
+
+                    // 3. Srodkowe pasmo skalne
+                    drawFacetedMountainRange(octx, width, height, {
+                        seed: 202,
+                        segments: 18,
+                        baseY: 0.52,
+                        bottomY: 0.96,
+                        amp: height * 0.11,
+                        jitter: height * 0.025,
+                        freq: 0.78,
+                        phase: 1.7,
+                        litTop: '#3d3023',
+                        shadeTop: '#292017',
+                        litSide: '#2f251b',
+                        shadeSide: '#1c1610',
+                        baseColor: '#14100b',
+                        edge: 'rgba(10, 8, 5, 0.65)',
+                        snow: false
+                    });
+
+                    // 4. Boczne potezne klify i tarasy pod bossow oraz rudy (bez zadnego prostokata na srodku!)
+                    const leftW = Math.min(430, width * 0.25);
+                    const rightX = width - leftW;
+
+                    // Lewy masywny klif (wulkaniczno-skalny pod TzTok-Jada, Olma i Zulraha)
+                    poly(octx, [[0, height * 0.42], [leftW * 0.55, height * 0.45], [leftW * 0.88, height * 0.56], [leftW * 0.76, height * 0.76], [leftW * 0.95, height], [0, height]], '#2b2218', '#0d0a07', 1.6);
+                    poly(octx, [[0, height * 0.42], [leftW * 0.55, height * 0.45], [leftW * 0.36, height * 0.58], [0, height * 0.55]], '#594734', '#120e0a', 1);
+                    poly(octx, [[leftW * 0.55, height * 0.45], [leftW * 0.88, height * 0.56], [leftW * 0.58, height * 0.68], [leftW * 0.36, height * 0.58]], '#453728', '#120e0a', 1);
+                    poly(octx, [[0, height * 0.55], [leftW * 0.36, height * 0.58], [leftW * 0.48, height * 0.78], [0, height * 0.74]], '#362b1f', '#120e0a', 1);
+                    poly(octx, [[leftW * 0.36, height * 0.58], [leftW * 0.58, height * 0.68], [leftW * 0.76, height * 0.76], [leftW * 0.48, height * 0.78]], '#261e15', '#120e0a', 1);
+                    poly(octx, [[0, height * 0.74], [leftW * 0.48, height * 0.78], [leftW * 0.65, height], [0, height]], '#1f1811', '#120e0a', 1);
+                    poly(octx, [[leftW * 0.48, height * 0.78], [leftW * 0.76, height * 0.76], [leftW * 0.95, height], [leftW * 0.65, height]], '#30261b', '#120e0a', 1);
+
+                    // Prawy masywny klif (lodowo-mroczny pod Vorkatha i Corporeal Beasta)
+                    poly(octx, [[width, height * 0.42], [width - leftW * 0.55, height * 0.45], [width - leftW * 0.88, height * 0.56], [width - leftW * 0.76, height * 0.76], [width - leftW * 0.95, height], [width, height]], '#2b2218', '#0d0a07', 1.6);
+                    poly(octx, [[width, height * 0.42], [width - leftW * 0.55, height * 0.45], [width - leftW * 0.36, height * 0.58], [width, height * 0.55]], '#594734', '#120e0a', 1);
+                    poly(octx, [[width - leftW * 0.55, height * 0.45], [width - leftW * 0.88, height * 0.56], [width - leftW * 0.58, height * 0.68], [width - leftW * 0.36, height * 0.58]], '#453728', '#120e0a', 1);
+                    poly(octx, [[width, height * 0.55], [width - leftW * 0.36, height * 0.58], [width - leftW * 0.48, height * 0.78], [width, height * 0.74]], '#362b1f', '#120e0a', 1);
+                    poly(octx, [[width - leftW * 0.36, height * 0.58], [width - leftW * 0.58, height * 0.68], [width - leftW * 0.76, height * 0.76], [width - leftW * 0.48, height * 0.78]], '#261e15', '#120e0a', 1);
+                    poly(octx, [[width, height * 0.74], [width - leftW * 0.48, height * 0.78], [width - leftW * 0.65, height], [width, height]], '#1f1811', '#120e0a', 1);
+                    poly(octx, [[width - leftW * 0.48, height * 0.78], [width - leftW * 0.76, height * 0.76], [width - leftW * 0.95, height], [width - leftW * 0.65, height]], '#30261b', '#120e0a', 1);
+
+                    // 5. Zloza rud OSRS wkomponowane w boczne klify
+                    if (width >= 1180) {
+                        // Runite Ore (turkusowy)
+                        drawOreNode(octx, leftW * 0.24, height * 0.56, 1.05, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
+                        // Gold Ore (zloty)
+                        drawOreNode(octx, leftW * 0.52, height * 0.75, 0.95, { bright: '#ffe866', mid: '#e5b822', dark: '#5e4600' });
+                        // Amethyst Crystal Node (fioletowy)
+                        drawOreNode(octx, leftW * 0.22, height * 0.91, 1.0, { bright: '#d580ff', mid: '#9933cc', dark: '#330d47' });
+
+                        // Adamantite Ore (zielony)
+                        drawOreNode(octx, rightX + leftW * 0.76, height * 0.56, 1.05, { bright: '#66d96b', mid: '#3b8c3f', dark: '#113313' });
+                        // Mithril Ore (niebieski)
+                        drawOreNode(octx, rightX + leftW * 0.48, height * 0.75, 0.95, { bright: '#6b9cff', mid: '#3b5fa8', dark: '#101d3b' });
+                        // Runite Ore #2 po prawej
+                        drawOreNode(octx, rightX + leftW * 0.78, height * 0.91, 1.0, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
+                    }
+
+                    // 6. Miekka, radialna winieta (zero prostokata - plynne przejscie)
+                    const vig = octx.createRadialGradient(width * 0.5, height * 0.5, width * 0.22, width * 0.5, height * 0.5, width * 0.78);
+                    vig.addColorStop(0, 'rgba(12, 9, 6, 0.22)');
+                    vig.addColorStop(1, 'rgba(6, 5, 3, 0.52)');
+                    octx.fillStyle = vig;
+                    octx.fillRect(0, 0, width, height);
+
+                    staticLayer = off;
+                }
+
+                // =========================================================
+                // RENDEROWANIE LEGENDARNYCH BOSSOW OSRS W STYLU LOW-POLY
+                // =========================================================
+
+                // BOSS 1: TZTOK-JAD (Wulkaniczny gigant z Fight Caves)
+                function drawTzTokJad(c, x, y, sc, t) {
+                    const breath = Math.sin(t * 2.1) * 3.5;
+                    const magma = 0.75 + Math.sin(t * 4.2) * 0.25;
+                    c.save();
+                    c.translate(x, y);
+                    c.scale(sc, sc);
+
+                    // Aura magmy
+                    const glow = c.createRadialGradient(0, -65, 10, 0, -65, 135);
+                    glow.addColorStop(0, `rgba(255, 90, 0, ${0.32 * magma})`);
+                    glow.addColorStop(0.6, 'rgba(179, 24, 14, 0.10)');
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -65, 135, 0, Math.PI * 2);
+                    c.fill();
+
+                    // Cien
+                    poly(c, [[-65, 6], [65, 6], [78, 16], [-78, 16]], 'rgba(0,0,0,0.68)');
+
+                    // Nogi i ogniste pazury
+                    poly(c, [[-48, -42], [-22, -42], [-30, 0], [-56, 0]], '#630e0a', '#170403', 1.4);
+                    poly(c, [[-62, 0], [-26, 0], [-20, 11], [-68, 11]], '#ff7700', '#170403', 1.2);
+                    poly(c, [[22, -42], [48, -42], [56, 0], [30, 0]], '#4f0a07', '#170403', 1.4);
+                    poly(c, [[26, 0], [62, 0], [68, 11], [20, 11]], '#e65c00', '#170403', 1.2);
+
+                    // Tulow (fasetowane plyty pancerza + rdzen lawy)
+                    poly(c, [[-56, -112 + breath], [56, -112 + breath], [48, -38], [-48, -38]], '#85130e', '#170403', 1.6);
+                    poly(c, [[-42, -102 + breath], [0, -108 + breath], [-6, -46], [-36, -46]], '#a61b14', '#170403', 1);
+                    poly(c, [[0, -108 + breath], [42, -102 + breath], [36, -46], [-6, -46]], '#73100b', '#170403', 1);
+                    // Ogniste pekniecie na piersi
+                    poly(c, [[-20, -94 + breath], [20, -94 + breath], [12, -54 + breath * 0.5], [-12, -54 + breath * 0.5]], `rgba(255, 95, 0, ${magma})`);
+                    poly(c, [[-9, -86 + breath], [9, -86 + breath], [4, -62 + breath * 0.5], [-4, -62 + breath * 0.5]], `rgba(255, 235, 90, ${magma})`);
+
+                    // Muskularne ramiona z kolcami
+                    poly(c, [[-82, -104 + breath], [-54, -110 + breath], [-60, -50 + breath * 0.5], [-86, -56 + breath * 0.5]], '#78110c', '#170403', 1.4);
+                    poly(c, [[54, -110 + breath], [82, -104 + breath], [86, -56 + breath * 0.5], [60, -50 + breath * 0.5]], '#610d09', '#170403', 1.4);
+                    poly(c, [[-84, -98 + breath], [-98, -110 + breath], [-82, -84 + breath]], '#ff981f', '#170403', 1);
+                    poly(c, [[84, -98 + breath], [98, -110 + breath], [82, -84 + breath]], '#ff981f', '#170403', 1);
+
+                    // Glowa, potezne rogi i swiecace zolte oczy
+                    poly(c, [[-36, -146 + breath], [36, -146 + breath], [44, -112 + breath], [-44, -112 + breath]], '#9c1912', '#170403', 1.5);
+                    poly(c, [[-32, -146 + breath], [-52, -170 + breath], [-18, -146 + breath]], '#ff981f', '#170403', 1.2);
+                    poly(c, [[32, -146 + breath], [52, -170 + breath], [18, -146 + breath]], '#e67e00', '#170403', 1.2);
+                    poly(c, [[-24, -132 + breath], [-10, -132 + breath], [-12, -125 + breath], [-22, -125 + breath]], '#ffff00');
+                    poly(c, [[10, -132 + breath], [24, -132 + breath], [22, -125 + breath], [12, -125 + breath]], '#ffff00');
+                    poly(c, [[-22, -120 + breath], [22, -120 + breath], [16, -112 + breath], [-16, -112 + breath]], '#ff6600');
+
+                    c.restore();
+                }
+
+                // BOSS 2: VORKATH (Lodowy smok z Ungael)
+                function drawVorkath(c, x, y, sc, t) {
+                    const breath = Math.sin(t * 1.9 + 1) * 3.5;
+                    const wingFlap = Math.sin(t * 2.5) * 6;
+                    const frost = 0.72 + Math.cos(t * 3.6) * 0.28;
+                    c.save();
+                    c.translate(x, y);
+                    c.scale(sc, sc);
+
+                    // Lodowa poswiata
+                    const glow = c.createRadialGradient(0, -70, 10, 0, -70, 140);
+                    glow.addColorStop(0, `rgba(0, 216, 255, ${0.28 * frost})`);
+                    glow.addColorStop(0.6, 'rgba(31, 107, 153, 0.10)');
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -70, 140, 0, Math.PI * 2);
+                    c.fill();
+
+                    poly(c, [[-68, 6], [68, 6], [80, 16], [-80, 16]], 'rgba(0,0,0,0.68)');
+
+                    // Rozpostarte skrzydla
+                    poly(c, [[-38, -96 + breath], [-102, -142 + wingFlap], [-84, -84 + wingFlap * 0.5], [-46, -72 + breath]], '#1e4e7d', '#091929', 1.4);
+                    poly(c, [[-102, -142 + wingFlap], [-74, -114 + wingFlap * 0.6], [-84, -84 + wingFlap * 0.5]], '#3b82c4');
+                    poly(c, [[38, -96 + breath], [102, -142 + wingFlap], [84, -84 + wingFlap * 0.5], [46, -72 + breath]], '#183f66', '#091929', 1.4);
+                    poly(c, [[102, -142 + wingFlap], [74, -114 + wingFlap * 0.6], [84, -84 + wingFlap * 0.5]], '#2e6da8');
+
+                    // Smocze lapy
+                    poly(c, [[-38, -44], [-18, -44], [-24, 2], [-48, 2]], '#2b6cb0', '#091929', 1.3);
+                    poly(c, [[18, -44], [38, -44], [48, 2], [24, 2]], '#21548a', '#091929', 1.3);
+
+                    // Tulow + jasnoniebieskie luski piersiowe
+                    poly(c, [[-44, -106 + breath], [44, -106 + breath], [36, -40], [-36, -40]], '#2c6fb5', '#091929', 1.6);
+                    poly(c, [[-24, -98 + breath], [24, -98 + breath], [18, -48], [-18, -48]], '#85c7f7', '#1a4973', 1);
+
+                    // Szyja i glowa z bialymi rogami
+                    poly(c, [[-22, -136 + breath], [22, -136 + breath], [28, -104 + breath], [-28, -104 + breath]], '#3182ce', '#091929', 1.4);
+                    poly(c, [[-30, -158 + breath], [30, -158 + breath], [36, -128 + breath], [-36, -128 + breath]], '#3b8ed9', '#091929', 1.5);
+                    poly(c, [[-26, -158 + breath], [-42, -176 + breath], [-16, -158 + breath]], '#e6f0fa', '#091929', 1.1);
+                    poly(c, [[26, -158 + breath], [42, -176 + breath], [16, -158 + breath]], '#cbd9e6', '#091929', 1.1);
+                    poly(c, [[-22, -147 + breath], [-8, -147 + breath], [-10, -141 + breath], [-20, -141 + breath]], '#00ffff');
+                    poly(c, [[8, -147 + breath], [22, -147 + breath], [20, -141 + breath], [10, -141 + breath]], '#00ffff');
+
+                    c.restore();
+                }
+
+                // BOSS 3: GREAT OLM (Krystaliczny smok z Chambers of Xeric)
+                function drawGreatOlm(c, x, y, sc, t) {
+                    const sway = Math.sin(t * 1.7 + 0.5) * 4;
+                    const crystal = 0.72 + Math.sin(t * 3.1) * 0.28;
+                    c.save();
+                    c.translate(x, y);
+                    c.scale(sc, sc);
+
+                    const glow = c.createRadialGradient(0, -55, 8, 0, -55, 115);
+                    glow.addColorStop(0, `rgba(46, 255, 145, ${0.26 * crystal})`);
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -55, 115, 0, Math.PI * 2);
+                    c.fill();
+
+                    // Krysztalowy korpus wyłaniajacy sie z rozpadliny
+                    poly(c, [[-48, 12], [-36, -54 + sway], [0, -72 + sway], [38, -50 + sway], [46, 12]], '#e2ebe6', '#162920', 1.5);
+                    poly(c, [[-36, -54 + sway], [0, -72 + sway], [-4, -12], [-42, 6]], '#ffffff', '#162920', 0.9);
+                    poly(c, [[0, -72 + sway], [38, -50 + sway], [42, 6], [-4, -12]], '#b8ccc2', '#162920', 0.9);
+
+                    // Glowa Olma i szmaragdowe krysztaly Xeric
+                    poly(c, [[-24, -98 + sway], [34, -92 + sway], [44, -74 + sway], [-20, -68 + sway]], '#f2f7f4', '#162920', 1.4);
+                    // Rogi krysztalowe
+                    poly(c, [[-22, -96 + sway], [-42, -122 + sway], [-12, -98 + sway]], '#2ee68a', '#0c3b24', 1.1);
+                    poly(c, [[-6, -98 + sway], [-18, -128 + sway], [6, -97 + sway]], '#5cffad', '#0c3b24', 1.1);
+                    // Swiecace szmaragdowe oczy
+                    poly(c, [[8, -88 + sway], [22, -86 + sway], [20, -80 + sway], [7, -82 + sway]], '#00ff66');
+                    // Lewitujacy krysztal obok
+                    const floatY = Math.sin(t * 2.8) * 5;
+                    poly(c, [[52, -78 + floatY], [62, -96 + floatY], [72, -78 + floatY], [62, -60 + floatY]], '#39ff9c', '#0c3b24', 1.1);
+
+                    c.restore();
+                }
+
+                // BOSS 4: CORPOREAL BEAST (Widmowy behemot z Spirit Shieldami)
+                function drawCorporealBeast(c, x, y, sc, t) {
+                    const pulse = Math.sin(t * 2.2 + 2) * 3;
+                    c.save();
+                    c.translate(x, y);
+                    c.scale(sc, sc);
+
+                    const glow = c.createRadialGradient(0, -50, 8, 0, -50, 115);
+                    glow.addColorStop(0, 'rgba(130, 170, 255, 0.24)');
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -50, 115, 0, Math.PI * 2);
+                    c.fill();
+
+                    poly(c, [[-56, 6], [56, 6], [66, 14], [-66, 14]], 'rgba(0,0,0,0.65)');
+                    // Nogi behemota
+                    poly(c, [[-44, -36], [-24, -36], [-30, 4], [-50, 4]], '#2d3748', '#0d1117', 1.3);
+                    poly(c, [[24, -36], [44, -36], [50, 4], [30, 4]], '#1a202c', '#0d1117', 1.3);
+                    // Masywny widmowy tulow z bialymi zebrami
+                    poly(c, [[-52, -88 + pulse], [48, -88 + pulse], [42, -32], [-46, -32]], '#3b485e', '#0d1117', 1.5);
+                    poly(c, [[-34, -78 + pulse], [26, -78 + pulse], [20, -42], [-28, -42]], '#718096');
+                    // Zebra
+                    poly(c, [[-26, -72 + pulse], [18, -72 + pulse], [16, -67 + pulse], [-24, -67 + pulse]], '#e2e8f0');
+                    poly(c, [[-24, -61 + pulse], [16, -61 + pulse], [14, -56 + pulse], [-22, -56 + pulse]], '#cbd5e0');
+                    // Glowa i swiecace biale oczy
+                    poly(c, [[-64, -76 + pulse], [-36, -92 + pulse], [-32, -56 + pulse], [-60, -52 + pulse]], '#4a5568', '#0d1117', 1.4);
+                    poly(c, [[-56, -70 + pulse], [-46, -72 + pulse], [-47, -66 + pulse], [-57, -65 + pulse]], '#90cdf4');
+                    // Ogon
+                    poly(c, [[46, -74 + pulse], [78, -94 + pulse], [68, -64 + pulse]], '#2d3748', '#0d1117', 1.2);
+
+                    c.restore();
+                }
+
+                // BOSS 5: ZULRAH (Waz z bagien Zul-Andra)
+                function drawZulrah(c, x, y, sc, t) {
+                    const bob = Math.sin(t * 2.4 + 1.2) * 4;
+                    c.save();
+                    c.translate(x, y);
+                    c.scale(sc, sc);
+
+                    const glow = c.createRadialGradient(0, -45, 6, 0, -45, 95);
+                    glow.addColorStop(0, 'rgba(0, 230, 153, 0.24)');
+                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    c.fillStyle = glow;
+                    c.beginPath();
+                    c.arc(0, -45, 95, 0, Math.PI * 2);
+                    c.fill();
+
+                    // Wężowe sploty
+                    poly(c, [[-36, 8], [-22, -46 + bob], [4, -54 + bob], [22, -26 + bob], [32, 8]], '#147a5c', '#06291f', 1.4);
+                    poly(c, [[-22, -46 + bob], [4, -54 + bob], [-2, -14 + bob], [-26, -8 + bob]], '#1fa87e');
+                    // Grzebien i glowa kobry
+                    poly(c, [[-18, -86 + bob], [22, -86 + bob], [28, -56 + bob], [-22, -56 + bob]], '#19946f', '#06291f', 1.4);
+                    poly(c, [[-12, -80 + bob], [16, -80 + bob], [12, -62 + bob], [-8, -62 + bob]], '#48d1a8');
+                    // Oczy i kly
+                    poly(c, [[-6, -74 + bob], [2, -74 + bob], [1, -69 + bob], [-5, -69 + bob]], '#ffff00');
+                    poly(c, [[8, -74 + bob], [16, -74 + bob], [15, -69 + bob], [9, -69 + bob]], '#ffff00');
+                    poly(c, [[-4, -60 + bob], [-1, -50 + bob], [2, -60 + bob]], '#ffffff');
+                    poly(c, [[8, -60 + bob], [11, -50 + bob], [14, -60 + bob]], '#ffffff');
+
+                    c.restore();
+                }
+
+                // Dynamiczne drobiny zarow wulkanicznych i lodowych iskier po bokach
+                const embers = Array.from({ length: 44 }, (_, i) => ({
+                    side: i % 2 === 0 ? 'left' : 'right',
+                    rx: Math.random(),
+                    y: Math.random(),
+                    vy: 0.0008 + Math.random() * 0.0014,
+                    size: 1.5 + Math.random() * 2.2,
+                    phase: Math.random() * Math.PI * 2
+                }));
+
+                function resize() {
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    canvas.width = Math.floor(width * dpr);
+                    canvas.height = Math.floor(height * dpr);
+                    rebuildStaticScene();
+                }
+
+                window.addEventListener('resize', resize);
+                resize();
+
+                function renderFrame(nowMs) {
+                    const t = nowMs * 0.001;
+                    ctx.save();
+                    ctx.scale(dpr, dpr);
+                    ctx.clearRect(0, 0, width, height);
+
+                    if (staticLayer) {
+                        ctx.drawImage(staticLayer, 0, 0, width, height);
+                    }
+
+                    // Rysuj epickich bossow po bokach ekranu (na duzych i srednich ekranach)
+                    if (width >= 1120) {
+                        const leftEdge = Math.min(390, width * 0.23);
+                        const rightEdge = width - leftEdge;
+
+                        // Lewa strona: TzTok-Jad, Great Olm, Zulrah
+                        drawTzTokJad(ctx, leftEdge * 0.42, height * 0.49, 0.72, t);
+                        drawGreatOlm(ctx, leftEdge * 0.68, height * 0.72, 0.66, t);
+                        drawZulrah(ctx, leftEdge * 0.34, height * 0.93, 0.72, t);
+
+                        // Prawa strona: Vorkath oraz Corporeal Beast
+                        drawVorkath(ctx, rightEdge + leftEdge * 0.56, height * 0.49, 0.72, t);
+                        drawCorporealBeast(ctx, rightEdge + leftEdge * 0.44, height * 0.76, 0.74, t);
+
+                        // Atmosferyczny zar (lewa strona - Jad) oraz lodowe iskry (prawa strona - Vorkath)
+                        for (let i = 0; i < embers.length; i++) {
+                            const e = embers[i];
+                            e.y -= e.vy;
+                            if (e.y < 0.32) {
+                                e.y = 0.98;
+                                e.rx = Math.random();
+                            }
+                            const drift = Math.sin(t * 2.2 + e.phase) * 14;
+                            const px = e.side === 'left'
+                                ? e.rx * leftEdge * 0.85 + drift
+                                : rightEdge + leftEdge * 0.15 + e.rx * leftEdge * 0.85 + drift;
+                            const py = e.y * height;
+
+                            ctx.fillStyle = e.side === 'left'
+                                ? 'rgba(255, 145, 36, 0.55)'
+                                : 'rgba(110, 225, 255, 0.5)';
+                            ctx.fillRect(px, py, e.size, e.size);
+                        }
+                    }
+
+                    ctx.restore();
+                    requestAnimationFrame(renderFrame);
+                }
+
+                requestAnimationFrame(renderFrame);
+            }
+
+            return { init: initWorldBg };
+        })());
+
+        // =========================================================================
+        // IZOLOWANY MODUL GRAND EXCHANGE LIVE WIDGETS
         // =========================================================================
         const OSRS_GE = Object.freeze((() => {
             function formatGpCompact(num) {
@@ -7159,7 +7711,7 @@
                 }
             });
 
-            [OSRS_SNOW, OSRS_AUTH_CHAT, OSRS_GE, OSRS_WOM_LEADERBOARD].forEach(mod => {
+            [OSRS_WORLD_POLY_BG, OSRS_SNOW, OSRS_AUTH_CHAT, OSRS_GE, OSRS_WOM_LEADERBOARD].forEach(mod => {
                 try {
                     if (mod && typeof mod.init === 'function') {
                         Promise.resolve(mod.init()).catch(err => {
