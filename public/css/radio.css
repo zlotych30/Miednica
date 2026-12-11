@@ -89,3 +89,12 @@
 .mennica-radio-queue-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:5px 9px;background:rgba(15,10,6,.45);border:1px solid #6c573b;color:#cbb78f;font-size:10px;font-weight:700;letter-spacing:1px}
 .mennica-radio-queue-heading strong{color:#ffdc65;font-size:12px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.mennica-radio-track{grid-template-columns:112px minmax(0,1fr)!important}.mennica-radio-queue-heading{margin-top:8px}}
+
+/* Shared unanimous skip vote */
+.mennica-radio-queue-heading{align-items:center}
+.mennica-radio-skip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:31px;padding:4px 9px;border:1px solid #7d332c;border-radius:3px;background:linear-gradient(#54221d,#2a100e);color:#e5b7ad;font:700 10px 'Plus Jakarta Sans',sans-serif;letter-spacing:1px;cursor:pointer;transition:background .15s,box-shadow .15s,color .15s}
+.mennica-radio-skip svg{width:17px;height:17px;fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+.mennica-radio-skip small{font-size:9px;color:#c5a79f;letter-spacing:0;font-variant-numeric:tabular-nums}
+.mennica-radio-skip:disabled{opacity:.48;cursor:not-allowed}
+.mennica-radio-skip.is-voted{color:#fff;background:linear-gradient(#ed3028,#9e1512);border-color:#ff6259;box-shadow:0 0 7px #f22,0 0 15px rgba(255,25,15,.55);text-shadow:0 0 5px #fff}
+.mennica-radio-skip.is-voted small{color:#fff}
