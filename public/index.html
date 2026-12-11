@@ -1799,6 +1799,350 @@
             max-height: 380px;
             object-fit: contain;
         }
+
+        /* DUZY PRZYCISK "WEJDZ NA DISCO!" */
+        .btn-discord-invite {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 16px 44px;
+            background: linear-gradient(180deg, #6b77f6 0%, var(--discord-blurple) 55%, #4752c4 100%);
+            color: #ffffff;
+            border: 2px solid #8b95ff;
+            border-radius: 14px;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 1.45rem;
+            letter-spacing: 0.3px;
+            text-decoration: none;
+            text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+            box-shadow: 0 6px 0 #343c99, 0 10px 26px rgba(88, 101, 242, 0.55);
+            transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+        }
+
+        .btn-discord-invite svg {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+        }
+
+        .btn-discord-invite:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 8px 0 #343c99, 0 14px 32px rgba(88, 101, 242, 0.7);
+        }
+
+        .btn-discord-invite:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #343c99, 0 4px 12px rgba(88, 101, 242, 0.5);
+        }
+
+        /* LOGOWANIE W ROGU NAGLOWKA */
+        .auth-bar-corner {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            padding: 6px 10px;
+            gap: 10px;
+            background-color: rgba(27, 23, 18, 0.7);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            z-index: 5;
+        }
+
+        .auth-bar-corner .btn-discord {
+            padding: 6px 14px;
+            font-size: 0.78rem;
+            gap: 6px;
+        }
+
+        .auth-bar-corner .user-avatar {
+            width: 28px;
+            height: 28px;
+        }
+
+        @media (max-width: 760px) {
+            .auth-bar-corner {
+                position: static;
+                margin-top: 14px;
+            }
+            .btn-discord-invite {
+                font-size: 1.2rem;
+                padding: 14px 30px;
+            }
+        }
+
+        /* ZIMOWE AKCENTY PRZYCISKU DISCORD */
+        .btn-discord-invite {
+            position: relative;
+            margin-top: 6px;
+            margin-bottom: 8px;
+            border-color: #bfe6ff;
+            box-shadow: 0 6px 0 #343c99, 0 10px 26px rgba(88, 101, 242, 0.55), 0 0 22px rgba(160, 220, 255, 0.35);
+        }
+
+        .invite-snowcap {
+            position: absolute;
+            top: -13px;
+            left: 10px;
+            width: calc(100% - 20px);
+            height: 24px;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
+        }
+
+        .invite-icicles {
+            position: absolute;
+            bottom: -17px;
+            left: 14px;
+            width: calc(100% - 28px);
+            height: 22px;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.4));
+        }
+
+        .invite-flake {
+            font-size: 1.3rem;
+            color: #e6f6ff;
+            text-shadow: 0 0 8px #9fdcff, 0 2px 0 rgba(0, 0, 0, 0.35);
+            animation: flakeSpin 6s linear infinite;
+            display: inline-block;
+        }
+
+        .invite-flake.f2 {
+            animation-direction: reverse;
+        }
+
+        @keyframes flakeSpin {
+            from { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            to { transform: rotate(360deg) scale(1); }
+        }
+
+        /* ZARTOWNE OKIENKO: ELFKI W TWOJEJ OKOLICY */
+        .elf-popup {
+            position: relative;
+            width: 310px;
+            max-width: calc(100vw - 36px);
+            background: linear-gradient(180deg, #fffdf6 0%, #f3ead6 100%);
+            color: #2a1d10;
+            border: 3px solid #1f6b35;
+            outline: 2px solid #000;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            font-family: var(--font-ui);
+            overflow: hidden;
+            transform: translateX(120%);
+            opacity: 0;
+            visibility: hidden;
+            transition: transform 0.55s cubic-bezier(.2, 1.3, .4, 1), opacity 0.3s, visibility 0s 0.55s;
+        }
+
+        .elf-popup.show {
+            transform: translateX(0);
+            opacity: 1;
+            visibility: visible;
+            transition: transform 0.55s cubic-bezier(.2, 1.3, .4, 1), opacity 0.3s, visibility 0s;
+        }
+
+        .elf-popup-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 8px 5px 12px;
+            background: repeating-linear-gradient(-45deg, #c62828 0 10px, #a81f1f 10px 20px);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .elf-popup-close {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .elf-popup-close:hover {
+            background: #000;
+        }
+
+        .elf-popup-body {
+            display: flex;
+            gap: 12px;
+            padding: 12px 14px 8px 14px;
+            align-items: center;
+        }
+
+        .elf-popup-avatar {
+            flex-shrink: 0;
+            width: 64px;
+            height: 64px;
+            border: 2px solid #1f6b35;
+            border-radius: 8px;
+            background: radial-gradient(circle at 50% 30%, #d8f3ff 0%, #8ec9e8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .elf-popup-avatar svg {
+            width: 54px;
+            height: 54px;
+            image-rendering: pixelated;
+        }
+
+        .elf-popup-title {
+            font-weight: 800;
+            font-size: 1.02rem;
+            line-height: 1.2;
+            color: #b71c1c;
+            margin-bottom: 4px;
+        }
+
+        .elf-popup-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #3b2b19;
+        }
+
+        .elf-popup-online {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0 14px 8px 14px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #1b7a2e;
+        }
+
+        .elf-popup-online::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #19c13a;
+            box-shadow: 0 0 6px #19c13a;
+            animation: pulseDot 1.6s infinite;
+        }
+
+        .elf-popup-cta {
+            display: block;
+            margin: 0 14px 6px 14px;
+            padding: 9px 12px;
+            text-align: center;
+            background: linear-gradient(180deg, #2fa24f 0%, #1f6b35 100%);
+            border: 2px solid #0e3d1c;
+            border-radius: 7px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-decoration: none;
+            text-shadow: 1px 1px 0 #000;
+            animation: elfCtaPulse 1.8s ease-in-out infinite;
+        }
+
+        .elf-popup-cta:hover {
+            filter: brightness(1.12);
+        }
+
+        @keyframes elfCtaPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.035); }
+        }
+
+        .elf-popup-fine {
+            padding: 0 14px 9px 14px;
+            font-size: 0.6rem;
+            color: #7a6a55;
+            font-weight: 600;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .invite-flake, .elf-popup-cta { animation: none; }
+        }
+
+        /* STOS WYSKAKUJACYCH OKIENEK (NOWE PRZEPYCHA STARE DO GORY) */
+        .popup-stack {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            pointer-events: none;
+            max-height: calc(100vh - 24px);
+        }
+
+        .popup-slot {
+            display: grid;
+            grid-template-rows: 0fr;
+            margin-top: 0;
+            clip-path: inset(0 -100vw);
+            transition: grid-template-rows 0.55s ease, margin-top 0.55s ease;
+        }
+
+        .popup-slot.open {
+            grid-template-rows: 1fr;
+            pointer-events: auto;
+        }
+
+        .popup-slot.open.settled {
+            clip-path: none;
+        }
+
+        #slotSanta.open {
+            margin-top: 12px;
+        }
+
+        .popup-slot-inner {
+            min-height: 0;
+        }
+
+        /* WARIANT MIKOLAJOWY */
+        .santa-popup {
+            border-color: #a81f1f;
+            background: linear-gradient(180deg, #fffdf8 0%, #f6e7d8 100%);
+        }
+
+        .santa-popup .elf-popup-top {
+            background: repeating-linear-gradient(-45deg, #1f7a3a 0 10px, #176330 10px 20px);
+        }
+
+        .santa-popup .elf-popup-avatar {
+            border-color: #a81f1f;
+            background: radial-gradient(circle at 50% 30%, #fff3d6 0%, #f3b7a0 100%);
+        }
+
+        .santa-popup .elf-popup-title {
+            color: #1f6b35;
+        }
+
+        .santa-popup .elf-popup-online {
+            color: #b71c1c;
+        }
+
+        .santa-popup .elf-popup-online::before {
+            background: #ff3b3b;
+            box-shadow: 0 0 6px #ff3b3b;
+        }
+
+        .santa-popup .elf-popup-cta {
+            background: linear-gradient(180deg, #e53935 0%, #a81f1f 100%);
+            border-color: #5e0f0f;
+        }
     </style>
 </head>
 <body>
@@ -1946,7 +2290,18 @@
             </svg>
         </div>
 
-        <div class="auth-bar" id="authContainer"></div>
+        <!-- DUZY PRZYCISK ZAPROSZENIA NA DISCORDA -->
+        <a class="btn-discord-invite" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">
+            <svg class="invite-snowcap" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q10 3 20 7 Q30 3 40 7 Q56 3 72 7 Q82 3 92 7 Q105 3 118 7 Q131 3 144 7 Q154 3 164 7 Q177 3 190 7 Q200 3 210 7 Q220 3 230 7 Q240 3 250 7 Q266 3 282 7 Q298 3 300 7 L300 12 Q291 16 282 12 Q275 16 268 12 Q261 16 254 12 Q247 16 240 12 Q233 19 226 12 Q217 16 208 12 Q196 22 184 12 Q172 16 160 12 Q153 22 146 12 Q139 19 132 12 Q123 16 114 12 Q105 19 96 12 Q89 16 82 12 Q73 16 64 12 Q55 19 46 12 Q34 22 22 12 Q15 22 8 12 Q4 22 0 12 Z" fill="#f4fbff" stroke="#a9cfe8" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+            <svg class="invite-icicles" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L12 0 L14 16 L17 0 L29 0 L32 20 L35 0 L50 0 L53 12 L56 0 L68 0 L71 12 L74 0 L84 0 L87 8 L90 0 L105 0 L108 20 L111 0 L121 0 L125 20 L129 0 L141 0 L144 8 L147 0 L159 0 L161 12 L164 0 L179 0 L181 8 L184 0 L194 0 L197 16 L200 0 L215 0 L218 16 L221 0 L233 0 L235 16 L238 0 L250 0 L252 20 L255 0 L265 0 L267 16 L270 0 L285 0 L289 16 L293 0 L303 0 L306 16 L309 0 L300 0 Z" fill="#dff2ff" stroke="#8fc3e3" stroke-width="0.8" vector-effect="non-scaling-stroke"/></svg>
+            <span class="invite-flake f1" aria-hidden="true">&#10052;</span>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
+            <span>Wejdz na disco!</span>
+            <span class="invite-flake f2" aria-hidden="true">&#10052;</span>
+        </a>
+
+        <!-- LOGOWANIE DISCORD: MALY PRZYCISK W PRAWYM GORNYM ROGU -->
+        <div class="auth-bar auth-bar-corner" id="authContainer"></div>
 
         <!-- KOMPAKTOWE PODIUM TOP 3 WEEKLY EXPERIENCE (WISE OLD MAN GRUPA 14406) -->
         <div class="osrs-wom-section" aria-label="Wise Old Man Weekly Experience Top 3">
@@ -6475,6 +6830,118 @@
         } else {
             initAllOsrsModules();
         }
+    </script>
+
+    <!-- STOS ZARTOWNYCH OKIENEK: ELFKI + MIKOLAJE -->
+    <div class="popup-stack" id="popupStack">
+        <div class="popup-slot" id="slotElf"><div class="popup-slot-inner">
+    <div class="elf-popup" id="elfPopup" role="dialog" aria-label="Elfki w Twojej okolicy">
+        <div class="elf-popup-top">
+            <span>&#127876; Pilne ogloszenie</span>
+            <button type="button" class="elf-popup-close" id="elfPopupClose" aria-label="Zamknij">&#10005;</button>
+        </div>
+        <div class="elf-popup-body">
+            <div class="elf-popup-avatar">
+                <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="7" y="0" width="3" height="2" fill="#ffffff"/>
+                    <rect x="6" y="2" width="4" height="2" fill="#1f9e3f"/>
+                    <rect x="4" y="4" width="8" height="2" fill="#188a35"/>
+                    <rect x="3" y="6" width="10" height="1" fill="#d91e18"/>
+                    <rect x="4" y="7" width="8" height="5" fill="#ffd9b3"/>
+                    <rect x="1" y="8" width="3" height="2" fill="#ffd9b3"/>
+                    <rect x="12" y="8" width="3" height="2" fill="#ffd9b3"/>
+                    <rect x="5" y="8" width="2" height="2" fill="#2b241b"/>
+                    <rect x="9" y="8" width="2" height="2" fill="#2b241b"/>
+                    <rect x="6" y="11" width="4" height="1" fill="#c0392b"/>
+                    <rect x="4" y="12" width="8" height="3" fill="#d91e18"/>
+                    <rect x="7" y="12" width="2" height="3" fill="#ffd700"/>
+                </svg>
+            </div>
+            <div>
+                <div class="elf-popup-title">Elfki w Twojej okolicy!</div>
+                <div class="elf-popup-text">Pakuja prezenty zaledwie 0,4 km od Ciebie i szukaja kogos do pomocy. Lista grzecznych konczy sie dzis!</div>
+            </div>
+        </div>
+        <div class="elf-popup-online">7 elfek online teraz</div>
+        <a class="elf-popup-cta" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">Poznaj elfki &raquo;</a>
+        <div class="elf-popup-fine">*Zart swiateczny. Elfki nie odpowiadaja za brak sniegu i zjedzone pierniki.</div>
+    </div>
+        </div></div>
+        <div class="popup-slot" id="slotSanta"><div class="popup-slot-inner">
+                <div class="elf-popup santa-popup" id="santaPopup" role="dialog" aria-label="Goracy Mikolaje w Twojej okolicy">
+                    <div class="elf-popup-top">
+                        <span>&#127877; Alarm swiateczny</span>
+                        <button type="button" class="elf-popup-close" id="santaPopupClose" aria-label="Zamknij">&#10005;</button>
+                    </div>
+                    <div class="elf-popup-body">
+                        <div class="elf-popup-avatar">
+                            <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="9" y="0" width="4" height="3" fill="#ffffff"/>
+                                <rect x="4" y="2" width="8" height="2" fill="#d91e18"/>
+                                <rect x="3" y="4" width="10" height="2" fill="#b01510"/>
+                                <rect x="2" y="5" width="12" height="2" fill="#ffffff"/>
+                                <rect x="4" y="7" width="8" height="3" fill="#ffd9b3"/>
+                                <rect x="5" y="8" width="2" height="1" fill="#2b241b"/>
+                                <rect x="9" y="8" width="2" height="1" fill="#2b241b"/>
+                                <rect x="2" y="8" width="2" height="6" fill="#ffffff"/>
+                                <rect x="12" y="8" width="2" height="6" fill="#ffffff"/>
+                                <rect x="4" y="10" width="8" height="5" fill="#ffffff"/>
+                                <rect x="7" y="10" width="2" height="1" fill="#e08a7a"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="elf-popup-title">Goracy Mikolaje w Twojej okolicy!</div>
+                            <div class="elf-popup-text">Tak goracy, ze broda im sie topi! Stoja 0,2 km od Ciebie z workiem prezentow i pytaja: "Ho ho ho, a kto byl grzeczny?"</div>
+                        </div>
+                    </div>
+                    <div class="elf-popup-online">12 Mikolajow online teraz</div>
+                    <a class="elf-popup-cta" href="https://discord.com/invite/YFWgutUXud" target="_blank" rel="noopener noreferrer">Ho ho ho, sprawdz! &raquo;</a>
+                    <div class="elf-popup-fine">*Zart swiateczny. Mikolaje goraco polecaja mleko i ciasteczka. Brody sie nie zdejmuja.</div>
+                </div>
+        </div></div>
+    </div>
+
+    <script>
+        (function () {
+            var stack = [
+                { slot: document.getElementById('slotElf'), popup: document.getElementById('elfPopup'), close: document.getElementById('elfPopupClose'), delay: 5000 },
+                { slot: document.getElementById('slotSanta'), popup: document.getElementById('santaPopup'), close: document.getElementById('santaPopupClose'), delay: 8000 }
+            ];
+            var timers = [];
+
+            function openItem(item) {
+                item.slot.classList.add('open');
+                item.popup.classList.add('show');
+                setTimeout(function () {
+                    if (item.slot.classList.contains('open')) item.slot.classList.add('settled');
+                }, 650);
+            }
+
+            function closeItem(item) {
+                item.slot.classList.remove('settled');
+                item.popup.classList.remove('show');
+                item.slot.classList.remove('open');
+            }
+
+            stack.forEach(function (item, i) {
+                if (!item.slot || !item.popup || !item.close) return;
+                timers[i] = setTimeout(function () { openItem(item); }, item.delay);
+                item.close.addEventListener('click', function () {
+                    clearTimeout(timers[i]);
+                    closeItem(item);
+                });
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape') return;
+                for (var i = stack.length - 1; i >= 0; i--) {
+                    if (stack[i].slot && stack[i].slot.classList.contains('open')) {
+                        closeItem(stack[i]);
+                        return;
+                    }
+                }
+            });
+        })();
     </script>
 </body>
 </html>
