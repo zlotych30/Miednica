@@ -233,3 +233,15 @@
 .mennica-radio-dock.collapsed .mennica-radio-toggle span:before{content:"♫";font:900 18px/1 Georgia,serif;color:#ffe58c}
 .mennica-radio-dock.collapsed .mennica-radio-head-actions{gap:9px}
 @media(prefers-reduced-motion:reduce){.mennica-radio-brand-notes i{animation:none!important}}
+
+/* Korekta zwiniętego nagłówka: pełny status i niezawodnie widoczny przycisk */
+.mennica-radio-dock.collapsed{width:min(390px,calc(100vw - 20px))}
+.mennica-radio-dock.collapsed .mennica-radio-head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:7px 10px}
+.mennica-radio-dock.collapsed .mennica-radio-brand{flex:0 0 auto;min-width:0;gap:6px;font-size:14px;letter-spacing:.7px}
+.mennica-radio-dock.collapsed .mennica-radio-brand-notes{gap:0;font-size:15px}
+.mennica-radio-dock.collapsed .mennica-radio-brand-notes i:nth-child(3){font-size:17px}
+.mennica-radio-dock.collapsed .mennica-radio-head-actions{display:flex;flex:0 0 auto;align-items:center;gap:9px;min-width:max-content}
+.mennica-radio-dock.collapsed .mennica-radio-online{display:inline-flex;flex:0 0 auto;white-space:nowrap;overflow:visible;font-size:9px;letter-spacing:.7px}
+.mennica-radio-dock.collapsed .mennica-radio-toggle{z-index:5;pointer-events:auto;position:relative;flex:0 0 34px;width:34px;height:34px;cursor:pointer;touch-action:manipulation}
+.mennica-radio-dock.collapsed .mennica-radio-toggle span{display:grid;place-items:center;width:100%;height:100%;pointer-events:none}
+@media(max-width:390px){.mennica-radio-dock.collapsed{width:calc(100vw - 16px)}.mennica-radio-dock.collapsed .mennica-radio-head{gap:6px;padding:6px}.mennica-radio-dock.collapsed .mennica-radio-brand{font-size:12px;letter-spacing:.3px;gap:4px}.mennica-radio-dock.collapsed .mennica-radio-brand-notes{font-size:13px}.mennica-radio-dock.collapsed .mennica-radio-online{font-size:8px;letter-spacing:.2px}.mennica-radio-dock.collapsed .mennica-radio-head-actions{gap:6px}}
