@@ -553,10 +553,18 @@
                 }
             }
 
-            function lockAdmin() {
+            async function lockAdmin() {
+                try {
+                    const response = await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
+                    if (!response.ok) throw new Error('Nie udało się unieważnić sesji administratora.');
+                } catch (error) {
+                    OSRS_CORE.showToast(error.message || 'Błąd wylogowania. Spróbuj ponownie.');
+                    return false;
+                }
                 isAdminUnlocked = false;
                 updateAdminUi();
                 OSRS_CORE.showToast('Wylogowano z panelu administratora, czatu i DJ radia.');
+                return true;
             }
 
             function changeAdminPassword() {
@@ -3065,7 +3073,9 @@
                 const chatInput = document.getElementById('chatInput');
                 const chatSendBtn = document.getElementById('chatSendBtn');
                 const chatUserLabel = document.getElementById('chatUserLabel');
+                const chatLogoutBtn = document.getElementById('chatLogoutBtn');
                 if (!chatInput || !chatSendBtn || !chatUserLabel) return;
+                if (chatLogoutBtn) chatLogoutBtn.hidden = !isChatUnlocked;
 
                 if (isChatUnlocked) {
                     chatUserLabel.textContent = `${CHAT_NICK}:`;
@@ -3322,6 +3332,12 @@
             window.toggleChat = toggleChat;
             window.sendChatMessage = sendChatMessage;
             window.clearChatMessages = clearChatMessages;
+            window.logoutAdmin = async function() {
+                if (!isChatUnlocked) return;
+                if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.lockAdmin === 'function') {
+                    await OSRS_TABS.news.lockAdmin();
+                }
+            };
 
             const api = Object.freeze({
                 setAdminChatAccess,
