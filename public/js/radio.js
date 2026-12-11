@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id),dock=$('mennicaRadioDock'),toggle=$('mennicaRadioToggle'),form=$('mennicaRadioAddForm');if(!dock||!form)return;
  let player=null,userEnabled=false,isAdmin=false,currentVideo='',currentStarted=0,pendingSeek=null,lastDriftCorrectionAt=0,refreshInFlight=false,state={state:null,queue:[]};
  const powerButton=$('radioPowerBtn'),powerIndicator=$('radioPowerIndicator');
- const listenerCount=$('radioListenerCount');
+ const listenerCount=$('radioListenerCount'),onlineStatus=$('mennicaRadioOnlineStatus');
  let listenerClientId='';
  try{listenerClientId=sessionStorage.getItem('mennicaRadioListenerId')||'';if(!listenerClientId){listenerClientId=(crypto.randomUUID?crypto.randomUUID():('mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));sessionStorage.setItem('mennicaRadioListenerId',listenerClientId);}}catch(_){listenerClientId='mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
  function paintRadioPower(){if(!powerButton||!powerIndicator)return;powerButton.setAttribute('aria-pressed',String(userEnabled));powerButton.setAttribute('aria-label',userEnabled?'Wyłącz radio':'Włącz radio');powerButton.querySelector('.mennica-radio-power-label').textContent=userEnabled?'RADIO WŁĄCZONE':'RADIO WYŁĄCZONE';powerIndicator.dataset.state=userEnabled?'on':'off';powerIndicator.setAttribute('aria-label',userEnabled?'Radio włączone':'Radio wyłączone');powerIndicator.title=userEnabled?'Radio włączone':'Radio wyłączone';}
@@ -22,7 +22,7 @@
  const fmt=v=>{v=Math.max(0,Math.floor(Number(v)||0));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
  function expectedPosition(){const t=state.state;if(!t?.video_id)return 0;const serverNow=Number(state.serverNow)||Date.now();const receivedAt=Number(state._receivedAt)||Date.now();const reference=serverNow+Math.max(0,Date.now()-receivedAt);return Math.max(0,(reference-Number(t.started_at||reference))/1000);}
   function syncPlayback(){if(!player||!userEnabled||!state.state?.video_id||Date.now()-lastDriftCorrectionAt<20000)return;try{if(player.getPlayerState&&player.getPlayerState()!==YT.PlayerState.PLAYING)return;const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id||currentVideo!==state.state.video_id||currentStarted!==Number(state.state.started_at))return;const target=expectedPosition(),current=player.getCurrentTime();if(Number.isFinite(current)&&Math.abs(current-target)>8){lastDriftCorrectionAt=Date.now();player.seekTo(target,true);}}catch(_){}}
-  function startTrack(t){if(!player||!t)return;const id=String(t.video_id||''),started=Number(t.started_at);if(!id||!Number.isFinite(started))return;if(currentVideo===id&&currentStarted===started&&player.getVideoData&&player.getVideoData().video_id===id){const ps=player.getPlayerState?player.getPlayerState():-1;if(ps===YT.PlayerState.PLAYING||ps===YT.PlayerState.BUFFERING)return;}const offset=expectedPosition();currentVideo=id;currentStarted=started;lastDriftCorrectionAt=Date.now();pendingSeek={videoId:id,seconds:offset};player.loadVideoById({videoId:id,startSeconds:offset});}
+  function startTrack(t){if(!player||!t)return;const id=String(t.video_id||''),started=Number(t.started_at);if(!id||!Number.isFinite(started))return;if(currentVideo===id&&currentStarted===started){const loadedId=player.getVideoData&&player.getVideoData().video_id;const ps=player.getPlayerState?player.getPlayerState():-1;if(loadedId===id||pendingSeek?.videoId===id||ps===YT.PlayerState.PLAYING||ps===YT.PlayerState.BUFFERING||ps===YT.PlayerState.CUED||ps===YT.PlayerState.UNSTARTED)return;}const offset=expectedPosition();currentVideo=id;currentStarted=started;lastDriftCorrectionAt=Date.now();pendingSeek={videoId:id,seconds:offset};player.loadVideoById({videoId:id,startSeconds:offset});}
  function resumeLocalPlayback(){if(!player||!state.state||!state.state.video_id)return;const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id){startTrack(state.state);return;}const ps=player.getPlayerState?player.getPlayerState():-1;if(ps===YT.PlayerState.PAUSED||ps===YT.PlayerState.CUED||ps===YT.PlayerState.UNSTARTED){player.playVideo();}}
  function render(d){
   state=d||{state:null,queue:[]};state._receivedAt=Date.now();
@@ -30,7 +30,7 @@
   $('radioCurrentTitle').textContent=t?.title||'Brak odtwarzanego utworu';
   $('radioCurrentBy').textContent=t?'Dodał: '+(t.requested_by||'Gość')+' • YouTube':'Dodaj pierwszy utwór do radia';
   const removeCurrent=$('radioRemoveCurrentBtn');if(removeCurrent){removeCurrent.hidden=!isAdmin||!t;removeCurrent.disabled=!isAdmin||!t;}
-  if(listenerCount&&Number.isFinite(Number(state.listenerCount)))listenerCount.textContent=String(Math.max(0,Number(state.listenerCount)));
+  if(Number.isFinite(Number(state.listenerCount)))paintListenerStatus(state.listenerCount);
   const list=$('radioQueueList');list.replaceChildren();
   state.queue.forEach((q,i)=>{
    const row=document.createElement('div');row.className='mennica-radio-queue-row';row.classList.toggle('is-admin',isAdmin);
