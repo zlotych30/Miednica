@@ -137,6 +137,28 @@ export default {
         }
       }
 
+      if (request.method === "DELETE") {
+        try {
+          if (!(await isAdmin(request, env))) {
+            return Response.json({ error: "Sesja administratora wygasła. Zaloguj się ponownie." }, { status: 401 });
+          }
+          const body = await request.json();
+          if (body.all === true) {
+            await env.DB.prepare("DELETE FROM messages").run();
+            return Response.json({ success: true, deleted: "all" }, { headers: { "Cache-Control": "no-store" } });
+          }
+          const id = Number(body.id);
+          if (!Number.isInteger(id) || id <= 0) {
+            return Response.json({ error: "Nieprawidłowe ID wiadomości." }, { status: 400 });
+          }
+          const result = await env.DB.prepare("DELETE FROM messages WHERE id = ?").bind(id).run();
+          if (!result.meta?.changes) return Response.json({ error: "Wiadomość nie istnieje." }, { status: 404 });
+          return Response.json({ success: true, deleted: id }, { headers: { "Cache-Control": "no-store" } });
+        } catch (err) {
+          return Response.json({ error: "Błąd usuwania wiadomości: " + err.message }, { status: 500 });
+        }
+      }
+
       if (request.method === "POST") {
         try {
           if (!(await isAdmin(request, env))) {
