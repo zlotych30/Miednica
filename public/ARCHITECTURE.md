@@ -7,6 +7,7 @@ Każdy obszar interfejsu ma własny plik stylów i/lub skrypt. Zmiany w jednym k
 - `index.html` — struktura dokumentu i znaczniki komponentów.
 - `css/site.css` — globalny wygląd strony i komponenty poza radiem.
 - `css/radio.css` — wyłącznie wygląd Mennica Radio.
+- `css/chat.css` — wyłącznie wygląd czatu Public Chat (ładowany po `site.css`, przesłania stare reguły czatu).
 - `js/site.js` — główna logika strony; zawiera współdzielone narzędzia oraz sekcje funkcjonalne (zakładki, newsy, kalkulatory, chat, efekty tła).
 - `js/seasonal-popups.js` — sezonowe popupy postaci.
 - `js/tbow-popup.js` — popup Twisted Bow.
