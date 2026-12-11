@@ -9005,7 +9005,7 @@
   <div class="mennica-radio-main">
    <div class="mennica-radio-track">
     <div class="mennica-radio-art" id="radioYoutubePlayer" aria-label="Odtwarzacz YouTube">♫</div>
-    <div class="mennica-radio-track-info"><div class="mennica-radio-track-title" id="radioCurrentTitle">Czekamy na pierwszy utwór</div><div class="mennica-radio-track-sub" id="radioCurrentBy">Mennica Radio • YouTube</div><div class="mennica-radio-time" id="radioTime">--:-- / --:--</div><div class="mennica-radio-progress"><span id="radioProgress"></span></div><div class="mennica-radio-volume"><span aria-hidden="true">🔈</span><input id="radioVolume" type="range" min="0" max="100" value="50" aria-label="Głośność radia"><output id="radioVolumeValue">50%</output></div><div class="mennica-radio-controls"><span class="mennica-radio-control primary" aria-label="Radio włączone">RADIO WŁĄCZONE</span><span class="mennica-radio-power" data-state="on" role="status" aria-label="Radio włączone" title="Radio włączone">▶</span><button class="mennica-radio-control" id="radioSkipBtn" type="button" hidden>POMIŃ ▶|</button></div></div>
+    <div class="mennica-radio-track-info"><div class="mennica-radio-track-title" id="radioCurrentTitle">Czekamy na pierwszy utwór</div><div class="mennica-radio-track-sub" id="radioCurrentBy">Mennica Radio • YouTube</div><div class="mennica-radio-time" id="radioTime">--:-- / --:--</div><div class="mennica-radio-progress"><span id="radioProgress"></span></div><div class="mennica-radio-volume"><span aria-hidden="true">🔈</span><input id="radioVolume" type="range" min="0" max="100" value="50" aria-label="Głośność radia"><output id="radioVolumeValue">50%</output></div><div class="mennica-radio-controls"><button class="mennica-radio-control mennica-radio-power-button" id="radioPowerBtn" type="button" aria-pressed="true" aria-label="Wyłącz radio"><span class="mennica-radio-notes" aria-hidden="true"><span>♫</span><span>♪</span></span><span class="mennica-radio-power-label">RADIO WŁĄCZONE</span></button><span class="mennica-radio-power" id="radioPowerIndicator" data-state="on" role="status" aria-label="Radio włączone" title="Radio włączone">■</span><button class="mennica-radio-control" id="radioSkipBtn" type="button" hidden>POMIŃ ▶|</button></div></div>
     <div class="mennica-radio-listeners"><strong id="radioQueueCount">0</strong>W KOLEJCE</div>
     <div class="mennica-radio-next"><div class="mennica-radio-next-label">Następny utwór:</div><strong id="radioNextTitle">Brak zgłoszonych utworów</strong><span id="radioNextBy"></span><span id="radioNextTime">♫</span></div>
    </div>
@@ -9058,9 +9058,18 @@
 }
 
 /* Wskaźnik lokalnego stanu odtwarzacza */
-.mennica-radio-power{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:24px;margin-left:5px;font-size:17px;font-weight:900;line-height:1;text-shadow:0 1px 2px #000;vertical-align:middle}
+.mennica-radio-power{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:5px;font-size:12px;font-weight:900;line-height:1;vertical-align:middle;color:#ed4138;text-shadow:0 0 6px rgba(237,65,56,.5)}
 .mennica-radio-power[data-state="on"]{color:#39e34c;text-shadow:0 0 7px rgba(57,227,76,.65)}
-.mennica-radio-power[data-state="off"]{color:#ed4138;text-shadow:0 0 6px rgba(237,65,56,.5)}
+.mennica-radio-power-button{display:inline-flex;align-items:center;gap:7px;cursor:pointer!important}
+.mennica-radio-notes{display:inline-flex;align-items:center;gap:1px;min-width:27px;font-size:19px;line-height:1}
+.mennica-radio-notes span{display:inline-block}
+.mennica-radio-power-button[aria-pressed="true"] .mennica-radio-notes span:first-child{animation:radioNoteDance 650ms ease-in-out infinite alternate}
+.mennica-radio-power-button[aria-pressed="true"] .mennica-radio-notes span:last-child{animation:radioNoteDance 520ms ease-in-out infinite alternate-reverse}
+.mennica-radio-power-button[aria-pressed="false"] .mennica-radio-notes{opacity:.48;filter:grayscale(1)}
+.mennica-radio-power-button[aria-pressed="false"] .mennica-radio-notes span{animation:radioNoteSleep 2.8s ease-in-out infinite}
+.mennica-radio-power-button[aria-pressed="false"] .mennica-radio-notes span:last-child{animation-delay:.25s}
+@keyframes radioNoteDance{from{transform:translateY(3px) rotate(-12deg)}to{transform:translateY(-5px) rotate(12deg)}}
+@keyframes radioNoteSleep{0%,100%{transform:translateY(0) rotate(0);opacity:.48}50%{transform:translateY(2px) rotate(-8deg);opacity:.25}}
 /* Radio zawsze aktywne; film YouTube jest tylko obrazem, bez lokalnych kontrolek */
 .mennica-radio-art iframe{pointer-events:none!important}
 .mennica-radio-controls .primary{white-space:nowrap;cursor:default}
@@ -9087,6 +9096,11 @@
 (function(){
  const $=id=>document.getElementById(id),dock=$('mennicaRadioDock'),toggle=$('mennicaRadioToggle'),form=$('mennicaRadioAddForm');if(!dock||!form)return;
  let player=null,userEnabled=true,isAdmin=false,currentVideo='',currentStarted=0,pendingSeek=null,state={state:null,queue:[]};
+ const powerButton=$('radioPowerBtn'),powerIndicator=$('radioPowerIndicator');
+ function paintRadioPower(){if(!powerButton||!powerIndicator)return;powerButton.setAttribute('aria-pressed',String(userEnabled));powerButton.setAttribute('aria-label',userEnabled?'Wyłącz radio':'Włącz radio');powerButton.querySelector('.mennica-radio-power-label').textContent=userEnabled?'RADIO WŁĄCZONE':'RADIO WYŁĄCZONE';powerIndicator.dataset.state=userEnabled?'on':'off';powerIndicator.setAttribute('aria-label',userEnabled?'Radio włączone':'Radio wyłączone');powerIndicator.title=userEnabled?'Radio włączone':'Radio wyłączone';}
+ function setRadioEnabled(enabled){userEnabled=!!enabled;paintRadioPower();if(!player)return;if(!userEnabled){try{player.pauseVideo();}catch(_){}return;}if(!state.state?.video_id)return;try{const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id){startTrack(state.state);return;}const target=expectedPosition();const current=player.getCurrentTime?player.getCurrentTime():0;if(Number.isFinite(current)&&Math.abs(current-target)>2)player.seekTo(target,true);player.playVideo();}catch(_){startTrack(state.state);}}
+ paintRadioPower();
+ powerButton?.addEventListener('click',()=>setRadioEnabled(!userEnabled));
  const feedback=(m,err=false)=>{const e=$('radioFeedback');e.textContent=m;e.style.color=err?'#ff9b80':'#cbb78f';};
  async function readApi(r){
   const raw=await r.text();
@@ -9111,7 +9125,7 @@
  form.addEventListener('submit',async e=>{e.preventDefault();const input=$('mennicaRadioUrl'),nickInput=$('mennicaRadioNick'),btn=$('radioAddBtn'),url=input.value.trim(),requestedBy=nickInput.value.trim();if(requestedBy.length<2){feedback('Wpisz nick (minimum 2 znaki).',true);nickInput.focus();return;}if(!url){feedback('Wklej link do YouTube.',true);input.focus();return;}btn.disabled=true;feedback('Sprawdzam film YouTube...');try{const r=await fetch('/api/radio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,requestedBy})}),d=await readApi(r);input.value='';feedback('Dodano do kolejki: '+d.title);await refresh();}catch(e){feedback(e.message,true);}finally{btn.disabled=false;}});
  toggle.addEventListener('click',()=>{const c=dock.classList.toggle('collapsed');toggle.textContent=c?'+':'−';toggle.setAttribute('aria-expanded',String(!c));toggle.setAttribute('aria-label',c?'Rozwiń radio':'Zwiń radio');});
  async function refreshAdmin(){try{const r=await fetch('/api/admin/status',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);const wasAdmin=isAdmin;isAdmin=!!d.isDJ;if(wasAdmin!==isAdmin)render(state);}catch(e){feedback(e.message,true);}}
- refreshAdmin().then(refresh);setInterval(()=>{refreshAdmin();refresh();},5000);
+ paintRadioPower();refreshAdmin().then(refresh);setInterval(()=>{refreshAdmin();refresh();},5000);
  setInterval(()=>{if(!player||!state.state?.video_id)return;try{if(userEnabled)syncPlayback();const dur=player.getDuration(),cur=player.getCurrentTime();$('radioTime').textContent=fmt(cur)+' / '+fmt(dur);$('radioProgress').style.width=(dur?Math.min(100,cur/dur*100):0)+'%';}catch(e){}},5000);
 })();
 </script>
