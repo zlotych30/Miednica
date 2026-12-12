@@ -721,3 +721,17 @@ body > .radio-art-floating:active{cursor:grabbing}
 .mennica-radio-dock:not(.collapsed){top:auto!important;bottom:14px;max-height:calc(100vh - 24px);overflow:hidden}
 @media(max-width:760px){.mennica-radio-dock:not(.collapsed){bottom:10px;max-height:calc(100vh - 20px)}}
 @media(max-width:480px){.mennica-radio-dock:not(.collapsed){bottom:8px;max-height:calc(100vh - 16px)}}
+
+
+/* Uchwyt radia i podglądu: trzymaj całe kontrolki wewnątrz widocznego obszaru. */
+.mennica-radio-dock:not(.collapsed) > .radio-resize-handle{
+ top:4px!important;left:4px!important;right:auto!important;bottom:auto!important;
+ z-index:2147483001!important;width:24px;height:24px;
+}
+.mennica-radio-dock .radio-art-resize-handle{
+ top:4px!important;left:4px!important;z-index:40!important;
+ width:22px;height:22px;
+}
+body > .radio-art-floating .radio-art-resize-handle{
+ top:4px!important;left:4px!important;width:22px;height:22px;
+}
