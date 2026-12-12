@@ -644,3 +644,44 @@ body > .radio-art-floating .radio-art-resize-handle:after{content:"+ ";font:900 
   right:calc(100% + 46px + 218px + 46px)!important;left:auto!important;top:0!important;bottom:auto!important;
  }
 }
+
+
+/* Skrzynie: każdy panel i jego plusik są w jednym wspólnym kotwiczeniu.
+   Cały zestaw przesuwa się razem z menu radia; panel nie ma własnego,
+   niezależnego offsetu od krawędzi okna. */
+.mennica-radio-dock .radio-chest-anchor{
+ position:absolute!important;width:34px;height:48px;top:50%;transform:translateY(-50%);
+ z-index:2147483000;overflow:visible;
+}
+.mennica-radio-dock .radio-chest-anchor-normal{right:calc(100% + 10px)}
+.mennica-radio-dock .radio-chest-anchor-hard{
+ right:calc(100% + 10px + 34px + 10px + 218px + 10px);
+ display:none;
+}
+.mennica-radio-dock .radio-chest-anchor-hard.is-available{display:block}
+.mennica-radio-dock .radio-chest-anchor .mennica-radio-chest-toggle{
+ position:absolute!important;inset:0 auto auto 0!important;right:auto!important;top:0!important;
+ width:34px;height:48px;transform:none!important;z-index:2;
+}
+.mennica-radio-dock .radio-chest-anchor .mennica-radio-chest-panel{
+ position:absolute!important;right:calc(100% + 10px)!important;left:auto!important;
+ top:50%!important;bottom:auto!important;transform:translate(8px,-50%)!important;
+ z-index:1;width:218px;
+}
+.mennica-radio-dock .radio-chest-anchor .mennica-radio-chest-panel.is-open{
+ transform:translate(0,-50%)!important;
+}
+.mennica-radio-dock .radio-chest-anchor-hard .mennica-radio-chest-panel-hard{
+ right:calc(100% + 10px)!important;left:auto!important;
+}
+.mennica-radio-dock.collapsed .radio-chest-anchor{display:none!important}
+@media(max-width:760px){
+ .mennica-radio-dock .radio-chest-anchor-normal{right:calc(100% + 6px)}
+ .mennica-radio-dock .radio-chest-anchor-hard{
+  right:calc(100% + 6px + 34px + 8px + 218px + 8px);
+ }
+ .mennica-radio-dock .radio-chest-anchor .mennica-radio-chest-panel{
+  position:absolute!important;right:calc(100% + 8px)!important;left:auto!important;
+  top:50%!important;bottom:auto!important;width:min(218px,calc(100vw - 30px));
+ }
+}
