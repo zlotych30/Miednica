@@ -5,6 +5,18 @@
  const listenerCount=$('radioListenerCount'),onlineStatus=$('mennicaRadioOnlineStatus');
  let listenerClientId='';
  try{listenerClientId=sessionStorage.getItem('mennicaRadioListenerId')||'';if(!listenerClientId){listenerClientId=(crypto.randomUUID?crypto.randomUUID():('mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));sessionStorage.setItem('mennicaRadioListenerId',listenerClientId);}}catch(_){listenerClientId='mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
+
+ const resizeHandle=$('radioResizeHandle');
+ const radioSizeKey='mennicaRadioSizeV1';
+ function clampRadioSize(width,height){return {width:Math.min(Math.max(340,width),Math.max(340,window.innerWidth-20)),height:Math.min(Math.max(360,height),Math.max(360,window.innerHeight-24))};}
+ try{const saved=JSON.parse(localStorage.getItem(radioSizeKey)||'null');if(saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height)){const size=clampRadioSize(saved.width,saved.height);dock.style.width=size.width+'px';dock.style.height=size.height+'px';}}catch(_){}
+ if(resizeHandle){let resizing=false,startX=0,startY=0,startWidth=0,startHeight=0;
+  resizeHandle.addEventListener('pointerdown',e=>{if(dock.classList.contains('collapsed'))return;e.preventDefault();e.stopPropagation();resizing=true;startX=e.clientX;startY=e.clientY;startWidth=dock.getBoundingClientRect().width;startHeight=dock.getBoundingClientRect().height;resizeHandle.setPointerCapture?.(e.pointerId);});
+  resizeHandle.addEventListener('pointermove',e=>{if(!resizing)return;const size=clampRadioSize(startWidth+(startX-e.clientX),startHeight+(startY-e.clientY));dock.style.width=size.width+'px';dock.style.height=size.height+'px';});
+  const finishResize=()=>{if(!resizing)return;resizing=false;try{localStorage.setItem(radioSizeKey,JSON.stringify({width:Math.round(dock.getBoundingClientRect().width),height:Math.round(dock.getBoundingClientRect().height)}));}catch(_){}};
+  resizeHandle.addEventListener('pointerup',finishResize);resizeHandle.addEventListener('pointercancel',finishResize);
+  window.addEventListener('resize',()=>{if(!dock.style.width&&!dock.style.height)return;const size=clampRadioSize(dock.getBoundingClientRect().width,dock.getBoundingClientRect().height);dock.style.width=size.width+'px';dock.style.height=size.height+'px';});
+ }
  function paintRadioPower(){if(!powerButton||!powerIndicator)return;powerButton.setAttribute('aria-pressed',String(userEnabled));powerButton.setAttribute('aria-label',userEnabled?'Wyłącz radio':'Włącz radio');powerButton.querySelector('.mennica-radio-power-label').textContent=userEnabled?'Wyłącz radio':'Włącz radio';powerIndicator.dataset.state=userEnabled?'on':'off';powerIndicator.setAttribute('aria-label',userEnabled?'Radio włączone':'Radio wyłączone');powerIndicator.title=userEnabled?'Radio włączone':'Radio wyłączone';}
  
  const dancerHost=$('radioDancers');
