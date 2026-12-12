@@ -716,3 +716,8 @@ body > .radio-art-floating:active{cursor:grabbing}
 }
 .mennica-radio-dock:not(.collapsed) .mennica-radio-track-info{grid-column:2;grid-row:1;position:relative;z-index:2;min-width:0}
 .mennica-radio-dock:not(.collapsed) .mennica-radio-listener-panel{grid-column:3;grid-row:1;position:relative;z-index:2;min-width:0}
+
+/* Pierwsze otwarcie radia: jawna wysokość ograniczona do ekranu, zakotwiczenie przy dolnej krawędzi. */
+.mennica-radio-dock:not(.collapsed){top:auto!important;bottom:14px;max-height:calc(100vh - 24px);overflow:hidden}
+@media(max-width:760px){.mennica-radio-dock:not(.collapsed){bottom:10px;max-height:calc(100vh - 20px)}}
+@media(max-width:480px){.mennica-radio-dock:not(.collapsed){bottom:8px;max-height:calc(100vh - 16px)}}
