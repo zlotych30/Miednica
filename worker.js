@@ -551,12 +551,12 @@ export default {
             "SELECT s.current_queue_id, s.video_id, s.started_at, q.title, q.thumbnail_url, q.requested_by FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1"
           ).first();
           const walletToken = cookieValue(request, "__Host-clue_wallet");
-          let clueSkipBalance = 0, sheepSkipBalance = 0;
+          let clueSkipBalance = 0, clueStandardSkipBalance = 0, clueHardSkipBalance = 0, sheepSkipBalance = 0;
           if (/^[a-f0-9]{64}$/.test(walletToken)) {
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
         await env.DB.prepare("ALTER TABLE clue_skip_balances ADD COLUMN hard_balance INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
             const wallet = await env.DB.prepare("SELECT balance, hard_balance FROM clue_skip_balances WHERE token_hash = ?").bind(await sha256(walletToken)).first();
-            clueSkipBalance = Number(wallet?.balance || 0) + Number(wallet?.hard_balance || 0);
+            clueStandardSkipBalance = Number(wallet?.balance || 0); clueHardSkipBalance = Number(wallet?.hard_balance || 0); clueSkipBalance = clueStandardSkipBalance + clueHardSkipBalance;
           }
           const sheepCookie = cookieValue(request, "__Host-sheep_wallet");
           if (/^[a-f0-9]{64}$/.test(sheepCookie)) {
@@ -587,7 +587,7 @@ export default {
           }
           await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1").bind(listenerCount > 0 ? 1 : 0).run();
           if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
-            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, sheepSkipBalance, serverNow: now }, {
+            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, sheepSkipBalance, serverNow: now }, {
               headers: { "Cache-Control": "no-store" }
             });
           }
@@ -600,7 +600,7 @@ export default {
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_skip_votes (client_id TEXT NOT NULL, video_id TEXT NOT NULL, started_at INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, video_id, started_at))").run();
             await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_skip_votes_track ON radio_skip_votes(video_id, started_at)").run();
           }
-          return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), skipVoteCount: Number(skipVotes?.count || 0), skipVotedByMe: !!ownVote, clueSkipBalance, sheepSkipBalance, serverNow: now }, {
+          return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), skipVoteCount: Number(skipVotes?.count || 0), skipVotedByMe: !!ownVote, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, sheepSkipBalance, serverNow: now }, {
             headers: { "Cache-Control": "no-store" }
           });
         } catch (err) {
