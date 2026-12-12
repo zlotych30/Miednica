@@ -41,9 +41,9 @@
  paintRadioPower();
  // Obie skrzynie korzystają z tego samego losowania Workera i wspólnego salda skipów.
  const chestBalance=$('radioChestSkipBalance'),chestHardBalance=$('radioChestHardSkipBalance');
- let clueSkipBalance=0;
- function paintChestBalance(value){clueSkipBalance=Math.max(0,Math.min(3,Number(value)||0));if(chestBalance)chestBalance.textContent=String(clueSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueSkipBalance);}
- async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
+ let clueSkipBalance=0,clueHardSkipBalance=0;
+ function paintChestBalance(value,hardValue=clueHardSkipBalance){clueSkipBalance=Math.max(0,Math.min(3,Number(value)||0));clueHardSkipBalance=Math.max(0,Math.min(1,Number(hardValue)||0));if(chestBalance)chestBalance.textContent=String(clueSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueHardSkipBalance);}
+ async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance,d.hardBalance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
  function bindChestPanel(toggleId,panelId){
   const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
   button.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';});
@@ -60,8 +60,8 @@
    try{
     const r=await fetch('/api/clue/draw',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({chest:openId==='radioChestHardOpen'?'hard':'standard'})}),d=await readApi(r);
     if(lootNumber)lootNumber.textContent=String(d.number);
-    if(lootOutcome)lootOutcome.textContent=d.won?(d.awarded?'WYGRANA! +1 SKIP':'LIMIT SKIPÓW 3/3'):'NIC';
-    paintChestBalance(d.balance);
+    if(lootOutcome)lootOutcome.textContent=d.won?(d.awarded?'WYGRANA! +1 SKIP':(openId==='radioChestHardOpen'?'LIMIT SKIPÓW 1/1':'LIMIT SKIPÓW 3/3')):'NIC';
+    paintChestBalance(d.balance,d.hardBalance);
     chestResult?.classList.remove('is-visible','is-win');if(d.won)chestResult?.classList.add('is-win');
     chestResult?.setAttribute('aria-hidden','false');chestOpen.classList.remove('is-opening');void chestOpen.offsetWidth;chestOpen.classList.add('is-opening');
     void chestResult?.offsetWidth;chestResult?.classList.add('is-visible');
@@ -135,7 +135,7 @@
  $('radioRemoveCurrentBtn')?.addEventListener('click',removeCurrentSong);
  $('radioVolume').addEventListener('input',e=>{const volume=Number(e.target.value);$('radioVolumeValue').textContent=volume+'%';if(player)player.setVolume(volume);});
  async function voteQueueSong(queueId){try{const r=await fetch('/api/radio/queue-skip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,queueId})}),d=await readApi(r);feedback(d.removed?'Wszyscy słuchacze zagłosowali — utwór usunięty z kolejki.':'Głos oddany: '+d.votes+'/'+d.listeners);await refresh();}catch(e){feedback(e.message,true);await refresh();}}
- async function useClueSkip(action,queueId){if(!confirm(action==='skip'?'Zużyć 1 skip i natychmiast pominąć aktualny utwór?':'Zużyć 1 skip i usunąć ten utwór z kolejki?'))return;try{const r=await fetch('/api/clue/use',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,queueId})}),d=await readApi(r);feedback(action==='skip'?'Utwór pominięty.':'Utwór usunięty z kolejki.');paintChestBalance(d.balance);await refresh();}catch(e){feedback(e.message,true);await refresh();}}
+ async function useClueSkip(action,queueId){if(!confirm(action==='skip'?'Zużyć 1 skip i natychmiast pominąć aktualny utwór?':'Zużyć 1 skip i usunąć ten utwór z kolejki?'))return;try{const r=await fetch('/api/clue/use',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,queueId})}),d=await readApi(r);feedback(action==='skip'?'Utwór pominięty.':'Utwór usunięty z kolejki.');paintChestBalance(d.balance,d.hardBalance);await refresh();}catch(e){feedback(e.message,true);await refresh();}}
  $('radioSkipBtn').addEventListener('click',async()=>{if(!userEnabled||!state.state?.video_id)return;if(clueSkipBalance>0){await useClueSkip('skip');return;}const b=$('radioSkipBtn');b.disabled=true;try{const r=await fetch('/api/radio/skip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,videoId:state.state.video_id,startedAt:Number(state.state.started_at)})}),d=await readApi(r);feedback(d.skipped?'Wszyscy słuchacze zagłosowali — pomijam utwór.':'Głos oddany: '+d.votes+'/'+d.listeners);await refresh();}catch(e){feedback(e.message,true);await refresh();}});
  form.addEventListener('submit',async e=>{e.preventDefault();const input=$('mennicaRadioUrl'),nickInput=$('mennicaRadioNick'),btn=$('radioAddBtn'),url=input.value.trim(),requestedBy=nickInput.value.trim();if(requestedBy.length<2){feedback('Wpisz nick (minimum 2 znaki).',true);nickInput.focus();return;}if(!url){feedback('Wklej link do YouTube.',true);input.focus();return;}btn.disabled=true;feedback('Sprawdzam film YouTube...');try{const r=await fetch('/api/radio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,requestedBy})}),d=await readApi(r);input.value='';feedback('Dodano do kolejki: '+d.title);await refresh();}catch(e){feedback(e.message,true);}finally{btn.disabled=false;}});
  toggle.addEventListener('click',()=>{const c=dock.classList.toggle('collapsed');toggle.textContent=c?'+':'−';toggle.setAttribute('aria-expanded',String(!c));toggle.setAttribute('aria-label',c?'Rozwiń radio':'Zwiń radio');});
