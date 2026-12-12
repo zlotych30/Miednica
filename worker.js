@@ -224,7 +224,16 @@ export default {
         }
         await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
         const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
-        return Response.json({ success: true, count: Number(row?.count || 0) }, { headers: { "Cache-Control": "no-store" } });
+        const count = Number(row?.count || 0);
+        if (count === 0) {
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM radio_queue"),
+            env.DB.prepare("UPDATE radio_state SET current_queue_id = NULL, video_id = NULL, started_at = NULL, updated_at = ? WHERE id = 1").bind(now),
+            env.DB.prepare("DELETE FROM radio_skip_votes"),
+            env.DB.prepare("DELETE FROM radio_queue_skip_votes")
+          ]);
+        }
+        return Response.json({ success: true, count }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         return Response.json({ error: "Nie udało się zaktualizować licznika słuchaczy: " + err.message }, { status: 500 });
       }
@@ -323,6 +332,17 @@ export default {
           await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(Date.now() - 45000).run();
           const now = Date.now();
           const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
+          if (Number(listeners?.count || 0) === 0) {
+            await env.DB.batch([
+              env.DB.prepare("DELETE FROM radio_queue"),
+              env.DB.prepare("UPDATE radio_state SET current_queue_id = NULL, video_id = NULL, started_at = NULL, updated_at = ? WHERE id = 1").bind(now),
+              env.DB.prepare("DELETE FROM radio_skip_votes"),
+              env.DB.prepare("DELETE FROM radio_queue_skip_votes")
+            ]);
+            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, serverNow: now }, {
+              headers: { "Cache-Control": "no-store" }
+            });
+          }
           let skipVotes = null, ownVote = null;
           try {
             skipVotes = state?.video_id ? await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(state.video_id, state.started_at).first() : null;
