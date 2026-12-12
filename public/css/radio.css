@@ -686,3 +686,19 @@ body > .radio-art-floating .radio-art-resize-handle:after{content:"+ ";font:900 
   top:50%!important;bottom:auto!important;width:min(218px,calc(100vw - 30px));
  }
 }
+
+
+/* Miniatura aktualnego utworu jest niezależnym, pływającym oknem:
+   można ją przeciągać za dowolny fragment ramki, a reset przywraca ją do radia. */
+.mennica-radio-dock .radio-art-position-reset,
+body > .radio-art-floating .radio-art-position-reset{
+ position:absolute;left:16px;top:-8px;z-index:2147483647;width:19px;height:19px;
+ display:grid;place-items:center;padding:0;border:2px solid #1d1812;border-radius:2px;
+ background:#6e604f;color:#f1d58c;font:900 15px/1 Arial,sans-serif;
+ text-shadow:1px 1px #000;box-shadow:1px 1px 3px #000b;cursor:pointer;
+}
+.mennica-radio-dock .radio-art-position-reset:hover,
+body > .radio-art-floating .radio-art-position-reset:hover{background:#9a805b;color:#fff0bd}
+.mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap{cursor:grab;touch-action:none}
+body > .radio-art-floating{cursor:grab;touch-action:none}
+body > .radio-art-floating:active{cursor:grabbing}
