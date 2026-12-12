@@ -767,3 +767,31 @@ body > .radio-art-floating .radio-art-position-reset{
  position:absolute!important;inset:4px!important;width:calc(100% - 8px)!important;
  height:calc(100% - 8px)!important;max-width:none!important;
 }
+
+/* Stabilne pływanie miniatury bez przenoszenia iframe YouTube:
+   wyłączamy containment i clipping przodków tylko na czas przeciągania. */
+.mennica-radio-dock.radio-art-floating-active{container-type:normal!important;overflow:visible!important}
+.mennica-radio-dock.radio-art-floating-active .mennica-radio-frame,
+.mennica-radio-dock.radio-art-floating-active .mennica-radio-main,
+.mennica-radio-dock.radio-art-floating-active .mennica-radio-track{
+ overflow:visible!important;contain:none!important;transform:none!important;
+ filter:none!important;perspective:none!important;will-change:auto!important;
+}
+.mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap.radio-art-floating{
+ position:fixed!important;inset:auto!important;right:auto!important;bottom:auto!important;
+ z-index:2147483647!important;max-width:none!important;max-height:none!important;
+ min-width:120px!important;min-height:68px!important;aspect-ratio:auto!important;
+ grid-column:auto!important;grid-row:auto!important;align-self:auto!important;
+ overflow:visible!important;pointer-events:auto!important;
+}
+.mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap.radio-art-floating #radioYoutubePlayer,
+.mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap.radio-art-floating .mennica-radio-art{
+ position:absolute!important;inset:4px!important;width:calc(100% - 8px)!important;
+ height:calc(100% - 8px)!important;max-width:none!important;
+}
+.mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap.radio-art-floating .radio-art-resize-handle{
+ top:4px!important;left:4px!important;z-index:2147483647!important;cursor:nwse-resize;
+}
+.mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap.radio-art-floating .radio-art-position-reset{
+ top:4px!important;left:30px!important;z-index:2147483647!important;
+}
