@@ -8,7 +8,7 @@
 .sheep-wallet-line>span{font-size:10px;color:var(--o-muted)}
 .sheep-game-stats{width:100%;display:flex;justify-content:space-between;gap:8px;color:var(--o-orange);font:800 10px var(--font-ui,Arial,sans-serif);text-shadow:1px 1px #000}
 .sheep-game-stats strong{color:var(--o-text);font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-size:13px}
-.sheep-game-world{position:fixed;inset:0;z-index:40;display:none;overflow:visible;pointer-events:none}
+.sheep-game-world{position:fixed;inset:0;z-index:48;display:none;overflow:visible;pointer-events:none}
 .sheep-game-world.is-active{display:block}
 .sheep-game-paddock{position:absolute;width:112px;height:82px;left:8px;top:8px;z-index:1;display:flex;align-items:center;justify-content:center;border:5px ridge #8e7650;border-radius:4px;background:rgba(22,27,13,.72);box-shadow:0 2px 6px #0008,inset 0 0 0 2px #382a18;pointer-events:none;transition:left .2s ease,top .2s ease}
 .sheep-game-paddock:before{content:"";position:absolute;inset:8px;border:2px dashed #d2bd86;opacity:.7}
