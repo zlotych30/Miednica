@@ -33,6 +33,15 @@
                 <div class="clan-activity-state">Ładowanie aktywności…</div>
             </div>
         </section>
+        <section id="clanNameChangesPanel" class="clan-name-changes-panel" aria-label="Menu zmian nicku">
+            <div class="clan-name-changes-head">
+                <span class="clan-name-changes-title">ZMIANY NICKU</span>
+                <button id="clanNameChangesToggle" class="clan-name-changes-toggle" type="button" aria-expanded="true" aria-controls="clanNameChangesList" aria-label="Zwiń zmiany nicku">−</button>
+            </div>
+            <div id="clanNameChangesList" class="clan-name-changes-list" aria-live="polite">
+                <div class="clan-name-changes-state">Ładowanie zmian nicku…</div>
+            </div>
+        </section>
         <!-- PLOTNO 5 BIOMOW I 5 BOSSOW GOD WARS DUNGEON NA SZCZYTACH GOR W TLE NAGLOWKA -->
         <canvas id="headerBiomesCanvas" class="osrs-header-rock-backdrop" aria-hidden="true"></canvas>
 
@@ -993,6 +1002,7 @@
 
     <script src="/js/site.js"></script>
     <script src="/js/wom-activity.js" defer></script>
+<script src="/js/wom-name-changes.js" defer></script>
 
     <!-- STOS ZARTOWNYCH OKIENEK: ELFKI + MIKOLAJE (POJAWIAJA SIE RAZ DO MOMENTU ZAMKNIECIA) -->
     <div class="popup-stack" id="popupStack">
