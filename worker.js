@@ -538,7 +538,9 @@ export default {
             env.DB.prepare("DELETE FROM radio_queue_skip_votes")
           ]);
         } else { if (source === "sheep") await env.DB.prepare("UPDATE sheep_wallets SET skip_balance = 1, updated_at = ? WHERE token_hash = ?").bind(Date.now(), sheepHash).run(); return Response.json({ error: "Nieznana operacja skipa." }, { status: 400 }); }
-        const row = await env.DB.prepare("SELECT balance, hard_balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+        await env.DB.prepare("ALTER TABLE clue_skip_balances ADD COLUMN hard_balance INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
+        const row = /^[a-f0-9]{64}$/.test(token) ? await env.DB.prepare("SELECT balance, hard_balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first() : null;
         let sheepSkipBalance = 0;
         if (source === "sheep") { const sheepRow = await env.DB.prepare("SELECT skip_balance FROM sheep_wallets WHERE token_hash = ?").bind(sheepHash).first(); sheepSkipBalance = Number(sheepRow?.skip_balance || 0); }
         return Response.json({ success: true, balance: Number(row?.balance || 0), hardBalance: Number(row?.hard_balance || 0), sheepSkipBalance }, { headers: { "Cache-Control": "no-store" } });
