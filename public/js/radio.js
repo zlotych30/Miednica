@@ -39,10 +39,10 @@
  function paintListenerStatus(count){const n=Math.max(0,Number(count)||0);if(listenerCount)listenerCount.textContent=String(n);paintDancers(n);if(onlineStatus){const online=n>0;onlineStatus.textContent=online?'Radio Online':'Radio Offline';onlineStatus.dataset.state=online?'online':'offline';onlineStatus.setAttribute('aria-label',online?'Radio online — aktywni słuchacze: '+n:'Radio offline — brak aktywnych słuchaczy');}} async function reportListenerPresence(){try{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled:userEnabled}),cache:'no-store'});if(!r.ok)return;const d=await r.json();paintListenerStatus(d.count);}catch(_){}}
  function setRadioEnabled(enabled){userEnabled=!!enabled;paintRadioPower();reportListenerPresence();if(!player)return;if(!userEnabled){try{player.pauseVideo();}catch(_){}return;}if(!state.state?.video_id)return;try{const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id||currentVideo!==state.state.video_id||currentStarted!==Number(state.state.started_at)){startTrack(state.state);return;}const target=expectedPosition();const current=player.getCurrentTime?player.getCurrentTime():0;if(Number.isFinite(current)&&Math.abs(current-target)>1.5){lastDriftCorrectionAt=Date.now();player.seekTo(target,true);}player.playVideo();}catch(_){startTrack(state.state);}}
  paintRadioPower();
- // Losowania są lokalne dla każdego odwiedzającego; brak historii i wspólnej puli.
- // Obiekt pozostaje gotowy na późniejsze przypisanie nagród do numerów 1–512.
+ // Losowania są niezależne, bez wspólnej puli i bez historii.
+ // Później przypiszemy nagrody do wybranych numerów w tej mapie.
  const CHEST_REWARDS = Object.freeze({});
- const chestToggle=$('radioChestToggle'),chestPanel=$('radioChestPanel'),chestOpen=$('radioChestOpen'),chestResult=$('radioChestResult'),chestCooldown=$('radioChestCooldown');
+ const chestToggle=$('radioChestToggle'),chestPanel=$('radioChestPanel'),chestOpen=$('radioChestOpen'),chestResult=$('radioChestResult');
  let chestLastDrawAt=0,chestCooldownTimer=null;
  function setChestPanel(open){
   if(!chestPanel||!chestToggle)return;
@@ -55,22 +55,27 @@
  function randomClueNumber(){
   if(!globalThis.crypto?.getRandomValues)throw Error('Twoja przeglądarka nie obsługuje bezpiecznego losowania.');
   const value=new Uint16Array(1);crypto.getRandomValues(value);
-  return (value[0]%512)+1; // 65536 jest podzielne przez 512 — wszystkie numery są równoprawdopodobne.
+  return (value[0]%512)+1;
  }
  chestToggle?.addEventListener('click',()=>setChestPanel(!chestPanel.classList.contains('is-open')));
  chestOpen?.addEventListener('click',()=>{
   const now=Date.now();
-  if(now-chestLastDrawAt<1000)return;
+  if(now-chestLastDrawAt<1000||chestOpen.disabled)return;
   chestLastDrawAt=now;
   let number;
-  try{number=randomClueNumber();}catch(err){chestResult.textContent=err.message;return;}
-  const reward=CHEST_REWARDS[number];
-  chestResult.textContent='Wylosowany numer: '+number+(reward?' • Nagroda: '+reward:'');
-  chestResult.classList.add('has-number');
+  try{number=randomClueNumber();}catch(err){const label=chestOpen.querySelector('.mennica-radio-chest-action-label');if(label)label.textContent=err.message;return;}
+  const lootNumber=chestResult?.querySelector('.mennica-radio-chest-number');
+  const lootOutcome=chestResult?.querySelector('.mennica-radio-chest-outcome');
+  const won=number===7,reward=CHEST_REWARDS[number];
+  if(lootNumber)lootNumber.textContent=String(number);
+  if(lootOutcome)lootOutcome.textContent=won?'WYGRAŁEŚ 1/512':(reward||'NIC');
+  chestResult?.classList.remove('is-visible','is-win');
+  if(won)chestResult?.classList.add('is-win');
+  chestResult?.setAttribute('aria-hidden','false');
   chestOpen.disabled=true;chestOpen.classList.remove('is-opening');void chestOpen.offsetWidth;chestOpen.classList.add('is-opening');
+  void chestResult?.offsetWidth;chestResult?.classList.add('is-visible');
   if(chestCooldownTimer)clearTimeout(chestCooldownTimer);
-  chestCooldown.textContent='Możesz losować ponownie za chwilę…';
-  chestCooldownTimer=setTimeout(()=>{chestOpen.disabled=false;chestOpen.classList.remove('is-opening');chestCooldown.textContent='Jedno losowanie na sekundę';},1000);
+  chestCooldownTimer=setTimeout(()=>{chestOpen.disabled=false;chestOpen.classList.remove('is-opening');chestResult?.classList.remove('is-visible');chestResult?.setAttribute('aria-hidden','true');},1000);
  });
  powerButton?.addEventListener('click',()=>setRadioEnabled(!userEnabled));
  const feedback=(m,err=false)=>{const e=$('radioFeedback');e.textContent=m;e.style.color=err?'#ff9b80':'#cbb78f';};
