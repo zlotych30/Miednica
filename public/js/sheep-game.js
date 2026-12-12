@@ -9,11 +9,11 @@
  function paint(){ui.gp.textContent=String(wallet.gp);ui.caught.textContent=String(wallet.caught);ui.skip.textContent=String(wallet.skipBalance);ui.round.textContent=roundSize?roundCaught+'/'+roundSize:'0/5';ui.buy.disabled=wallet.skipBalance>0||wallet.gp<500;ui.buy.textContent=wallet.skipBalance?'MASZ JUŻ SKIP • 1/1':'KUP SKIP • 500 GP';ui.add.disabled=starting||wallet.caught>=wallet.maxCaught;toggle.disabled=starting||wallet.caught>=wallet.maxCaught;window.dispatchEvent(new CustomEvent('mennica:sheep-balance',{detail:{skipBalance:wallet.skipBalance,gp:wallet.gp}}));}
  function message(t,error){ui.message.textContent=t;ui.message.style.color=error?'#ff9b80':'';}
  window.addEventListener('mennica:sheep-skip-updated',e=>{wallet.skipBalance=Math.max(0,Math.min(1,Number(e.detail?.skipBalance)||0));paint();});
- function panelOpen(open){panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));world.classList.toggle('is-active',open);toggle.setAttribute('aria-expanded',String(open));toggle.textContent='+';toggle.setAttribute('aria-label','Dodaj kolejne 5 owiec');if(open){placePaddock();run();}}
- const obstacleSelector='header,nav,.osrs-stone-tab,.osrs-chat-tabs,.osrs-tab,[role="tab"],.mennica-radio-dock,.mennica-radio-chest-panel,.mennica-sheep-panel';
+ function panelOpen(open){panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));world.classList.toggle('is-active',open);toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'−':'+';toggle.setAttribute('aria-label',open?'Zwiń grę w owce':'Otwórz grę w owce');if(open){placePaddock();run();}}
+ const obstacleSelector='header,nav,.osrs-stone-tab,.osrs-chat-tabs,.osrs-tab,[role="tab"],.mennica-radio-dock,.mennica-radio-chest-panel,.mennica-sheep-panel,.mennica-radio-head,.mennica-radio-frame';
  function obstacleRects(){return [...document.querySelectorAll(obstacleSelector)].filter(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity)!==0;}).map(el=>{const r=el.getBoundingClientRect();return {left:r.left-12,top:r.top-12,right:r.right+12,bottom:r.bottom+12};});}
  function overlaps(x,y,w,h,rects){return rects.some(r=>x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top);}
- function freeSpot(w,h,rects,tries=180){const maxX=Math.max(0,innerWidth-w),maxY=Math.max(0,innerHeight-h);for(let i=0;i<tries;i++){const x=Math.random()*maxX,y=Math.random()*maxY;if(!overlaps(x,y,w,h,rects))return {x,y};}return null;}
+ function freeSpot(w,h,rects,tries=500){const maxX=Math.max(0,innerWidth-w),maxY=Math.max(0,innerHeight-h);for(let i=0;i<tries;i++){const x=Math.random()*maxX,y=Math.random()*maxY;if(!overlaps(x,y,w,h,rects))return {x,y};}for(let y=8;y<=maxY;y+=24)for(let x=8;x<=maxX;x+=24)if(!overlaps(x,y,w,h,rects))return {x,y};return null;}
  function placePaddock(){const spot=freeSpot(124,94,obstacleRects());if(spot){paddock.style.left=Math.round(spot.x)+'px';paddock.style.top=Math.round(spot.y)+'px';return true;}return false;}
  function drawSheep(s){s.el.style.left=s.x+'px';s.el.style.top=s.y+'px';s.el.style.transform='scaleX('+(s.vx<0?-1:1)+')';}
  async function startRound(){
@@ -67,7 +67,7 @@
  function run(){if(!raf){lastFrame=performance.now();raf=requestAnimationFrame(tick);}}
  window.addEventListener('pointermove',e=>{pointer={x:e.clientX,y:e.clientY};});
  window.addEventListener('blur',()=>{pointer=null;});
- toggle.addEventListener('click',()=>{panelOpen(true);startRound();});
+ toggle.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panelOpen(open);if(open)startRound();});
  ui.add.addEventListener('click',startRound);
  ui.close.addEventListener('click',()=>panelOpen(false));
  ['radioChestToggle','radioChestHardToggle'].forEach(id=>$(id)?.addEventListener('click',()=>setTimeout(()=>{if(!$('radioChestHardPanel')?.classList.contains('is-open'))panelOpen(false);},0)));
