@@ -10,26 +10,27 @@
 
  const artWrap=$('radioArtWrap'),artResizeHandle=$('radioArtResizeHandle'),artPositionReset=$('radioArtPositionReset');
  let savedArtSize={width:150,height:84},artFloating=false;
- function applyArtSize(size,left,top){
-  if(!artWrap||!artWrap.parentElement)return;
-  const rect=artWrap.getBoundingClientRect(),x=Number.isFinite(left)?left:rect.left,y=Number.isFinite(top)?top:rect.top;
-  const safeLeft=Math.max(0,Math.min(window.innerWidth-120,x)),safeTop=Math.max(0,Math.min(window.innerHeight-68,y));
-  const maxW=Math.max(120,window.innerWidth-safeLeft-4),maxH=Math.max(68,window.innerHeight-safeTop-4);
-  size.width=Math.max(120,Math.min(maxW,size.width));size.height=Math.max(68,Math.min(maxH,size.height));
-  if(!artFloating)return;
-  artWrap.style.setProperty('left',safeLeft+'px','important');artWrap.style.setProperty('top',safeTop+'px','important');
-  artWrap.style.setProperty('width',size.width+'px','important');artWrap.style.setProperty('height',size.height+'px','important');
+ const artMinWidth=120,artMinHeight=68;
+ function setArtBox(left,top,width,height){
+  const maxLeft=Math.max(0,window.innerWidth-artMinWidth),maxTop=Math.max(0,window.innerHeight-artMinHeight);
+  left=Math.max(0,Math.min(maxLeft,left));top=Math.max(0,Math.min(maxTop,top));
+  width=Math.max(artMinWidth,Math.min(window.innerWidth-left,width));
+  height=Math.max(artMinHeight,Math.min(window.innerHeight-top,height));
+  artWrap.style.setProperty('left',left+'px','important');
+  artWrap.style.setProperty('top',top+'px','important');
+  artWrap.style.setProperty('width',width+'px','important');
+  artWrap.style.setProperty('height',height+'px','important');
+  savedArtSize={width,height};
  }
- /* Iframe YouTube pozostaje w dotychczasowym rodzicu — zmieniamy wyłącznie
-    pozycję i rozmiar ramki, aby nie restartować odtwarzania. */
- function floatArt(){
+ /* Iframe YouTube nigdy nie zmienia rodzica DOM. Pływające okno jest
+    pozycjonowane względem viewportu, a nie siatki/menu radia. */
+ function floatArt(rect){
   if(!artWrap||artFloating)return;
-  const rect=artWrap.getBoundingClientRect();artFloating=true;
-  /* size containment tworzy osobny containing block dla position:fixed.
-     Wyłączamy je tylko na czas pływania miniatury. */
+  rect=rect||artWrap.getBoundingClientRect();
+  artFloating=true;
   dock.classList.add('radio-art-floating-active');
   artWrap.classList.add('radio-art-floating');
-  applyArtSize({width:rect.width,height:rect.height},rect.left,rect.top);
+  setArtBox(rect.left,rect.top,rect.width,rect.height);
  }
  function resetFloatingArt(){
   if(!artWrap)return;
@@ -41,45 +42,51 @@
  window.addEventListener('pageshow',resetFloatingArt);
  window.addEventListener('pagehide',resetFloatingArt);
  if(artWrap){
-  let draggingArt=false,resizingArt=false,artStartX=0,artStartY=0,artStartW=150,artStartH=84,artStartLeft=0,artStartTop=0;
+  let draggingArt=false,resizingArt=false,artStartX=0,artStartY=0,artStartW=150,artStartH=84,artStartLeft=0,artStartTop=0,activeArtPointer=null;
+  function beginArtPointer(e,mode){
+   if(e.button!==undefined&&e.button!==0)return;
+   const rect=artWrap.getBoundingClientRect();
+   e.preventDefault();e.stopPropagation();
+   floatArt(rect);
+   artStartX=e.clientX;artStartY=e.clientY;artStartLeft=rect.left;artStartTop=rect.top;
+   artStartW=rect.width;artStartH=rect.height;activeArtPointer=e.pointerId;
+   draggingArt=mode==='drag';resizingArt=mode==='resize';
+   try{(mode==='resize'?artResizeHandle:artWrap).setPointerCapture(e.pointerId);}catch(_){}
+   document.body.style.userSelect='none';
+   document.body.style.cursor=mode==='resize'?'nwse-resize':'grabbing';
+  }
   artWrap.addEventListener('pointerdown',e=>{
    if(e.target===artResizeHandle||e.target===artPositionReset||artResizeHandle?.contains(e.target)||artPositionReset?.contains(e.target))return;
-   if(e.button!==undefined&&e.button!==0)return;
-   e.preventDefault();e.stopPropagation();floatArt();draggingArt=true;
-   const rect=artWrap.getBoundingClientRect();artStartX=e.clientX;artStartY=e.clientY;artStartLeft=rect.left;artStartTop=rect.top;
-   try{artWrap.setPointerCapture(e.pointerId);}catch(_){}
-   document.body.style.userSelect='none';document.body.style.cursor='grabbing';
+   beginArtPointer(e,'drag');
   });
-  artResizeHandle?.addEventListener('pointerdown',e=>{
-   e.preventDefault();e.stopPropagation();floatArt();resizingArt=true;
-   const rect=artWrap.getBoundingClientRect();artStartX=e.clientX;artStartY=e.clientY;artStartW=rect.width;artStartH=rect.height;
-   try{artResizeHandle.setPointerCapture(e.pointerId);}catch(_){}
-   document.body.style.userSelect='none';document.body.style.cursor='nwse-resize';
-  });
+  artResizeHandle?.addEventListener('pointerdown',e=>beginArtPointer(e,'resize'));
   window.addEventListener('pointermove',e=>{
+   if(activeArtPointer!==null&&e.pointerId!==activeArtPointer)return;
+   const dx=e.clientX-artStartX,dy=e.clientY-artStartY;
    if(draggingArt){
-    const rect=artWrap.getBoundingClientRect(),dx=e.clientX-artStartX,dy=e.clientY-artStartY;
-    const left=Math.max(0,Math.min(window.innerWidth-rect.width,artStartLeft+dx));
-    const top=Math.max(0,Math.min(window.innerHeight-rect.height,artStartTop+dy));
-    artWrap.style.setProperty('left',left+'px','important');artWrap.style.setProperty('top',top+'px','important');
-   }
-   if(resizingArt){
-    /* Uchwyt jest w lewym górnym rogu: podąża za kursorem, a przeciwległy
-       prawy dolny róg pozostaje nieruchomy. */
-    const dx=e.clientX-artStartX,dy=e.clientY-artStartY;
-    const left=artStartLeft+dx,top=artStartTop+dy;
-    savedArtSize={width:Math.max(120,artStartW-dx),height:Math.max(68,artStartH-dy)};
-    applyArtSize(savedArtSize,left,top);
+    const left=Math.max(0,Math.min(window.innerWidth-artStartW,artStartLeft+dx));
+    const top=Math.max(0,Math.min(window.innerHeight-artStartH,artStartTop+dy));
+    setArtBox(left,top,artStartW,artStartH);
+   }else if(resizingArt){
+    /* Lewy górny uchwyt przesuwa się dokładnie za kursorem;
+       przeciwległy prawy dolny narożnik pozostaje nieruchomy. */
+    const right=artStartLeft+artStartW,bottom=artStartTop+artStartH;
+    const left=Math.max(0,Math.min(right-artMinWidth,artStartLeft+dx));
+    const top=Math.max(0,Math.min(bottom-artMinHeight,artStartTop+dy));
+    setArtBox(left,top,right-left,bottom-top);
    }
   });
-  const finishArtPointer=()=>{
+  const finishArtPointer=e=>{
    if(!draggingArt&&!resizingArt)return;
-   draggingArt=false;resizingArt=false;document.body.style.userSelect='';document.body.style.cursor='';
+   if(e?.pointerId!==undefined&&activeArtPointer!==null&&e.pointerId!==activeArtPointer)return;
+   draggingArt=false;resizingArt=false;activeArtPointer=null;
+   document.body.style.userSelect='';document.body.style.cursor='';
   };
-  window.addEventListener('pointerup',finishArtPointer);window.addEventListener('pointercancel',finishArtPointer);
+  window.addEventListener('pointerup',finishArtPointer);
+  window.addEventListener('pointercancel',finishArtPointer);
  }
  artPositionReset?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();resetFloatingArt();});
-
+ 
  const radioSizeKey='mennicaRadioSizeV1';
  function clampRadioSize(width,height){const maxWidth=Math.max(280,window.innerWidth-20),maxHeight=Math.max(220,window.innerHeight-24);return {width:Math.min(Math.max(Math.min(340,maxWidth),width),maxWidth),height:Math.min(Math.max(Math.min(360,maxHeight),height),maxHeight)};}
  let savedRadioSize=null;
