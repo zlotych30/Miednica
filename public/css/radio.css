@@ -397,12 +397,19 @@
 .mennica-radio-chest-panel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0)}
 .mennica-radio-chest-balance{width:100%;padding:6px 8px;text-align:center;color:#d9c49b;font:800 11px var(--font-ui,Arial,sans-serif);background:#17110bea;border:1px solid #6f5738;text-shadow:1px 1px #000}
 .mennica-radio-chest-balance strong{padding-left:4px;color:#ffe28a;font:900 16px/1 "RuneScape UF","RuneScape",Georgia,serif}
-.mennica-radio-chest-title{
+.mennica-radio-chest-title,.mennica-radio-chest-action-label{
  width:100%;min-height:38px;display:flex;align-items:center;justify-content:center;
- padding:7px 10px;color:var(--o-orange);font:800 12px var(--font-ui,Arial,sans-serif);letter-spacing:1.5px;
- background:var(--o-grain),var(--o-panel-d);border-bottom:2px solid var(--o-edge);
- box-shadow:0 1px 0 var(--o-mid),inset 0 1px 0 rgba(110,96,79,.55);text-shadow:1px 1px #000;
+ padding:7px 10px;color:#f2c66f;
+ font:900 15px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:.7px;
+ text-align:center;text-transform:uppercase;
+ background:linear-gradient(180deg,#58442a 0%,#302316 48%,#21180f 100%);
+ border:2px solid #9a7945;border-top-color:#c5a36a;border-left-color:#b08b50;
+ box-shadow:inset 1px 1px 0 #e0c18a66,inset -2px -2px 0 #120d08,0 2px 4px #0009;
+ text-shadow:1px 1px 0 #211507,2px 2px 0 #000;
+ image-rendering:pixelated;
 }
+.mennica-radio-chest-action-label{width:auto;min-height:30px;padding:5px 9px;font-size:14px;letter-spacing:.55px}
+
 .mennica-radio-chest-open{
  position:relative;width:100%;min-height:174px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
  cursor:pointer;color:var(--o-text);font:800 10px var(--font-ui,Arial,sans-serif);letter-spacing:1px;
@@ -412,7 +419,7 @@
 .mennica-radio-chest-open img{display:block;width:142px;height:116px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 4px 2px #000);transition:filter .15s}
 .mennica-radio-chest-action-label{color:var(--o-orange);text-shadow:1px 1px #000}
 .mennica-radio-chest-open:hover:not(:disabled) img{filter:drop-shadow(2px 5px 3px #000) brightness(1.12)}
-.mennica-radio-chest-open:disabled{cursor:wait}
+.mennica-radio-chest-open:disabled{cursor:pointer;opacity:.96}
 .mennica-radio-chest-open.is-opening img{animation:radioClueCasketOpen .68s steps(5,end) both}
 .mennica-radio-chest-loot{
  position:absolute;left:50%;top:5px;transform:translate(-50%,18px) scale(.25);
@@ -421,21 +428,25 @@
 }
 @keyframes radioClueLootPop{0%{opacity:0;transform:translate(-50%,18px) scale(.25)}22%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 .mennica-radio-chest-loot.is-visible{animation:radioClueLootPop .95s cubic-bezier(.16,.85,.25,1.2) both}
-.mennica-radio-chest-loot.is-visible .mennica-radio-chest-number{position:relative;z-index:2;will-change:transform,opacity;animation:radioClueNumberFly 1.25s cubic-bezier(.16,.72,.24,1) .08s both}
-.mennica-radio-chest-loot.is-visible .mennica-radio-chest-outcome{position:relative;z-index:2;will-change:transform,opacity;animation:radioClueOutcomeFly 1.25s cubic-bezier(.16,.72,.24,1) .08s both}
-.mennica-radio-chest-number{
- padding:3px 8px;color:#ffe28a;font:800 25px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:1px;
- background:#17110bea;border:2px solid #8e7147;text-shadow:2px 2px #000;box-shadow:0 3px 8px #000b;
+.mennica-radio-chest-loot.is-visible .mennica-radio-chest-number{position:relative;z-index:2;will-change:transform,opacity;backface-visibility:hidden;transform:translate3d(0,0,0);animation:radioClueNumberFly .9s cubic-bezier(.2,.72,.22,1) .04s both}
+.mennica-radio-chest-loot.is-visible .mennica-radio-chest-outcome{position:relative;z-index:2;will-change:transform,opacity;backface-visibility:hidden;transform:translate3d(0,0,0);animation:radioClueOutcomeFly .9s cubic-bezier(.2,.72,.22,1) .04s both}
+.mennica-radio-chest-number,.mennica-radio-chest-outcome{
+ display:block;padding:4px 9px;color:#f4d28a;
+ font:900 22px/1.05 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:.65px;
+ text-transform:uppercase;text-align:center;
+ background:linear-gradient(180deg,#49351f 0%,#21170e 100%);
+ border:2px solid #a98750;border-top-color:#d0b078;border-left-color:#c09a5e;
+ box-shadow:inset 1px 1px 0 #f4d69a55,inset -2px -2px 0 #100b07,0 3px 6px #000b;
+ text-shadow:1px 1px 0 #201306,2px 2px 0 #000;
+ -webkit-font-smoothing:none;font-smooth:never;
 }
-.mennica-radio-chest-outcome{
- padding:3px 7px;color:#e4d7b8;font:900 15px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:.5px;
- background:#17110bea;border:1px solid #8e7147;text-shadow:1px 1px #000;box-shadow:0 2px 6px #0009;
-}
+.mennica-radio-chest-outcome{font-size:17px;color:#e8d8b5}
+
 .mennica-radio-chest-loot.is-win .mennica-radio-chest-number{color:#ffe28a}
-.mennica-radio-chest-loot.is-win .mennica-radio-chest-outcome{color:#9df08c;font-size:15px}
+.mennica-radio-chest-loot.is-win .mennica-radio-chest-outcome{color:#a8ef83;font-size:17px;text-shadow:1px 1px 0 #17300c,2px 2px 0 #000}
 @keyframes radioClueCasketOpen{0%{transform:translateY(0) scale(1) rotate(0)}20%{transform:translateY(-7px) scale(1.06) rotate(-5deg)}45%{transform:translateY(1px) scale(.96) rotate(4deg)}70%{transform:translateY(-5px) scale(1.08) rotate(-2deg);filter:brightness(1.65)}100%{transform:translateY(0) scale(1) rotate(0);filter:brightness(1.12)}}
-@keyframes radioClueNumberFly{0%{opacity:0;transform:translate(0,22px) scale(.25)}18%{opacity:1;transform:translate(-5px,-15px) scale(1.2)}45%{transform:translate(-26px,-48px) scale(1)}72%{opacity:1;transform:translate(-42px,-62px) scale(1)}100%{opacity:0;transform:translate(-58px,-80px) scale(.82)}}
- @keyframes radioClueOutcomeFly{0%{opacity:0;transform:translate(0,22px) scale(.25)}18%{opacity:1;transform:translate(5px,-15px) scale(1.15)}45%{transform:translate(28px,-42px) scale(1)}72%{opacity:1;transform:translate(45px,-54px) scale(1)}100%{opacity:0;transform:translate(64px,-72px) scale(.82)}}
+@keyframes radioClueNumberFly{0%{opacity:0;transform:translate3d(0,22px,0) scale(.25)}18%{opacity:1;transform:translate3d(-5px,-15px,0) scale(1.2)}45%{transform:translate3d(-26px,-48px,0) scale(1)}72%{opacity:1;transform:translate3d(-42px,-62px,0) scale(1)}100%{opacity:0;transform:translate3d(-58px,-80px,0) scale(.82)}}
+ @keyframes radioClueOutcomeFly{0%{opacity:0;transform:translate3d(0,22px,0) scale(.25)}18%{opacity:1;transform:translate(5px,-15px) scale(1.15)}45%{transform:translate(28px,-42px) scale(1)}72%{opacity:1;transform:translate(45px,-54px) scale(1)}100%{opacity:0;transform:translate3d(64px,-72px,0) scale(.82)}}
 @media(max-width:760px){
  .mennica-radio-chest-toggle{right:auto;left:0;top:-46px;transform:none}
  .mennica-radio-chest-panel{position:fixed;left:10px;right:auto;top:auto;bottom:10px;width:min(218px,calc(100vw - 30px));max-height:calc(100vh - 20px)}
