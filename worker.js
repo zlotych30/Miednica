@@ -381,6 +381,22 @@ export default {
       }
     }
 
+    // Discord announcements: accept only a notification trigger; never read or store the Discord message body.
+    if (url.pathname === "/api/radio/plugin/discord-webhook" && request.method === "POST") {
+      const suppliedSecret = url.searchParams.get("key") || "";
+      const expectedSecret = env.DISCORD_WEBHOOK_SECRET || "";
+      if (!expectedSecret || suppliedSecret !== expectedSecret) {
+        return Response.json({ error: "Unauthorized." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      }
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_discord_events (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL)").run();
+        await env.DB.prepare("INSERT INTO radio_plugin_discord_events (created_at) VALUES (?)").bind(Date.now()).run();
+        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Unable to record Discord announcement." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
     // Mennica Radio RuneLite: publiczny, anonimowy strumień komunikatów.
     // Endpoint nie przyjmuje danych gracza i zwraca wyłącznie gotowe teksty oraz ID zdarzeń.
     if (url.pathname === "/api/radio/plugin/events" && request.method === "GET") {
@@ -408,6 +424,33 @@ export default {
         });
       } catch (err) {
         return Response.json({ error: "Nie udało się pobrać komunikatów Mennica Radio." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // Mennica Radio RuneLite: anonymous Discord announcement event stream.
+    if (url.pathname === "/api/radio/plugin/discord-events" && request.method === "GET") {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_discord_events (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL)").run();
+        const rawAfter = Number(url.searchParams.get("after") || 0);
+        if (rawAfter === -1) {
+          const latest = await env.DB.prepare("SELECT COALESCE(MAX(id), 0) AS cursor FROM radio_plugin_discord_events").first();
+          return Response.json({ events: [], cursor: Number(latest?.cursor || 0) }, {
+            headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+          });
+        }
+        const after = Number.isSafeInteger(rawAfter) && rawAfter >= 0 ? rawAfter : 0;
+        const { results } = await env.DB.prepare(
+          "SELECT id FROM radio_plugin_discord_events WHERE id > ? ORDER BY id ASC LIMIT 50"
+        ).bind(after).all();
+        const events = results || [];
+        const cursor = events.length > 0 ? Number(events[events.length - 1].id) : after;
+        return Response.json({ events, cursor }, {
+          headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+        });
+      } catch (err) {
+        return Response.json({ error: "Unable to fetch Discord announcement events." }, {
+          status: 500, headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+        });
       }
     }
 
