@@ -38,6 +38,32 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Publiczny podgląd pięciu ostatnich zdarzeń grupy Wise Old Man.
+    if (url.pathname === "/api/wom/activity" && request.method === "GET") {
+      try {
+        const upstream = await fetch("https://api.wiseoldman.net/v2/groups/14406/activity?limit=5", {
+          headers: { "Accept": "application/json" }
+        });
+        if (!upstream.ok) {
+          return Response.json({ error: "Wise Old Man chwilowo nie odpowiada." }, {
+            status: 502,
+            headers: { "Cache-Control": "no-store" }
+          });
+        }
+        const activity = await upstream.json();
+        if (!Array.isArray(activity)) throw new Error("Nieprawidłowa odpowiedź Wise Old Man.");
+        return Response.json(activity.slice(0, 5), {
+          headers: { "Cache-Control": "public, max-age=60, s-maxage=60" }
+        });
+      } catch (err) {
+        return Response.json({ error: "Nie udało się pobrać aktywności Wise Old Man." }, {
+          status: 502,
+          headers: { "Cache-Control": "no-store" }
+        });
+      }
+    }
+
+
     // Konfiguracja pierwszego hasla i logowanie. Pierwsze haslo ustawia wlasciciel po wdrozeniu.
     if (url.pathname === "/api/admin/login" && request.method === "POST") {
       try {
