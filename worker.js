@@ -372,7 +372,11 @@ export default {
         const { results } = await env.DB.prepare(
           "SELECT id, message FROM radio_plugin_events WHERE id > ? ORDER BY id ASC LIMIT 50"
         ).bind(after).all();
-        return Response.json({ events: results || [] }, {
+        const events = results || [];
+        const cursor = events.length > 0
+          ? Number(events[events.length - 1].id)
+          : after;
+        return Response.json({ events, cursor }, {
           headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
         });
       } catch (err) {
