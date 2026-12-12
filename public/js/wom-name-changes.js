@@ -3,17 +3,21 @@
   const panel = document.getElementById("clanNameChangesPanel");
   const list = document.getElementById("clanNameChangesList");
   if (!panel || !list) return;
-
-  // Menu zmian nicku pozostaje zawsze rozwinięte.
   panel.classList.remove("is-collapsed");
-
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
   }
+  function normalize(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.nameChanges)) return payload.nameChanges;
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.results)) return payload.results;
+    throw new Error(payload?.error || "Nieprawidłowy format danych WOM.");
+  }
   function render(items) {
-    if (!Array.isArray(items) || !items.length) {
+    if (!items.length) {
       list.innerHTML = '<div class="clan-name-changes-state">Brak ostatnich zmian nicku.</div>';
       return;
     }
@@ -25,26 +29,20 @@
         escapeHtml(newName) + '</span></span></div>';
     }).join("");
   }
-  async function getNameChanges() {
-    const urls = [
-      "https://api.wiseoldman.net/v2/groups/14406/name-changes?limit=5",
-      "/api/wom/name-changes"
-    ];
-    let lastError;
-    for (const url of urls) {
-      try {
-        const response = await fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const data = await response.json();
-        if (!Array.isArray(data)) throw new Error("Nieprawidłowy format danych");
-        return data.slice(0, 5);
-      } catch (error) { lastError = error; }
-    }
-    throw lastError || new Error("Wise Old Man niedostępny");
+  async function fetchChanges(url) {
+    const response = await fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return normalize(await response.json());
   }
   async function load() {
-    try { render(await getNameChanges()); }
-    catch (_) { list.innerHTML = '<div class="clan-name-changes-state error">Nie udało się pobrać zmian nicku WOM.</div>'; }
+    const sources = ["/api/wom/name-changes", "https://api.wiseoldman.net/v2/groups/14406/name-changes?limit=5"];
+    let lastError;
+    for (const url of sources) {
+      try { render(await fetchChanges(url)); return; }
+      catch (error) { lastError = error; }
+    }
+    list.innerHTML = '<div class="clan-name-changes-state error">Nie udało się pobrać zmian nicku WOM. Spróbuję ponownie.</div>';
+    console.warn("[Mennica] Name changes load failed:", lastError);
   }
   load();
   window.setInterval(load, 60000);
