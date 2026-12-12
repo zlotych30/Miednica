@@ -9,7 +9,7 @@
  const resizeHandle=$('radioResizeHandle');
 
  const artWrap=$('radioArtWrap'),artResizeHandle=$('radioArtResizeHandle'),artPositionReset=$('radioArtPositionReset');
- let savedArtSize={width:150,height:84},artFloating=false;
+ let savedArtSize={width:150,height:84},artFloating=false,artTopLayer=false;
  const artMinWidth=120,artMinHeight=68;
  function setArtBox(left,top,width,height){
   const maxLeft=Math.max(0,window.innerWidth-artMinWidth),maxTop=Math.max(0,window.innerHeight-artMinHeight);
@@ -28,13 +28,32 @@
   if(!artWrap||artFloating)return;
   rect=rect||artWrap.getBoundingClientRect();
   artFloating=true;
-  dock.classList.add('radio-art-floating-active');
   artWrap.classList.add('radio-art-floating');
+  /* Popover API umieszcza ten sam element w top layer bez zmiany jego
+     rodzica DOM. Dzięki temu iframe YouTube nie jest odpinany ani restartowany,
+     a pozycjonowanie fixed nie zależy od kontenerów i overflow rodziców. */
+  if(typeof artWrap.showPopover==='function'){
+   try{
+    artWrap.setAttribute('popover','manual');
+    artWrap.showPopover();
+    artTopLayer=true;
+   }catch(_){
+    artWrap.removeAttribute('popover');
+    artTopLayer=false;
+   }
+  }
+  if(!artTopLayer)dock.classList.add('radio-art-floating-active');
   setArtBox(rect.left,rect.top,rect.width,rect.height);
  }
  function resetFloatingArt(){
   if(!artWrap)return;
-  artFloating=false;artWrap.classList.remove('radio-art-floating');
+  artFloating=false;
+  if(artTopLayer){
+   try{if(artWrap.matches(':popover-open'))artWrap.hidePopover();}catch(_){}
+  }
+  artTopLayer=false;
+  artWrap.removeAttribute('popover');
+  artWrap.classList.remove('radio-art-floating');
   dock.classList.remove('radio-art-floating-active');
   ['width','height','left','top','transform'].forEach(p=>artWrap.style.removeProperty(p));
   savedArtSize={width:150,height:84};
@@ -84,6 +103,7 @@
   };
   window.addEventListener('pointerup',finishArtPointer);
   window.addEventListener('pointercancel',finishArtPointer);
+  window.addEventListener('blur',()=>finishArtPointer());
  }
  artPositionReset?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();resetFloatingArt();});
  
