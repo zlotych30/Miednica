@@ -344,16 +344,17 @@
 .mennica-radio-dock .mennica-radio-listener-live i{flex:0 0 7px;margin-left:1px}
 
 
-/* Pięciu bardów OSRS — postacie pojawiają się według liczby słuchaczy */
+/* Szczury OSRS — spacerują i tańczą wzdłuż górnej krawędzi radia */
 .mennica-radio-dock{isolation:isolate}
-.mennica-radio-dancers{position:absolute;z-index:5;left:8px;right:8px;top:-47px;height:53px;pointer-events:none;overflow:visible}
-.mennica-radio-dancer{position:absolute;bottom:0;width:38px;height:49px;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(1px 2px 1px #000);animation:radioDancerBounce .62s ease-in-out infinite alternate}
-.mennica-radio-dancer:nth-child(2){animation-delay:-.19s;animation-duration:.7s}
-.mennica-radio-dancer:nth-child(3){animation-delay:-.36s;animation-duration:.56s}
-.mennica-radio-dancer:nth-child(4){animation-delay:-.11s;animation-duration:.66s}
-.mennica-radio-dancer:nth-child(5){animation-delay:-.29s;animation-duration:.74s}
-@keyframes radioDancerBounce{0%{transform:translateY(3px) rotate(-8deg)}50%{transform:translateY(-5px) rotate(5deg)}100%{transform:translateY(0) rotate(-3deg)}}
+.mennica-radio-dancers{position:absolute;z-index:5;left:8px;right:8px;top:-43px;height:49px;pointer-events:none;overflow:visible}
+.mennica-radio-dancer{position:absolute;left:0;bottom:0;width:48px;height:34px;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(1px 2px 1px #000);animation:radioRatWalk 7.5s linear infinite,radioRatDance .42s ease-in-out infinite alternate}
+.mennica-radio-dancer:nth-child(2){animation-duration:9s,.36s;animation-delay:-3.2s,-.12s}
+.mennica-radio-dancer:nth-child(3){animation-duration:8.2s,.48s;animation-delay:-5.6s,-.24s}
+.mennica-radio-dancer:nth-child(4){animation-duration:10.5s,.4s;animation-delay:-1.8s,-.08s}
+.mennica-radio-dancer:nth-child(5){animation-duration:7s,.34s;animation-delay:-4.4s,-.2s}
+@keyframes radioRatWalk{0%{left:0;transform:scaleX(1)}49.9%{left:calc(100% - 48px);transform:scaleX(1)}50%{left:calc(100% - 48px);transform:scaleX(-1)}99.9%{left:0;transform:scaleX(-1)}100%{left:0;transform:scaleX(1)}}
+@keyframes radioRatDance{from{margin-bottom:0;filter:drop-shadow(1px 2px 1px #000)}to{margin-bottom:5px;filter:drop-shadow(1px 4px 1px #000)}}
 .mennica-radio-dock .mennica-radio-listener-live{gap:5px;letter-spacing:.7px;text-transform:none;font-size:9px}
 .mennica-radio-dock .mennica-radio-power-label{text-transform:none;letter-spacing:.3px;font-size:11px}
-@media(max-width:480px){.mennica-radio-dancers{top:-39px;height:44px}.mennica-radio-dancer{width:31px;height:42px}}
-@media(prefers-reduced-motion:reduce){.mennica-radio-dancer{animation:none}}
+@media(max-width:480px){.mennica-radio-dancers{top:-37px;height:42px}.mennica-radio-dancer{width:39px;height:29px}}
+@media(prefers-reduced-motion:reduce){.mennica-radio-dancer{animation:none!important}}
