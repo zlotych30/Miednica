@@ -10,17 +10,30 @@
  const dancerHost=$('radioDancers');
  const ratSprite='https://oldschool.runescape.wiki/w/Special:Redirect/file/Rat.png';
  const dancerArt=Array(5).fill(ratSprite);
+ let dancerCount=-1;
+ function layoutDancers(){
+  if(!dancerHost)return;
+  const rats=[...dancerHost.children],width=dancerHost.clientWidth,ratWidth=46;
+  if(!rats.length||!width)return;
+  const maxSlotCount=Math.max(rats.length,Math.floor(Math.max(0,width-ratWidth)/54)+1);
+  const slotCount=Math.max(rats.length,Math.min(5,maxSlotCount));
+  const step=slotCount>1?(width-ratWidth)/(slotCount-1):0;
+  const slots=Array.from({length:slotCount},(_,i)=>i);
+  for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+  const chosen=slots.slice(0,rats.length).sort((a,b)=>a-b);
+  rats.forEach((rat,i)=>{rat.style.left=Math.round(chosen[i]*step)+'px';rat.style.marginLeft='0';});
+ }
  function paintDancers(count){
   if(!dancerHost)return;
   const amount=Math.min(5,Math.max(0,Number(count)||0));
+  if(amount===dancerCount)return;
+  dancerCount=amount;
   dancerHost.replaceChildren();
   for(let i=0;i<amount;i++){
    const img=document.createElement('img');img.className='mennica-radio-dancer';img.alt='';
-   img.src=dancerArt[i];
-   img.style.left=(amount===1?50:(i/(amount-1))*100)+'%';
-   img.style.marginLeft='-19px';
-   dancerHost.appendChild(img);
+   img.src=dancerArt[i];dancerHost.appendChild(img);
   }
+  layoutDancers();
  }
 
  function paintListenerStatus(count){const n=Math.max(0,Number(count)||0);if(listenerCount)listenerCount.textContent=String(n);paintDancers(n);if(onlineStatus){const online=n>0;onlineStatus.textContent=online?'RADIO ONLINE':'RADIO OFFLINE';onlineStatus.dataset.state=online?'online':'offline';onlineStatus.setAttribute('aria-label',online?'Radio online — aktywni słuchacze: '+n:'Radio offline — brak aktywnych słuchaczy');}} async function reportListenerPresence(){try{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled:userEnabled}),cache:'no-store'});if(!r.ok)return;const d=await r.json();paintListenerStatus(d.count);}catch(_){}}
@@ -88,6 +101,7 @@
  form.addEventListener('submit',async e=>{e.preventDefault();const input=$('mennicaRadioUrl'),nickInput=$('mennicaRadioNick'),btn=$('radioAddBtn'),url=input.value.trim(),requestedBy=nickInput.value.trim();if(requestedBy.length<2){feedback('Wpisz nick (minimum 2 znaki).',true);nickInput.focus();return;}if(!url){feedback('Wklej link do YouTube.',true);input.focus();return;}btn.disabled=true;feedback('Sprawdzam film YouTube...');try{const r=await fetch('/api/radio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,requestedBy})}),d=await readApi(r);input.value='';feedback('Dodano do kolejki: '+d.title);await refresh();}catch(e){feedback(e.message,true);}finally{btn.disabled=false;}});
  toggle.addEventListener('click',()=>{const c=dock.classList.toggle('collapsed');toggle.textContent=c?'+':'−';toggle.setAttribute('aria-expanded',String(!c));toggle.setAttribute('aria-label',c?'Rozwiń radio':'Zwiń radio');});
  async function refreshAdmin(){try{const r=await fetch('/api/admin/status',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);const wasAdmin=isAdmin;isAdmin=!!d.isDJ;if(wasAdmin!==isAdmin)render(state);}catch(e){feedback(e.message,true);}}
+ window.addEventListener('resize',layoutDancers,{passive:true});
  paintRadioPower();reportListenerPresence();refreshAdmin().then(refresh);setInterval(refresh,3000);setInterval(refreshAdmin,10000);setInterval(reportListenerPresence,15000);
  setInterval(()=>{if(!player||!state.state?.video_id)return;try{const dur=player.getDuration(),cur=player.getCurrentTime();$('radioTime').textContent=fmt(cur)+' / '+fmt(dur);$('radioProgress').style.width=(dur?Math.min(100,cur/dur*100):0)+'%';}catch(e){}},250);
  setInterval(()=>syncPlayback(),2000);
