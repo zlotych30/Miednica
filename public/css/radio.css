@@ -494,13 +494,17 @@
 }
 
 
-/* Uchwyt zmiany rozmiaru — ten sam kamienny przycisk co w czacie. */
-.radio-resize-handle{position:absolute;top:-5px;left:-5px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;z-index:80;background:#6e604f;border:2px solid #1d1812;box-shadow:1px 1px 3px rgba(0,0,0,.8);cursor:nwse-resize;touch-action:none}
-.radio-resize-handle:after{content:"+";color:#f1d58c;font-size:11px;line-height:1;text-shadow:1px 1px 0 #000}
-.radio-resize-handle:hover{background:#8c775e}
-.mennica-radio-dock.collapsed .radio-resize-handle{display:none}
+
+/* Uchwyt zmiany rozmiaru radia — widoczny nad lewym górnym narożnikiem ramy. */
+.mennica-radio-dock .radio-resize-handle{
+ position:absolute!important;top:-9px!important;left:-9px!important;right:auto!important;bottom:auto!important;
+ width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+ z-index:100!important;background:#6e604f;border:2px solid #1d1812;
+ box-shadow:1px 1px 3px rgba(0,0,0,.9);cursor:nwse-resize;touch-action:none;
+}
+.mennica-radio-dock .radio-resize-handle:after{content:"+";color:#f1d58c;font-size:13px;font-weight:900;line-height:1;text-shadow:1px 1px 0 #000}
+.mennica-radio-dock .radio-resize-handle:hover{background:#8c775e}
 .mennica-radio-dock:not(.collapsed){display:flex;flex-direction:column}
 .mennica-radio-dock:not(.collapsed) .mennica-radio-frame{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
 .mennica-radio-dock:not(.collapsed) .mennica-radio-main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.mennica-radio-dock .mennica-radio-feedback{padding-left:18px;padding-right:14px}
-@media(max-width:480px){.mennica-radio-dock .mennica-radio-feedback{padding-left:18px;padding-right:14px}}
+.mennica-radio-dock .mennica-radio-feedback{padding-left:30px!important;padding-right:24px!important;text-indent:0}
