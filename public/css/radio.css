@@ -367,3 +367,40 @@
 .mennica-radio-auth button{padding:7px 10px;color:#f4dfad;background:#4b3820;border:1px solid #a68a50;font:800 9px var(--font-ui,Arial,sans-serif);cursor:pointer}
 .mennica-radio-auth button:disabled{opacity:.55;cursor:wait}
 .mennica-radio-auth [hidden]{display:none!important}
+
+/* Logowanie DJ w nagłówku — oszczędza miejsce w panelu radia */
+.mennica-radio-head-auth{display:flex;align-items:center;min-width:0;flex:0 1 auto}
+.mennica-radio-head-auth form{display:flex;align-items:center;gap:5px;margin:0}
+.mennica-radio-head-auth label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mennica-radio-head-auth input{width:104px;min-width:0;height:29px;padding:4px 7px;color:var(--o-text);font:600 10px var(--font-ui,Arial,sans-serif);background:var(--o-deep);border:1px solid var(--o-edge);box-shadow:inset 1px 1px 0 rgba(0,0,0,.65)}
+.mennica-radio-head-auth input::placeholder{color:var(--o-muted)}
+.mennica-radio-head-auth button{height:29px;padding:0 7px;cursor:pointer;color:var(--o-orange);font:800 8px var(--font-rpg,'Cinzel',Georgia,serif);letter-spacing:.5px;background:var(--o-panel);border:1px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi)}
+.mennica-radio-head-auth button:hover{background:#4a4033}
+.mennica-radio-head-auth [hidden]{display:none!important}
+.mennica-radio-dock.collapsed .mennica-radio-head-auth input{width:90px}
+.mennica-radio-dock.collapsed .mennica-radio-head-auth button{font-size:8px}
+.mennica-radio-dock.collapsed .mennica-radio-online[data-state="online"]{position:relative;animation:radioOnlineDance 1.15s ease-in-out infinite alternate;transform-origin:50% 80%}
+.mennica-radio-dock.collapsed .mennica-radio-online[data-state="online"]:after{content:"♪ ♫";position:absolute;right:-5px;top:-15px;color:#080604;font-size:13px;letter-spacing:1px;line-height:1;text-shadow:1px 1px 0 rgba(255,255,255,.25);pointer-events:none;animation:radioOnlineNotes 1.8s ease-in-out infinite}
+@keyframes radioOnlineDance{0%{transform:rotate(-1.5deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-1px)}100%{transform:rotate(-1deg) translateY(0)}}
+@keyframes radioOnlineNotes{0%{opacity:0;transform:translate(2px,7px) rotate(-12deg)}20%{opacity:1}100%{opacity:.15;transform:translate(-5px,-12px) rotate(12deg)}}
+@media(max-width:760px){
+ .mennica-radio-dock .mennica-radio-head{gap:7px;padding-left:12px;padding-right:12px}
+ .mennica-radio-head-auth input{width:82px}
+ .mennica-radio-head-auth button{padding:0 5px;font-size:7px}
+ .mennica-radio-dock.collapsed .mennica-radio-online{font-size:7px;gap:5px;padding:4px 6px}
+}
+@media(max-width:480px){
+ .mennica-radio-dock .mennica-radio-head{gap:5px;padding-left:8px;padding-right:8px}
+ .mennica-radio-dock .mennica-radio-brand{gap:5px}
+ .mennica-radio-dock .mennica-radio-sigil{width:27px;height:27px;font-size:14px}
+ .mennica-radio-dock .mennica-radio-brand-text{font-size:11px;letter-spacing:1px}
+ .mennica-radio-head-auth input{width:67px;height:26px;font-size:9px}
+ .mennica-radio-head-auth button{height:26px;padding:0 4px;font-size:7px}
+ .mennica-radio-dock .mennica-radio-head-actions{gap:5px}
+ .mennica-radio-dock.collapsed .mennica-radio-online{font-size:0;gap:0;padding:5px}
+ .mennica-radio-dock.collapsed .mennica-radio-online[data-state="online"]:after{right:-7px;top:-13px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mennica-radio-dock.collapsed .mennica-radio-online[data-state="online"],
+ .mennica-radio-dock.collapsed .mennica-radio-online[data-state="online"]:after{animation:none!important}
+}
