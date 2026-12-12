@@ -395,6 +395,8 @@
 .mennica-radio-chest-panel:before{content:"";position:absolute;inset:6px;pointer-events:none;z-index:0;border:1px solid rgba(0,0,0,.5)}
 .mennica-radio-chest-panel>*{z-index:1}
 .mennica-radio-chest-panel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0)}
+.mennica-radio-chest-balance{width:100%;padding:6px 8px;text-align:center;color:#d9c49b;font:800 11px var(--font-ui,Arial,sans-serif);background:#17110bea;border:1px solid #6f5738;text-shadow:1px 1px #000}
+.mennica-radio-chest-balance strong{padding-left:4px;color:#ffe28a;font:900 16px/1 "RuneScape UF","RuneScape",Georgia,serif}
 .mennica-radio-chest-title{
  width:100%;min-height:38px;display:flex;align-items:center;justify-content:center;
  padding:7px 10px;color:var(--o-orange);font:800 12px var(--font-ui,Arial,sans-serif);letter-spacing:1.5px;
@@ -418,6 +420,8 @@
  opacity:0;pointer-events:none;white-space:nowrap;
 }
 .mennica-radio-chest-loot.is-visible{animation:radioClueLootPop .95s cubic-bezier(.16,.85,.25,1.2) both}
+.mennica-radio-chest-loot.is-visible .mennica-radio-chest-number{animation:radioClueNumberFly 1.15s ease-out .05s both}
+.mennica-radio-chest-loot.is-visible .mennica-radio-chest-outcome{animation:radioClueOutcomeFly 1.15s ease-out .05s both}
 .mennica-radio-chest-number{
  padding:3px 8px;color:#ffe28a;font:800 25px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:1px;
  background:#17110bea;border:2px solid #8e7147;text-shadow:2px 2px #000;box-shadow:0 3px 8px #000b;
