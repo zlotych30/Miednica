@@ -1,5 +1,6 @@
 (() => {
-  // MENU AKTYWNOŚCI KLANU — dane z grupy Wise Old Man #14406.\n  const list = document.getElementById("clanActivityList");
+  // MENU AKTYWNOŚCI KLANU — dane z grupy Wise Old Man #14406.
+  const list = document.getElementById("clanActivityList");
   if (!list) return;
 
   const roleLabels = {
