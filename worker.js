@@ -327,26 +327,34 @@ export default {
             "UPDATE radio_plugin_status SET listener_count = ? WHERE id = 1 AND listener_count = ?"
           ).bind(announcedCount, previousPluginCount).run();
           if (Number(statusChanged.meta?.changes || 0) > 0) {
-            // Create a separate event for each newly joined listener, up to 50.
+            // Create one combined listener-count announcement for each newly joined listener.
             if (announcedCount > previousAnnouncedCount) {
               for (let listenerCount = previousAnnouncedCount + 1; listenerCount <= announcedCount; listenerCount++) {
                 const noun = listenerCount === 1 ? "osoba" : (listenerCount >= 2 && listenerCount <= 4 ? "osoby" : "osob");
-                const message = "Aktualnie " + listenerCount + " " + noun + " bawi sie razem z nami!";
+                const verb = listenerCount >= 2 && listenerCount <= 4 ? "bawia sie" : "bawi sie";
+                let message = "Aktualnie " + listenerCount + " " + noun + " " + verb + " razem z nami!";
+                const suffixes = {
+                  1: "Ktos rozkreca imprezke!",
+                  2: "Impreza sie rozkreca!",
+                  5: "DJ napierdalaaaaaaaaaj",
+                  10: "nakurwia wegorza reka jak zlamana nananananana !@!!@@!@",
+                  15: "15 sluchaczyyy wixa w chuuuuuuuuuuuuuuuuuuuuuuuuuj!",
+                  25: "Ale tlumy!",
+                  50: "Mennica w najlepsze!"
+                };
+                if (suffixes[listenerCount]) {
+                  message += " " + suffixes[listenerCount];
+                }
                 await env.DB.prepare("INSERT INTO radio_plugin_listener_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
               }
               await env.DB.prepare("DELETE FROM radio_plugin_listener_events WHERE id NOT IN (SELECT id FROM radio_plugin_listener_events ORDER BY id DESC LIMIT 5000)").run();
             }
 
-            const announcements = [];
-            if (previousPluginCount === 0 && count > 0) announcements.push("Ktoś rozkręca imprezkę! 🎵");
-            if (previousPluginCount < 2 && count >= 2) announcements.push("Impreza się rozkręca! 🎶");
-            if (previousPluginCount < 5 && count >= 5) announcements.push("Mennica zaczyna tętnić życiem! 🔥");
-            if (previousPluginCount < 10 && count >= 10) announcements.push("ALE IMPREZA! 🥳");
-            if (previousPluginCount > 0 && count === 0) announcements.push("Impreza dobiegła końca... 😴");
-            for (const message of announcements) {
-              await env.DB.prepare("INSERT INTO radio_plugin_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
+            // The end-of-party notice remains a standalone event because the listener count is zero.
+            if (previousPluginCount > 0 && count === 0) {
+              await env.DB.prepare("INSERT INTO radio_plugin_events (message, created_at) VALUES (?, ?)").bind("Imprezka dobiegla konca... :(", now).run();
+              await env.DB.prepare("DELETE FROM radio_plugin_events WHERE id NOT IN (SELECT id FROM radio_plugin_events ORDER BY id DESC LIMIT 5000)").run();
             }
-            await env.DB.prepare("DELETE FROM radio_plugin_events WHERE id NOT IN (SELECT id FROM radio_plugin_events ORDER BY id DESC LIMIT 5000)").run();
           }
         }
 
