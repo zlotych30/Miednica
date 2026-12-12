@@ -24,7 +24,8 @@
    roundSize+=d.sheepCount;activeBatches++;placePaddock();
    for(let i=0;i<d.sheepCount;i++){
     const el=document.createElement('img');el.className='sheep-game-sheep';el.src=sheepImage;el.alt='Owca OSRS';el.draggable=false;actors.appendChild(el);
-    const spot=freeSpot(50,50,obstacleRects())||{x:Math.random()*Math.max(0,innerWidth-50),y:Math.random()*Math.max(0,innerHeight-50)};
+    const spawnObstacles=obstacleRects(),p=paddock.getBoundingClientRect();spawnObstacles.push({left:p.left-8,top:p.top-8,right:p.right+8,bottom:p.bottom+8});
+    const spot=freeSpot(50,50,spawnObstacles)||{x:Math.random()*Math.max(0,innerWidth-50),y:Math.random()*Math.max(0,innerHeight-50)};
     const s={id:i,roundId:d.roundId,x:spot.x,y:spot.y,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,el,caught:false,saving:false};sheep.push(s);drawSheep(s);
    }
    
