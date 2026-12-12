@@ -337,12 +337,13 @@ export default {
                   1: "Ktos rozkreca imprezke!",
                   2: "Impreza sie rozkreca!",
                   5: "DJ napierdalaaaaaaaaaj",
-                  10: "nakurwia wegorza reka jak zlamana nananananana !@!!@@!@",
                   15: "15 sluchaczyyy wixa w chuuuuuuuuuuuuuuuuuuuuuuuuuj!",
                   25: "Ale tlumy!",
                   50: "Mennica w najlepsze!"
                 };
-                if (suffixes[listenerCount]) {
+                if (listenerCount === 10) {
+                  message = "Aktualnie 10 osob nakurwia wegorza reka jak zlamana nananananana !@!!@@!@";
+                } else if (suffixes[listenerCount]) {
                   message += " " + suffixes[listenerCount];
                 }
                 await env.DB.prepare("INSERT INTO radio_plugin_listener_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
