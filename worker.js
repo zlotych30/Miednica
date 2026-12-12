@@ -555,8 +555,8 @@ export default {
           if (/^[a-f0-9]{64}$/.test(walletToken)) {
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
         await env.DB.prepare("ALTER TABLE clue_skip_balances ADD COLUMN hard_balance INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
-            const wallet = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(await sha256(walletToken)).first();
-            clueSkipBalance = Number(wallet?.balance || 0);
+            const wallet = await env.DB.prepare("SELECT balance, hard_balance FROM clue_skip_balances WHERE token_hash = ?").bind(await sha256(walletToken)).first();
+            clueSkipBalance = Number(wallet?.balance || 0) + Number(wallet?.hard_balance || 0);
           }
           const sheepCookie = cookieValue(request, "__Host-sheep_wallet");
           if (/^[a-f0-9]{64}$/.test(sheepCookie)) {
