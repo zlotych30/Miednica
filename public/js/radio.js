@@ -10,21 +10,35 @@
 
  const artWrap=$('radioArtWrap'),artResizeHandle=$('radioArtResizeHandle');
  const artSizeKey='mennicaRadioArtSizeV1';
- let savedArtSize={width:150,height:84};
+ let savedArtSize={width:150,height:84},artFloating=false,artAnchorRight=0,artAnchorBottom=0;
  try{const saved=JSON.parse(localStorage.getItem(artSizeKey)||'null');if(saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height))savedArtSize={width:Math.max(120,Math.min(720,saved.width)),height:Math.max(68,Math.min(405,saved.height))};}catch(_){}
- function applyArtSize(size){if(!artWrap)return;artWrap.style.width=size.width+'px';artWrap.style.height=size.height+'px';artWrap.style.left=(8+150-size.width)+'px';artWrap.style.top=(8+84-size.height)+'px';}
+ function applyArtSize(size){
+  if(!artWrap)return;
+  const maxW=Math.max(120,window.innerWidth-16),maxH=Math.max(68,window.innerHeight-16);
+  size.width=Math.max(120,Math.min(maxW,size.width));size.height=Math.max(68,Math.min(maxH,size.height));
+  artWrap.style.width=size.width+'px';artWrap.style.height=size.height+'px';
+  if(artFloating){artWrap.style.left=(artAnchorRight-size.width)+'px';artWrap.style.top=(artAnchorBottom-size.height)+'px';}
+  else{artWrap.style.left=(8+150-size.width)+'px';artWrap.style.top=(8+84-size.height)+'px';}
+ }
  if(artWrap){applyArtSize(savedArtSize);}
  if(artResizeHandle&&artWrap){
   let resizingArt=false,artStartX=0,artStartY=0,artStartW=150,artStartH=84;
   artResizeHandle.addEventListener('pointerdown',e=>{
    e.preventDefault();e.stopPropagation();resizingArt=true;
    const rect=artWrap.getBoundingClientRect();artStartX=e.clientX;artStartY=e.clientY;artStartW=rect.width;artStartH=rect.height;
-   document.body.style.userSelect='none';document.body.style.cursor='nwse-resize';
+   artAnchorRight=rect.right;artAnchorBottom=rect.bottom;
    try{artResizeHandle.setPointerCapture(e.pointerId);}catch(_){}
+   if(!artFloating){
+    artFloating=true;artWrap.classList.add('radio-art-floating');
+    document.body.appendChild(artWrap);
+    artWrap.style.position='fixed';artWrap.style.left=rect.left+'px';artWrap.style.top=rect.top+'px';
+    artWrap.style.zIndex='2147483647';artWrap.style.margin='0';
+   }
+   document.body.style.userSelect='none';document.body.style.cursor='nwse-resize';
   });
   window.addEventListener('pointermove',e=>{
    if(!resizingArt)return;
-   savedArtSize={width:Math.max(120,Math.min(720,artStartW+(artStartX-e.clientX))),height:Math.max(68,Math.min(405,artStartH+(artStartY-e.clientY)))};
+   savedArtSize={width:Math.max(120,Math.min(window.innerWidth-16,artStartW+(artStartX-e.clientX))),height:Math.max(68,Math.min(window.innerHeight-16,artStartH+(artStartY-e.clientY)))};
    applyArtSize(savedArtSize);
   });
   const finishArtResize=()=>{
@@ -103,7 +117,7 @@
  async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance,d.hardBalance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
  function bindChestPanel(toggleId,panelId){
   const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
-  button.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';if(toggleId==='radioChestHardToggle')$('sheepGameToggle')?.classList.toggle('is-available',open);if(toggleId==='radioChestToggle'&&!open){const hardPanel=$('radioChestHardPanel'),hardButton=$('radioChestHardToggle'),sheepPanel=$('sheepGamePanel'),sheepButton=$('sheepGameToggle');hardPanel?.classList.remove('is-open');hardPanel?.setAttribute('aria-hidden','true');if(hardButton){hardButton.setAttribute('aria-expanded','false');hardButton.setAttribute('aria-label','Otwórz skrzynię hard clue');hardButton.textContent='+';}sheepPanel?.classList.remove('is-open');sheepPanel?.setAttribute('aria-hidden','true');if(sheepButton){sheepButton.setAttribute('aria-expanded','false');sheepButton.setAttribute('aria-label','Otwórz grę w owce');sheepButton.textContent='+';}document.getElementById('sheepGameWorld')?.classList.remove('is-active');}});
+  button.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';if(toggleId==='radioChestToggle')$('radioChestHardToggle')?.classList.toggle('is-available',open);if(toggleId==='radioChestHardToggle')$('sheepGameToggle')?.classList.toggle('is-available',open);if(toggleId==='radioChestToggle'&&!open){const hardPanel=$('radioChestHardPanel'),hardButton=$('radioChestHardToggle'),sheepPanel=$('sheepGamePanel'),sheepButton=$('sheepGameToggle');hardPanel?.classList.remove('is-open');hardPanel?.setAttribute('aria-hidden','true');if(hardButton){hardButton.setAttribute('aria-expanded','false');hardButton.setAttribute('aria-label','Otwórz skrzynię hard clue');hardButton.textContent='+';}sheepPanel?.classList.remove('is-open');sheepPanel?.setAttribute('aria-hidden','true');if(sheepButton){sheepButton.setAttribute('aria-expanded','false');sheepButton.setAttribute('aria-label','Otwórz grę w owce');sheepButton.textContent='+';}document.getElementById('sheepGameWorld')?.classList.remove('is-active');}});
  }
  bindChestPanel('radioChestToggle','radioChestPanel');
  bindChestPanel('radioChestHardToggle','radioChestHardPanel');
