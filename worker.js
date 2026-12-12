@@ -229,9 +229,9 @@ export default {
           await env.DB.batch([
             env.DB.prepare("DELETE FROM radio_queue"),
             env.DB.prepare("UPDATE radio_state SET current_queue_id = NULL, video_id = NULL, started_at = NULL, updated_at = ? WHERE id = 1").bind(now),
-            env.DB.prepare("DELETE FROM radio_skip_votes"),
-            env.DB.prepare("DELETE FROM radio_queue_skip_votes")
           ]);
+          await env.DB.prepare("DELETE FROM radio_skip_votes").run().catch(() => {});
+          await env.DB.prepare("DELETE FROM radio_queue_skip_votes").run().catch(() => {});
         }
         return Response.json({ success: true, count }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
@@ -336,9 +336,9 @@ export default {
             await env.DB.batch([
               env.DB.prepare("DELETE FROM radio_queue"),
               env.DB.prepare("UPDATE radio_state SET current_queue_id = NULL, video_id = NULL, started_at = NULL, updated_at = ? WHERE id = 1").bind(now),
-              env.DB.prepare("DELETE FROM radio_skip_votes"),
-              env.DB.prepare("DELETE FROM radio_queue_skip_votes")
             ]);
+            await env.DB.prepare("DELETE FROM radio_skip_votes").run().catch(() => {});
+            await env.DB.prepare("DELETE FROM radio_queue_skip_votes").run().catch(() => {});
             return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, serverNow: now }, {
               headers: { "Cache-Control": "no-store" }
             });
