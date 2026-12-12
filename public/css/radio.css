@@ -421,8 +421,8 @@
 }
 @keyframes radioClueLootPop{0%{opacity:0;transform:translate(-50%,18px) scale(.25)}22%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 .mennica-radio-chest-loot.is-visible{animation:radioClueLootPop .95s cubic-bezier(.16,.85,.25,1.2) both}
-.mennica-radio-chest-loot.is-visible .mennica-radio-chest-number{animation:radioClueNumberFly 1.15s ease-out .05s both}
-.mennica-radio-chest-loot.is-visible .mennica-radio-chest-outcome{animation:radioClueOutcomeFly 1.15s ease-out .05s both}
+.mennica-radio-chest-loot.is-visible .mennica-radio-chest-number{position:relative;z-index:2;will-change:transform,opacity;animation:radioClueNumberFly 1.25s cubic-bezier(.16,.72,.24,1) .08s both}
+.mennica-radio-chest-loot.is-visible .mennica-radio-chest-outcome{position:relative;z-index:2;will-change:transform,opacity;animation:radioClueOutcomeFly 1.25s cubic-bezier(.16,.72,.24,1) .08s both}
 .mennica-radio-chest-number{
  padding:3px 8px;color:#ffe28a;font:800 25px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:1px;
  background:#17110bea;border:2px solid #8e7147;text-shadow:2px 2px #000;box-shadow:0 3px 8px #000b;
@@ -448,5 +448,5 @@
 }
 @media(prefers-reduced-motion:reduce){
  .mennica-radio-chest-panel{transition:none}
- .mennica-radio-chest-open.is-opening img,.mennica-radio-chest-loot.is-visible .mennica-radio-chest-number,.mennica-radio-chest-loot.is-visible .mennica-radio-chest-outcome{animation:none;opacity:1;transform:none}
+ .mennica-radio-chest-open.is-opening img{animation:none}
 }
