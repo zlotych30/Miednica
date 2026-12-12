@@ -10,7 +10,7 @@
  function message(t,error){ui.message.textContent=t;ui.message.style.color=error?'#ff9b80':'';}
  window.addEventListener('mennica:sheep-skip-updated',e=>{wallet.skipBalance=Math.max(0,Math.min(1,Number(e.detail?.skipBalance)||0));paint();});
  function panelOpen(open){panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));toggle.textContent='+';toggle.setAttribute('aria-label','Dodaj kolejne 5 owiec');}
- function placePaddock(){const maxX=Math.min(132,Math.max(0,world.clientWidth-112)),maxY=Math.min(96,Math.max(0,world.clientHeight-84));paddock.style.left=Math.round(Math.random()*maxX)+'px';paddock.style.top=Math.round(Math.random()*maxY)+'px';}
+ function placePaddock(){const maxX=Math.min(132,Math.max(0,world.clientWidth-112)),maxY=Math.min(150,Math.max(40,world.clientHeight-84));paddock.style.left=Math.round(Math.random()*maxX)+'px';paddock.style.top=Math.round(40+Math.random()*Math.max(0,maxY-40))+'px';}
  function drawSheep(s){s.el.style.left=s.x+'px';s.el.style.top=s.y+'px';s.el.style.transform='scaleX('+(s.vx<0?-1:1)+')';}
  async function startRound(){
   if(starting||wallet.caught>=wallet.maxCaught)return;
