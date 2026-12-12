@@ -46,7 +46,7 @@
  async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance,d.hardBalance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
  function bindChestPanel(toggleId,panelId){
   const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
-  button.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';});
+  button.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';if(toggleId==='radioChestToggle'&&!open){const hardPanel=$('radioChestHardPanel'),hardButton=$('radioChestHardToggle');hardPanel?.classList.remove('is-open');hardPanel?.setAttribute('aria-hidden','true');if(hardButton){hardButton.setAttribute('aria-expanded','false');hardButton.setAttribute('aria-label','Otwórz skrzynię hard clue');hardButton.textContent='+';}}});
  }
  bindChestPanel('radioChestToggle','radioChestPanel');
  bindChestPanel('radioChestHardToggle','radioChestHardPanel');
