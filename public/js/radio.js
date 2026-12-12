@@ -23,7 +23,7 @@
    const img=document.createElement('img');img.className='mennica-radio-dancer';img.alt='';
    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(dancerArt[i]);
    img.style.left=(amount===1?50:(i/(amount-1))*100)+'%';
-   img.style.transform='translateX(-50%)';
+   img.style.marginLeft='-19px';
    dancerHost.appendChild(img);
   }
  }
