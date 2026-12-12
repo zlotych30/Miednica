@@ -482,22 +482,32 @@ export default {
       try {
         const token = cookieValue(request, "__Host-clue_wallet");
         if (!/^[a-f0-9]{64}$/.test(token)) return Response.json({ error: "Nie masz dostępnego skipa." }, { status: 403 });
-        const tokenHash = await sha256(token), body = await request.json(), action = String(body.action || "");
+        const tokenHash = await sha256(token), body = await request.json(), action = String(body.action || ""), source = String(body.source || "chest");
+        let sheepHash = "";
+        if (source === "sheep") {
+          await ensureSheepTables();
+          const wallet = await sheepWallet(false);
+          sheepHash = wallet?.hash || "";
+          if (!sheepHash) return Response.json({ error: "Brak portfela gry w owce." }, { status: 403 });
+          const spent = await env.DB.prepare("UPDATE sheep_wallets SET skip_balance = 0, updated_at = ? WHERE token_hash = ? AND skip_balance > 0").bind(Date.now(), sheepHash).run();
+          if (!Number(spent.meta?.changes || 0)) return Response.json({ error: "Nie masz dostępnego skipa z owiec." }, { status: 403 });
+        } else if (source !== "chest") return Response.json({ error: "Nieprawidłowe źródło skipa." }, { status: 400 });
         if (action === "remove") {
           const id = Number(body.queueId);
           if (!Number.isSafeInteger(id) || id <= 0) return Response.json({ error: "Nieprawidłowy utwór." }, { status: 400 });
           const queued = await env.DB.prepare("SELECT id FROM radio_queue WHERE id = ? AND status = 'queued'").bind(id).first();
           if (!queued) return Response.json({ error: "Tego utworu nie ma już w kolejce." }, { status: 409 });
           let spentColumn = "balance";
-          let spent = await env.DB.prepare("UPDATE clue_skip_balances SET balance = balance - 1, updated_at = ? WHERE token_hash = ? AND balance > 0").bind(Date.now(), tokenHash).run();
-          if (!Number(spent.meta?.changes || 0)) {
+          let spent = source === "sheep" ? { meta: { changes: 1 } } : await env.DB.prepare("UPDATE clue_skip_balances SET balance = balance - 1, updated_at = ? WHERE token_hash = ? AND balance > 0").bind(Date.now(), tokenHash).run();
+          if (source === "chest" && !Number(spent.meta?.changes || 0)) {
             spentColumn = "hard_balance";
             spent = await env.DB.prepare("UPDATE clue_skip_balances SET hard_balance = hard_balance - 1, updated_at = ? WHERE token_hash = ? AND hard_balance > 0").bind(Date.now(), tokenHash).run();
           }
           if (!Number(spent.meta?.changes || 0)) return Response.json({ error: "Nie masz dostępnego skipa." }, { status: 403 });
           const removed = await env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(id).run();
           if (!Number(removed.meta?.changes || 0)) {
-            await env.DB.prepare(spentColumn === "balance" ? "UPDATE clue_skip_balances SET balance = MIN(3, balance + 1), updated_at = ? WHERE token_hash = ?" : "UPDATE clue_skip_balances SET hard_balance = MIN(1, hard_balance + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), tokenHash).run();
+            if (source === "sheep") await env.DB.prepare("UPDATE sheep_wallets SET skip_balance = 1, updated_at = ? WHERE token_hash = ?").bind(Date.now(), sheepHash).run();
+            else await env.DB.prepare(spentColumn === "balance" ? "UPDATE clue_skip_balances SET balance = MIN(3, balance + 1), updated_at = ? WHERE token_hash = ?" : "UPDATE clue_skip_balances SET hard_balance = MIN(1, hard_balance + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), tokenHash).run();
             return Response.json({ error: "Utwór zdążył zniknąć z kolejki. Skip nie został zużyty." }, { status: 409 });
           }
           await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(id).run();
@@ -506,7 +516,7 @@ export default {
           if (!state?.video_id) return Response.json({ error: "Nie ma aktualnie odtwarzanego utworu." }, { status: 409 });
           const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
           let spentColumn = "balance";
-          let spent = await env.DB.prepare("UPDATE clue_skip_balances SET balance = balance - 1, updated_at = ? WHERE token_hash = ? AND balance > 0").bind(Date.now(), tokenHash).run();
+          let spent = source === "sheep" ? { meta: { changes: 1 } } : await env.DB.prepare("UPDATE clue_skip_balances SET balance = balance - 1, updated_at = ? WHERE token_hash = ? AND balance > 0").bind(Date.now(), tokenHash).run();
           if (!Number(spent.meta?.changes || 0)) {
             spentColumn = "hard_balance";
             spent = await env.DB.prepare("UPDATE clue_skip_balances SET hard_balance = hard_balance - 1, updated_at = ? WHERE token_hash = ? AND hard_balance > 0").bind(Date.now(), tokenHash).run();
@@ -515,7 +525,8 @@ export default {
           const now = Date.now();
           const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, state.video_id, state.started_at).run();
           if (!Number(changed.meta?.changes || 0)) {
-            await env.DB.prepare(spentColumn === "balance" ? "UPDATE clue_skip_balances SET balance = MIN(3, balance + 1), updated_at = ? WHERE token_hash = ?" : "UPDATE clue_skip_balances SET hard_balance = MIN(1, hard_balance + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), tokenHash).run();
+            if (source === "sheep") await env.DB.prepare("UPDATE sheep_wallets SET skip_balance = 1, updated_at = ? WHERE token_hash = ?").bind(Date.now(), sheepHash).run();
+            else await env.DB.prepare(spentColumn === "balance" ? "UPDATE clue_skip_balances SET balance = MIN(3, balance + 1), updated_at = ? WHERE token_hash = ?" : "UPDATE clue_skip_balances SET hard_balance = MIN(1, hard_balance + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), tokenHash).run();
             return Response.json({ error: "Utwór zdążył się zmienić. Skip nie został zużyty." }, { status: 409 });
           }
           await env.DB.batch([
@@ -526,7 +537,9 @@ export default {
           ]);
         } else return Response.json({ error: "Nieznana operacja skipa." }, { status: 400 });
         const row = await env.DB.prepare("SELECT balance, hard_balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
-        return Response.json({ success: true, balance: Number(row?.balance || 0), hardBalance: Number(row?.hard_balance || 0) }, { headers: { "Cache-Control": "no-store" } });
+        let sheepSkipBalance = 0;
+        if (source === "sheep") { const sheepRow = await env.DB.prepare("SELECT skip_balance FROM sheep_wallets WHERE token_hash = ?").bind(sheepHash).first(); sheepSkipBalance = Number(sheepRow?.skip_balance || 0); }
+        return Response.json({ success: true, balance: Number(row?.balance || 0), hardBalance: Number(row?.hard_balance || 0), sheepSkipBalance }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) { return Response.json({ error: "Nie udało się wykorzystać skipa: " + String(err?.message || err) }, { status: 500 }); }
     }
 
@@ -538,12 +551,18 @@ export default {
             "SELECT s.current_queue_id, s.video_id, s.started_at, q.title, q.thumbnail_url, q.requested_by FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1"
           ).first();
           const walletToken = cookieValue(request, "__Host-clue_wallet");
-          let clueSkipBalance = 0;
+          let clueSkipBalance = 0, sheepSkipBalance = 0;
           if (/^[a-f0-9]{64}$/.test(walletToken)) {
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
         await env.DB.prepare("ALTER TABLE clue_skip_balances ADD COLUMN hard_balance INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
             const wallet = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(await sha256(walletToken)).first();
             clueSkipBalance = Number(wallet?.balance || 0);
+          }
+          const sheepCookie = cookieValue(request, "__Host-sheep_wallet");
+          if (/^[a-f0-9]{64}$/.test(sheepCookie)) {
+            await ensureSheepTables();
+            const sw = await env.DB.prepare("SELECT skip_balance FROM sheep_wallets WHERE token_hash = ?").bind(await sha256(sheepCookie)).first();
+            sheepSkipBalance = Number(sw?.skip_balance || 0);
           }
           const clientId = String(url.searchParams.get("clientId") || "");
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_queue_skip_votes (client_id TEXT NOT NULL, queue_id INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, queue_id))").run();
@@ -568,7 +587,7 @@ export default {
           }
           await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1").bind(listenerCount > 0 ? 1 : 0).run();
           if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
-            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, serverNow: now }, {
+            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, sheepSkipBalance, serverNow: now }, {
               headers: { "Cache-Control": "no-store" }
             });
           }
@@ -581,7 +600,7 @@ export default {
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_skip_votes (client_id TEXT NOT NULL, video_id TEXT NOT NULL, started_at INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, video_id, started_at))").run();
             await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_skip_votes_track ON radio_skip_votes(video_id, started_at)").run();
           }
-          return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), skipVoteCount: Number(skipVotes?.count || 0), skipVotedByMe: !!ownVote, clueSkipBalance, serverNow: now }, {
+          return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), skipVoteCount: Number(skipVotes?.count || 0), skipVotedByMe: !!ownVote, clueSkipBalance, sheepSkipBalance, serverNow: now }, {
             headers: { "Cache-Control": "no-store" }
           });
         } catch (err) {
