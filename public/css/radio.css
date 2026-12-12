@@ -368,3 +368,51 @@
 .mennica-radio-auth button:disabled{opacity:.55;cursor:wait}
 .mennica-radio-auth [hidden]{display:none!important}
 
+
+
+/* ---------- SKRZYNIA CLUE — wysuwana na lewo od radia ---------- */
+.mennica-radio-chest-toggle{
+ position:absolute;right:100%;top:50%;transform:translateY(-50%);z-index:8;
+ width:34px;height:48px;display:grid;place-items:center;cursor:pointer;
+ color:#f0c878;font:800 24px/1 var(--font-ui,Arial,sans-serif);text-shadow:1px 1px 0 #000;
+ background:linear-gradient(90deg,#302316,#59452d);border:2px solid #100b06;border-right:0;
+ box-shadow:inset 1px 1px 0 #94764b,inset -1px -1px 0 #21170d;
+}
+.mennica-radio-chest-toggle:hover{color:#fff0bd;background:#6a5132}
+.mennica-radio-dock.collapsed .mennica-radio-chest-toggle{display:none}
+.mennica-radio-chest-panel{
+ position:absolute;right:100%;top:0;z-index:7;width:218px;max-height:min(480px,calc(100vh - 34px));
+ padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:auto;
+ color:#e7d4a9;background:linear-gradient(135deg,#493a29,#2a2016 58%,#3c2d1d);
+ border:3px solid #120d08;box-shadow:inset 2px 2px 0 #796448,inset -2px -2px 0 #17100a,0 8px 20px #000b;
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateX(18px);
+ transition:transform .22s ease,opacity .22s ease,visibility .22s;
+}
+.mennica-radio-chest-panel:before{content:"";position:absolute;inset:5px;border:1px solid #8a7049;pointer-events:none}
+.mennica-radio-chest-panel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0)}
+.mennica-radio-chest-title{position:relative;font:800 12px var(--font-rpg,'Cinzel',Georgia,serif);letter-spacing:2px;color:#e8bd67;text-shadow:2px 2px #160e07}
+.mennica-radio-chest-open{
+ position:relative;width:100%;min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ cursor:pointer;color:#f2d89c;font:800 10px var(--font-rpg,'Cinzel',Georgia,serif);letter-spacing:1px;
+ background:radial-gradient(ellipse,#806039 0%,#382819 70%);border:1px solid #8d7046;box-shadow:inset 0 0 0 2px #20160d;
+}
+.mennica-radio-chest-open img{display:block;width:132px;height:112px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 4px 2px #000)}
+.mennica-radio-chest-open:hover:not(:disabled) img{transform:translateY(-2px);filter:drop-shadow(2px 5px 3px #000) brightness(1.12)}
+.mennica-radio-chest-open:disabled{cursor:wait;opacity:.8}
+.mennica-radio-chest-open.is-opening img{animation:radioClueCasketOpen .78s steps(5,end) both}
+.mennica-radio-chest-open.is-opening:after{content:"";position:absolute;width:110px;height:110px;top:10px;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#fff6b8aa 0%,#f2b83b55 35%,transparent 72%);animation:radioClueLootFlash .78s ease-out both;pointer-events:none}
+.mennica-radio-chest-result{position:relative;width:100%;min-height:48px;padding:8px;text-align:center;font:700 11px/1.5 var(--font-ui,Arial,sans-serif);color:#f2dfb5;background:#17110b;border:1px solid #79603d;overflow-wrap:anywhere}
+.mennica-radio-chest-result.has-number{color:#ffe18a;font-size:15px;text-shadow:1px 1px #000}
+.mennica-radio-chest-cooldown{position:relative;font:9px var(--font-ui,Arial,sans-serif);color:#b6a17b}
+@keyframes radioClueCasketOpen{0%{transform:translateY(0) scale(1) rotate(0)}18%{transform:translateY(-8px) scale(1.06) rotate(-5deg)}42%{transform:translateY(1px) scale(.96) rotate(4deg)}68%{transform:translateY(-4px) scale(1.08) rotate(-2deg);filter:brightness(1.65)}100%{transform:translateY(0) scale(1) rotate(0);filter:brightness(1.15)}}
+@keyframes radioClueLootFlash{0%{opacity:0;scale:.25}35%{opacity:1;scale:1.15}100%{opacity:0;scale:1.8}}
+@media(max-width:480px){
+ .mennica-radio-chest-panel{width:min(196px,calc(100vw - 64px));padding:9px;gap:8px}
+ .mennica-radio-chest-open{min-height:126px}
+ .mennica-radio-chest-open img{width:112px;height:94px}
+ .mennica-radio-chest-toggle{width:30px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mennica-radio-chest-panel{transition:none}
+ .mennica-radio-chest-open.is-opening img,.mennica-radio-chest-open.is-opening:after{animation:none}
+}
