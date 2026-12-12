@@ -659,6 +659,7 @@ body > .radio-art-floating .radio-art-resize-handle:after{content:"+ ";font:900 
  display:none;
 }
 .mennica-radio-dock .radio-chest-anchor-hard.is-available{display:block}
+.mennica-radio-dock .radio-chest-anchor-hard.is-available .mennica-radio-chest-toggle-hard{display:grid!important;visibility:visible!important;pointer-events:auto!important}
 .mennica-radio-dock .radio-chest-anchor .mennica-radio-chest-toggle{
  position:absolute!important;inset:0 auto auto 0!important;right:auto!important;top:0!important;
  width:34px;height:48px;transform:none!important;z-index:2;
