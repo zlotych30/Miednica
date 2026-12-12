@@ -9,7 +9,7 @@
  function paint(){ui.gp.textContent=String(wallet.gp);ui.caught.textContent=String(wallet.caught);ui.skip.textContent=String(wallet.skipBalance);ui.round.textContent=roundId?roundCaught+'/'+roundSize:'0/5';ui.buy.disabled=wallet.skipBalance>0||wallet.gp<500;ui.buy.textContent=wallet.skipBalance?'MASZ JUŻ SKIP • 1/1':'KUP SKIP • 500 GP';ui.add.disabled=starting||wallet.caught>=wallet.maxCaught;window.dispatchEvent(new CustomEvent('mennica:sheep-balance',{detail:{skipBalance:wallet.skipBalance,gp:wallet.gp}}));}
  function message(t,error){ui.message.textContent=t;ui.message.style.color=error?'#ff9b80':'';}
  function panelOpen(open){panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));toggle.textContent='+';toggle.setAttribute('aria-label','Dodaj kolejne 5 owiec');}
- function placePaddock(){const maxX=Math.max(0,world.clientWidth-112),maxY=Math.max(0,world.clientHeight-84);paddock.style.left=Math.round(Math.random()*maxX)+'px';paddock.style.top=Math.round(Math.random()*maxY)+'px';}
+ function placePaddock(){const maxX=Math.min(132,Math.max(0,world.clientWidth-112)),maxY=Math.min(96,Math.max(0,world.clientHeight-84));paddock.style.left=Math.round(Math.random()*maxX)+'px';paddock.style.top=Math.round(Math.random()*maxY)+'px';}
  function drawSheep(s){s.el.style.left=s.x+'px';s.el.style.top=s.y+'px';s.el.style.transform='scaleX('+(s.vx<0?-1:1)+')';}
  async function startRound(){
   if(starting||wallet.caught>=wallet.maxCaught)return;
@@ -61,7 +61,7 @@
  function run(){if(!raf){lastFrame=performance.now();raf=requestAnimationFrame(tick);}}
  world.addEventListener('pointermove',e=>{pointer={x:e.clientX,y:e.clientY};});
  world.addEventListener('pointerleave',()=>{pointer=null;});
- toggle.addEventListener('click',()=>{panelOpen(true);if(!roundId&&!sheep.some(s=>!s.caught))startRound();else if(!roundId&&sheep.length===0)startRound();});
+ toggle.addEventListener('click',()=>{panelOpen(true);if(roundId)run();else startRound();});
  ui.add.addEventListener('click',startRound);
  ui.close.addEventListener('click',()=>panelOpen(false));
  ui.buy.addEventListener('click',async()=>{if(ui.buy.disabled)return;ui.buy.disabled=true;try{const d=await api('/api/sheep/shop',{});wallet.gp=d.gp;wallet.skipBalance=d.skipBalance;wallet.caught=d.caught;message('Kupiono 1 skip za 500 GP.');paint();}catch(e){message(e.message,true);paint();}});
