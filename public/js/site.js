@@ -3270,7 +3270,7 @@
                 if (!chat || !toggleText) return;
                 chat.classList.toggle('minimized');
                 const isMinimized = chat.classList.contains('minimized');
-                toggleText.textContent = isMinimized ? '⌄' : '⌃';
+                toggleText.textContent = isMinimized ? '+' : '−';
                 if (toggleButton) {
                     toggleButton.setAttribute('aria-expanded', String(!isMinimized));
                     toggleButton.setAttribute('aria-label', isMinimized ? 'Rozwiń czat' : 'Zwiń czat');
