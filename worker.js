@@ -335,7 +335,7 @@ export default {
                 let message = "Aktualnie " + listenerCount + " " + noun + " " + verb + " razem z nami!";
                 const suffixes = {
                   1: "Ktos rozkreca imprezke!",
-                  2: "Impreza sie rozkreca!",
+                  2: "Imprezka sie rozkreca, kliknij na mnie ppm i wbijaj!",
                   5: "DJ napierdalaaaaaaaaaj",
                   15: "15 sluchaczyyy wixa w chuuuuuuuuuuuuuuuuuuuuuuuuuj!",
                   25: "Ale tlumy!",
