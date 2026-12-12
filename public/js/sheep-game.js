@@ -65,6 +65,7 @@
  toggle.addEventListener('click',()=>{panelOpen(true);if(roundId)run();else startRound();});
  ui.add.addEventListener('click',startRound);
  ui.close.addEventListener('click',()=>panelOpen(false));
+ ['radioChestToggle','radioChestHardToggle'].forEach(id=>$(id)?.addEventListener('click',()=>setTimeout(()=>{if(!$('radioChestHardPanel')?.classList.contains('is-open'))panelOpen(false);},0)));
  ui.buy.addEventListener('click',async()=>{if(ui.buy.disabled)return;ui.buy.disabled=true;try{const d=await api('/api/sheep/shop',{});wallet.gp=d.gp;wallet.skipBalance=d.skipBalance;wallet.caught=d.caught;message('Kupiono 1 skip za 500 GP.');paint();}catch(e){message(e.message,true);paint();}});
  async function init(){try{const d=await api('/api/sheep/state');wallet={gp:d.gp||0,caught:d.caught||0,skipBalance:d.skipBalance||0,maxCaught:d.maxCaught||1000};roundId='';roundSize=0;roundCaught=0;sheep=[];actors.replaceChildren();ui.hint.textContent='Naciśnij +, aby wypuścić 5 owiec.';paint();}catch(e){message(e.message,true);}}
  init();
