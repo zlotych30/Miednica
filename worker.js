@@ -332,19 +332,23 @@ export default {
               for (let listenerCount = previousAnnouncedCount + 1; listenerCount <= announcedCount; listenerCount++) {
                 const noun = listenerCount === 1 ? "osoba" : (listenerCount >= 2 && listenerCount <= 4 ? "osoby" : "osob");
                 const verb = listenerCount >= 2 && listenerCount <= 4 ? "bawia sie" : "bawi sie";
-                let message = "Aktualnie " + listenerCount + " " + noun + " " + verb + " razem z nami!";
+                let message;
                 const suffixes = {
-                  1: "Ktos rozkreca imprezke! Kliknij na mnie ppm i wbijaj!",
                   2: "Impreza sie rozkreca!",
                   5: "DJ napierdalaaaaaaaaaj",
                   15: "15 sluchaczyyy wixa w chuuuuuuuuuuuuuuuuuuuuuuuuuj!",
                   25: "Ale tlumy!",
                   50: "Mennica w najlepsze!"
                 };
-                if (listenerCount === 10) {
+                if (listenerCount === 1) {
+                  message = "Ktos rozkreca imprezke! Kliknij na mnie ppm i wbijaj!";
+                } else if (listenerCount === 10) {
                   message = "Aktualnie 10 osob nakurwia wegorza reka jak zlamana nananananana !@!!@@!@";
-                } else if (suffixes[listenerCount]) {
-                  message += " " + suffixes[listenerCount];
+                } else {
+                  message = "Aktualnie " + listenerCount + " " + noun + " " + verb + " razem z nami!";
+                  if (suffixes[listenerCount]) {
+                    message += " " + suffixes[listenerCount];
+                  }
                 }
                 await env.DB.prepare("INSERT INTO radio_plugin_listener_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
               }
