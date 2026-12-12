@@ -3069,13 +3069,15 @@
             let chatRefreshTimer = null;
             let chatLoading = false;
 
+            let isDJChatUnlocked = false;
+
             function renderAuth() {
                 const chatInput = document.getElementById('chatInput');
                 const chatSendBtn = document.getElementById('chatSendBtn');
                 const chatUserLabel = document.getElementById('chatUserLabel');
                 const chatLogoutBtn = document.getElementById('chatLogoutBtn');
                 if (!chatInput || !chatSendBtn || !chatUserLabel) return;
-                if (chatLogoutBtn) chatLogoutBtn.hidden = !isChatUnlocked;
+                if (chatLogoutBtn) chatLogoutBtn.hidden = !(isChatUnlocked || isDJChatUnlocked);
 
                 if (isChatUnlocked) {
                     chatUserLabel.textContent = `${CHAT_NICK}:`;
@@ -3084,11 +3086,18 @@
                     chatInput.placeholder = 'Napisz wiadomosc (np. wave:Super!)...';
                     chatSendBtn.disabled = false;
                     chatSendBtn.textContent = 'Wyslij';
+                } else if (isDJChatUnlocked) {
+                    chatUserLabel.textContent = 'DJ:';
+                    chatInput.type = 'text';
+                    chatInput.disabled = true;
+                    chatInput.placeholder = 'Zalogowano jako DJ — dostęp tylko do radia';
+                    chatSendBtn.disabled = true;
+                    chatSendBtn.textContent = 'DJ';
                 } else {
                     chatUserLabel.textContent = 'Haslo:';
                     chatInput.type = 'password';
                     chatInput.disabled = false;
-                    chatInput.placeholder = 'Wpisz haslo admina, aby pisac...';
+                    chatInput.placeholder = 'Wpisz haslo admina lub DJ...';
                     chatSendBtn.disabled = false;
                     chatSendBtn.textContent = 'Zaloguj';
                 }
@@ -3096,6 +3105,12 @@
 
             function setAdminChatAccess(unlocked) {
                 isChatUnlocked = Boolean(unlocked);
+                if (isChatUnlocked) isDJChatUnlocked = false;
+                renderAuth();
+            }
+
+            function setDJChatAccess(unlocked) {
+                isDJChatUnlocked = Boolean(unlocked) && !isChatUnlocked;
                 renderAuth();
             }
 
@@ -3224,15 +3239,29 @@
                 const content = input.value.trim();
                 if (!content) return;
 
-                if (!isChatUnlocked) {
+                if (!isChatUnlocked && !isDJChatUnlocked) {
                     input.value = '';
                     if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.verifyPassword === 'function') {
                         const ok = await OSRS_TABS.news.verifyPassword(content);
                         if (ok) {
-                            OSRS_CORE.showToast('Zalogowano! Mozesz teraz pisac na czacie oraz edytowac Panel Admina.');
-                        } else {
-                            OSRS_CORE.showToast('Nieprawidlowe haslo! Brak dostepu do czatu.');
+                            OSRS_CORE.showToast('Zalogowano jako administrator.');
+                            return;
                         }
+                    }
+                    try {
+                        const response = await fetch('/api/dj/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({ password: content })
+                        });
+                        const result = await response.json().catch(() => ({}));
+                        if (!response.ok) throw new Error(result.error || 'Nieprawidłowe hasło administratora lub DJ.');
+                        isDJChatUnlocked = true;
+                        renderAuth();
+                        OSRS_CORE.showToast('Zalogowano jako DJ. Dostęp wyłącznie do radia.');
+                    } catch (error) {
+                        OSRS_CORE.showToast(error.message || 'Nieprawidłowe hasło.');
                     }
                     return;
                 }
@@ -3338,14 +3367,30 @@
             window.sendChatMessage = sendChatMessage;
             window.clearChatMessages = clearChatMessages;
             window.logoutAdmin = async function() {
-                if (!isChatUnlocked) return;
-                if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.lockAdmin === 'function') {
-                    await OSRS_TABS.news.lockAdmin();
+                if (isChatUnlocked) {
+                    if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.lockAdmin === 'function') {
+                        await OSRS_TABS.news.lockAdmin();
+                    }
+                    return;
+                }
+                if (isDJChatUnlocked) {
+                    try {
+                        const response = await fetch('/api/dj/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
+                        const result = await response.json().catch(() => ({}));
+                        if (!response.ok) throw new Error(result.error || 'Nie udało się wylogować DJ.');
+                        isDJChatUnlocked = false;
+                        renderAuth();
+                        OSRS_CORE.showToast('Wylogowano z konta DJ.');
+                        if (window.OSRS_RADIO_AUTH_REFRESH) window.OSRS_RADIO_AUTH_REFRESH();
+                    } catch (error) {
+                        OSRS_CORE.showToast(error.message || 'Błąd wylogowania DJ.');
+                    }
                 }
             };
 
             const api = Object.freeze({
                 setAdminChatAccess,
+                setDJChatAccess,
                 init() {
                     if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.isUnlocked === 'function') {
                         isChatUnlocked = Boolean(OSRS_TABS.news.isUnlocked());
