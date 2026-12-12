@@ -364,8 +364,9 @@ export default {
     // Sheep game wallet API.
     const sheepToken = cookieValue(request, "__Host-sheep_wallet");
     const ensureSheepTables = async () => {
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS sheep_wallets (token_hash TEXT PRIMARY KEY, gp INTEGER NOT NULL DEFAULT 0, skip_balance INTEGER NOT NULL DEFAULT 0, caught INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS sheep_wallets (token_hash TEXT PRIMARY KEY, gp INTEGER NOT NULL DEFAULT 0, skip_balance INTEGER NOT NULL DEFAULT 0, caught INTEGER NOT NULL DEFAULT 0, reserved_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS sheep_rounds (round_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, sheep_count INTEGER NOT NULL, caught_mask INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("ALTER TABLE sheep_wallets ADD COLUMN reserved_count INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
     };
     const sheepWallet = async (create) => {
       let token = sheepToken, fresh = !/^[a-f0-9]{64}$/.test(token);
@@ -373,7 +374,7 @@ export default {
       if (!/^[a-f0-9]{64}$/.test(token)) return null;
       const hash = await sha256(token);
       await env.DB.prepare("INSERT OR IGNORE INTO sheep_wallets (token_hash, updated_at) VALUES (?, ?)").bind(hash, Date.now()).run();
-      const row = await env.DB.prepare("SELECT gp, skip_balance, caught FROM sheep_wallets WHERE token_hash = ?").bind(hash).first();
+      const row = await env.DB.prepare("SELECT gp, skip_balance, caught, reserved_count FROM sheep_wallets WHERE token_hash = ?").bind(hash).first();
       return { token, hash, fresh, row };
     };
     if (url.pathname === "/api/sheep/state" && request.method === "GET") {
@@ -381,6 +382,7 @@ export default {
         await ensureSheepTables();
         const wallet = await sheepWallet(true);
         await env.DB.prepare("UPDATE sheep_rounds SET status = 'cancelled' WHERE token_hash = ? AND status = 'active'").bind(wallet.hash).run();
+        await env.DB.prepare("UPDATE sheep_wallets SET reserved_count = 0, updated_at = ? WHERE token_hash = ?").bind(Date.now(), wallet.hash).run();
         const headers = { "Cache-Control": "no-store" };
         if (wallet.fresh) headers["Set-Cookie"] = "__Host-sheep_wallet=" + wallet.token + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000";
         return Response.json({ gp: Number(wallet.row.gp || 0), skipBalance: Number(wallet.row.skip_balance || 0), caught: Number(wallet.row.caught || 0), maxCaught: 1000 }, { headers });
@@ -391,10 +393,11 @@ export default {
         await ensureSheepTables();
         const wallet = await sheepWallet(false);
         if (!wallet) return Response.json({ error: "Portfel gry nie jest gotowy." }, { status: 409 });
-        const remaining = Math.max(0, 1000 - Number(wallet.row.caught || 0));
-        if (!remaining) return Response.json({ error: "Osiągnięto limit 1000 owiec." }, { status: 409 });
-        await env.DB.prepare("UPDATE sheep_rounds SET status = 'cancelled' WHERE token_hash = ? AND status = 'active'").bind(wallet.hash).run();
+        const remaining = Math.max(0, 1000 - Number(wallet.row.caught || 0) - Number(wallet.row.reserved_count || 0));
+        if (!remaining) return Response.json({ error: "Osiągnięto limit 1000 owiec — złap najpierw te, które już są na planszy." }, { status: 409 });
         const roundId = toHex(crypto.getRandomValues(new Uint8Array(16))), sheepCount = Math.min(5, remaining);
+        const reserved = await env.DB.prepare("UPDATE sheep_wallets SET reserved_count = reserved_count + ?, updated_at = ? WHERE token_hash = ? AND caught + reserved_count + ? <= 1000").bind(sheepCount, Date.now(), wallet.hash, sheepCount).run();
+        if (!Number(reserved.meta?.changes || 0)) return Response.json({ error: "Osiągnięto limit 1000 owiec." }, { status: 409 });
         await env.DB.prepare("INSERT INTO sheep_rounds (round_id, token_hash, sheep_count, caught_mask, status, created_at) VALUES (?, ?, ?, 0, 'active', ?)").bind(roundId, wallet.hash, sheepCount, Date.now()).run();
         return Response.json({ roundId, sheepCount, gp: Number(wallet.row.gp || 0), caught: Number(wallet.row.caught || 0) });
       } catch (err) { return Response.json({ error: "Nie udało się rozpocząć rundy: " + String(err?.message || err) }, { status: 500 }); }
@@ -411,11 +414,11 @@ export default {
         const bit = 1 << index;
         const changed = await env.DB.prepare("UPDATE sheep_rounds SET caught_mask = caught_mask | ? WHERE round_id = ? AND token_hash = ? AND status = 'active' AND (caught_mask & ?) = 0").bind(bit, roundId, wallet.hash, bit).run();
         if (!Number(changed.meta?.changes || 0)) return Response.json({ error: "Owca została już zaliczona." }, { status: 409 });
-        await env.DB.prepare("UPDATE sheep_wallets SET gp = gp + 1, caught = MIN(1000, caught + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), wallet.hash).run();
+        await env.DB.prepare("UPDATE sheep_wallets SET gp = gp + 1, caught = MIN(1000, caught + 1), reserved_count = MAX(0, reserved_count - 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), wallet.hash).run();
         const roundNow = await env.DB.prepare("SELECT sheep_count, caught_mask FROM sheep_rounds WHERE round_id = ?").bind(roundId).first();
         const finished = Number(roundNow.caught_mask) === (1 << Number(roundNow.sheep_count)) - 1;
         if (finished) await env.DB.prepare("UPDATE sheep_rounds SET status = 'completed' WHERE round_id = ?").bind(roundId).run();
-        const row = await env.DB.prepare("SELECT gp, skip_balance, caught FROM sheep_wallets WHERE token_hash = ?").bind(wallet.hash).first();
+        const row = await env.DB.prepare("SELECT gp, skip_balance, caught, reserved_count FROM sheep_wallets WHERE token_hash = ?").bind(wallet.hash).first();
         return Response.json({ success: true, finished, gp: Number(row.gp), skipBalance: Number(row.skip_balance), caught: Number(row.caught) }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) { return Response.json({ error: "Nie udało się zaliczyć owcy: " + String(err?.message || err) }, { status: 500 }); }
     }
