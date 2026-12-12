@@ -379,8 +379,11 @@ export default {
     if (url.pathname === "/api/clue/draw" && request.method === "POST") {
       try {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
-        let token = cookieValue(request, "__Host-clue_wallet");
-        if (!/^[a-f0-9]{64}$/.test(token)) token = toHex(crypto.getRandomValues(new Uint8Array(32)));
+        const token = cookieValue(request, "__Host-clue_wallet");
+        // Wallet musi być wcześniej zainicjalizowany przez /api/clue/balance.
+        // Nie twórz nowego tokenu w trakcie losowania — unikamy wyścigu Set-Cookie,
+        // który mógł przypisać nagrodę do innego tokenu niż zapisany w przeglądarce.
+        if (!/^[a-f0-9]{64}$/.test(token)) return Response.json({ error: "Trwa inicjalizacja portfela. Odśwież saldo i spróbuj ponownie." }, { status: 409, headers: { "Cache-Control": "no-store" } });
         const tokenHash = await sha256(token);
         await env.DB.prepare("INSERT OR IGNORE INTO clue_skip_balances (token_hash, balance, updated_at) VALUES (?, 0, ?)").bind(tokenHash, Date.now()).run();
         // TEST: losowanie 1–10, nagroda nadal przypada za numer 7.
