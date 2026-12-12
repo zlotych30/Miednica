@@ -735,3 +735,16 @@ body > .radio-art-floating:active{cursor:grabbing}
 body > .radio-art-floating .radio-art-resize-handle{
  top:4px!important;left:4px!important;width:22px;height:22px;
 }
+
+
+/* Elementy wysuwane poza radio (szczury i kotwice skrzyń) nie mogą być
+   obcinane przez ramę samego docka. Przewijanie treści pozostaje w .main. */
+.mennica-radio-dock:not(.collapsed){overflow:visible!important}
+
+/* Reset miniatury w jednej linii z uchwytem zmiany rozmiaru. */
+.mennica-radio-dock .radio-art-position-reset{
+ top:4px!important;left:30px!important;width:22px;height:22px;
+}
+body > .radio-art-floating .radio-art-position-reset{
+ top:4px!important;left:30px!important;width:22px;height:22px;
+}
