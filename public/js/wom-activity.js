@@ -1,5 +1,5 @@
 (() => {
-  const list = document.getElementById("womActivityList");
+  // MENU AKTYWNOŚCI KLANU — dane z grupy Wise Old Man #14406.\n  const list = document.getElementById("clanActivityList");
   if (!list) return;
 
   const roleLabels = {
@@ -37,7 +37,7 @@
 
   function render(items) {
     if (!Array.isArray(items) || !items.length) {
-      list.innerHTML = '<div class="wom-activity-state">Brak ostatniej aktywności.</div>';
+      list.innerHTML = '<div class="clan-activity-state">Brak ostatniej aktywności.</div>';
       return;
     }
     list.innerHTML = items.slice(0, 5).map(item => {
@@ -52,11 +52,11 @@
         action = "changed to";
         role = roleLabels[key] || String(item.role || "Unknown").replace(/[_-]/g, " ");
       }
-      return '<div class="wom-activity-row"><span class="wom-activity-icon ' + iconClass + '" aria-hidden="true">' + escapeHtml(mark) +
-        '</span><div class="wom-activity-copy"><span class="wom-activity-player">' + escapeHtml(player) +
-        '</span> <span class="wom-activity-action">' + escapeHtml(action) + '</span>' +
-        (role ? ' <span class="wom-activity-role">' + escapeHtml(role) + '</span>' : '') +
-        '<time class="wom-activity-time" datetime="' + escapeHtml(item.createdAt || "") + '">' +
+      return '<div class="clan-activity-row"><span class="clan-activity-icon ' + iconClass + '" aria-hidden="true">' + escapeHtml(mark) +
+        '</span><div class="clan-activity-copy"><span class="clan-activity-player">' + escapeHtml(player) +
+        '</span> <span class="clan-activity-action">' + escapeHtml(action) + '</span>' +
+        (role ? ' <span class="clan-activity-role">' + escapeHtml(role) + '</span>' : '') +
+        '<time class="clan-activity-time" datetime="' + escapeHtml(item.createdAt || "") + '">' +
         escapeHtml(relativeTime(item.createdAt)) + '</time></div></div>';
     }).join("");
   }
@@ -90,7 +90,7 @@
     try {
       render(await getActivity());
     } catch (_) {
-      list.innerHTML = '<div class="wom-activity-state error">Nie udało się pobrać aktywności WOM.</div>';
+      list.innerHTML = '<div class="clan-activity-state error">Nie udało się pobrać aktywności WOM.</div>';
     }
   }
 
