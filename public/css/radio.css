@@ -145,6 +145,12 @@
 .mennica-radio-skip:disabled{opacity:.45;cursor:not-allowed}
 .mennica-radio-skip.is-voted{color:#f3dcd4;background:#7d281d;border-color:#2a0c08;box-shadow:inset 1px 1px 0 #b0493a,inset -1px -1px 0 #3a110b}
 .mennica-radio-skip.is-voted small{color:#f3dcd4}
+.mennica-radio-skip.is-clue-skip{
+ color:var(--o-text);background:var(--o-panel-d);border-color:var(--o-edge);
+ box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d;
+}
+.mennica-radio-skip.is-clue-skip:hover:not(:disabled){color:#ffe28a;background:#4a4033}
+.mennica-radio-skip.is-clue-skip svg,.mennica-radio-skip.is-clue-skip small{display:none!important}
 
 /* ---------- LICZNIK SŁUCHACZY ---------- */
 .mennica-radio-dock .mennica-radio-listener-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;padding:6px 4px;border:0;border-left:1px solid var(--o-mid);text-align:center}
