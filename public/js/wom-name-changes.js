@@ -2,18 +2,10 @@
   // MENU ZMIAN NICKU — pięć najnowszych zmian grupy Wise Old Man #14406.
   const panel = document.getElementById("clanNameChangesPanel");
   const list = document.getElementById("clanNameChangesList");
-  const toggle = document.getElementById("clanNameChangesToggle");
-  if (!panel || !list || !toggle) return;
+  if (!panel || !list) return;
 
-  // Bez zapamiętywania stanu: po każdym wejściu menu startuje rozwinięte.
+  // Menu zmian nicku pozostaje zawsze rozwinięte.
   panel.classList.remove("is-collapsed");
-  toggle.setAttribute("aria-expanded", "true");
-  toggle.addEventListener("click", () => {
-    const collapsed = panel.classList.toggle("is-collapsed");
-    toggle.textContent = collapsed ? "+" : "−";
-    toggle.setAttribute("aria-expanded", String(!collapsed));
-    toggle.setAttribute("aria-label", collapsed ? "Rozwiń zmiany nicku" : "Zwiń zmiany nicku");
-  });
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
