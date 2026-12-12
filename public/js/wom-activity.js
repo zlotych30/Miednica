@@ -43,16 +43,16 @@
     list.innerHTML = items.slice(0, 5).map(item => {
       const player = item.player?.displayName || item.player?.username || "Nieznany gracz";
       const type = String(item.type || "").toLowerCase();
-      let mark = "•", action = "aktywność", role = "";
-      if (type === "joined") { mark = "+"; action = "joined"; }
-      else if (type === "left") { mark = "−"; action = "left"; }
+      let mark = "•", action = "activity", role = "", iconClass = "";
+      if (type === "joined") { mark = "+"; action = "joined"; iconClass = "joined"; }
+      else if (type === "left") { mark = "−"; action = "left"; iconClass = "left"; }
       else if (type === "changed_role") {
         const key = String(item.role || "").toLowerCase();
         mark = roleMarks[key] || "✦";
         action = "changed to";
         role = roleLabels[key] || String(item.role || "Unknown").replace(/[_-]/g, " ");
       }
-      return '<div class="wom-activity-row"><span class="wom-activity-icon" aria-hidden="true">' + escapeHtml(mark) +
+      return '<div class="wom-activity-row"><span class="wom-activity-icon ' + iconClass + '" aria-hidden="true">' + escapeHtml(mark) +
         '</span><div class="wom-activity-copy"><span class="wom-activity-player">' + escapeHtml(player) +
         '</span> <span class="wom-activity-action">' + escapeHtml(action) + '</span>' +
         (role ? ' <span class="wom-activity-role">' + escapeHtml(role) + '</span>' : '') +
@@ -61,13 +61,36 @@
     }).join("");
   }
 
+  async function getActivity() {
+    // Główne źródło: oficjalne API WOM. Proxy Workera pozostaje awaryjnym fallbackiem.
+    const urls = [
+      "https://api.wiseoldman.net/v2/groups/14406/activity?limit=5",
+      "/api/wom/activity"
+    ];
+    let lastError;
+    for (const url of urls) {
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Nieprawidłowy format danych");
+        return data.slice(0, 5);
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error("Wise Old Man niedostępny");
+  }
+
   async function load() {
     try {
-      const response = await fetch("/api/wom/activity", { headers: { "Accept": "application/json" } });
-      if (!response.ok) throw new Error("Wise Old Man API error");
-      render(await response.json());
+      render(await getActivity());
     } catch (_) {
-      list.innerHTML = '<div class="wom-activity-state">Aktywność chwilowo niedostępna.</div>';
+      list.innerHTML = '<div class="wom-activity-state error">Nie udało się pobrać aktywności WOM.</div>';
     }
   }
 
