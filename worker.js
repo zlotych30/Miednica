@@ -71,7 +71,7 @@ export default {
       if (!(await isAdmin(request, env))) return Response.json({ error: "Tylko administrator może ustawić hasło DJ." }, { status: 401 });
       try {
         const password = String((await request.json()).password || "");
-        if (password.length < 12 || password.length > 200) return Response.json({ error: "Hasło DJ musi mieć od 12 do 200 znaków." }, { status: 400 });
+        if (password.length < 3 || password.length > 200) return Response.json({ error: "Hasło DJ musi mieć od 3 do 200 znaków." }, { status: 400 });
         const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
         const passwordHash = await hashPassword(password, salt);
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS dj_credentials (id INTEGER PRIMARY KEY CHECK(id = 1), salt TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
