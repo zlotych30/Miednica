@@ -41,8 +41,8 @@
  paintRadioPower();
  // Obie skrzynie korzystają z tego samego losowania Workera i wspólnego salda skipów.
  const chestBalance=$('radioChestSkipBalance'),chestHardBalance=$('radioChestHardSkipBalance');
- let clueSkipBalance=0,clueHardSkipBalance=0;
- function paintChestBalance(value,hardValue=clueHardSkipBalance){clueSkipBalance=Math.max(0,Math.min(3,Number(value)||0));clueHardSkipBalance=Math.max(0,Math.min(1,Number(hardValue)||0));if(chestBalance)chestBalance.textContent=String(clueSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueHardSkipBalance);}
+ let clueSkipBalance=0,clueStandardSkipBalance=0,clueHardSkipBalance=0;
+ function paintChestBalance(value,hardValue=clueHardSkipBalance){clueStandardSkipBalance=Math.max(0,Math.min(3,Number(value)||0));clueHardSkipBalance=Math.max(0,Math.min(1,Number(hardValue)||0));clueSkipBalance=clueStandardSkipBalance+clueHardSkipBalance;if(chestBalance)chestBalance.textContent=String(clueStandardSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueHardSkipBalance);}
  async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance,d.hardBalance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
  function bindChestPanel(toggleId,panelId){
   const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
