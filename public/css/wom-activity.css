@@ -178,11 +178,15 @@
 .clan-name-changes-state.error{color:#e7a18e}
 .clan-name-changes-panel.is-collapsed .clan-name-changes-list{display:none}
 @media(max-width:1900px) and (min-width:1581px){.clan-name-changes-panel{right:calc(50% + 560px);width:260px}}
+/* Panel pozostaje poza układem flex nagłówka — nie zwiększa jego wysokości. */
 @media(max-width:1580px){
- .clan-name-changes-panel{position:relative;top:auto;right:auto;left:auto;align-self:center;width:min(300px,calc(100vw - 28px));margin:-8px auto 14px}
+ .clan-name-changes-panel{
+  position:absolute;top:250px;left:50%;right:auto;transform:translateX(-50%);
+  width:min(300px,calc(100vw - 28px));margin:0;
+ }
 }
 @media(max-width:700px){
- .clan-name-changes-panel{width:min(230px,calc(100vw - 20px));margin:-6px auto 12px}
+ .clan-name-changes-panel{top:250px;width:min(230px,calc(100vw - 20px))}
  .clan-name-changes-head{padding:5px 7px 6px}
  .clan-name-changes-list{padding:3px 7px 6px}
 }
