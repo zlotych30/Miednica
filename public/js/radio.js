@@ -42,7 +42,7 @@
  // Obie skrzynie korzystają z tego samego losowania Workera i wspólnego salda skipów.
  const chestBalance=$('radioChestSkipBalance'),chestHardBalance=$('radioChestHardSkipBalance');
  let clueSkipBalance=0;
- function paintChestBalance(value){clueSkipBalance=Math.max(0,Math.min(2,Number(value)||0));if(chestBalance)chestBalance.textContent=String(clueSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueSkipBalance);}
+ function paintChestBalance(value){clueSkipBalance=Math.max(0,Math.min(3,Number(value)||0));if(chestBalance)chestBalance.textContent=String(clueSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueSkipBalance);}
  async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
  function bindChestPanel(toggleId,panelId){
   const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
@@ -58,9 +58,9 @@
    const lootNumber=chestResult?.querySelector('.mennica-radio-chest-number'),lootOutcome=chestResult?.querySelector('.mennica-radio-chest-outcome');
    setTimeout(()=>{chestOpen.disabled=false;},1000);
    try{
-    const r=await fetch('/api/clue/draw',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}),d=await readApi(r);
+    const r=await fetch('/api/clue/draw',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({chest:openId==='radioChestHardOpen'?'hard':'standard'})}),d=await readApi(r);
     if(lootNumber)lootNumber.textContent=String(d.number);
-    if(lootOutcome)lootOutcome.textContent=d.won?(d.awarded?'WYGRANA! +1 SKIP':'LIMIT SKIPÓW 2/2'):'NIC';
+    if(lootOutcome)lootOutcome.textContent=d.won?(d.awarded?'WYGRANA! +1 SKIP':'LIMIT SKIPÓW 3/3'):'NIC';
     paintChestBalance(d.balance);
     chestResult?.classList.remove('is-visible','is-win');if(d.won)chestResult?.classList.add('is-win');
     chestResult?.setAttribute('aria-hidden','false');chestOpen.classList.remove('is-opening');void chestOpen.offsetWidth;chestOpen.classList.add('is-opening');
