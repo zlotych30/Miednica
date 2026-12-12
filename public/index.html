@@ -1170,6 +1170,11 @@
    </div>
    <div class="mennica-radio-queue-heading"><span>KOLEJKA UTWORÓW</span></div>
    <div class="mennica-radio-queue" id="radioQueueList" aria-live="polite"></div>
+   <div class="mennica-radio-auth" id="radioDjLoginBox">
+    <form id="radioDjLoginForm"><label for="radioDjPassword">Logowanie DJ</label><input id="radioDjPassword" type="password" minlength="1" maxlength="200" placeholder="Hasło DJ" autocomplete="current-password" required><button type="submit" id="radioDjLoginBtn">ZALOGUJ DJ</button></form>
+    <button type="button" id="radioDjLogoutBtn" hidden>WYLOGUJ DJ</button>
+    <div class="mennica-radio-admin-password" id="radioDjPasswordAdmin" hidden><label for="radioDjNewPassword">Ustaw / zmień hasło DJ (min. 12 znaków)</label><input id="radioDjNewPassword" type="password" minlength="12" maxlength="200" placeholder="Nowe hasło DJ" autocomplete="new-password"><button type="button" id="radioDjSavePasswordBtn">ZAPISZ HASŁO DJ</button></div>
+   </div>
    <div class="mennica-radio-add-area"><label class="mennica-radio-add-label" for="mennicaRadioNick">Dodaj utwór do kolejki</label><form class="mennica-radio-add" id="mennicaRadioAddForm"><input id="mennicaRadioNick" type="text" minlength="2" maxlength="20" placeholder="Twój nick..." aria-label="Twój nick" autocomplete="nickname" required><input id="mennicaRadioUrl" type="url" placeholder="Wklej link do YouTube..." aria-label="Link do YouTube" required><button type="submit" id="radioAddBtn">DODAJ +</button></form><div class="mennica-radio-feedback" id="radioFeedback" role="status">Podaj nick i link do filmu YouTube, aby zgłosić utwór.</div></div>
   </div>
  </div>
