@@ -10,7 +10,11 @@
  function message(t,error){ui.message.textContent=t;ui.message.style.color=error?'#ff9b80':'';}
  window.addEventListener('mennica:sheep-skip-updated',e=>{wallet.skipBalance=Math.max(0,Math.min(1,Number(e.detail?.skipBalance)||0));paint();});
  function panelOpen(open){panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));world.classList.toggle('is-active',open);toggle.setAttribute('aria-expanded',String(open));toggle.textContent='+';toggle.setAttribute('aria-label','Dodaj kolejne 5 owiec');if(open){placePaddock();run();}}
- function placePaddock(){const maxX=Math.max(0,window.innerWidth-124),maxY=Math.max(0,window.innerHeight-94);let x=20+Math.random()*Math.max(0,maxX-20),y=70+Math.random()*Math.max(0,maxY-70);paddock.style.left=Math.round(x)+'px';paddock.style.top=Math.round(y)+'px';}
+ const obstacleSelector='header,nav,.osrs-stone-tab,.osrs-chat-tabs,.osrs-tab,[role="tab"],.mennica-radio-dock,.mennica-radio-chest-panel,.mennica-sheep-panel';
+ function obstacleRects(){return [...document.querySelectorAll(obstacleSelector)].filter(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity)!==0;}).map(el=>{const r=el.getBoundingClientRect();return {left:r.left-12,top:r.top-12,right:r.right+12,bottom:r.bottom+12};});}
+ function overlaps(x,y,w,h,rects){return rects.some(r=>x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top);}
+ function freeSpot(w,h,rects,tries=180){const maxX=Math.max(0,innerWidth-w),maxY=Math.max(0,innerHeight-h);for(let i=0;i<tries;i++){const x=Math.random()*maxX,y=Math.random()*maxY;if(!overlaps(x,y,w,h,rects))return {x,y};}return null;}
+ function placePaddock(){const spot=freeSpot(124,94,obstacleRects());if(spot){paddock.style.left=Math.round(spot.x)+'px';paddock.style.top=Math.round(spot.y)+'px';return true;}return false;}
  function drawSheep(s){s.el.style.left=s.x+'px';s.el.style.top=s.y+'px';s.el.style.transform='scaleX('+(s.vx<0?-1:1)+')';}
  async function startRound(){
   if(starting||wallet.caught>=wallet.maxCaught)return;
@@ -20,8 +24,8 @@
    roundSize+=d.sheepCount;activeBatches++;placePaddock();
    for(let i=0;i<d.sheepCount;i++){
     const el=document.createElement('img');el.className='sheep-game-sheep';el.src=sheepImage;el.alt='Owca OSRS';el.draggable=false;actors.appendChild(el);
-    const maxX=Math.max(0,window.innerWidth-48),maxY=Math.max(0,window.innerHeight-48),spawnMinX=Math.min(126,maxX);
-    const s={id:i,roundId:d.roundId,x:spawnMinX+Math.random()*Math.max(0,maxX-spawnMinX),y:Math.random()*maxY,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,el,caught:false,saving:false};sheep.push(s);drawSheep(s);
+    const spot=freeSpot(50,50,obstacleRects())||{x:Math.random()*Math.max(0,innerWidth-50),y:Math.random()*Math.max(0,innerHeight-50)};
+    const s={id:i,roundId:d.roundId,x:spot.x,y:spot.y,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,el,caught:false,saving:false};sheep.push(s);drawSheep(s);
    }
    
    message('Dodano '+d.sheepCount+' owiec. Każda złapana daje 1 GP.');
@@ -44,13 +48,14 @@
   if(!panel.classList.contains('is-open')){raf=0;return;}
   const dt=Math.min(2,(ts-lastFrame)/16.67||1);lastFrame=ts;
   const w=window.innerWidth,h=window.innerHeight;
-  const paddockRect=paddock.getBoundingClientRect();
+  const obstacles=obstacleRects();
   for(const s of sheep){
    if(s.caught||s.saving)continue;
-   if(pointer){const dx=s.x+23-pointer.x,dy=s.y+23-pointer.y,dist=Math.hypot(dx,dy);if(dist<132&&dist>1){const force=(1-dist/132)*.8;s.vx+=dx/dist*force*dt;s.vy+=dy/dist*force*dt;}}
+   if(pointer){const dx=s.x+23-pointer.x,dy=s.y+23-pointer.y,dist=Math.hypot(dx,dy);if(dist<190&&dist>1){const force=(1-dist/190)*2.1;s.vx+=dx/dist*force*dt;s.vy+=dy/dist*force*dt;}}
    s.vx+=(Math.random()-.5)*.09*dt;s.vy+=(Math.random()-.5)*.09*dt;
-   const speed=Math.hypot(s.vx,s.vy);if(speed>2.65){s.vx=s.vx/speed*2.65;s.vy=s.vy/speed*2.65;}
-   const nx=s.x+s.vx*dt,ny=s.y+s.vy*dt;const cx=nx+23,cy=ny+23;const hit=document.elementFromPoint(Math.max(0,Math.min(w-1,cx)),Math.max(0,Math.min(h-1,cy)));const blocked=hit?.closest('a,button,input,select,textarea,[role=button],[role=tab],header,nav,.mennica-radio-dock,.mennica-radio-chest-panel,.mennica-sheep-panel');if(blocked){s.vx*=-1;s.vy*=-1;}else{s.x=nx;s.y=ny;}
+   const speed=Math.hypot(s.vx,s.vy);if(speed>3.1){s.vx=s.vx/speed*3.1;s.vy=s.vy/speed*3.1;}
+   const nx=s.x+s.vx*dt,ny=s.y+s.vy*dt;
+   if(overlaps(nx,ny,46,46,obstacles)){const hit=obstacles.find(r=>nx<r.right&&nx+46>r.left&&ny<r.bottom&&ny+46>r.top);if(hit){const sx=(s.x+23)-(hit.left+hit.right)/2,sy=(s.y+23)-(hit.top+hit.bottom)/2;if(Math.abs(sx)>Math.abs(sy)){s.vx=Math.sign(sx||1)*Math.max(1.4,Math.abs(s.vx));s.vy+=(Math.random()-.5)*1.2;}else{s.vy=Math.sign(sy||1)*Math.max(1.4,Math.abs(s.vy));s.vx+=(Math.random()-.5)*1.2;}}}else{s.x=nx;s.y=ny;}
    if(s.x<0||s.x>w-46){s.vx*=-1;s.x=Math.max(0,Math.min(w-46,s.x));}
    if(s.y<0||s.y>h-46){s.vy*=-1;s.y=Math.max(0,Math.min(h-46,s.y));}
    drawSheep(s);
