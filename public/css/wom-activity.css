@@ -1,19 +1,57 @@
-/* Wise Old Man — kompaktowy panel aktywności w nagłówku */
-.wom-activity-panel{position:absolute;top:18px;left:18px;z-index:12;width:238px;max-width:calc(100vw - 28px);padding:0;color:#ead8ae;font-family:var(--font-ui);background:linear-gradient(180deg,#514332 0%,#30271d 100%);border:3px solid #17120d;outline:1px solid #8a7658;box-shadow:inset 0 1px 0 #9a8460,0 6px 16px #000b}
-.wom-activity-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:linear-gradient(180deg,#514432,#33291e);border-bottom:2px solid #17120d}
-.wom-activity-title{color:#ffd84d;font:800 11px var(--font-rpg);letter-spacing:1px;text-shadow:1px 2px #000}
-.wom-activity-live{padding:2px 5px;color:#b9a783;background:#282016;border:1px solid #786448;font-size:8px;font-weight:800;letter-spacing:.7px}
-.wom-activity-list{display:grid;gap:0;padding:2px 8px}
-.wom-activity-row{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:7px;min-height:31px;padding:4px 0;border-bottom:1px solid #76624766}
+/* Wise Old Man — panel wykonany w identycznym skinie co Mennica Radio */
+.wom-activity-panel{
+ position:absolute;top:18px;left:18px;z-index:12;width:min(260px,calc(100vw - 28px));
+ color:#f2dfb2;font-family:var(--font-ui);filter:drop-shadow(0 7px 12px rgba(0,0,0,.8));
+ background:linear-gradient(180deg,#514332 0%,#30271d 100%);
+ border:3px solid #17120d;outline:1px solid #8a7658;
+ box-shadow:inset 0 1px 0 #9a8460,inset 0 -2px 0 #17120d;
+}
+.wom-activity-head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;
+ color:#ffd84d;font-family:var(--font-rpg);font-weight:800;font-size:13px;
+ text-shadow:1px 2px #000;letter-spacing:1px;
+ background:linear-gradient(180deg,#514432,#33291e);border-bottom:2px solid #17120d;
+}
+.wom-activity-live{
+ display:inline-flex;align-items:center;justify-content:center;padding:3px 6px;
+ color:#77e45b;font:800 9px var(--font-ui);letter-spacing:.5px;
+ background:linear-gradient(#263b20,#172516);border:1px solid #3e6b31;
+ box-shadow:inset 0 1px 0 #80a96c,1px 1px #120e09;
+}
+.wom-activity-list{display:grid;gap:0;padding:5px 10px;background:#30271d}
+.wom-activity-row{
+ display:grid;grid-template-columns:27px minmax(0,1fr);align-items:center;gap:9px;
+ min-height:36px;padding:5px 0;border-bottom:1px solid #766247;
+}
 .wom-activity-row:last-child{border-bottom:0}
-.wom-activity-icon{display:grid;place-items:center;width:20px;height:20px;color:#f1d38a;background:linear-gradient(#6a573c,#30271d);border:1px solid #17120d;outline:1px solid #796548;font-size:11px;font-weight:900;text-shadow:1px 1px #000}
-.wom-activity-copy{min-width:0;font-size:10px;line-height:1.25;color:#d7c49b}
+.wom-activity-icon{
+ display:grid;place-items:center;width:25px;height:25px;color:#f1d38a;
+ background:linear-gradient(#6a573c,#30271d);border:2px solid #17120d;outline:1px solid #796548;
+ box-shadow:inset 1px 1px #9a8057;font:900 13px var(--font-rpg);text-shadow:1px 1px #000;
+}
+.wom-activity-icon.joined{color:#8ee879}
+.wom-activity-icon.left{color:#e77b68}
+.wom-activity-copy{min-width:0;color:#d7c49b;font:600 10px/1.3 var(--font-ui);text-shadow:1px 1px #000}
 .wom-activity-player{color:#ffdc54;font-weight:800;overflow-wrap:anywhere}
 .wom-activity-action{color:#f0dfbd}
 .wom-activity-role{color:#fff0a6;font-weight:800}
-.wom-activity-time{display:block;margin-top:2px;color:#9c8a6c;font-size:8px}
-.wom-activity-state{padding:10px 2px;color:#b9a783;font-size:10px;text-align:center}
-.wom-activity-link{display:block;padding:5px 8px;color:#c9b58e;background:#282016;border-top:1px solid #766247;text-align:right;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.7px}
-.wom-activity-link:hover{color:#ffdc54;background:#382d20}
-@media(max-width:700px){.wom-activity-panel{top:8px;left:8px;width:205px}.wom-activity-title{font-size:10px}.wom-activity-row{min-height:28px}.wom-activity-copy{font-size:9px}}
-@media(max-width:420px){.wom-activity-panel{width:184px}.wom-activity-head{padding:5px 7px}.wom-activity-list{padding:1px 6px}.wom-activity-icon{width:18px;height:18px}}
+.wom-activity-time{display:block;margin-top:3px;color:#9c8a6c;font-size:9px;font-weight:500}
+.wom-activity-state{padding:11px 3px;color:#c7b18a;font:600 10px/1.4 var(--font-ui);text-align:center}
+.wom-activity-state.error{color:#e7a18e}
+.wom-activity-link{
+ display:block;padding:6px 10px;color:#c9b58e;background:linear-gradient(#514432,#33291e);
+ border-top:2px solid #17120d;text-align:right;text-decoration:none;
+ font:800 9px var(--font-ui);letter-spacing:.7px;text-shadow:1px 1px #000;
+}
+.wom-activity-link:hover{color:#ffdc54;background:linear-gradient(#6a573c,#382d20)}
+@media(max-width:700px){
+ .wom-activity-panel{top:8px;left:8px;width:min(230px,calc(100vw - 20px))}
+ .wom-activity-head{padding:7px 9px;font-size:12px}
+ .wom-activity-row{min-height:33px;grid-template-columns:24px minmax(0,1fr);gap:8px}
+ .wom-activity-icon{width:22px;height:22px}
+ .wom-activity-copy{font-size:9px}
+}
+@media(max-width:420px){
+ .wom-activity-panel{width:min(205px,calc(100vw - 16px))}
+ .wom-activity-list{padding:4px 7px}
+}
