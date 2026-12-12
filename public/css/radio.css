@@ -750,8 +750,11 @@ body > .radio-art-floating .radio-art-position-reset{
 }
 
 
-/* Pływający podgląd: pełny viewport, bez ograniczeń kolumny radia.
-   Klasa jest na istniejącym wrapperze — iframe YouTube nie zmienia rodzica. */
+
+
+/* Podczas pływania usuń size containment docka, który przechwytuje
+   position:fixed i powoduje teleportowanie/uciekanie podglądu. */
+.mennica-radio-dock.radio-art-floating-active{container-type:normal!important}
 .mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap.radio-art-floating{
  position:fixed!important;inset:auto!important;right:auto!important;bottom:auto!important;
  z-index:2147483647!important;max-width:none!important;max-height:none!important;
