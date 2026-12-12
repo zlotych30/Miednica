@@ -467,3 +467,9 @@
  .mennica-radio-chest-panel{transition:none}
  .mennica-radio-chest-open.is-opening img{animation:none}
 }
+
+/* Druga skrzynia: hard reward casket, z osobnym przyciskiem po lewej stronie pierwszego panelu. */
+.mennica-radio-chest-title,.mennica-radio-chest-action-label{color:var(--o-orange)!important}
+.mennica-radio-chest-panel-hard{right:calc(100% + 54px + 218px + 52px);}
+.mennica-radio-chest-toggle-hard{right:calc(100% + 54px + 218px + 8px);}
+.mennica-radio-dock.collapsed .mennica-radio-chest-toggle-hard{display:none}
