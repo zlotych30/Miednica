@@ -357,3 +357,13 @@
 .mennica-radio-dock .mennica-radio-power-label{text-transform:none;letter-spacing:.3px;font-size:11px}
 @media(max-width:480px){.mennica-radio-dancers{top:-36px;height:41px}.mennica-radio-dancer{width:37px;height:30px}}
 @media(prefers-reduced-motion:reduce){.mennica-radio-dancer{animation:none!important}}
+
+
+/* Oddzielne logowanie DJ i ustawianie hasła przez administratora */
+.mennica-radio-auth{display:grid;gap:8px;margin:10px 0;padding:9px;background:#17110c;border:1px solid #6f5734}
+.mennica-radio-auth form,.mennica-radio-admin-password{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mennica-radio-auth label{width:100%;font:700 10px var(--font-ui,Arial,sans-serif);letter-spacing:.7px;color:#d9bd7a}
+.mennica-radio-auth input{flex:1 1 150px;min-width:0;padding:7px 9px;color:#f0e2bd;background:#090705;border:1px solid #80653c;font:12px var(--font-ui,Arial,sans-serif)}
+.mennica-radio-auth button{padding:7px 10px;color:#f4dfad;background:#4b3820;border:1px solid #a68a50;font:800 9px var(--font-ui,Arial,sans-serif);cursor:pointer}
+.mennica-radio-auth button:disabled{opacity:.55;cursor:wait}
+.mennica-radio-auth [hidden]{display:none!important}
