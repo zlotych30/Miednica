@@ -24,12 +24,17 @@
     pozycję i rozmiar ramki, aby nie restartować odtwarzania. */
  function floatArt(){
   if(!artWrap||artFloating)return;
-  const rect=artWrap.getBoundingClientRect();artFloating=true;artWrap.classList.add('radio-art-floating');
+  const rect=artWrap.getBoundingClientRect();artFloating=true;
+  /* size containment tworzy osobny containing block dla position:fixed.
+     Wyłączamy je tylko na czas pływania miniatury. */
+  dock.classList.add('radio-art-floating-active');
+  artWrap.classList.add('radio-art-floating');
   applyArtSize({width:rect.width,height:rect.height},rect.left,rect.top);
  }
  function resetFloatingArt(){
   if(!artWrap)return;
   artFloating=false;artWrap.classList.remove('radio-art-floating');
+  dock.classList.remove('radio-art-floating-active');
   ['width','height','left','top','transform'].forEach(p=>artWrap.style.removeProperty(p));
   savedArtSize={width:150,height:84};
  }
@@ -59,8 +64,11 @@
     artWrap.style.setProperty('left',left+'px','important');artWrap.style.setProperty('top',top+'px','important');
    }
    if(resizingArt){
-    const left=artStartLeft+(artStartX-e.clientX),top=artStartTop+(artStartY-e.clientY);
-    savedArtSize={width:Math.max(120,artStartW+(artStartX-e.clientX)),height:Math.max(68,artStartH+(artStartY-e.clientY))};
+    /* Uchwyt jest w lewym górnym rogu: podąża za kursorem, a przeciwległy
+       prawy dolny róg pozostaje nieruchomy. */
+    const dx=e.clientX-artStartX,dy=e.clientY-artStartY;
+    const left=artStartLeft+dx,top=artStartTop+dy;
+    savedArtSize={width:Math.max(120,artStartW-dx),height:Math.max(68,artStartH-dy)};
     applyArtSize(savedArtSize,left,top);
    }
   });
