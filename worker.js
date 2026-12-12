@@ -383,8 +383,11 @@ export default {
         if (!/^[a-f0-9]{64}$/.test(token)) token = toHex(crypto.getRandomValues(new Uint8Array(32)));
         const tokenHash = await sha256(token);
         await env.DB.prepare("INSERT OR IGNORE INTO clue_skip_balances (token_hash, balance, updated_at) VALUES (?, 0, ?)").bind(tokenHash, Date.now()).run();
-        const value = new Uint16Array(1); crypto.getRandomValues(value);
-        const number = (value[0] % 512) + 1;
+        // TEST: losowanie 1–10, nagroda nadal przypada za numer 7.
+        const limit = Math.floor(0x100000000 / 10) * 10;
+        const value = new Uint32Array(1);
+        do { crypto.getRandomValues(value); } while (value[0] >= limit);
+        const number = (value[0] % 10) + 1;
         let awarded = false;
         if (number === 7) { const result = await env.DB.prepare("UPDATE clue_skip_balances SET balance = MIN(2, balance + 1), updated_at = ? WHERE token_hash = ? AND balance < 2").bind(Date.now(), tokenHash).run(); awarded = Number(result.meta?.changes || 0) > 0; }
         const row = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
