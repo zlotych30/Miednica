@@ -401,8 +401,8 @@
 .mennica-radio-chest-panel:before{content:"";position:absolute;inset:6px;pointer-events:none;z-index:0;border:1px solid rgba(0,0,0,.5)}
 .mennica-radio-chest-panel>*{z-index:1}
 .mennica-radio-chest-panel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0)}
-.mennica-radio-chest-balance{width:100%;padding:6px 8px;text-align:center;color:var(--o-text);font:800 11px var(--font-ui,Arial,sans-serif);background:var(--o-deep);border:1px solid var(--o-mid);text-shadow:1px 1px #000}
-.mennica-radio-chest-balance strong{padding-left:4px;color:var(--o-orange);font:900 16px/1 var(--font-rpg,'Cinzel',Georgia,serif)}
+.mennica-radio-chest-balance{width:100%;padding:6px 8px;text-align:center;color:var(--o-orange);font:800 11px var(--font-ui,Arial,sans-serif);background:var(--o-deep);border:1px solid var(--o-mid);text-shadow:1px 1px #000}
+.mennica-radio-chest-balance strong{padding-left:4px;color:var(--o-text);font:900 16px/1 var(--font-rpg,'Cinzel',Georgia,serif)}
 .mennica-radio-chest-title,.mennica-radio-chest-action-label{
  width:100%;min-height:38px;display:flex;align-items:center;justify-content:center;
  padding:7px 10px;color:var(--o-text);
