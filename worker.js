@@ -403,7 +403,12 @@ export default {
           if (!queued) return Response.json({ error: "Tego utworu nie ma już w kolejce." }, { status: 409 });
           const spent = await env.DB.prepare("UPDATE clue_skip_balances SET balance = balance - 1, updated_at = ? WHERE token_hash = ? AND balance > 0").bind(Date.now(), tokenHash).run();
           if (!Number(spent.meta?.changes || 0)) return Response.json({ error: "Nie masz dostępnego skipa." }, { status: 403 });
-          await env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(id).run();
+          const removed = await env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(id).run();
+          if (!Number(removed.meta?.changes || 0)) {
+            await env.DB.prepare("UPDATE clue_skip_balances SET balance = MIN(2, balance + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), tokenHash).run();
+            return Response.json({ error: "Utwór zdążył zniknąć z kolejki. Skip nie został zużyty." }, { status: 409 });
+          }
+          await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(id).run();
         } else if (action === "skip") {
           const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) return Response.json({ error: "Nie ma aktualnie odtwarzanego utworu." }, { status: 409 });
