@@ -336,3 +336,9 @@
  color:#8b7654;background:#120d08;font:700 42px/1 Georgia,serif;text-shadow:2px 2px #000;
 }
 .mennica-radio-art-wrap.is-empty #radioYoutubePlayer{visibility:hidden!important}
+
+
+/* Odsunięcie licznika od pionowej przegrody — kropka statusu ma własny margines */
+.mennica-radio-dock .mennica-radio-listener-panel{padding-left:13px;padding-right:6px;box-sizing:border-box}
+.mennica-radio-dock .mennica-radio-listener-live{gap:8px;padding-left:2px}
+.mennica-radio-dock .mennica-radio-listener-live i{flex:0 0 7px;margin-left:1px}
