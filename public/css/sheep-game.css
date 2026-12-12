@@ -1,6 +1,6 @@
 /* Mennica sheep minigame — matching the radio / clue chest OSRS skin */
 .mennica-sheep-toggle{display:none;right:calc(100% + 282px);z-index:54}
-.mennica-radio-chest-panel-hard.is-open ~ .mennica-sheep-toggle{display:grid}
+.mennica-sheep-toggle.is-available{display:grid;right:calc(100% + 54px + 218px + 52px + 8px)}
 .mennica-sheep-panel{right:calc(100% + 326px);width:360px;max-height:min(620px,calc(100vh - 24px));gap:8px;overflow:visible}
 .mennica-sheep-panel:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.025),transparent 42%);z-index:0}
 .sheep-wallet-line{display:flex;align-items:center;justify-content:center;gap:5px}
