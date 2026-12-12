@@ -2683,3 +2683,12 @@
  .osrs-tab{font-size:8px}
  .osrs-report-clock{flex-basis:43px}
 }
+
+
+/* Kompaktowy nagłówek czatu — przycisk rozwijania w stylistyce radia */
+.osrs-chat-header{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.osrs-chat-toggle{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;padding:0;cursor:pointer;color:#f1d58c;font:800 18px/1 Arial,sans-serif;text-shadow:1px 1px 0 #000;background:linear-gradient(#514638,#30271d);border:2px solid #17120d;outline:1px solid #786448;box-shadow:inset 1px 1px 0 #a18a62,inset -1px -1px 0 #17120d}
+.osrs-chat-toggle:hover{background:linear-gradient(#6a573c,#382d20)}
+.osrs-chat-toggle:focus-visible{outline:2px solid #f1d58c;outline-offset:3px}
+.osrs-chat-wrapper.minimized .osrs-chat-input-row{display:none!important}
+.osrs-chat-wrapper.minimized .osrs-chat-body{display:none!important}
