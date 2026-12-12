@@ -1158,7 +1158,7 @@
 
 
     <!-- MENNICA RADIO: wspolny odtwarzacz YouTube -->
-<aside class="mennica-radio-dock" id="mennicaRadioDock" aria-label="Mennica Radio">
+<aside class="mennica-radio-dock collapsed" id="mennicaRadioDock" aria-label="Mennica Radio">
  <div class="mennica-radio-dancers" id="radioDancers" aria-hidden="true"></div>
  <button class="mennica-radio-chest-toggle" id="radioChestToggle" type="button" aria-expanded="false" aria-controls="radioChestPanel" aria-label="Otwórz skrzynię z losowaniem">+</button>
  <section class="mennica-radio-chest-panel" id="radioChestPanel" aria-label="Skrzynia z losowaniem" aria-hidden="true">
@@ -1168,6 +1168,16 @@
    <img src="https://oldschool.runescape.wiki/w/Special:Redirect/file/Reward_casket_(master)_detail.png" alt="Skrzynia Clue Scroll Master z Old School RuneScape">
    <span class="mennica-radio-chest-action-label">KLIKNIJ W SKRZYNIĘ!</span>
    <span class="mennica-radio-chest-loot" id="radioChestResult" role="status" aria-live="polite" aria-hidden="true"><strong class="mennica-radio-chest-number"></strong><b class="mennica-radio-chest-outcome"></b></span>
+  </button>
+ </section>
+ <button class="mennica-radio-chest-toggle mennica-radio-chest-toggle-hard" id="radioChestHardToggle" type="button" aria-expanded="false" aria-controls="radioChestHardPanel" aria-label="Otwórz skrzynię hard clue">+</button>
+ <section class="mennica-radio-chest-panel mennica-radio-chest-panel-hard" id="radioChestHardPanel" aria-label="Skrzynia hard clue z losowaniem" aria-hidden="true">
+  <div class="mennica-radio-chest-title">WYGRAJ SKIP! 1/512</div>
+  <div class="mennica-radio-chest-balance">DOSTĘPNE SKIPY: <strong id="radioChestHardSkipBalance">0</strong> / 2</div>
+  <button class="mennica-radio-chest-open" id="radioChestHardOpen" type="button" aria-label="Otwórz skrzynię hard clue i losuj numer">
+   <img src="https://oldschool.runescape.wiki/w/Special:Redirect/file/Reward_casket_(hard)_detail.png" alt="Skrzynia Clue Scroll Hard z Old School RuneScape">
+   <span class="mennica-radio-chest-action-label">KLIKNIJ W SKRZYNIĘ!</span>
+   <span class="mennica-radio-chest-loot" id="radioChestHardResult" role="status" aria-live="polite" aria-hidden="true"><strong class="mennica-radio-chest-number"></strong><b class="mennica-radio-chest-outcome"></b></span>
   </button>
  </section>
  <div class="mennica-radio-frame">
