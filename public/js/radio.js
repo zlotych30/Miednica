@@ -42,6 +42,7 @@
  // Obie skrzynie korzystają z tego samego losowania Workera i wspólnego salda skipów.
  const chestBalance=$('radioChestSkipBalance'),chestHardBalance=$('radioChestHardSkipBalance');
  let clueSkipBalance=0,clueStandardSkipBalance=0,clueHardSkipBalance=0,sheepSkipBalance=0;
+ window.addEventListener('mennica:sheep-balance',e=>{sheepSkipBalance=Math.max(0,Math.min(1,Number(e.detail?.skipBalance)||0));render(state);});
  function paintChestBalance(value,hardValue=clueHardSkipBalance){clueStandardSkipBalance=Math.max(0,Math.min(3,Number(value)||0));clueHardSkipBalance=Math.max(0,Math.min(1,Number(hardValue)||0));clueSkipBalance=clueStandardSkipBalance+clueHardSkipBalance;if(chestBalance)chestBalance.textContent=String(clueStandardSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueHardSkipBalance);}
  async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance,d.hardBalance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
  function bindChestPanel(toggleId,panelId){
@@ -89,7 +90,7 @@
  function resumeLocalPlayback(){if(!player||!state.state||!state.state.video_id)return;const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id){startTrack(state.state);return;}const ps=player.getPlayerState?player.getPlayerState():-1;if(ps===YT.PlayerState.PAUSED||ps===YT.PlayerState.CUED||ps===YT.PlayerState.UNSTARTED){player.playVideo();}}
  function render(d){
   state=d||{state:null,queue:[]};state._receivedAt=Date.now();
-  paintChestBalance(state.clueSkipBalance);
+  paintChestBalance(state.clueStandardSkipBalance??state.clueSkipBalance,state.clueHardSkipBalance??clueHardSkipBalance);
   sheepSkipBalance=Math.max(0,Math.min(1,Number(state.sheepSkipBalance)||0));
   const hasAnyClueSkip=clueSkipBalance+sheepSkipBalance>0;
   const t=state.state&&state.state.video_id?state.state:null;
