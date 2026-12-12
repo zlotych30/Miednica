@@ -35,3 +35,7 @@
 .mennica-sheep-panel .mennica-radio-chest-title{position:relative;padding-right:28px}
 .sheep-game-close{position:absolute;right:5px;top:3px;width:22px;height:22px;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--o-orange);font:800 19px/1 var(--font-rpg,Georgia,serif);background:var(--o-deep);border:1px solid var(--o-mid);box-shadow:inset 1px 1px 0 var(--o-hi)}
 .sheep-game-close:hover{color:#ffe0a0;background:#4a4033}
+
+/* Minigra owiec tymczasowo całkowicie ukryta — bez przycisków i warstwy gry. */
+#sheepGameToggle,#sheepGamePanel,#sheepGameWorld,
+.mennica-sheep-toggle,.mennica-sheep-panel,.sheep-game-world{display:none!important;visibility:hidden!important;pointer-events:none!important}
