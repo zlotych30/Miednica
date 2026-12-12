@@ -140,6 +140,14 @@
  background:#5b2119;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #8a3a2e,inset -1px -1px 0 #2a0c08
 }
 .mennica-radio-skip:hover:not(:disabled){background:#6b281e}
+.mennica-radio-skip-earned{
+ display:inline-flex;align-items:center;justify-content:center;min-width:54px;min-height:32px;padding:4px 9px;cursor:pointer;
+ color:var(--o-text);font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:1px;text-shadow:1px 1px #000;
+ background:var(--o-panel-d);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
+}
+.mennica-radio-skip-earned:hover:not(:disabled){background:#4a4033;color:#ffe28a}
+.mennica-radio-skip-earned:disabled{opacity:.45;cursor:not-allowed}
+.mennica-radio-skip-earned[hidden]{display:none!important}
 .mennica-radio-skip svg{width:14px;height:14px;fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
 .mennica-radio-skip small{color:#c9a69b;font-size:10px;letter-spacing:0;font-variant-numeric:tabular-nums}
 .mennica-radio-skip:disabled{opacity:.45;cursor:not-allowed}
@@ -181,6 +189,7 @@
  position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:46px;margin:0 0 4px;padding:7px 9px 7px 8px;
  color:var(--o-text);font-size:11px;background:var(--o-panel-d);border:1px solid #0a0705;box-shadow:inset 1px 1px 0 rgba(110,96,79,.4)
 }
+.mennica-radio-queue-actions{display:flex;align-items:center;gap:5px}
 .mennica-radio-queue-row:nth-child(even){background:#322a20}
 .mennica-radio-queue-row:last-child{margin-bottom:0}
 .mennica-radio-queue-row:hover{background:#40372b}
@@ -189,6 +198,14 @@
 .mennica-radio-queue-details{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mennica-radio-dock .mennica-radio-queue-details strong{color:var(--o-text);font-size:12px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-shadow:1px 1px 0 #000}
 .mennica-radio-dock .mennica-radio-queue-details small{color:var(--o-muted);font-size:10px;text-shadow:1px 1px 0 #000}
+.mennica-radio-queue-earned{
+ display:inline-flex;align-items:center;justify-content:center;min-width:50px;min-height:32px;padding:3px 7px;cursor:pointer;
+ color:var(--o-text);font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:1px;text-shadow:1px 1px #000;
+ background:var(--o-panel-d);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
+}
+.mennica-radio-queue-earned:hover:not(:disabled){background:#4a4033;color:#ffe28a}
+.mennica-radio-queue-earned:disabled{opacity:.45;cursor:not-allowed}
+.mennica-radio-queue-earned[hidden]{display:none!important}
 .mennica-radio-queue-skip{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:50px;min-height:32px;padding:3px 7px;cursor:pointer;
  font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:1px;color:#e3c6bb;text-shadow:1px 1px 0 #000;
@@ -201,21 +218,6 @@
 .mennica-radio-queue-skip.is-clue-skip small{display:none}
 .mennica-radio-queue-skip.is-clue-skip:hover:not(:disabled){background:#625b4f;color:#eee7d8}
 .mennica-radio-queue-skip:disabled{opacity:.7;cursor:default}
-.mennica-radio-dock .mennica-radio-queue-delete{
- display:inline-flex;align-items:center;justify-content:center;min-width:46px;width:auto;height:30px;padding:0 8px;cursor:pointer;
- font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:.8px;color:#e0c9a8;text-shadow:1px 1px 0 #000;
- background:var(--o-panel);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
-}
-.mennica-radio-dock .mennica-radio-queue-delete:hover{background:#6b281e}
-.mennica-radio-dock .mennica-radio-remove-current{
- display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:8px;padding:5px 11px;cursor:pointer;
- font:800 9px/1.2 var(--font-ui,Arial,sans-serif);letter-spacing:.8px;color:#e3c6bb;text-shadow:1px 1px 0 #000;
- background:#5b2119;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #8a3a2e,inset -1px -1px 0 #2a0c08
-}
-.mennica-radio-remove-current:hover:not(:disabled){background:#6b281e}
-.mennica-radio-remove-current:disabled{opacity:.55;cursor:wait}
-.mennica-radio-remove-current[hidden]{display:none}
-
 /* ---------- DODAWANIE ---------- */
 .mennica-radio-dock .mennica-radio-add-area{margin-top:14px;padding-top:12px;border-top:0;position:relative}
 .mennica-radio-add-area:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-top:1px solid var(--o-edge);border-bottom:1px solid var(--o-mid)}
