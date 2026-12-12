@@ -9,9 +9,8 @@
  const resizeHandle=$('radioResizeHandle');
 
  const artWrap=$('radioArtWrap'),artResizeHandle=$('radioArtResizeHandle');
- const artSizeKey='mennicaRadioArtSizeV1';
+ const artHome=artWrap?.parentElement||null,artHomeNext=artWrap?.nextSibling||null;
  let savedArtSize={width:150,height:84},artFloating=false,artAnchorRight=0,artAnchorBottom=0;
- try{const saved=JSON.parse(localStorage.getItem(artSizeKey)||'null');if(saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height))savedArtSize={width:Math.max(120,Math.min(720,saved.width)),height:Math.max(68,Math.min(405,saved.height))};}catch(_){}
  function applyArtSize(size){
   if(!artWrap)return;
   const maxW=Math.max(120,window.innerWidth-16),maxH=Math.max(68,window.innerHeight-16);
@@ -21,6 +20,18 @@
   else{artWrap.style.left=(8+150-size.width)+'px';artWrap.style.top=(8+84-size.height)+'px';}
  }
  if(artWrap){applyArtSize(savedArtSize);}
+ function resetFloatingArt(){
+  if(!artWrap||!artHome)return;
+  if(artFloating){
+   if(artHomeNext&&artHomeNext.parentNode===artHome)artHome.insertBefore(artWrap,artHomeNext);
+   else artHome.appendChild(artWrap);
+  }
+  artFloating=false;artWrap.classList.remove('radio-art-floating');
+  artWrap.removeAttribute('style');
+  applyArtSize({width:150,height:84});
+ }
+ window.addEventListener('pageshow',resetFloatingArt);
+ window.addEventListener('pagehide',resetFloatingArt);
  if(artResizeHandle&&artWrap){
   let resizingArt=false,artStartX=0,artStartY=0,artStartW=150,artStartH=84;
   artResizeHandle.addEventListener('pointerdown',e=>{
@@ -43,7 +54,7 @@
   });
   const finishArtResize=()=>{
    if(!resizingArt)return;resizingArt=false;document.body.style.userSelect='';document.body.style.cursor='';
-   try{localStorage.setItem(artSizeKey,JSON.stringify(savedArtSize));}catch(_){}
+   // Rozmiar powiększenia jest tymczasowy — po opuszczeniu strony wraca miniatura.
   };
   window.addEventListener('pointerup',finishArtResize);window.addEventListener('pointercancel',finishArtResize);
  }
