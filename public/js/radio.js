@@ -7,6 +7,33 @@
  try{listenerClientId=sessionStorage.getItem('mennicaRadioListenerId')||'';if(!listenerClientId){listenerClientId=(crypto.randomUUID?crypto.randomUUID():('mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));sessionStorage.setItem('mennicaRadioListenerId',listenerClientId);}}catch(_){listenerClientId='mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
 
  const resizeHandle=$('radioResizeHandle');
+
+ const artWrap=$('radioArtWrap'),artResizeHandle=$('radioArtResizeHandle');
+ const artSizeKey='mennicaRadioArtSizeV1';
+ let savedArtSize={width:150,height:84};
+ try{const saved=JSON.parse(localStorage.getItem(artSizeKey)||'null');if(saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height))savedArtSize={width:Math.max(120,Math.min(720,saved.width)),height:Math.max(68,Math.min(405,saved.height))};}catch(_){}
+ function applyArtSize(size){if(!artWrap)return;artWrap.style.width=size.width+'px';artWrap.style.height=size.height+'px';artWrap.style.left=(8+150-size.width)+'px';artWrap.style.top=(8+84-size.height)+'px';}
+ if(artWrap){applyArtSize(savedArtSize);}
+ if(artResizeHandle&&artWrap){
+  let resizingArt=false,artStartX=0,artStartY=0,artStartW=150,artStartH=84;
+  artResizeHandle.addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();resizingArt=true;
+   const rect=artWrap.getBoundingClientRect();artStartX=e.clientX;artStartY=e.clientY;artStartW=rect.width;artStartH=rect.height;
+   document.body.style.userSelect='none';document.body.style.cursor='nwse-resize';
+   try{artResizeHandle.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  window.addEventListener('pointermove',e=>{
+   if(!resizingArt)return;
+   savedArtSize={width:Math.max(120,Math.min(720,artStartW+(artStartX-e.clientX))),height:Math.max(68,Math.min(405,artStartH+(artStartY-e.clientY)))};
+   applyArtSize(savedArtSize);
+  });
+  const finishArtResize=()=>{
+   if(!resizingArt)return;resizingArt=false;document.body.style.userSelect='';document.body.style.cursor='';
+   try{localStorage.setItem(artSizeKey,JSON.stringify(savedArtSize));}catch(_){}
+  };
+  window.addEventListener('pointerup',finishArtResize);window.addEventListener('pointercancel',finishArtResize);
+ }
+
  const radioSizeKey='mennicaRadioSizeV1';
  function clampRadioSize(width,height){return {width:Math.min(Math.max(340,width),Math.max(340,window.innerWidth-20)),height:Math.min(Math.max(360,height),Math.max(360,window.innerHeight-24))};}
  let savedRadioSize=null;
