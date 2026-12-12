@@ -404,3 +404,11 @@
  .mennica-radio-dock.collapsed .mennica-radio-online[data-state="online"],
  .mennica-radio-dock.collapsed .mennica-radio-online[data-state="online"]:after{animation:none!important}
 }
+
+/* Na wąskich ekranach zachowaj czytelną etykietę Radio Online w zwiniętym pasku */
+@media(max-width:480px){
+ .mennica-radio-dock.collapsed .mennica-radio-online{font-size:6px;letter-spacing:.3px;gap:4px;padding:4px 5px}
+ .mennica-radio-dock.collapsed .mennica-radio-head-toggle{width:26px;height:26px}
+ .mennica-radio-dock.collapsed .mennica-radio-head-auth input{width:54px;padding-left:4px;padding-right:4px}
+ .mennica-radio-dock.collapsed .mennica-radio-head-auth button{padding:0 3px;font-size:6px}
+}
