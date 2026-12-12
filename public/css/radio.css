@@ -302,7 +302,7 @@
 .mennica-radio-dock .mennica-radio-control{min-height:30px;padding:3px 10px}
 .mennica-radio-dock .mennica-radio-listener-number{width:52px;height:52px;font-size:23px}
 .mennica-radio-dock .mennica-radio-queue-heading{margin-top:8px;padding:6px 9px;font-size:10px}
-.mennica-radio-dock .mennica-radio-queue{max-height:116px;padding:4px}
+.mennica-radio-dock .mennica-radio-queue{max-height:220px;padding:4px}
 .mennica-radio-dock .mennica-radio-queue-row{min-height:38px;margin-bottom:3px;padding:4px 7px;gap:8px}
 .mennica-radio-dock .mennica-radio-queue-number{width:26px;height:26px}
 .mennica-radio-dock .mennica-radio-queue-details strong{font-size:11px}
@@ -319,7 +319,7 @@
  .mennica-radio-dock .mennica-radio-track{grid-template-columns:112px minmax(0,1fr);gap:8px;padding:7px}
  .mennica-radio-dock .mennica-radio-listener-panel{padding:7px 0 0;gap:2px 9px}
  .mennica-radio-dock .mennica-radio-listener-number{width:44px;height:44px;font-size:20px}
- .mennica-radio-dock .mennica-radio-queue{max-height:104px}
+ .mennica-radio-dock .mennica-radio-queue{max-height:170px}
 }
 @media(max-width:480px){
  .mennica-radio-dock .mennica-radio-track{grid-template-columns:88px minmax(0,1fr);gap:7px;padding:6px}
@@ -361,6 +361,7 @@
 
 /* Oddzielne logowanie DJ i ustawianie hasła przez administratora */
 .mennica-radio-auth{display:grid;gap:8px;margin:10px 0;padding:9px;background:#17110c;border:1px solid #6f5734}
+.mennica-radio-auth:has(>.mennica-radio-admin-password[hidden]){display:none}
 .mennica-radio-auth form,.mennica-radio-admin-password{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .mennica-radio-auth label{width:100%;font:700 10px var(--font-ui,Arial,sans-serif);letter-spacing:.7px;color:#d9bd7a}
 .mennica-radio-auth input{flex:1 1 150px;min-width:0;padding:7px 9px;color:#f0e2bd;background:#090705;border:1px solid #80653c;font:12px var(--font-ui,Arial,sans-serif)}
@@ -418,17 +419,18 @@
 }
 .mennica-radio-chest-loot.is-visible{animation:radioClueLootPop .95s cubic-bezier(.16,.85,.25,1.2) both}
 .mennica-radio-chest-number{
- padding:3px 8px;color:#ffe28a;font:800 24px/1.1 Georgia,serif;
+ padding:3px 8px;color:#ffe28a;font:800 25px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:1px;
  background:#17110bea;border:2px solid #8e7147;text-shadow:2px 2px #000;box-shadow:0 3px 8px #000b;
 }
 .mennica-radio-chest-outcome{
- padding:3px 7px;color:#e4d7b8;font:900 13px/1.1 var(--font-ui,Arial,sans-serif);
+ padding:3px 7px;color:#e4d7b8;font:900 15px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:.5px;
  background:#17110bea;border:1px solid #8e7147;text-shadow:1px 1px #000;box-shadow:0 2px 6px #0009;
 }
-.mennica-radio-chest-loot.is-win .mennica-radio-number{color:#ffe28a}
+.mennica-radio-chest-loot.is-win .mennica-radio-chest-number{color:#ffe28a}
 .mennica-radio-chest-loot.is-win .mennica-radio-chest-outcome{color:#9df08c;font-size:15px}
 @keyframes radioClueCasketOpen{0%{transform:translateY(0) scale(1) rotate(0)}20%{transform:translateY(-7px) scale(1.06) rotate(-5deg)}45%{transform:translateY(1px) scale(.96) rotate(4deg)}70%{transform:translateY(-5px) scale(1.08) rotate(-2deg);filter:brightness(1.65)}100%{transform:translateY(0) scale(1) rotate(0);filter:brightness(1.12)}}
-@keyframes radioClueLootPop{0%{opacity:0;transform:translate(-50%,18px) scale(.25)}22%{opacity:1;transform:translate(-50%,-24px) scale(1.12)}42%{transform:translate(-50%,-18px) scale(.96)}60%,82%{opacity:1;transform:translate(-50%,-20px) scale(1)}100%{opacity:0;transform:translate(-50%,-48px) scale(.9)}}
+@keyframes radioClueNumberFly{0%{opacity:0;transform:translate(0,22px) scale(.25)}18%{opacity:1;transform:translate(-5px,-15px) scale(1.2)}45%{transform:translate(-26px,-48px) scale(1)}72%{opacity:1;transform:translate(-42px,-62px) scale(1)}100%{opacity:0;transform:translate(-58px,-80px) scale(.82)}}
+ @keyframes radioClueOutcomeFly{0%{opacity:0;transform:translate(0,22px) scale(.25)}18%{opacity:1;transform:translate(5px,-15px) scale(1.15)}45%{transform:translate(28px,-42px) scale(1)}72%{opacity:1;transform:translate(45px,-54px) scale(1)}100%{opacity:0;transform:translate(64px,-72px) scale(.82)}}
 @media(max-width:760px){
  .mennica-radio-chest-toggle{right:auto;left:0;top:-46px;transform:none}
  .mennica-radio-chest-panel{position:fixed;left:10px;right:auto;top:auto;bottom:10px;width:min(218px,calc(100vw - 30px));max-height:calc(100vh - 20px)}
@@ -441,5 +443,5 @@
 }
 @media(prefers-reduced-motion:reduce){
  .mennica-radio-chest-panel{transition:none}
- .mennica-radio-chest-open.is-opening img,.mennica-radio-chest-loot.is-visible{animation:none}
+ .mennica-radio-chest-open.is-opening img,.mennica-radio-chest-loot.is-visible .mennica-radio-chest-number,.mennica-radio-chest-loot.is-visible .mennica-radio-chest-outcome{animation:none;opacity:1;transform:none}
 }
