@@ -39,35 +39,38 @@
  function paintListenerStatus(count){const n=Math.max(0,Number(count)||0);if(listenerCount)listenerCount.textContent=String(n);paintDancers(n);if(onlineStatus){const online=n>0;onlineStatus.textContent=online?'Radio Online':'Radio Offline';onlineStatus.dataset.state=online?'online':'offline';onlineStatus.setAttribute('aria-label',online?'Radio online — aktywni słuchacze: '+n:'Radio offline — brak aktywnych słuchaczy');}} async function reportListenerPresence(){try{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled:userEnabled}),cache:'no-store'});if(!r.ok)return;const d=await r.json();paintListenerStatus(d.count);}catch(_){}}
  function setRadioEnabled(enabled){userEnabled=!!enabled;paintRadioPower();reportListenerPresence();if(!player)return;if(!userEnabled){try{player.pauseVideo();}catch(_){}return;}if(!state.state?.video_id)return;try{const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id||currentVideo!==state.state.video_id||currentStarted!==Number(state.state.started_at)){startTrack(state.state);return;}const target=expectedPosition();const current=player.getCurrentTime?player.getCurrentTime():0;if(Number.isFinite(current)&&Math.abs(current-target)>1.5){lastDriftCorrectionAt=Date.now();player.seekTo(target,true);}player.playVideo();}catch(_){startTrack(state.state);}}
  paintRadioPower();
- // Skrzynia losuje i przyznaje skipy po stronie Workera.
- const chestToggle=$('radioChestToggle'),chestPanel=$('radioChestPanel'),chestOpen=$('radioChestOpen'),chestResult=$('radioChestResult');
- let chestLastDrawAt=0,chestCooldownTimer=null,clueSkipBalance=0;
- const chestBalance=$('radioChestSkipBalance');
- function paintChestBalance(value){clueSkipBalance=Math.max(0,Math.min(2,Number(value)||0));if(chestBalance)chestBalance.textContent=String(clueSkipBalance);}
- async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance);if(chestOpen)chestOpen.disabled=false;return true;}catch(_){if(chestOpen)chestOpen.disabled=true;return false;}}
- function setChestPanel(open){
-  if(!chestPanel||!chestToggle)return;
-  chestPanel.classList.toggle('is-open',open);chestPanel.setAttribute('aria-hidden',String(!open));
-  chestToggle.setAttribute('aria-expanded',String(open));chestToggle.setAttribute('aria-label',open?'Zamknij skrzynię z losowaniem':'Otwórz skrzynię z losowaniem');chestToggle.textContent=open?'−':'+';
+ // Obie skrzynie korzystają z tego samego losowania Workera i wspólnego salda skipów.
+ const chestBalance=$('radioChestSkipBalance'),chestHardBalance=$('radioChestHardSkipBalance');
+ let clueSkipBalance=0;
+ function paintChestBalance(value){clueSkipBalance=Math.max(0,Math.min(2,Number(value)||0));if(chestBalance)chestBalance.textContent=String(clueSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueSkipBalance);}
+ async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
+ function bindChestPanel(toggleId,panelId){
+  const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
+  button.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';});
  }
- chestToggle?.addEventListener('click',()=>setChestPanel(!chestPanel.classList.contains('is-open')));
- let chestDrawInFlight=false;
- chestOpen?.addEventListener('click',async()=>{
-  const now=Date.now();if(chestDrawInFlight||now-chestLastDrawAt<1000||chestOpen.disabled)return;
-  chestLastDrawAt=now;chestDrawInFlight=true;chestOpen.disabled=true;
-  const lootNumber=chestResult?.querySelector('.mennica-radio-chest-number'),lootOutcome=chestResult?.querySelector('.mennica-radio-chest-outcome');
-  setTimeout(()=>{chestOpen.disabled=false;},1000);
-  try{
-   const r=await fetch('/api/clue/draw',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}),d=await readApi(r);
-   if(lootNumber)lootNumber.textContent=String(d.number);
-   if(lootOutcome)lootOutcome.textContent=d.won?(d.awarded?'WYGRANA! +1 SKIP':'LIMIT SKIPÓW 2/2'):'NIC';
-   paintChestBalance(d.balance);
-   chestResult?.classList.remove('is-visible','is-win');if(d.won)chestResult?.classList.add('is-win');
-   chestResult?.setAttribute('aria-hidden','false');chestOpen.classList.remove('is-opening');void chestOpen.offsetWidth;chestOpen.classList.add('is-opening');
-   void chestResult?.offsetWidth;chestResult?.classList.add('is-visible');
-  }catch(err){feedback(err.message,true);}
-  finally{chestDrawInFlight=false;}
- });
+ bindChestPanel('radioChestToggle','radioChestPanel');
+ bindChestPanel('radioChestHardToggle','radioChestHardPanel');
+ function bindChestDraw(openId,resultId){
+  const chestOpen=$(openId),chestResult=$(resultId);let lastDrawAt=0,drawInFlight=false;
+  chestOpen?.addEventListener('click',async()=>{
+   const now=Date.now();if(drawInFlight||now-lastDrawAt<1000||chestOpen.disabled)return;
+   lastDrawAt=now;drawInFlight=true;chestOpen.disabled=true;
+   const lootNumber=chestResult?.querySelector('.mennica-radio-chest-number'),lootOutcome=chestResult?.querySelector('.mennica-radio-chest-outcome');
+   setTimeout(()=>{chestOpen.disabled=false;},1000);
+   try{
+    const r=await fetch('/api/clue/draw',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'}),d=await readApi(r);
+    if(lootNumber)lootNumber.textContent=String(d.number);
+    if(lootOutcome)lootOutcome.textContent=d.won?(d.awarded?'WYGRANA! +1 SKIP':'LIMIT SKIPÓW 2/2'):'NIC';
+    paintChestBalance(d.balance);
+    chestResult?.classList.remove('is-visible','is-win');if(d.won)chestResult?.classList.add('is-win');
+    chestResult?.setAttribute('aria-hidden','false');chestOpen.classList.remove('is-opening');void chestOpen.offsetWidth;chestOpen.classList.add('is-opening');
+    void chestResult?.offsetWidth;chestResult?.classList.add('is-visible');
+   }catch(err){feedback(err.message,true);}
+   finally{drawInFlight=false;}
+  });
+ }
+ bindChestDraw('radioChestOpen','radioChestResult');
+ bindChestDraw('radioChestHardOpen','radioChestHardResult');
  powerButton?.addEventListener('click',()=>setRadioEnabled(!userEnabled));
  const feedback=(m,err=false)=>{const e=$('radioFeedback');e.textContent=m;e.style.color=err?'#ff9b80':'#cbb78f';};
  async function readApi(r){
@@ -139,7 +142,7 @@
  async function refreshAdmin(){try{const r=await fetch('/api/admin/status',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);const wasDJ=isAdmin;isAdmin=!!d.isDJ;isSiteAdmin=!!d.isAdmin;const setup=$('radioDjPasswordAdmin');if(setup)setup.hidden=!isSiteAdmin;if(window.OSRS_AUTH_CHAT&&typeof window.OSRS_AUTH_CHAT.setDJChatAccess==='function')window.OSRS_AUTH_CHAT.setDJChatAccess(isAdmin&&!isSiteAdmin);if(wasDJ!==isAdmin)render(state);}catch(e){feedback(e.message,true);}}
  $('radioDjSavePasswordBtn')?.addEventListener('click',async()=>{const input=$('radioDjNewPassword'),button=$('radioDjSavePasswordBtn');if(input.value.length<3){feedback('Hasło DJ musi mieć co najmniej 3 znaki.',true);return;}button.disabled=true;try{const r=await fetch('/api/admin/dj-password',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})}),d=await readApi(r);input.value='';feedback('Hasło DJ zapisane. Poprzednie sesje DJ zostały wylogowane.');await refreshAdmin();}catch(err){feedback(err.message,true);}finally{button.disabled=false;}});
  window.addEventListener('resize',layoutDancers,{passive:true});
- paintRadioPower();reportListenerPresence();if(chestOpen)chestOpen.disabled=true;refreshClueBalance().then(()=>refreshAdmin().then(refresh));setInterval(refresh,3000);setInterval(refreshAdmin,10000);setInterval(reportListenerPresence,15000);
+ paintRadioPower();reportListenerPresence();$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;refreshClueBalance().then(()=>refreshAdmin().then(refresh));setInterval(refresh,3000);setInterval(refreshAdmin,10000);setInterval(reportListenerPresence,15000);
  setInterval(()=>{if(!player||!state.state?.video_id)return;try{const dur=player.getDuration(),cur=player.getCurrentTime();$('radioTime').textContent=fmt(cur)+' / '+fmt(dur);$('radioProgress').style.width=(dur?Math.min(100,cur/dur*100):0)+'%';}catch(e){}},250);
  setInterval(()=>syncPlayback(),2000);
 })();
