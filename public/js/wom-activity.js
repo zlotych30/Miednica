@@ -27,17 +27,6 @@
     })[char]);
   }
 
-  function relativeTime(value) {
-    const date = new Date(value);
-    if (!Number.isFinite(date.getTime())) return "";
-    const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-    if (seconds < 60) return "przed chwilą";
-    if (seconds < 3600) return Math.floor(seconds / 60) + " min temu";
-    if (seconds < 86400) return Math.floor(seconds / 3600) + " godz. temu";
-    if (seconds < 604800) return Math.floor(seconds / 86400) + " dni temu";
-    return date.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" });
-  }
-
   function render(items) {
     if (!Array.isArray(items) || !items.length) {
       list.innerHTML = '<div class="clan-activity-state">Brak ostatniej aktywności.</div>';
@@ -60,8 +49,7 @@
         '</span><div class="clan-activity-copy"><span class="clan-activity-player">' + escapeHtml(player) +
         '</span> <span class="clan-activity-action">' + escapeHtml(action) + '</span>' +
         (role ? ' <span class="clan-activity-role">' + (rankIcons[role] ? '<img class="clan-activity-rank-icon" src="' + rankIconUrl(rankIcons[role]) + '" alt="" title="' + escapeHtml(role) + '" loading="lazy">' : '') + escapeHtml(role) + '</span>' : '') +
-        '<time class="clan-activity-time" datetime="' + escapeHtml(item.createdAt || "") + '">' +
-        escapeHtml(relativeTime(item.createdAt)) + '</time></div></div>';
+        '</div></div>';
     }).join("");
   }
 
