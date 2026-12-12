@@ -310,6 +310,26 @@ export default {
         await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
         const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
         const count = Number(row?.count || 0);
+
+        // Mennica Radio RuneLite: publikuj tylko anonimowe komunikaty o progach liczby słuchaczy.
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_status (id INTEGER PRIMARY KEY CHECK(id = 1), listener_count INTEGER NOT NULL DEFAULT 0)").run();
+        await env.DB.prepare("INSERT OR IGNORE INTO radio_plugin_status (id, listener_count) VALUES (1, 0)").run();
+        const pluginStatus = await env.DB.prepare("SELECT listener_count FROM radio_plugin_status WHERE id = 1").first();
+        const previousPluginCount = Number(pluginStatus?.listener_count || 0);
+        if (count !== previousPluginCount) {
+          const announcements = [];
+          if (previousPluginCount === 0 && count > 0) announcements.push("Ktoś rozkręca imprezkę! 🎵");
+          if (previousPluginCount < 2 && count >= 2) announcements.push("Impreza się rozkręca! 🎶");
+          if (previousPluginCount < 5 && count >= 5) announcements.push("Mennica zaczyna tętnić życiem! 🔥");
+          if (previousPluginCount < 10 && count >= 10) announcements.push("ALE IMPREZA! 🥳");
+          if (previousPluginCount > 0 && count === 0) announcements.push("Impreza dobiegła końca... 😴");
+          for (const message of announcements) {
+            await env.DB.prepare("INSERT INTO radio_plugin_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
+          }
+          await env.DB.prepare("UPDATE radio_plugin_status SET listener_count = ? WHERE id = 1").bind(count).run();
+        }
+
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_listener_status (id INTEGER PRIMARY KEY CHECK(id = 1), has_listeners INTEGER NOT NULL DEFAULT 1)").run();
         await env.DB.prepare("INSERT OR IGNORE INTO radio_listener_status (id, has_listeners) VALUES (1, 1)").run();
         const previous = await env.DB.prepare("SELECT has_listeners FROM radio_listener_status WHERE id = 1").first();
@@ -325,6 +345,23 @@ export default {
         return Response.json({ success: true, count }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         return Response.json({ error: "Nie udało się zaktualizować licznika słuchaczy: " + err.message }, { status: 500 });
+      }
+    }
+
+    // Mennica Radio RuneLite: publiczny, anonimowy strumień komunikatów.
+    // Endpoint nie przyjmuje danych gracza i zwraca wyłącznie gotowe teksty oraz ID zdarzeń.
+    if (url.pathname === "/api/radio/plugin/events" && request.method === "GET") {
+      try {
+        const rawAfter = Number(url.searchParams.get("after") || 0);
+        const after = Number.isSafeInteger(rawAfter) && rawAfter >= 0 ? rawAfter : 0;
+        const { results } = await env.DB.prepare(
+          "SELECT id, message FROM radio_plugin_events WHERE id > ? ORDER BY id ASC LIMIT 50"
+        ).bind(after).all();
+        return Response.json({ events: results || [] }, {
+          headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+        });
+      } catch (err) {
+        return Response.json({ error: "Nie udało się pobrać komunikatów Mennica Radio." }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }
     }
 
