@@ -317,16 +317,18 @@ export default {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_listener_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
         await env.DB.prepare("INSERT OR IGNORE INTO radio_plugin_status (id, listener_count) VALUES (1, 0)").run();
         const pluginStatus = await env.DB.prepare("SELECT listener_count FROM radio_plugin_status WHERE id = 1").first();
-        const previousPluginCount = Number(pluginStatus?.listener_count || 0);
-        if (count !== previousPluginCount) {
+        // Listener-count announcements are capped at 50, while the website keeps its real count.
+        const announcedCount = Math.min(count, 50);
+        const previousAnnouncedCount = Math.min(previousPluginCount, 50);
+        if (announcedCount !== previousAnnouncedCount) {
           // Warunkowy update ogranicza ryzyko zdublowania komunikatu przy równoległych heartbeat'ach.
           const statusChanged = await env.DB.prepare(
             "UPDATE radio_plugin_status SET listener_count = ? WHERE id = 1 AND listener_count = ?"
-          ).bind(count, previousPluginCount).run();
+          ).bind(announcedCount, previousPluginCount).run();
           if (Number(statusChanged.meta?.changes || 0) > 0) {
-            // Create a separate event for each newly joined listener. The plugin reads these only when opted in.
-            if (count > previousPluginCount) {
-              for (let listenerCount = previousPluginCount + 1; listenerCount <= count; listenerCount++) {
+            // Create a separate event for each newly joined listener, up to 50.
+            if (announcedCount > previousAnnouncedCount) {
+              for (let listenerCount = previousAnnouncedCount + 1; listenerCount <= announcedCount; listenerCount++) {
                 const noun = listenerCount === 1 ? "osoba" : (listenerCount >= 2 && listenerCount <= 4 ? "osoby" : "osob");
                 const message = "Aktualnie " + listenerCount + " " + noun + " bawi sie razem z nami!";
                 await env.DB.prepare("INSERT INTO radio_plugin_listener_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
