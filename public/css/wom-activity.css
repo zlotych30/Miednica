@@ -87,3 +87,60 @@
 .clan-activity-link{color:#e4b77a;background:linear-gradient(#51351f,#302116);border-top-color:#a45c27}
 .clan-activity-link:hover{color:#ffc06d;background:linear-gradient(#76502d,#422a17)}
 @media(max-width:1580px){.clan-activity-panel{top:auto}}
+
+
+/* Minimalistyczna, półprzezroczysta wersja menu aktywności klanu. */
+.clan-activity-panel{
+  background:rgba(25,18,12,.48);
+  border:0!important;outline:0!important;box-shadow:none!important;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.42));
+  backdrop-filter:blur(2px);
+}
+.clan-activity-panel:before,.clan-activity-panel:after{display:none!important;content:none!important}
+.clan-activity-head{
+  padding:5px 8px 7px;
+  color:#f0a044;
+  background:transparent!important;
+  border:0!important;
+  text-shadow:1px 2px 2px #000;
+  letter-spacing:1.2px;
+}
+.clan-activity-live{display:none!important}
+.clan-activity-list{
+  padding:3px 8px 7px;
+  gap:2px;
+  background:transparent!important;
+}
+.clan-activity-row{
+  min-height:27px;
+  padding:3px 0;
+  border:0!important;
+  grid-template-columns:20px minmax(0,1fr);
+  gap:7px;
+}
+.clan-activity-icon{
+  width:auto;height:auto;
+  display:inline-grid;
+  place-items:center;
+  background:none!important;
+  border:0!important;outline:0!important;
+  box-shadow:none!important;
+  color:#e7a14d;
+  font-size:14px;
+  text-shadow:1px 1px 2px #000;
+}
+.clan-activity-icon.joined{color:#9bcf78}
+.clan-activity-icon.left{color:#dc8270}
+.clan-activity-copy{color:#ead9bd;text-shadow:1px 1px 2px #000}
+.clan-activity-player{color:#ffbd69}
+.clan-activity-action{color:#ead9bd}
+.clan-activity-role{color:#ffcf8a}
+.clan-activity-rank-icon{width:18px;height:18px;filter:drop-shadow(0 1px 2px #000)}
+.clan-activity-time{display:none!important}
+.clan-activity-link{display:none!important}
+.clan-activity-state{background:transparent!important}
+@media(max-width:700px){
+ .clan-activity-head{padding:5px 7px 6px}
+ .clan-activity-list{padding:3px 7px 6px}
+ .clan-activity-row{grid-template-columns:19px minmax(0,1fr);gap:6px}
+}
