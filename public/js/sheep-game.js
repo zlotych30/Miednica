@@ -20,8 +20,8 @@
    roundSize+=d.sheepCount;activeBatches++;placePaddock();
    for(let i=0;i<d.sheepCount;i++){
     const el=document.createElement('img');el.className='sheep-game-sheep';el.src=sheepImage;el.alt='Owca OSRS';el.draggable=false;actors.appendChild(el);
-    const maxX=Math.max(0,world.clientWidth-48),maxY=Math.max(0,world.clientHeight-48);
-    const s={id:i,roundId:d.roundId,x:Math.random()*maxX,y:Math.random()*maxY,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,el,caught:false,saving:false};sheep.push(s);drawSheep(s);
+    const maxX=Math.max(0,world.clientWidth-48),maxY=Math.max(0,world.clientHeight-48),spawnMinX=Math.min(126,maxX);
+    const s={id:i,roundId:d.roundId,x:spawnMinX+Math.random()*Math.max(0,maxX-spawnMinX),y:Math.random()*maxY,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,el,caught:false,saving:false};sheep.push(s);drawSheep(s);
    }
    ui.hint.textContent='Uciekają przed kursorem — zagnaj je do zagrody!';
    message('Dodano '+d.sheepCount+' owiec. Każda złapana daje 1 GP.');
