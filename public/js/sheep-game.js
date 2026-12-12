@@ -4,7 +4,7 @@
  if(!toggle||!panel||!world||!actors||!paddock)return;
  const sheepImage='https://oldschool.runescape.wiki/images/thumb/Sheep_%28dark_grey%2C_2%29.png/1280px-Sheep_%28dark_grey%2C_2%29.png?25270';
  const ui={gp:$('sheepGpBalance'),caught:$('sheepCaughtCount'),round:$('sheepRoundCount'),skip:$('sheepSkipBalance'),hint:$('sheepGameHint'),message:$('sheepGameMessage'),add:$('sheepGameAdd'),buy:$('sheepGameBuy'),close:$('sheepGameClose')};
- let wallet={gp:0,caught:0,skipBalance:0,maxCaught:1000},roundId='',roundSize=0,roundCaught=0,sheep=[],pointer=null,lastFrame=0,raf=0,starting=false;
+ let wallet={gp:0,caught:0,skipBalance:0,maxCaught:1000},roundSize=0,roundCaught=0,activeBatches=0,sheep=[],pointer=null,lastFrame=0,raf=0,starting=false;
  const api=async(path,body)=>{const r=await fetch(path,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Error(d.error||'Błąd połączenia z grą.');return d;};
  function paint(){ui.gp.textContent=String(wallet.gp);ui.caught.textContent=String(wallet.caught);ui.skip.textContent=String(wallet.skipBalance);ui.round.textContent=roundSize?roundCaught+'/'+roundSize:'0/5';ui.buy.disabled=wallet.skipBalance>0||wallet.gp<500;ui.buy.textContent=wallet.skipBalance?'MASZ JUŻ SKIP • 1/1':'KUP SKIP • 500 GP';ui.add.disabled=starting||wallet.caught>=wallet.maxCaught;window.dispatchEvent(new CustomEvent('mennica:sheep-balance',{detail:{skipBalance:wallet.skipBalance,gp:wallet.gp}}));}
  function message(t,error){ui.message.textContent=t;ui.message.style.color=error?'#ff9b80':'';}
@@ -14,30 +14,29 @@
  function drawSheep(s){s.el.style.left=s.x+'px';s.el.style.top=s.y+'px';s.el.style.transform='scaleX('+(s.vx<0?-1:1)+')';}
  async function startRound(){
   if(starting||wallet.caught>=wallet.maxCaught)return;
-  if(sheep.some(x=>!x.caught)){message('Najpierw dokończ tę rundę albo rozpocznij nową — niezłapane owce przepadną.',true);return;}
   starting=true;paint();
   try{
    const d=await api('/api/sheep/start',{});
-   roundId=d.roundId;roundSize=d.sheepCount;roundCaught=0;sheep=[];actors.replaceChildren();placePaddock();
+   roundSize+=d.sheepCount;activeBatches++;placePaddock();
    for(let i=0;i<roundSize;i++){
     const el=document.createElement('img');el.className='sheep-game-sheep';el.src=sheepImage;el.alt='Owca OSRS';el.draggable=false;actors.appendChild(el);
     const maxX=Math.max(0,world.clientWidth-48),maxY=Math.max(0,world.clientHeight-48);
-    const s={id:i,x:Math.random()*maxX,y:Math.random()*maxY,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,el,caught:false,saving:false};sheep.push(s);drawSheep(s);
+    const s={id:i,roundId:d.roundId,x:Math.random()*maxX,y:Math.random()*maxY,vx:(Math.random()-.5)*1.8,vy:(Math.random()-.5)*1.8,el,caught:false,saving:false};sheep.push(s);drawSheep(s);
    }
    ui.hint.textContent='Uciekają przed kursorem — zagnaj je do zagrody!';
-   message('Runda rozpoczęta. Każda złapana owca daje 1 GP.');
+   message('Dodano '+d.sheepCount+' owiec. Każda złapana daje 1 GP.');
    run();
   }catch(e){message(e.message,true);}
   finally{starting=false;paint();}
  }
  function inPaddock(s){const a=world.getBoundingClientRect(),p=paddock.getBoundingClientRect();const cx=a.left+s.x+23,cy=a.top+s.y+23;return cx>=p.left+4&&cx<=p.right-4&&cy>=p.top+4&&cy<=p.bottom-4;}
  async function capture(s){
-  if(s.caught||s.saving||!roundId)return;s.saving=true;
+  if(s.caught||s.saving||!s.roundId)return;s.saving=true;
   try{
-   const d=await api('/api/sheep/catch',{roundId,sheepIndex:s.id});
-   s.caught=true;s.el.remove();roundCaught++;wallet.gp=d.gp;wallet.caught=d.caught;wallet.skipBalance=d.skipBalance;paint();
-   ui.hint.textContent=roundCaught===roundSize?'Runda zakończona! Kliknij + po kolejne owce.':'Złapano '+roundCaught+'/'+roundSize+' — zaganiaj pozostałe!';
-   if(roundCaught===roundSize){roundId='';message('Świetnie! +'+roundSize+' GP. Możesz rozpocząć kolejną rundę.');paint();}
+   const d=await api('/api/sheep/catch',{roundId:s.roundId,sheepIndex:s.id});
+   s.caught=true;s.el.remove();roundCaught++;wallet.gp=d.gp;wallet.caught=d.caught;wallet.skipBalance=d.skipBalance;if(d.finished)activeBatches=Math.max(0,activeBatches-1);paint();
+   ui.hint.textContent=activeBatches===0?'Wszystkie owce zagnane! Kliknij + po kolejne.':'Złapano '+roundCaught+'/'+roundSize+' — zaganiaj pozostałe!';
+   if(activeBatches===0)message('Świetnie! Złapano wszystkie wypuszczone owce. Możesz dodać kolejne.');
   }catch(e){message(e.message,true);}
   finally{s.saving=false;}
  }
@@ -62,11 +61,11 @@
  function run(){if(!raf){lastFrame=performance.now();raf=requestAnimationFrame(tick);}}
  world.addEventListener('pointermove',e=>{pointer={x:e.clientX,y:e.clientY};});
  world.addEventListener('pointerleave',()=>{pointer=null;});
- toggle.addEventListener('click',()=>{panelOpen(true);if(roundId)run();else startRound();});
+ toggle.addEventListener('click',()=>{panelOpen(true);startRound();});
  ui.add.addEventListener('click',startRound);
  ui.close.addEventListener('click',()=>panelOpen(false));
  ['radioChestToggle','radioChestHardToggle'].forEach(id=>$(id)?.addEventListener('click',()=>setTimeout(()=>{if(!$('radioChestHardPanel')?.classList.contains('is-open'))panelOpen(false);},0)));
  ui.buy.addEventListener('click',async()=>{if(ui.buy.disabled)return;ui.buy.disabled=true;try{const d=await api('/api/sheep/shop',{});wallet.gp=d.gp;wallet.skipBalance=d.skipBalance;wallet.caught=d.caught;message('Kupiono 1 skip za 500 GP.');paint();}catch(e){message(e.message,true);paint();}});
- async function init(){try{const d=await api('/api/sheep/state');wallet={gp:d.gp||0,caught:d.caught||0,skipBalance:d.skipBalance||0,maxCaught:d.maxCaught||1000};roundId='';roundSize=0;roundCaught=0;sheep=[];actors.replaceChildren();ui.hint.textContent='Naciśnij +, aby wypuścić 5 owiec.';paint();}catch(e){message(e.message,true);}}
+ async function init(){try{const d=await api('/api/sheep/state');wallet={gp:d.gp||0,caught:d.caught||0,skipBalance:d.skipBalance||0,maxCaught:d.maxCaught||1000};roundSize=0;roundCaught=0;activeBatches=0;sheep=[];actors.replaceChildren();ui.hint.textContent='Naciśnij +, aby wypuścić 5 owiec.';paint();}catch(e){message(e.message,true);}}
  init();
 })();
