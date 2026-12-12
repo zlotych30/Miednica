@@ -481,8 +481,10 @@ export default {
     if (url.pathname === "/api/clue/use" && request.method === "POST") {
       try {
         const token = cookieValue(request, "__Host-clue_wallet");
-        if (!/^[a-f0-9]{64}$/.test(token)) return Response.json({ error: "Nie masz dostępnego skipa." }, { status: 403 });
-        const tokenHash = await sha256(token), body = await request.json(), action = String(body.action || ""), source = String(body.source || "chest");
+        const body = await request.json(), action = String(body.action || ""), source = String(body.source || "chest");
+        if (source === "chest" && !/^[a-f0-9]{64}$/.test(token)) return Response.json({ error: "Nie masz dostępnego skipa." }, { status: 403 });
+        if (source !== "chest" && source !== "sheep") return Response.json({ error: "Nieprawidłowe źródło skipa." }, { status: 400 });
+        const tokenHash = /^[a-f0-9]{64}$/.test(token) ? await sha256(token) : "";
         let sheepHash = "";
         if (source === "sheep") {
           await ensureSheepTables();
