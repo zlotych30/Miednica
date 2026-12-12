@@ -1181,8 +1181,9 @@
 <aside class="mennica-radio-dock collapsed" id="mennicaRadioDock" aria-label="Mennica Radio">
  <div class="radio-resize-handle" id="radioResizeHandle" title="Przeciągnij, aby zmienić rozmiar radia" aria-label="Zmień rozmiar radia"></div>
  <div class="mennica-radio-dancers" id="radioDancers" aria-hidden="true"></div>
- <button class="mennica-radio-chest-toggle" id="radioChestToggle" type="button" aria-expanded="false" aria-controls="radioChestPanel" aria-label="Otwórz skrzynię z losowaniem">+</button>
- <section class="mennica-radio-chest-panel" id="radioChestPanel" aria-label="Skrzynia z losowaniem" aria-hidden="true">
+ <div class="radio-chest-anchor radio-chest-anchor-normal" id="radioChestAnchor">
+  <button class="mennica-radio-chest-toggle" id="radioChestToggle" type="button" aria-expanded="false" aria-controls="radioChestPanel" aria-label="Otwórz skrzynię z losowaniem">+</button>
+  <section class="mennica-radio-chest-panel" id="radioChestPanel" aria-label="Skrzynia z losowaniem" aria-hidden="true">
   <div class="mennica-radio-chest-title">WYGRAJ SKIP! 1/512</div>
   <div class="mennica-radio-chest-balance">DOSTĘPNE SKIPY: <strong id="radioChestSkipBalance">0</strong> / 3</div>
   <button class="mennica-radio-chest-open" id="radioChestOpen" type="button" aria-label="Otwórz skrzynię i losuj numer">
@@ -1190,7 +1191,9 @@
    <span class="mennica-radio-chest-action-label">KLIKNIJ W SKRZYNIĘ!</span>
    <span class="mennica-radio-chest-loot" id="radioChestResult" role="status" aria-live="polite" aria-hidden="true"><strong class="mennica-radio-chest-number"></strong><b class="mennica-radio-chest-outcome"></b></span>
   </button>
- </section>
+  </section>
+ </div>
+ <div class="radio-chest-anchor radio-chest-anchor-hard" id="radioChestHardAnchor">
  <button class="mennica-radio-chest-toggle mennica-radio-chest-toggle-hard" id="radioChestHardToggle" type="button" aria-expanded="false" aria-controls="radioChestHardPanel" aria-label="Otwórz skrzynię hard clue">+</button>
  <section class="mennica-radio-chest-panel mennica-radio-chest-panel-hard" id="radioChestHardPanel" aria-label="Skrzynia hard clue z losowaniem" aria-hidden="true">
   <div class="mennica-radio-chest-title">WYGRAJ SKIP! 1/1024</div>
@@ -1201,6 +1204,7 @@
    <span class="mennica-radio-chest-loot" id="radioChestHardResult" role="status" aria-live="polite" aria-hidden="true"><strong class="mennica-radio-chest-number"></strong><b class="mennica-radio-chest-outcome"></b></span>
   </button>
  </section>
+ </div>
  <button class="mennica-radio-chest-toggle mennica-sheep-toggle" id="sheepGameToggle" type="button" aria-expanded="false" aria-controls="sheepGamePanel" aria-label="Otwórz grę w zaganiające się owce">+</button>
  <section class="mennica-radio-chest-panel mennica-sheep-panel" id="sheepGamePanel" aria-label="Gra w zaganiające się owce" aria-hidden="true">
   <div class="mennica-radio-chest-title">ZAGANIAJ OWCE <button class="sheep-game-close" id="sheepGameClose" type="button" aria-label="Zamknij grę">×</button></div>
