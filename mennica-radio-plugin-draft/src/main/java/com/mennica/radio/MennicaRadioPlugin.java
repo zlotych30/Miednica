@@ -42,7 +42,7 @@ public class MennicaRadioPlugin extends Plugin
 
     private ScheduledExecutorService scheduler;
     private final AtomicBoolean requestInFlight = new AtomicBoolean(false);
-    private volatile long lastEventId;
+    private volatile long lastEventId = -1L;
 
     @Override
     protected void startUp()
@@ -124,6 +124,12 @@ public class MennicaRadioPlugin extends Plugin
                     JsonObject payload = gson.fromJson(closeable.body().charStream(), JsonObject.class);
                     if (payload == null || !payload.has("events") || !payload.get("events").isJsonArray())
                     {
+                        return;
+                    }
+
+                    if (lastEventId < 0 && payload.has("cursor"))
+                    {
+                        lastEventId = payload.get("cursor").getAsLong();
                         return;
                     }
 
