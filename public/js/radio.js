@@ -79,10 +79,10 @@
  artPositionReset?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();resetFloatingArt();});
 
  const radioSizeKey='mennicaRadioSizeV1';
- function clampRadioSize(width,height){return {width:Math.min(Math.max(340,width),Math.max(340,window.innerWidth-20)),height:Math.min(Math.max(360,height),Math.max(360,window.innerHeight-24))};}
+ function clampRadioSize(width,height){const maxWidth=Math.max(280,window.innerWidth-20),maxHeight=Math.max(220,window.innerHeight-24);return {width:Math.min(Math.max(Math.min(340,maxWidth),width),maxWidth),height:Math.min(Math.max(Math.min(360,maxHeight),height),maxHeight)};}
  let savedRadioSize=null;
  try{const saved=JSON.parse(localStorage.getItem(radioSizeKey)||'null');if(saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height))savedRadioSize=clampRadioSize(saved.width,saved.height);}catch(_){}
- function applySavedRadioSize(){if(savedRadioSize){const size=clampRadioSize(savedRadioSize.width,savedRadioSize.height);dock.style.width=size.width+'px';dock.style.height=size.height+'px';}}
+ function applySavedRadioSize(){const size=savedRadioSize?clampRadioSize(savedRadioSize.width,savedRadioSize.height):clampRadioSize(Math.min(640,window.innerWidth-28),Math.min(680,window.innerHeight-24));dock.style.width=size.width+'px';dock.style.height=size.height+'px';dock.style.top='auto';dock.style.bottom='14px';}
  if(resizeHandle){
   let resizing=false,startX=0,startY=0,startWidth=0,startHeight=0;
   resizeHandle.addEventListener('pointerdown',e=>{
