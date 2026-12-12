@@ -2692,3 +2692,5 @@
 .osrs-chat-toggle:focus-visible{outline:2px solid #f1d58c;outline-offset:3px}
 .osrs-chat-wrapper.minimized .osrs-chat-input-row{display:none!important}
 .osrs-chat-wrapper.minimized .osrs-chat-body{display:none!important}
+
+.osrs-chat-toggle{font-size:21px;font-weight:900}
