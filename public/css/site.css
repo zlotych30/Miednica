@@ -141,7 +141,7 @@
                 linear-gradient(180deg, rgba(12, 9, 6, 0.14) 0%, rgba(12, 9, 6, 0.42) 100%);
         }
 
-        header > *:not(.osrs-header-rock-backdrop):not(.osrs-header-scene):not(.header-corner):not(.clan-activity-panel) {
+        header > *:not(.osrs-header-rock-backdrop):not(.osrs-header-scene):not(.header-corner):not(.clan-activity-panel):not(.clan-name-changes-panel) {
             position: relative;
             z-index: 3;
         }
