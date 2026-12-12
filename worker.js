@@ -1,6 +1,7 @@
 
 // --- Bezpieczne logowanie administratora: haslo w D1, sesja w ciasteczku HttpOnly ---
 const SESSION_COOKIE = "__Host-admin_session";
+const DJ_SESSION_COOKIE = "__Host-dj_session";
 // Cloudflare Workers WebCrypto ogranicza PBKDF2 do 100000 iteracji.
 const PBKDF2_ITERATIONS = 100000;
 function toHex(bytes) { return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join(""); }
@@ -26,8 +27,12 @@ async function isAdmin(request, env) {
 function sessionCookie(token, maxAge=43200) { return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`; }
 
 async function isDJ(request, env) {
-  // Logowanie DJ korzysta z tego samego hasla i sesji co administrator na czacie.
-  return isAdmin(request, env);
+  if (await isAdmin(request, env)) return true;
+  const token = cookieValue(request, DJ_SESSION_COOKIE);
+  if (!token) return false;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS dj_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)").run();
+  const row = await env.DB.prepare("SELECT token_hash FROM dj_sessions WHERE token_hash = ? AND expires_at > ?").bind(await sha256(token), Date.now()).first();
+  return !!row;
 }
 export default {
   async fetch(request, env) {
@@ -59,6 +64,40 @@ export default {
       const token = cookieValue(request, SESSION_COOKIE);
       if (token) await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
       return Response.json({ success: true }, { headers: { "Set-Cookie": sessionCookie("", 0), "Cache-Control": "no-store" } });
+    }
+
+    // Osobne konto DJ: ustawiane wyłącznie przez administratora.
+    if (url.pathname === "/api/admin/dj-password" && request.method === "POST") {
+      if (!(await isAdmin(request, env))) return Response.json({ error: "Tylko administrator może ustawić hasło DJ." }, { status: 401 });
+      try {
+        const password = String((await request.json()).password || "");
+        if (password.length < 12 || password.length > 200) return Response.json({ error: "Hasło DJ musi mieć od 12 do 200 znaków." }, { status: 400 });
+        const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+        const passwordHash = await hashPassword(password, salt);
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS dj_credentials (id INTEGER PRIMARY KEY CHECK(id = 1), salt TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        await env.DB.prepare("INSERT INTO dj_credentials (id, salt, password_hash, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET salt = excluded.salt, password_hash = excluded.password_hash, updated_at = excluded.updated_at").bind(salt, passwordHash, Date.now()).run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS dj_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)").run();
+        await env.DB.prepare("DELETE FROM dj_sessions").run();
+        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) { return Response.json({ error: "Nie udało się ustawić hasła DJ: " + err.message }, { status: 500 }); }
+    }
+    if (url.pathname === "/api/dj/login" && request.method === "POST") {
+      try {
+        const password = String((await request.json()).password || "");
+        if (password.length < 1 || password.length > 200) return Response.json({ error: "Wpisz hasło DJ." }, { status: 400 });
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS dj_credentials (id INTEGER PRIMARY KEY CHECK(id = 1), salt TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        const credential = await env.DB.prepare("SELECT salt, password_hash FROM dj_credentials WHERE id = 1").first();
+        if (!credential || await hashPassword(password, credential.salt) !== credential.password_hash) return Response.json({ error: "Nieprawidłowe hasło DJ." }, { status: 401 });
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS dj_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)").run();
+        const token = toHex(crypto.getRandomValues(new Uint8Array(32)));
+        await env.DB.prepare("INSERT INTO dj_sessions (token_hash, expires_at) VALUES (?, ?)").bind(await sha256(token), Date.now() + 12 * 60 * 60 * 1000).run();
+        return Response.json({ success: true }, { headers: { "Set-Cookie": `${DJ_SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200`, "Cache-Control": "no-store" } });
+      } catch (err) { return Response.json({ error: "Błąd logowania DJ: " + err.message }, { status: 500 }); }
+    }
+    if (url.pathname === "/api/dj/logout" && request.method === "POST") {
+      const token = cookieValue(request, DJ_SESSION_COOKIE);
+      if (token) await env.DB.prepare("DELETE FROM dj_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+      return Response.json({ success: true }, { headers: { "Set-Cookie": `${DJ_SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`, "Cache-Control": "no-store" } });
     }
 
     // 1. Pobieranie listy choinek (GET /api/trees)
@@ -201,7 +240,8 @@ export default {
     // Mennica Radio: status sesji administratora dla kontrolek moderacji
     if (url.pathname === "/api/admin/status" && request.method === "GET") {
       const admin = await isAdmin(request, env);
-      return Response.json({ isAdmin: admin, isDJ: admin }, {
+      const dj = await isDJ(request, env);
+      return Response.json({ isAdmin: admin, isDJ: dj }, {
         headers: { "Cache-Control": "no-store" }
       });
     }
