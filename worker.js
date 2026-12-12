@@ -314,6 +314,7 @@ export default {
         // Mennica Radio RuneLite: publikuj tylko anonimowe komunikaty o progach liczby słuchaczy.
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_status (id INTEGER PRIMARY KEY CHECK(id = 1), listener_count INTEGER NOT NULL DEFAULT 0)").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_listener_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
         await env.DB.prepare("INSERT OR IGNORE INTO radio_plugin_status (id, listener_count) VALUES (1, 0)").run();
         const pluginStatus = await env.DB.prepare("SELECT listener_count FROM radio_plugin_status WHERE id = 1").first();
         const previousPluginCount = Number(pluginStatus?.listener_count || 0);
@@ -323,6 +324,16 @@ export default {
             "UPDATE radio_plugin_status SET listener_count = ? WHERE id = 1 AND listener_count = ?"
           ).bind(count, previousPluginCount).run();
           if (Number(statusChanged.meta?.changes || 0) > 0) {
+            // Create a separate event for each newly joined listener. The plugin reads these only when opted in.
+            if (count > previousPluginCount) {
+              for (let listenerCount = previousPluginCount + 1; listenerCount <= count; listenerCount++) {
+                const noun = listenerCount === 1 ? "osoba" : (listenerCount >= 2 && listenerCount <= 4 ? "osoby" : "osob");
+                const message = "Aktualnie " + listenerCount + " " + noun + " bawi sie razem z nami!";
+                await env.DB.prepare("INSERT INTO radio_plugin_listener_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
+              }
+              await env.DB.prepare("DELETE FROM radio_plugin_listener_events WHERE id NOT IN (SELECT id FROM radio_plugin_listener_events ORDER BY id DESC LIMIT 5000)").run();
+            }
+
             const announcements = [];
             if (previousPluginCount === 0 && count > 0) announcements.push("Ktoś rozkręca imprezkę! 🎵");
             if (previousPluginCount < 2 && count >= 2) announcements.push("Impreza się rozkręca! 🎶");
@@ -381,6 +392,33 @@ export default {
         });
       } catch (err) {
         return Response.json({ error: "Nie udało się pobrać komunikatów Mennica Radio." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // Mennica Radio RuneLite: opt-in stream of per-listener count announcements.
+    if (url.pathname === "/api/radio/plugin/listener-events" && request.method === "GET") {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_listener_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        const rawAfter = Number(url.searchParams.get("after") || 0);
+        if (rawAfter === -1) {
+          const latest = await env.DB.prepare("SELECT COALESCE(MAX(id), 0) AS cursor FROM radio_plugin_listener_events").first();
+          return Response.json({ events: [], cursor: Number(latest?.cursor || 0) }, {
+            headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+          });
+        }
+        const after = Number.isSafeInteger(rawAfter) && rawAfter >= 0 ? rawAfter : 0;
+        const { results } = await env.DB.prepare(
+          "SELECT id, message FROM radio_plugin_listener_events WHERE id > ? ORDER BY id ASC LIMIT 50"
+        ).bind(after).all();
+        const events = results || [];
+        const cursor = events.length > 0 ? Number(events[events.length - 1].id) : after;
+        return Response.json({ events, cursor }, {
+          headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+        });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie pobrac informacji o liczbie sluchaczy." }, {
+          status: 500, headers: { "Cache-Control": "no-store" }
+        });
       }
     }
 
