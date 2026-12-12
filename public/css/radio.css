@@ -522,7 +522,8 @@
  overflow-y:auto;overflow-x:hidden;
 }
 .mennica-radio-dock:not(.collapsed) .mennica-radio-track{
- flex:0 0 auto;
+ flex:0 0 clamp(150px,32cqh,420px);
+ min-height:150px;
  grid-template-columns:minmax(150px,30%) minmax(0,1fr) minmax(92px,18%);
 }
 .mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap{
@@ -580,7 +581,8 @@
 /* Osobny uchwyt miniatury — podgląd można powiększać niezależnie od ramki radia. */
 .mennica-radio-dock:not(.collapsed) .mennica-radio-track{position:relative;min-height:120px}
 .mennica-radio-dock:not(.collapsed) .mennica-radio-art-wrap{
- position:absolute;left:8px;top:8px;z-index:12;width:150px;height:84px;min-height:0;
+ position:absolute;left:8px;top:8px;right:8px;bottom:8px;z-index:12;
+ width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;
  aspect-ratio:auto;align-self:auto;overflow:visible;
 }
 .mennica-radio-dock:not(.collapsed) .mennica-radio-track-info{grid-column:2;min-width:0}
