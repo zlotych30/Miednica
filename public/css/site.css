@@ -2663,3 +2663,23 @@
 .chat-logout-btn:hover{background:linear-gradient(#bd4534,#78251d)}
 .chat-logout-btn[hidden]{display:none}
 @media (max-width:520px){.chat-logout-btn{display:inline-flex;align-items:center;justify-content:center;padding:3px 5px;font-size:9px}}
+
+
+/* KOMPAKTOWY UKŁAD CZATU — zachowuje klasyczną paletę OSRS */
+.osrs-chat-wrapper{width:min(460px,calc(100vw - 28px))}
+.osrs-chat-header{padding:2px 6px;min-height:18px}
+.osrs-chat-body{height:112px;min-height:0;padding:5px 7px 3px;line-height:1.28;font-size:11px}
+.osrs-chat-input-row{min-height:21px;padding:1px 6px 2px;gap:3px}
+.osrs-chat-tabs{min-height:24px;padding:2px;gap:2px}
+.osrs-tab{padding:3px 1px 2px;font-size:9px}
+.osrs-report-clock{flex-basis:49px;padding:1px 2px}
+.osrs-report-clock .report-label{font-size:8px}
+#chatClock{font-size:10px}
+.osrs-chat-wrapper.minimized .osrs-chat-header{min-height:20px}
+@media(max-width:540px){
+ .osrs-chat-wrapper{width:calc(100vw - 20px)}
+ .osrs-chat-body{height:104px}
+ .osrs-chat-tabs{min-height:23px}
+ .osrs-tab{font-size:8px}
+ .osrs-report-clock{flex-basis:43px}
+}
