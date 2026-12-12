@@ -358,6 +358,9 @@ export default {
     // Endpoint nie przyjmuje danych gracza i zwraca wyłącznie gotowe teksty oraz ID zdarzeń.
     if (url.pathname === "/api/radio/plugin/events" && request.method === "GET") {
       try {
+        // Utwórz tabelę również przy pierwszym odpytywaniu przez plugin,
+        // nawet jeśli heartbeat strony nie zdążył jeszcze jej zainicjalizować.
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
         const rawAfter = Number(url.searchParams.get("after") || 0);
         if (rawAfter === -1) {
           const latest = await env.DB.prepare("SELECT COALESCE(MAX(id), 0) AS cursor FROM radio_plugin_events").first();
