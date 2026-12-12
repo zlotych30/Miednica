@@ -144,3 +144,46 @@
  .clan-activity-list{padding:3px 7px 6px}
  .clan-activity-row{grid-template-columns:19px minmax(0,1fr);gap:6px}
 }
+
+
+/* MENU ZMIAN NICKU — bezpośrednio pod menu aktywności klanu. */
+.clan-name-changes-panel{
+ position:absolute;top:250px;right:calc(50% + 630px);left:auto;z-index:12;
+ width:280px;color:#ead9bd;font-family:var(--font-ui);
+ background:rgba(25,18,12,.48);backdrop-filter:blur(2px);
+ filter:drop-shadow(0 2px 5px rgba(0,0,0,.42));
+}
+.clan-name-changes-head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:5px 8px 7px;color:#f0a044;background:transparent;
+ text-shadow:1px 2px 2px #000;letter-spacing:1.2px;font:800 13px var(--font-rpg);
+}
+.clan-name-changes-toggle{
+ flex:0 0 20px;width:20px;height:20px;padding:0;border:0;border-radius:50%;
+ color:#f0a044;background:rgba(240,160,68,.12);cursor:pointer;
+ font:700 16px/20px var(--font-ui);text-shadow:1px 1px 2px #000;
+}
+.clan-name-changes-toggle:hover{background:rgba(240,160,68,.25);color:#ffd08c}
+.clan-name-changes-list{display:grid;gap:2px;padding:3px 8px 7px}
+.clan-name-changes-row{
+ display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:7px;
+ min-height:27px;padding:3px 0;color:#ead9bd;font:600 10px/1.35 var(--font-ui);
+ text-shadow:1px 1px 2px #000;overflow-wrap:anywhere;
+}
+.clan-name-changes-mark{color:#e7a14d;font-size:13px;text-align:center}
+.clan-name-changes-old{color:#c6ad8c}
+.clan-name-changes-arrow{padding:0 4px;color:#e7a14d}
+.clan-name-changes-new{color:#ffbd69;font-weight:800}
+.clan-name-changes-state{padding:8px 3px;color:#c7b18a;font:600 10px/1.4 var(--font-ui);text-align:center}
+.clan-name-changes-state.error{color:#e7a18e}
+.clan-name-changes-panel.is-collapsed .clan-name-changes-list{display:none}
+@media(max-width:1900px) and (min-width:1581px){.clan-name-changes-panel{right:calc(50% + 560px);width:260px}}
+@media(max-width:1580px){
+ .clan-name-changes-panel{position:relative;top:auto;right:auto;left:auto;align-self:center;width:min(300px,calc(100vw - 28px));margin:-8px auto 14px}
+}
+@media(max-width:700px){
+ .clan-name-changes-panel{width:min(230px,calc(100vw - 20px));margin:-6px auto 12px}
+ .clan-name-changes-head{padding:5px 7px 6px}
+ .clan-name-changes-list{padding:3px 7px 6px}
+}
+@media(max-width:420px){.clan-name-changes-panel{width:min(205px,calc(100vw - 16px))}}
