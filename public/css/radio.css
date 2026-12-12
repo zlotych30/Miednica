@@ -406,8 +406,12 @@
 .mennica-radio-chest-cooldown{position:relative;font:9px var(--font-ui,Arial,sans-serif);color:#b6a17b}
 @keyframes radioClueCasketOpen{0%{transform:translateY(0) scale(1) rotate(0)}18%{transform:translateY(-8px) scale(1.06) rotate(-5deg)}42%{transform:translateY(1px) scale(.96) rotate(4deg)}68%{transform:translateY(-4px) scale(1.08) rotate(-2deg);filter:brightness(1.65)}100%{transform:translateY(0) scale(1) rotate(0);filter:brightness(1.15)}}
 @keyframes radioClueLootFlash{0%{opacity:0;scale:.25}35%{opacity:1;scale:1.15}100%{opacity:0;scale:1.8}}
+@media(max-width:760px){
+ .mennica-radio-chest-toggle{right:auto;left:0;top:-42px;transform:none}
+ .mennica-radio-chest-panel{position:fixed;left:8px;right:auto;top:auto;bottom:8px;width:min(218px,calc(100vw - 56px));max-height:calc(100vh - 24px)}
+}
 @media(max-width:480px){
- .mennica-radio-chest-panel{width:min(196px,calc(100vw - 64px));padding:9px;gap:8px}
+ .mennica-radio-chest-panel{width:min(196px,calc(100vw - 56px));padding:9px;gap:8px}
  .mennica-radio-chest-open{min-height:126px}
  .mennica-radio-chest-open img{width:112px;height:94px}
  .mennica-radio-chest-toggle{width:30px;height:44px}
