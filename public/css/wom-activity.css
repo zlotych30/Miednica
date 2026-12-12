@@ -176,7 +176,6 @@
 .clan-name-changes-new{color:#ffbd69;font-weight:800}
 .clan-name-changes-state{padding:8px 3px;color:#c7b18a;font:600 10px/1.4 var(--font-ui);text-align:center}
 .clan-name-changes-state.error{color:#e7a18e}
-.clan-name-changes-panel.is-collapsed .clan-name-changes-list{display:none}
 @media(max-width:1900px) and (min-width:1581px){.clan-name-changes-panel{right:calc(50% + 560px);width:260px}}
 /* Panel pozostaje poza układem flex nagłówka — nie zwiększa jego wysokości. */
 @media(max-width:1580px){
