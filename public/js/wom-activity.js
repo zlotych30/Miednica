@@ -3,20 +3,22 @@
   const list = document.getElementById("clanActivityList");
   if (!list) return;
 
+  const rankIcons = {
+    "Owner":3063, "Deputy Owner":3064, "Administrator":3065, "Kitten":3067,
+    "Imp":3077, "Lieutenant":3100, "Proselyte":3101, "Captain":3102,
+    "Major":3103, "General":3104, "Master":3105, "Defiler":3287
+  };
+  const rankIconUrl = id => "https://osrsclans.cc/api/v1/osrs/sprites/" + id + ".webp?scale=8";
+
   const roleLabels = {
-    leader: "Leader", "co-leader": "Co-leader", administrator: "Administrator",
-    admin: "Admin", moderator: "Moderator", member: "Member",
-    iron: "Iron", bronze: "Bronze", silver: "Silver", gold: "Gold",
-    platinum: "Platinum", diamond: "Diamond", legend: "Legend",
-    achiever: "Achiever", artisan: "Artisan", medic: "Medic",
-    ranger: "Ranger", tank: "Tank", skiller: "Skiller", pvm: "PvM"
+    owner: "Owner", "deputy owner": "Deputy Owner", administrator: "Administrator",
+    kitten: "Kitten", imp: "Imp", lieutenant: "Lieutenant", proselyte: "Proselyte",
+    captain: "Captain", major: "Major", general: "General", master: "Master", defiler: "Defiler"
   };
   const roleMarks = {
-    leader: "♛", "co-leader": "♜", administrator: "♜", admin: "♜",
-    moderator: "✦", member: "♟", iron: "I", bronze: "B", silver: "S",
-    gold: "G", platinum: "P", diamond: "D", legend: "★",
-    achiever: "A", artisan: "⚒", medic: "+", ranger: "➶", tank: "◆",
-    skiller: "✧", pvm: "⚔"
+    owner: "♛", "deputy owner": "♜", administrator: "♜", kitten: "✦",
+    imp: "✧", lieutenant: "★", proselyte: "✦", captain: "★", major: "★",
+    general: "★", master: "★", defiler: "★"
   };
 
   function escapeHtml(value) {
@@ -48,15 +50,16 @@
       if (type === "joined") { mark = "+"; action = "joined"; iconClass = "joined"; }
       else if (type === "left") { mark = "−"; action = "left"; iconClass = "left"; }
       else if (type === "changed_role") {
-        const key = String(item.role || "").toLowerCase();
+        const rawRole = String(item.role || "").trim();
+        const key = rawRole.toLowerCase().replace(/[_-]/g, " ");
         mark = roleMarks[key] || "✦";
         action = "changed to";
-        role = roleLabels[key] || String(item.role || "Unknown").replace(/[_-]/g, " ");
+        role = roleLabels[key] || rawRole.replace(/[_-]/g, " ");
       }
       return '<div class="clan-activity-row"><span class="clan-activity-icon ' + iconClass + '" aria-hidden="true">' + escapeHtml(mark) +
         '</span><div class="clan-activity-copy"><span class="clan-activity-player">' + escapeHtml(player) +
         '</span> <span class="clan-activity-action">' + escapeHtml(action) + '</span>' +
-        (role ? ' <span class="clan-activity-role">' + escapeHtml(role) + '</span>' : '') +
+        (role ? ' <span class="clan-activity-role">' + (rankIcons[role] ? '<img class="clan-activity-rank-icon" src="' + rankIconUrl(rankIcons[role]) + '" alt="" title="' + escapeHtml(role) + '" loading="lazy">' : '') + escapeHtml(role) + '</span>' : '') +
         '<time class="clan-activity-time" datetime="' + escapeHtml(item.createdAt || "") + '">' +
         escapeHtml(relativeTime(item.createdAt)) + '</time></div></div>';
     }).join("");
