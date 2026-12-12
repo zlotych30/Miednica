@@ -12,7 +12,7 @@ repositories {
 }
 
 def runeLiteVersion = 'latest.release'
-def pluginMainClass = 'com.mennica.radio.MennicaRadioPlugin'
+def pluginMainClass = 'com.mennica.radio.MennicaRadioPluginTest'
 
 dependencies {
     compileOnly group: 'net.runelite', name: 'client', version: runeLiteVersion
