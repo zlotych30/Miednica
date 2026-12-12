@@ -359,6 +359,12 @@ export default {
     if (url.pathname === "/api/radio/plugin/events" && request.method === "GET") {
       try {
         const rawAfter = Number(url.searchParams.get("after") || 0);
+        if (rawAfter === -1) {
+          const latest = await env.DB.prepare("SELECT COALESCE(MAX(id), 0) AS cursor FROM radio_plugin_events").first();
+          return Response.json({ events: [], cursor: Number(latest?.cursor || 0) }, {
+            headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+          });
+        }
         const after = Number.isSafeInteger(rawAfter) && rawAfter >= 0 ? rawAfter : 0;
         const { results } = await env.DB.prepare(
           "SELECT id, message FROM radio_plugin_events WHERE id > ? ORDER BY id ASC LIMIT 50"
