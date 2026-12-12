@@ -375,8 +375,8 @@
 .mennica-radio-dock{overflow:visible}
 .mennica-radio-chest-toggle{
  position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);z-index:52;
- width:34px;height:48px;display:grid;place-items:center;cursor:pointer;
- color:var(--o-orange);font:800 22px/1 var(--font-ui,Arial,sans-serif);text-shadow:1px 1px 0 #000;
+ width:34px;height:48px;display:grid;place-items:center;padding:0 0 3px;cursor:pointer;
+ color:var(--o-orange);font:800 24px/1 var(--font-rpg,'RuneScape UF','RuneScape',Georgia,serif);text-shadow:1px 1px 0 #000;
  background:var(--o-grain),var(--o-panel);border:3px solid var(--o-edge);
  box-shadow:inset 2px 2px 0 var(--o-hi),inset -2px -2px 0 #17120d,0 2px 5px #0009;
 }
