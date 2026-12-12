@@ -385,7 +385,7 @@
 .mennica-radio-chest-panel{
  position:absolute;right:calc(100% + 54px);top:0;z-index:51;width:218px;
  max-height:min(480px,calc(100vh - 28px));padding:12px;
- display:flex;flex-direction:column;align-items:center;gap:10px;overflow:auto;
+ display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden;
  color:var(--o-text);font-family:var(--font-ui,Arial,sans-serif);
  background:var(--o-grain),var(--o-panel);border:3px solid var(--o-edge);
  box-shadow:inset 2px 2px 0 var(--o-hi),inset -2px -2px 0 #17120d,0 10px 26px rgba(0,0,0,.75);
@@ -395,17 +395,17 @@
 .mennica-radio-chest-panel:before{content:"";position:absolute;inset:6px;pointer-events:none;z-index:0;border:1px solid rgba(0,0,0,.5)}
 .mennica-radio-chest-panel>*{z-index:1}
 .mennica-radio-chest-panel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0)}
-.mennica-radio-chest-balance{width:100%;padding:6px 8px;text-align:center;color:#d9c49b;font:800 11px var(--font-ui,Arial,sans-serif);background:#17110bea;border:1px solid #6f5738;text-shadow:1px 1px #000}
-.mennica-radio-chest-balance strong{padding-left:4px;color:#ffe28a;font:900 16px/1 "RuneScape UF","RuneScape",Georgia,serif}
+.mennica-radio-chest-balance{width:100%;padding:6px 8px;text-align:center;color:var(--o-text);font:800 11px var(--font-ui,Arial,sans-serif);background:var(--o-deep);border:1px solid var(--o-mid);text-shadow:1px 1px #000}
+.mennica-radio-chest-balance strong{padding-left:4px;color:var(--o-orange);font:900 16px/1 var(--font-rpg,'Cinzel',Georgia,serif)}
 .mennica-radio-chest-title,.mennica-radio-chest-action-label{
  width:100%;min-height:38px;display:flex;align-items:center;justify-content:center;
- padding:7px 10px;color:#f2c66f;
- font:900 15px/1.1 'RuneScape UF','RuneScape',Georgia,serif;letter-spacing:.7px;
+ padding:7px 10px;color:var(--o-text);
+ font:700 12px/1.4 var(--font-ui,Arial,sans-serif);letter-spacing:.8px;
  text-align:center;text-transform:uppercase;
- background:linear-gradient(180deg,#58442a 0%,#302316 48%,#21180f 100%);
- border:2px solid #9a7945;border-top-color:#c5a36a;border-left-color:#b08b50;
- box-shadow:inset 1px 1px 0 #e0c18a66,inset -2px -2px 0 #120d08,0 2px 4px #0009;
- text-shadow:1px 1px 0 #211507,2px 2px 0 #000;
+ background:var(--o-grain),var(--o-panel-d);
+ border:2px solid var(--o-edge);border-top-color:var(--o-hi);border-left-color:var(--o-mid);
+ box-shadow:inset 1px 1px 0 rgba(255,255,255,.08),inset -2px -2px 0 #120d08,0 2px 4px #0009;
+ text-shadow:1px 1px 0 #000;
  image-rendering:pixelated;
 }
 .mennica-radio-chest-action-label{width:auto;min-height:30px;padding:5px 9px;font-size:14px;letter-spacing:.55px}
@@ -417,7 +417,7 @@
  box-shadow:0 0 0 1px var(--o-mid),inset 2px 2px 0 rgba(0,0,0,.5);overflow:visible;
 }
 .mennica-radio-chest-open img{display:block;width:142px;height:116px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 4px 2px #000);transition:filter .15s}
-.mennica-radio-chest-action-label{color:var(--o-orange);text-shadow:1px 1px #000}
+.mennica-radio-chest-action-label{color:var(--o-text);text-shadow:1px 1px #000}
 .mennica-radio-chest-open:hover:not(:disabled) img{filter:drop-shadow(2px 5px 3px #000) brightness(1.12)}
 .mennica-radio-chest-open:disabled{cursor:pointer;opacity:.96}
 .mennica-radio-chest-open.is-opening img{animation:radioClueCasketOpen .68s steps(5,end) both}
