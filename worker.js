@@ -317,6 +317,7 @@ export default {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_listener_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
         await env.DB.prepare("INSERT OR IGNORE INTO radio_plugin_status (id, listener_count) VALUES (1, 0)").run();
         const pluginStatus = await env.DB.prepare("SELECT listener_count FROM radio_plugin_status WHERE id = 1").first();
+        const previousPluginCount = Number(pluginStatus?.listener_count || 0);
         // Listener-count announcements are capped at 50, while the website keeps its real count.
         const announcedCount = Math.min(count, 50);
         const previousAnnouncedCount = Math.min(previousPluginCount, 50);
@@ -394,6 +395,26 @@ export default {
         });
       } catch (err) {
         return Response.json({ error: "Nie udało się pobrać komunikatów Mennica Radio." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // Mennica Radio RuneLite: current track title for opt-in Clan chat announcements.
+    if (url.pathname === "/api/radio/plugin/current-track" && request.method === "GET") {
+      try {
+        const current = await env.DB.prepare(
+          "SELECT s.video_id AS videoId, s.started_at AS startedAt, q.title AS title FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1"
+        ).first();
+        return Response.json({
+          videoId: current?.videoId || null,
+          startedAt: current?.startedAt || null,
+          title: current?.title || null
+        }, {
+          headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+        });
+      } catch (err) {
+        return Response.json({ error: "Unable to read current track." }, {
+          status: 500, headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }
+        });
       }
     }
 
