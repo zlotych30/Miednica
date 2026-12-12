@@ -334,8 +334,8 @@ export default {
                 const verb = listenerCount >= 2 && listenerCount <= 4 ? "bawia sie" : "bawi sie";
                 let message = "Aktualnie " + listenerCount + " " + noun + " " + verb + " razem z nami!";
                 const suffixes = {
-                  1: "Ktos rozkreca imprezke!",
-                  2: "Imprezka sie rozkreca, kliknij na mnie ppm i wbijaj!",
+                  1: "Ktos rozkreca imprezke! Kliknij na mnie ppm i wbijaj!",
+                  2: "Impreza sie rozkreca!",
                   5: "DJ napierdalaaaaaaaaaj",
                   15: "15 sluchaczyyy wixa w chuuuuuuuuuuuuuuuuuuuuuuuuuj!",
                   25: "Ale tlumy!",
