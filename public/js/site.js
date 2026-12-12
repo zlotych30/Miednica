@@ -3266,10 +3266,15 @@
             function toggleChat() {
                 const chat = document.getElementById('osrsChat');
                 const toggleText = document.getElementById('chatToggleText');
+                const toggleButton = document.getElementById('chatToggleButton');
                 if (!chat || !toggleText) return;
                 chat.classList.toggle('minimized');
                 const isMinimized = chat.classList.contains('minimized');
-                toggleText.textContent = isMinimized ? '[Rozwin ^]' : '[Zwin v]';
+                toggleText.textContent = isMinimized ? '⌄' : '⌃';
+                if (toggleButton) {
+                    toggleButton.setAttribute('aria-expanded', String(!isMinimized));
+                    toggleButton.setAttribute('aria-label', isMinimized ? 'Rozwiń czat' : 'Zwiń czat');
+                }
                 if (!isMinimized) {
                     const box = document.getElementById('chatMessages');
                     if (box) box.scrollTop = box.scrollHeight;
