@@ -362,6 +362,20 @@ export default {
 
 
     // Clue chest wallet: browser-bound balance, capped at two skips.
+    if (url.pathname === "/api/clue/balance" && request.method === "GET") {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+        let token = cookieValue(request, "__Host-clue_wallet");
+        const fresh = !/^[a-f0-9]{64}$/.test(token);
+        if (fresh) token = toHex(crypto.getRandomValues(new Uint8Array(32)));
+        const tokenHash = await sha256(token);
+        await env.DB.prepare("INSERT OR IGNORE INTO clue_skip_balances (token_hash, balance, updated_at) VALUES (?, 0, ?)").bind(tokenHash, Date.now()).run();
+        const row = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
+        const headers = { "Cache-Control": "no-store" };
+        if (fresh) headers["Set-Cookie"] = "__Host-clue_wallet=" + token + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000";
+        return Response.json({ balance: Number(row?.balance || 0) }, { headers });
+      } catch (err) { return Response.json({ error: "Nie udało się pobrać skipów: " + String(err?.message || err) }, { status: 500 }); }
+    }
     if (url.pathname === "/api/clue/draw" && request.method === "POST") {
       try {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
@@ -371,9 +385,10 @@ export default {
         await env.DB.prepare("INSERT OR IGNORE INTO clue_skip_balances (token_hash, balance, updated_at) VALUES (?, 0, ?)").bind(tokenHash, Date.now()).run();
         const value = new Uint16Array(1); crypto.getRandomValues(value);
         const number = (value[0] % 512) + 1;
-        if (number === 7) await env.DB.prepare("UPDATE clue_skip_balances SET balance = MIN(2, balance + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), tokenHash).run();
+        let awarded = false;
+        if (number === 7) { const result = await env.DB.prepare("UPDATE clue_skip_balances SET balance = MIN(2, balance + 1), updated_at = ? WHERE token_hash = ? AND balance < 2").bind(Date.now(), tokenHash).run(); awarded = Number(result.meta?.changes || 0) > 0; }
         const row = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
-        return Response.json({ success: true, number, won: number === 7, balance: Number(row?.balance || 0) }, { headers: { "Set-Cookie": "__Host-clue_wallet=" + token + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000", "Cache-Control": "no-store" } });
+        return Response.json({ success: true, number, won: number === 7, awarded, balance: Number(row?.balance || 0) }, { headers: { "Set-Cookie": "__Host-clue_wallet=" + token + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000", "Cache-Control": "no-store" } });
       } catch (err) { return Response.json({ error: "Nie udało się otworzyć skrzyni: " + String(err?.message || err) }, { status: 500 }); }
     }
     if (url.pathname === "/api/clue/use" && request.method === "POST") {
@@ -413,69 +428,6 @@ export default {
       } catch (err) { return Response.json({ error: "Nie udało się wykorzystać skipa: " + String(err?.message || err) }, { status: 500 }); }
     }
 
-    // Clue chest wallet: browser-bound balance, capped at two skips.
-    if (url.pathname === "/api/clue") {
-      try {
-        let token = cookieValue(request, "__Host-clue_wallet");
-        const fresh = !/^[a-f0-9]{64}$/.test(token);
-        if (fresh) token = toHex(crypto.getRandomValues(new Uint8Array(32)));
-        const tokenHash = await sha256(token);
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0 AND balance <= 2), updated_at INTEGER NOT NULL)").run();
-        await env.DB.prepare("INSERT OR IGNORE INTO clue_skip_balances (token_hash, balance, updated_at) VALUES (?, 0, ?)").bind(tokenHash, Date.now()).run();
-        const headers = { "Cache-Control": "no-store" };
-        if (fresh) headers["Set-Cookie"] = "__Host-clue_wallet=" + encodeURIComponent(token) + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000";
-        if (request.method === "GET") {
-          const row = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
-          return Response.json({ balance: Number(row?.balance || 0) }, { headers });
-        }
-        if (request.method === "POST") {
-          const value = new Uint16Array(1); crypto.getRandomValues(value);
-          const number = (value[0] % 512) + 1;
-          let awarded = false;
-          if (number === 7) {
-            const result = await env.DB.prepare("UPDATE clue_skip_balances SET balance = MIN(2, balance + 1), updated_at = ? WHERE token_hash = ? AND balance < 2").bind(Date.now(), tokenHash).run();
-            awarded = Number(result.meta?.changes || 0) > 0;
-          }
-          const row = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
-          return Response.json({ number, won: number === 7, awarded, balance: Number(row?.balance || 0) }, { headers });
-        }
-        return Response.json({ error: "Metoda niedozwolona." }, { status: 405, headers });
-      } catch (err) { return Response.json({ error: "Nie udało się obsłużyć skrzyni: " + String(err?.message || err) }, { status: 500, headers: { "Cache-Control": "no-store" } }); }
-    }
-
-    if (url.pathname === "/api/clue/use" && request.method === "POST") {
-      try {
-        const token = cookieValue(request, "__Host-clue_wallet");
-        if (!/^[a-f0-9]{64}$/.test(token)) return Response.json({ error: "Brak portfela skipów. Odśwież stronę." }, { status: 403 });
-        const tokenHash = await sha256(token);
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0 AND balance <= 2), updated_at INTEGER NOT NULL)").run();
-        const body = await request.json(), action = String(body.action || "");
-        const spent = await env.DB.prepare("UPDATE clue_skip_balances SET balance = balance - 1, updated_at = ? WHERE token_hash = ? AND balance > 0").bind(Date.now(), tokenHash).run();
-        if (Number(spent.meta?.changes || 0) !== 1) return Response.json({ error: "Nie masz dostępnego skipa." }, { status: 403 });
-        let success = false, message = "";
-        if (action === "skip-current") {
-          const current = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
-          if (current?.video_id) {
-            const now = Date.now(), next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
-            const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, current.video_id, current.started_at).run();
-            if (Number(changed.meta?.changes || 0) > 0) {
-              await env.DB.batch([env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(current.current_queue_id), env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ?").bind(next?.id || -1), env.DB.prepare("DELETE FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(current.video_id, current.started_at)]);
-              success = true; message = next ? "Skip wykorzystany — przełączono utwór." : "Skip wykorzystany — radio czeka na kolejny utwór.";
-            }
-          }
-        } else if (action === "remove-queued") {
-          const queueId = Number(body.queueId);
-          if (Number.isSafeInteger(queueId) && queueId > 0) {
-            const removed = await env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(queueId).run();
-            success = Number(removed.meta?.changes || 0) > 0;
-            if (success) { await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(queueId).run(); message = "Skip wykorzystany — utwór usunięty z kolejki."; }
-          }
-        }
-        if (!success) { await env.DB.prepare("UPDATE clue_skip_balances SET balance = MIN(2, balance + 1), updated_at = ? WHERE token_hash = ?").bind(Date.now(), tokenHash).run(); return Response.json({ error: "Nie udało się wykonać tej akcji. Skip nie został zużyty." }, { status: 409, headers: { "Cache-Control": "no-store" } }); }
-        const row = await env.DB.prepare("SELECT balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
-        return Response.json({ success: true, message, balance: Number(row?.balance || 0) }, { headers: { "Cache-Control": "no-store" } });
-      } catch (err) { return Response.json({ error: "Nie udało się użyć skipa: " + String(err?.message || err) }, { status: 500, headers: { "Cache-Control": "no-store" } }); }
-    }
     // Mennica Radio: wspolna kolejka YouTube i zsynchronizowany stan utworu
     if (url.pathname === "/api/radio") {
       if (request.method === "GET") {
