@@ -288,3 +288,43 @@
  .mennica-radio-eq i,.mennica-radio-power-button .mennica-radio-notes span{animation:none!important}
  .mennica-radio-progress span{transition:none}
 }
+
+
+/* KOMPAKTOWY UKŁAD RADIA — mniej pustej przestrzeni, bez zmiany motywu OSRS */
+.mennica-radio-dock:not(.collapsed){width:min(640px,calc(100vw - 28px))}
+.mennica-radio-dock .mennica-radio-main{padding:9px 11px 11px}
+.mennica-radio-dock .mennica-radio-track{grid-template-columns:150px minmax(0,1fr) 92px;gap:11px;padding:8px}
+.mennica-radio-dock .mennica-radio-track-title{font-size:14px;line-height:1.2}
+.mennica-radio-dock .mennica-radio-track-sub{margin-top:3px;font-size:10px;line-height:1.25}
+.mennica-radio-dock .mennica-radio-timebar{margin-top:7px}
+.mennica-radio-dock .mennica-radio-progress{height:9px;margin:5px 0 7px}
+.mennica-radio-dock .mennica-radio-volume{margin-bottom:7px;gap:7px}
+.mennica-radio-dock .mennica-radio-control{min-height:30px;padding:3px 10px}
+.mennica-radio-dock .mennica-radio-listener-number{width:52px;height:52px;font-size:23px}
+.mennica-radio-dock .mennica-radio-queue-heading{margin-top:8px;padding:6px 9px;font-size:10px}
+.mennica-radio-dock .mennica-radio-queue{max-height:116px;padding:4px}
+.mennica-radio-dock .mennica-radio-queue-row{min-height:38px;margin-bottom:3px;padding:4px 7px;gap:8px}
+.mennica-radio-dock .mennica-radio-queue-number{width:26px;height:26px}
+.mennica-radio-dock .mennica-radio-queue-details strong{font-size:11px}
+.mennica-radio-dock .mennica-radio-queue-details small{font-size:9px}
+.mennica-radio-dock .mennica-radio-add-area{margin-top:9px;padding-top:8px}
+.mennica-radio-dock .mennica-radio-add-label{margin-bottom:5px;font-size:10px}
+.mennica-radio-dock .mennica-radio-add input{height:33px;padding:6px 8px}
+.mennica-radio-dock .mennica-radio-add button{font-size:10px;padding:0 11px}
+.mennica-radio-dock .mennica-radio-feedback{min-height:12px;margin-top:5px;font-size:10px}
+.mennica-radio-dock .mennica-radio-remove-current{margin-top:5px;padding:4px 8px}
+@media(max-width:760px){
+ .mennica-radio-dock:not(.collapsed){width:min(540px,calc(100vw - 20px))}
+ .mennica-radio-dock .mennica-radio-main{padding:7px}
+ .mennica-radio-dock .mennica-radio-track{grid-template-columns:112px minmax(0,1fr);gap:8px;padding:7px}
+ .mennica-radio-dock .mennica-radio-listener-panel{padding:7px 0 0;gap:2px 9px}
+ .mennica-radio-dock .mennica-radio-listener-number{width:44px;height:44px;font-size:20px}
+ .mennica-radio-dock .mennica-radio-queue{max-height:104px}
+}
+@media(max-width:480px){
+ .mennica-radio-dock .mennica-radio-track{grid-template-columns:88px minmax(0,1fr);gap:7px;padding:6px}
+ .mennica-radio-dock .mennica-radio-track-title{font-size:12px}
+ .mennica-radio-dock .mennica-radio-controls{gap:5px}
+ .mennica-radio-dock .mennica-radio-control{min-height:29px;padding:3px 7px}
+ .mennica-radio-dock .mennica-radio-add-area{margin-top:7px;padding-top:7px}
+}
