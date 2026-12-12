@@ -344,17 +344,17 @@
 .mennica-radio-dock .mennica-radio-listener-live i{flex:0 0 7px;margin-left:1px}
 
 
-/* Szczury OSRS — spacerują i tańczą wzdłuż górnej krawędzi radia */
+/* Szczury OSRS Wiki — taniec na górnej krawędzi radia */
 .mennica-radio-dock{isolation:isolate}
-.mennica-radio-dancers{position:absolute;z-index:5;left:8px;right:8px;top:-43px;height:49px;pointer-events:none;overflow:visible}
-.mennica-radio-dancer{position:absolute;left:0;bottom:0;width:48px;height:34px;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(1px 2px 1px #000);animation:radioRatWalk 7.5s linear infinite,radioRatDance .42s ease-in-out infinite alternate}
-.mennica-radio-dancer:nth-child(2){animation-duration:9s,.36s;animation-delay:-3.2s,-.12s}
-.mennica-radio-dancer:nth-child(3){animation-duration:8.2s,.48s;animation-delay:-5.6s,-.24s}
-.mennica-radio-dancer:nth-child(4){animation-duration:10.5s,.4s;animation-delay:-1.8s,-.08s}
-.mennica-radio-dancer:nth-child(5){animation-duration:7s,.34s;animation-delay:-4.4s,-.2s}
-@keyframes radioRatWalk{0%{left:0;transform:scaleX(1)}49.9%{left:calc(100% - 48px);transform:scaleX(1)}50%{left:calc(100% - 48px);transform:scaleX(-1)}99.9%{left:0;transform:scaleX(-1)}100%{left:0;transform:scaleX(1)}}
-@keyframes radioRatDance{from{margin-bottom:0;filter:drop-shadow(1px 2px 1px #000)}to{margin-bottom:5px;filter:drop-shadow(1px 4px 1px #000)}}
+.mennica-radio-dancers{position:absolute;z-index:5;left:8px;right:8px;top:-42px;height:48px;pointer-events:none;overflow:visible}
+.mennica-radio-dancer{position:absolute;left:0;bottom:0;width:46px;height:36px;object-fit:contain;object-position:center bottom;image-rendering:pixelated;transform-origin:50% 85%;filter:drop-shadow(1px 2px 1px #000);animation:radioRatTravel 6.8s ease-in-out infinite alternate,radioRatDance .48s ease-in-out infinite alternate}
+.mennica-radio-dancer:nth-child(2){animation-duration:8.1s,.39s;animation-delay:-2.7s,-.16s}
+.mennica-radio-dancer:nth-child(3){animation-duration:7.4s,.53s;animation-delay:-5.1s,-.28s}
+.mennica-radio-dancer:nth-child(4){animation-duration:9s,.43s;animation-delay:-1.4s,-.1s}
+.mennica-radio-dancer:nth-child(5){animation-duration:7.8s,.36s;animation-delay:-4.2s,-.22s}
+@keyframes radioRatTravel{from{left:0}to{left:calc(100% - 46px)}}
+@keyframes radioRatDance{0%{transform:translateY(0) rotate(-8deg) scaleY(.96)}35%{transform:translateY(-5px) rotate(7deg) scaleY(1.05)}70%{transform:translateY(-1px) rotate(-5deg) scaleY(.98)}100%{transform:translateY(-7px) rotate(9deg) scaleY(1.04)}}
 .mennica-radio-dock .mennica-radio-listener-live{gap:5px;letter-spacing:.7px;text-transform:none;font-size:9px}
 .mennica-radio-dock .mennica-radio-power-label{text-transform:none;letter-spacing:.3px;font-size:11px}
-@media(max-width:480px){.mennica-radio-dancers{top:-37px;height:42px}.mennica-radio-dancer{width:39px;height:29px}}
+@media(max-width:480px){.mennica-radio-dancers{top:-36px;height:41px}.mennica-radio-dancer{width:37px;height:30px}}
 @media(prefers-reduced-motion:reduce){.mennica-radio-dancer{animation:none!important}}
