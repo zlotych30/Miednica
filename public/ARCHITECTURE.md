@@ -30,7 +30,8 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `css/sheep-game.css` — minigra owiec.
 
 ### JavaScript
-- `js/site.js` — nadal duży plik główny. Zawiera wspólne narzędzia `OSRS_CORE`, rejestr `OSRS_TABS`, moduły danych/tabel zakładek, przełączanie zakładek oraz efekty canvas/tła. Nie zawiera już logiki czatu ani animacji postaci nagłówka; to nadal główny kandydat do etapowego rozdzielenia.
+- `js/site.js` — rdzeń strony: wspólne narzędzia `OSRS_CORE`, przełączanie paneli oraz efekty canvas/tła. Nie zawiera już rejestru zakładek, logiki czatu ani animacji postaci nagłówka.
+- `js/tabs.js` — rejestr `OSRS_TABS` i logika wszystkich paneli danych/tabel. Ładowany po `site.js`, bo korzysta z `OSRS_CORE`.
 - `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin i interakcje radia.
 - `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
 - `js/header-actors.js` — niezależna animacja XP postaci w nagłówku. Zachowuje zgodność z `window.cycleHeaderActor(side)`.
@@ -104,10 +105,11 @@ Kolejność prac:
 2. Wydzielenie z `site.js` niezależnych efektów tła i popupów do osobnych modułów — po jednym na etap.
 3. [WYKONANE] Wydzielenie logiki czatu z `site.js` do osobnego `chat.js`, z zachowaniem istniejących ID i globalnych punktów kompatybilności.
 4. [WYKONANE] Wydzielenie animacji postaci nagłówka do `header-actors.js`, z zachowaniem `window.cycleHeaderActor(side)`.
-5. Wydzielenie logiki zakładek/tabel z `site.js` do modułów domenowych, z zachowaniem kontraktu `OSRS_TABS`.
-6. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
-7. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
-8. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
+5. [WYKONANE] Wydzielenie rejestru i logiki zakładek do `tabs.js`, z zachowaniem globalnego kontraktu `OSRS_TABS`.
+6. Dalsze wydzielenie poszczególnych domen zakładek z `tabs.js` do małych modułów, jeśli pozwolą na to ich zależności.
+7. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
+8. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
+9. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
 
 Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
@@ -125,7 +127,8 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
 ## 10. Aktualny dług techniczny
 
-- `js/site.js` nadal ma kilka tysięcy linii i łączy narzędzia wspólne, zakładki oraz efekty tła. To największe źródło ryzyka zmian krzyżowych.
+- `js/site.js` został zmniejszony przez wydzielenie czatu, zakładek i animacji nagłówka; nadal zawiera wspólne narzędzia oraz rozbudowane efekty tła.
+- Logika zakładek jest obecnie osobnym modułem `js/tabs.js`; wciąż zawiera wiele paneli i może być dalej dzielona.
 - Logika czatu została wydzielona do `js/chat.js`; arkusz `chat.css` ma selektory ograniczone do `#osrsChat`.
 - Animacja postaci nagłówka została wydzielona do `js/header-actors.js`.
 - `css/site.css` jest dużym arkuszem powłoki i wielu komponentów. Docelowo wymaga dalszego podziału.
