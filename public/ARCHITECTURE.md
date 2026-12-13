@@ -211,3 +211,11 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - Długie wiadomości i tytuły mają zawijać tekst w granicach komponentu, a szerokie tabele otrzymują lokalne przewijanie.
 - Nie zmieniamy API ani backendu. Walidacja składni i CSS nie zastępuje testów wizualnych w przeglądarce. Obowiązkowy zestaw kontroli: 1920x1080, 1600x900, 1366x768, 1280x720, 1024x768, 768x1024 oraz zoom przeglądarki 80%, 100%, 125% i 150%.
 
+
+
+## Discord Event Board — tablica ogloszen
+- `public/index.html` — panel `#panel-news` zawiera szkielet niezaleznej tablicy `#discordEventBoard`.
+- `public/css/discord-event-board.css` — style tablicy sa ograniczone do `#discordEventBoard`; aktywny panel `#panel-news` przywraca wyswietlanie.
+- `public/js/discord-event-board.js` — niezalezny modul pobiera `GET /api/discord/events?limit=50`, renderuje tresc jako tekst, dopuszcza tylko linki HTTPS i odswieza dane co 30 sekund.
+- Feed jest tylko do odczytu. Oryginalna wiadomosc otwiera sie w Discordzie; zalaczniki HTTPS sa pokazywane pod trescia.
+- Testy wymagane przed produkcja: pusty feed, wpis tekstowy, wpis z obrazem/zalacznikiem, dluga tresc, niedostepny endpoint, reczne i automatyczne odswiezanie, widok mobilny.
