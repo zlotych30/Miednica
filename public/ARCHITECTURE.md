@@ -35,7 +35,9 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/ge-widgets.js` — widżety Grand Exchange; udostępnia `OSRS_GE`.
 - `js/wom-leaderboard.js` — ranking Wise Old Man; udostępnia `OSRS_WOM_LEADERBOARD`.
 - `js/braziers.js` — animowane pochodnie/koksowniki; udostępnia `OSRS_BRAZIERS`.
-- `js/tabs.js` — rejestr `OSRS_TABS` i logika wszystkich paneli danych/tabel. Ładowany po `site.js`, bo korzysta z `OSRS_CORE`.
+- `js/tabs.js` — deklaruje pusty rejestr `OSRS_TABS_REGISTRY` dla modułów zakładek.
+- `js/tabs-news.js`, `tabs-prayer.js`, `tabs-herblore.js`, `tabs-herby.js`, `tabs-trees.js`, `tabs-miscallenia.js`, `tabs-smithing.js`, `tabs-lunars.js`, `tabs-crafting.js`, `tabs-runecraft.js`, `tabs-fletching.js`, `tabs-cooking.js` — niezależne moduły zakładek. Każdy rejestruje tylko własny klucz w `OSRS_TABS_REGISTRY`.
+- `js/tabs-finalize.js` — zamraża rejestr i wystawia `OSRS_TABS`; musi być załadowany po wszystkich modułach zakładek.
 - `js/tabs-ui.js` — przełączanie paneli zakładek i efekty dźwiękowo-wizualne; zachowuje `window.switchSideTab(tabName, event)`.
 - `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin i interakcje radia.
 - `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
@@ -110,14 +112,13 @@ Kolejność prac:
 2. Wydzielenie z `site.js` niezależnych efektów tła i popupów do osobnych modułów — po jednym na etap.
 3. [WYKONANE] Wydzielenie logiki czatu z `site.js` do osobnego `chat.js`, z zachowaniem istniejących ID i globalnych punktów kompatybilności.
 4. [WYKONANE] Wydzielenie animacji postaci nagłówka do `header-actors.js`, z zachowaniem `window.cycleHeaderActor(side)`.
-5. [WYKONANE] Wydzielenie rejestru i logiki zakładek do `tabs.js`, z zachowaniem globalnego kontraktu `OSRS_TABS`.
+5. [WYKONANE] Wydzielenie zakładek do osobnych plików domenowych; wspólny rejestr i finalizer zachowują kontrakt `OSRS_TABS`.
 6. [WYKONANE] Wydzielenie przełączania i efektów zakładek do `tabs-ui.js`.
 7. [WYKONANE] Wydzielenie śniegu i tła świata do `background-effects.js`.
 8. [WYKONANE] Wydzielenie GE, rankingu WOM i pochodni do osobnych plików.
-9. Dalsze wydzielenie poszczególnych domen zakładek z `tabs.js` do małych modułów, jeśli pozwolą na to ich zależności.
-10. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
-11. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
-12. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
+9. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
+10. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
+11. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
 
 Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
@@ -135,8 +136,8 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
 ## 10. Aktualny dług techniczny
 
-- `js/site.js` został ograniczony do wspólnego rdzenia i inicjalizatora; domeny UI są w osobnych plikach.
-- Logika zakładek jest osobnym modułem `js/tabs.js`; wciąż zawiera wiele paneli i może być dalej dzielona.
+- `js/site.js` został ograniczony do wspólnego rdzenia i inicjalizatora (ok. 400 linii); domeny UI są w osobnych plikach.
+- Każda zakładka ma własny plik JS; zmiany danych/renderowania jednej zakładki nie wymagają edycji pozostałych.
 - `site.css` nadal zawiera historyczne style czatu/radia; trzeba je stopniowo ograniczyć po testach kaskady.
 - Logika czatu została wydzielona do `js/chat.js`; arkusz `chat.css` ma selektory ograniczone do `#osrsChat`.
 - Animacja postaci nagłówka została wydzielona do `js/header-actors.js`.
