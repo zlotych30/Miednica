@@ -17,9 +17,13 @@
         if (!root || root.dataset.initialized === 'true') return;
         root.dataset.initialized = 'true';
         const list = root.querySelector('#discordEventBoardList');
-        const status = root.querySelector('#discordEventBoardStatus');
         const refreshButton = root.querySelector('#discordEventBoardRefresh');
-        if (!list || !status || !refreshButton) return;
+        const toggleButton = root.querySelector('#discordEventBoardToggle');
+        if (!list || !refreshButton || !toggleButton) return;
+        toggleButton.addEventListener('click', () => {
+            const collapsed = root.classList.toggle('is-collapsed');
+            toggleButton.setAttribute('aria-expanded', String(!collapsed));
+        });
 
         let loading = false;
         let hasLoaded = false;
@@ -157,13 +161,13 @@
                 const enlarged = document.createElement('img');
                 enlarged.src = image.currentSrc || image.src;
                 enlarged.alt = image.alt || '';
-                const width = Math.min(rect.width * 2.25, window.innerWidth - 32);
+                const width = Math.min(rect.width * 3, window.innerWidth - 32);
                 enlarged.style.width = width + 'px';
                 enlarged.style.maxWidth = (window.innerWidth - 32) + 'px';
                 enlarged.style.maxHeight = (window.innerHeight - 32) + 'px';
                 floating.appendChild(enlarged);
                 document.body.appendChild(floating);
-                const height = Math.min(rect.height * 2.25, window.innerHeight - 32);
+                const height = Math.min(rect.height * 3, window.innerHeight - 32);
                 let left = rect.left;
                 let top = rect.top;
                 if (left + width > window.innerWidth - 12) left = Math.max(12, window.innerWidth - width - 12);
@@ -207,16 +211,15 @@
             const article = element('article', 'discord-event-parchment' + (index === 0 ? ' is-latest' : ''));
             const header = element('div', 'discord-event-entry-header');
             const titleRow = element('div', 'deb-title-row');
-            titleRow.appendChild(element('span', 'deb-badge', 'Nº ' + (index + 1)));
             titleRow.appendChild(element('h3', 'discord-event-entry-title', 'Ogłoszenie'));
             if (index === 0) titleRow.appendChild(element('span', 'deb-ribbon', 'NAJNOWSZE'));
             header.appendChild(titleRow);
             const meta = element('div', 'discord-event-entry-meta');
             const identity = element('div', 'discord-event-author-identity');
             const authorName = String(event.author_name || 'Użytkownik Discord').slice(0, 100);
-            const authorInitial = Array.from(authorName.trim())[0] || '✦';
-            identity.appendChild(element('span', 'discord-event-author-mark', authorInitial.toLocaleUpperCase('pl-PL')));
             identity.appendChild(element('span', 'discord-event-author', authorName));
+            const channelName = String(event.channel_name || 'Discord').replace(/^#+/, '').slice(0, 80);
+            identity.appendChild(element('span', 'discord-event-channel-tag', '#' + channelName));
             meta.appendChild(identity);
             meta.appendChild(element('time', 'discord-event-date', formatDate(event.created_at)));
             header.appendChild(meta);
@@ -234,17 +237,16 @@
                 });
                 if (group.childNodes.length) article.appendChild(group);
             }
-            const footer = element('div', 'discord-event-entry-footer');
-            footer.appendChild(element('span', 'discord-event-channel', event.channel_name ? '#' + String(event.channel_name).slice(0, 80) : 'Discord'));
             const messageUrl = safeHttpsUrl(event.message_url);
             if (messageUrl) {
+                const footer = element('div', 'discord-event-entry-footer');
                 const link = element('a', 'discord-event-open-link', 'Otwórz wiadomość na Discordzie');
                 link.href = messageUrl;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
                 footer.appendChild(link);
+                article.appendChild(footer);
             }
-            article.appendChild(footer);
             return article;
         }
         function showState(message, isError) {
@@ -257,7 +259,7 @@
             loading = true;
             refreshButton.disabled = true;
             if (!hasLoaded) list.setAttribute('aria-busy', 'true');
-            if (manual) status.textContent = 'Odświeżanie...';
+            if (manual) refreshButton.textContent = 'ODŚWIEŻANIE...';
             try {
                 const response = await fetch(API_URL, {
                     method: 'GET', cache: 'no-store',
@@ -274,20 +276,14 @@
                     events.forEach((event, index) => list.appendChild(renderEvent(event, index)));
 
                 }
-                const countEl = root.querySelector('#debStatCount');
-                const latestEl = root.querySelector('#debStatLatest');
-                if (countEl) countEl.textContent = String(events.length);
-                if (latestEl) latestEl.textContent = events.length ? formatDate(events[0].created_at).slice(0, 10) : '–';
                 hasLoaded = true;
-                const n = events.length, last = n % 10, lastTwo = n % 100;
-                const noun = n === 1 ? 'ogłoszenie' : (last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) ? 'ogłoszenia' : 'ogłoszeń';
-                status.textContent = n + ' ' + noun + ' • aktualizacja co 30 s';
             } catch (_) {
                 if (!hasLoaded) showState('Nie udało się pobrać ogłoszeń. Spróbuj ponownie za chwilę.', true);
-                status.textContent = hasLoaded ? 'Nie udało się odświeżyć • pokazuję ostatnie dane' : 'Brak połączenia z tablicą';
+                if (!hasLoaded) showState('Brak połączenia z tablicą. Spróbuj ponownie za chwilę.', true);
             } finally {
                 loading = false;
                 refreshButton.disabled = false;
+                refreshButton.textContent = 'ODŚWIEŻ';
                 list.setAttribute('aria-busy', 'false');
             }
         }
