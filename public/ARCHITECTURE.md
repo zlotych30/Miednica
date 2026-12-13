@@ -17,6 +17,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 
 ### Dokument i komponenty
 - `index.html` — szkielet dokumentu, markup komponentów, identyfikatory DOM i kolejność ładowania zasobów. Nie umieszczaj tu logiki biznesowej ani rozbudowanych stylów inline.
+- `radio-banned.html` — osobny widok listy zbanowanych utworów; widok danych wymaga aktywnej sesji administratora lub DJ, a API ponownie weryfikuje uprawnienia.
 - `public/ARCHITECTURE.md` — mapa architektury i reguły utrzymania.
 - `public/css/` — style podzielone według obszarów.
 - `public/js/` — logika przeglądarkowa podzielona według obszarów.
@@ -25,6 +26,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `css/site.css` — obecnie główny arkusz strony: layout, tło, nagłówek i elementy ogólne. To największy wspólny arkusz; docelowo powinien zawierać wyłącznie tokeny, reset i style powłoki strony.
 - `css/chat.css` — wygląd Public Chat. Wszystkie selektory komponentu są ograniczone do `#osrsChat`; nie dodawaj reguł czatu poza tym korzeniem.
 - `css/radio.css` — wygląd Mennica Radio. Używaj prefiksów `.mennica-radio-*`, `.radio-*` i korzenia `#mennicaRadioDock`.
+- `css/radio-bans.css` — samodzielny wygląd strony moderacji zbanowanych utworów; nie współdzieli selektorów z dockiem radia.
 - `css/osrs-skin.css` — wspólna warstwa wizualna OSRS. Nie dodawaj tu reguł specyficznych dla radia lub czatu.
 - `css/wom-activity.css` — komponenty aktywności Wise Old Man.
 - `css/sheep-game.css` — minigra owiec.
@@ -39,7 +41,8 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/tabs-news.js`, `tabs-prayer.js`, `tabs-herblore.js`, `tabs-herby.js`, `tabs-trees.js`, `tabs-miscallenia.js`, `tabs-smithing.js`, `tabs-lunars.js`, `tabs-crafting.js`, `tabs-runecraft.js`, `tabs-fletching.js`, `tabs-cooking.js` — niezależne moduły zakładek. Każdy rejestruje tylko własny klucz w `OSRS_TABS_REGISTRY`.
 - `js/tabs-finalize.js` — zamraża rejestr i wystawia `OSRS_TABS`; musi być załadowany po wszystkich modułach zakładek.
 - `js/tabs-ui.js` — przełączanie paneli zakładek i efekty dźwiękowo-wizualne; zachowuje `window.switchSideTab(tabName, event)`.
-- `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin i interakcje radia.
+- `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin, przyciski Usuń/Ban i widoczność linku do listy blokad.
+- `js/radio-bans.js` — niezależny panel aktywnych blokad: wyszukiwanie, odbanowywanie i historia moderacji; korzysta z chronionych endpointów Worker.
 - `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
 - `js/header-actors.js` — niezależna animacja XP postaci w nagłówku. Zachowuje zgodność z `window.cycleHeaderActor(side)`.
 - `js/clan-roster.js` — lista członków klanu i ticker.
@@ -119,6 +122,20 @@ Nie przenoś skryptu na inną pozycję bez sprawdzenia jego zależności i inicj
 - Zdarzenia: nazwy namespaced, np. `mennica:radio:track-changed`; payload musi być opisany.
 - Uprawnienia DJ/admin są weryfikowane po stronie Worker. Ukrycie przycisku w przeglądarce nie jest zabezpieczeniem.
 - Nie umieszczaj sekretów ani haseł w kodzie frontendu.
+
+## 7A. Mennica Radio — blokowanie utworów
+
+- Aktywne bany są przechowywane w D1 w tabeli `radio_banned_tracks`, z kluczem głównym `video_id` (ID filmu YouTube), tytułem, miniaturą, rolą moderatora i datą.
+- Historia operacji jest zapisywana w `radio_ban_history` (ban/ unban, video ID, tytuł, rola, data). Historia panelu pokazuje ostatnie 200 operacji.
+- Worker tworzy obie tabele leniwie przez `ensureRadioBanTables()`; nie wymaga ręcznego uruchomienia migracji.
+- `GET /api/radio/bans` zwraca aktywne blokady i historię. Wymaga `isDJ(request, env)`.
+- `POST /api/radio/admin` obsługuje `action: "ban-track"` oraz `action: "unban-track"`; obie operacje wymagają tej samej autoryzacji.
+- `isDJ` dopuszcza zarówno zalogowanego DJ, jak i administratora; UI używa pola `isDJ` z `/api/admin/status` do pokazywania przycisków Ban i linku do panelu.
+- Ban opiera się na 11-znakowym ID filmu YouTube, a nie na tytule. Dodawanie jest blokowane po stronie serwera; kolejka publiczna i zapytania wybierające następny utwór pomijają zbanowane ID.
+- Ban bieżącego utworu usuwa go z odtwarzania i przełącza na następny dostępny; ban pozycji kolejki usuwa ją z kolejki.
+- Odbanowanie usuwa aktywną blokadę, ale nie dodaje filmu automatycznie do kolejki.
+- Ponieważ logowanie DJ/admin używa wspólnych haseł, historia zapisuje rolę (`Administrator` lub `DJ`), a nie indywidualną nazwę osoby. Pole powodu blokady celowo nie występuje.
+- `radio-banned.html` jest statyczną powłoką strony; lista i operacje są chronione przez API. Bez sesji widok nie pobiera ani nie pokazuje danych.
 
 ## 8. Plan bezpiecznego porządkowania
 
