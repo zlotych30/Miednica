@@ -291,7 +291,7 @@ export default {
       });
     }
 
-    // Mennica Radio: obecność słuchaczy (heartbeat); wpis wygasa po 45 sekundach.
+    // Mennica Radio: obecność słuchaczy (heartbeat); wpis wygasa po 90 sekundach.
     if (url.pathname === "/api/radio/listeners" && request.method === "POST") {
       try {
         const body = await request.json();
@@ -307,8 +307,8 @@ export default {
         } else {
           await env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId).run();
         }
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
-        const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 90000).run();
+        const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 90000).first();
         const count = Number(row?.count || 0);
 
         // Mennica Radio RuneLite: publikuj tylko anonimowe komunikaty o progach liczby słuchaczy.
@@ -534,8 +534,8 @@ export default {
           return Response.json({ error: "Invalid pairing confirmation." }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
         const now = Date.now();
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
-        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 90000).run();
+        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 90000).first();
         if (!listener) {
           return Response.json({ error: "Turn on the radio on the website before connecting RuneLite." }, { status: 403, headers: { "Cache-Control": "no-store" } });
         }
@@ -585,8 +585,8 @@ export default {
         const pairing = await env.DB.prepare("SELECT client_id FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
         if (!pairing) return Response.json({ error: "Connect RuneLite to the Mennica website first." }, { status: 403, headers: { "Cache-Control": "no-store" } });
         const clientId = String(pairing.client_id || "");
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
-        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 90000).run();
+        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 90000).first();
         if (!listener) return Response.json({ error: "Keep the Mennica website open and the radio turned on to vote." }, { status: 403, headers: { "Cache-Control": "no-store" } });
         const current = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
         if (!current?.video_id || current.video_id !== videoId || Number(current.started_at) !== startedAt) {
@@ -594,9 +594,9 @@ export default {
         }
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_skip_votes (client_id TEXT NOT NULL, video_id TEXT NOT NULL, started_at INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, video_id, started_at))").run();
         await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_skip_votes_track ON radio_skip_votes(video_id, started_at)").run();
-        await env.DB.prepare("DELETE FROM radio_skip_votes WHERE client_id NOT IN (SELECT client_id FROM radio_listeners WHERE last_seen >= ?)").bind(now - 45000).run();
+        await env.DB.prepare("DELETE FROM radio_skip_votes WHERE client_id NOT IN (SELECT client_id FROM radio_listeners WHERE last_seen >= ?)").bind(now - 90000).run();
         await env.DB.prepare("INSERT OR IGNORE INTO radio_skip_votes (client_id, video_id, started_at, voted_at) VALUES (?, ?, ?, ?)").bind(clientId, videoId, startedAt, now).run();
-        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_skip_votes WHERE video_id = ? AND started_at = ?) AS votes").bind(now - 45000, videoId, startedAt).first();
+        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_skip_votes WHERE video_id = ? AND started_at = ?) AS votes").bind(now - 90000, videoId, startedAt).first();
         const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
         let skipped = false;
         if (listeners > 0 && votes >= listeners) {
@@ -626,16 +626,16 @@ export default {
         const startedAt = Number(body.startedAt);
         if (!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
         const now = Date.now();
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
-        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 90000).run();
+        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 90000).first();
         if (!listener) return Response.json({ error: "Włącz radio, aby zagłosować." }, { status: 403 });
         const current = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
         if (!current?.video_id || current.video_id !== videoId || Number(current.started_at) !== startedAt) return Response.json({ error: "Utwór zdążył się zmienić. Odświeżono głosowanie." }, { status: 409 });
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_skip_votes (client_id TEXT NOT NULL, video_id TEXT NOT NULL, started_at INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, video_id, started_at))").run();
         await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_skip_votes_track ON radio_skip_votes(video_id, started_at)").run();
-        await env.DB.prepare("DELETE FROM radio_skip_votes WHERE client_id NOT IN (SELECT client_id FROM radio_listeners WHERE last_seen >= ?)").bind(now - 45000).run();
+        await env.DB.prepare("DELETE FROM radio_skip_votes WHERE client_id NOT IN (SELECT client_id FROM radio_listeners WHERE last_seen >= ?)").bind(now - 90000).run();
         await env.DB.prepare("INSERT OR IGNORE INTO radio_skip_votes (client_id, video_id, started_at, voted_at) VALUES (?, ?, ?, ?)").bind(clientId, videoId, startedAt, now).run();
-        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_skip_votes WHERE video_id = ? AND started_at = ?) AS votes").bind(now - 45000, videoId, startedAt).first();
+        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_skip_votes WHERE video_id = ? AND started_at = ?) AS votes").bind(now - 90000, videoId, startedAt).first();
         const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
         let skipped = false;
         if (listeners > 0 && votes >= listeners) {
@@ -669,16 +669,16 @@ export default {
         if (!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
         if (!Number.isSafeInteger(queueId) || queueId <= 0) return Response.json({ error: "Nieprawidłowy utwór w kolejce." }, { status: 400 });
         const now = Date.now();
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
-        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 90000).run();
+        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 90000).first();
         if (!listener) return Response.json({ error: "Włącz radio, aby zagłosować." }, { status: 403 });
         const queued = await env.DB.prepare("SELECT id FROM radio_queue WHERE id = ? AND status = 'queued'").bind(queueId).first();
         if (!queued) return Response.json({ error: "Tego utworu nie ma już w kolejce." }, { status: 409 });
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_queue_skip_votes (client_id TEXT NOT NULL, queue_id INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, queue_id))").run();
         await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_queue_skip_votes_queue ON radio_queue_skip_votes(queue_id)").run();
-        await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ? AND client_id NOT IN (SELECT client_id FROM radio_listeners WHERE last_seen >= ?)").bind(queueId, now - 45000).run();
+        await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ? AND client_id NOT IN (SELECT client_id FROM radio_listeners WHERE last_seen >= ?)").bind(queueId, now - 90000).run();
         await env.DB.prepare("INSERT OR IGNORE INTO radio_queue_skip_votes (client_id, queue_id, voted_at) VALUES (?, ?, ?)").bind(clientId, queueId, now).run();
-        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_queue_skip_votes WHERE queue_id = ?) AS votes").bind(now - 45000, queueId).first();
+        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_queue_skip_votes WHERE queue_id = ?) AS votes").bind(now - 90000, queueId).first();
         const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
         let removed = false;
         if (listeners > 0 && votes >= listeners) {
@@ -911,9 +911,9 @@ export default {
           const { results: queue } = await env.DB.prepare(
             "SELECT q.id, q.video_id AS videoId, q.title, q.thumbnail_url AS thumbnailUrl, q.requested_by AS requestedBy, q.created_at AS createdAt, (SELECT COUNT(*) FROM radio_queue_skip_votes v WHERE v.queue_id = q.id) AS skipVoteCount, EXISTS(SELECT 1 FROM radio_queue_skip_votes v WHERE v.queue_id = q.id AND v.client_id = ?) AS skipVotedByMe FROM radio_queue q WHERE q.status = 'queued' ORDER BY q.id ASC LIMIT 30"
           ).bind(clientId).all();
-          await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(Date.now() - 45000).run();
+          await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(Date.now() - 90000).run();
           const now = Date.now();
-          const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
+          const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 90000).first();
           const listenerCount = Number(listeners?.count || 0);
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_listener_status (id INTEGER PRIMARY KEY CHECK(id = 1), has_listeners INTEGER NOT NULL DEFAULT 1)").run();
           await env.DB.prepare("INSERT OR IGNORE INTO radio_listener_status (id, has_listeners) VALUES (1, 1)").run();
