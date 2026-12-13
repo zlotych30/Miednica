@@ -15,8 +15,8 @@
 }
 #osrsChat *{box-sizing:border-box}
 #osrsChat:before{content:"";position:absolute;inset:6px;pointer-events:none;z-index:3;border:1px solid rgba(0,0,0,.45)}
-.chat-rivet{position:absolute;top:9px;width:10px;height:10px;z-index:4;pointer-events:none;border-radius:50%;background:#51463a;border:1px solid #0d0a06;box-shadow:inset 1px 1px 0 #8a7a62,1px 1px 0 rgba(0,0,0,.6)}
-.chat-rivet.l{left:9px}.chat-rivet.r{right:9px}
+#osrsChat .chat-rivet{position:absolute;top:9px;width:10px;height:10px;z-index:4;pointer-events:none;border-radius:50%;background:#51463a;border:1px solid #0d0a06;box-shadow:inset 1px 1px 0 #8a7a62,1px 1px 0 rgba(0,0,0,.6)}
+#osrsChat .chat-rivet.l{left:9px}.chat-rivet.r{right:9px}
 
 /* uchwyt zmiany rozmiaru */
 #osrsChat .chat-resize-handle{top:-9px;right:-9px;width:18px;height:18px;z-index:60;background:var(--o-panel);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d,1px 2px 0 rgba(0,0,0,.6)}
@@ -32,9 +32,9 @@
 }
 #osrsChat .osrs-chat-header:hover{background:var(--o-grain),#312a20}
 #osrsChat.minimized .osrs-chat-header{min-height:40px;border-bottom:0}
-.chat-brand{display:flex;align-items:center;gap:10px;min-width:0}
-.chat-sigil{flex:none;display:grid;place-items:center;width:28px;height:28px;font-size:16px;line-height:1;color:var(--o-orange);text-shadow:1px 1px 0 #000;background:var(--o-deep);border:2px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-hi),inset 2px 2px 0 rgba(0,0,0,.65)}
-.chat-brand-text{font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-weight:800;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;white-space:nowrap;color:var(--o-orange);text-shadow:2px 2px 0 #000}
+#osrsChat .chat-brand{display:flex;align-items:center;gap:10px;min-width:0}
+#osrsChat .chat-sigil{flex:none;display:grid;place-items:center;width:28px;height:28px;font-size:16px;line-height:1;color:var(--o-orange);text-shadow:1px 1px 0 #000;background:var(--o-deep);border:2px solid var(--o-edge);box-shadow:0 0 0 1px var(--o-hi),inset 2px 2px 0 rgba(0,0,0,.65)}
+#osrsChat .chat-brand-text{font-family:var(--font-rpg,'Cinzel',Georgia,serif);font-weight:800;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;white-space:nowrap;color:var(--o-orange);text-shadow:2px 2px 0 #000}
 #osrsChat .osrs-chat-header #chatToggleText{font:700 10px var(--font-ui);letter-spacing:.6px;color:var(--o-muted);text-shadow:1px 1px 0 #000;white-space:nowrap}
 
 /* okno wiadomości */
@@ -88,7 +88,7 @@
 @media(max-width:540px){
  #osrsChat{width:calc(100vw - 28px)}
  #osrsChat .osrs-chat-header{padding:6px 24px}
- .chat-brand-text{font-size:13px;letter-spacing:2px}
+ #osrsChat .chat-brand-text{font-size:13px;letter-spacing:2px}
  #osrsChat .osrs-chat-tabs{gap:2px;padding:5px}
  #osrsChat .osrs-tab{font-size:9px;padding-left:1px;padding-right:1px}
  #osrsChat .osrs-report-clock{flex-basis:48px}
