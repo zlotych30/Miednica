@@ -1,5 +1,5 @@
 /* CLAN COFFER — selektory ograniczone do #clanCoffer. */
-#clanCoffer.clan-coffer{position:absolute;z-index:4;right:max(18px,calc((100% - 1700px)/2 + 28px));bottom:4px;width:310px;min-height:205px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;user-select:none}
+#clanCoffer.clan-coffer{position:absolute;z-index:4;right:max(18px,calc((100% - 1700px)/2 + 28px));bottom:4px;width:310px;min-height:270px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;user-select:none}
 #clanCoffer .clan-coffer-trigger{position:relative;z-index:2;width:236px;height:184px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 9px 5px rgba(0,0,0,.58));transition:filter .2s ease,transform .2s ease}
 #clanCoffer .clan-coffer-trigger:hover,#clanCoffer .clan-coffer-trigger:focus-visible{filter:drop-shadow(0 0 13px rgba(255,195,65,.58)) drop-shadow(0 8px 5px rgba(0,0,0,.58));outline:none}
 #clanCoffer .clan-coffer-art{display:block;width:100%;height:100%;overflow:visible}
@@ -9,13 +9,14 @@
 #clanCoffer.is-opening .clan-coffer-glow{opacity:1;filter:drop-shadow(0 0 8px #ffc83d)}
 #clanCoffer .clan-coffer-coins{transform:translateY(0);transition:transform .35s ease}
 #clanCoffer.is-opening .clan-coffer-coins{transform:translateY(-8px)}
-#clanCoffer .clan-coffer-sign{position:absolute;z-index:3;right:0;top:20px;width:132px;padding:11px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#2b1a0d;background:linear-gradient(165deg,#bd8b4e,#8c5a2c 55%,#6f421f);border:3px solid #392516;outline:1px solid rgba(218,168,91,.7);box-shadow:inset 0 2px 3px rgba(255,220,157,.35),2px 5px 5px rgba(0,0,0,.55);transform:rotate(3deg);font-family:Georgia,serif;font-size:12px;font-weight:900;line-height:1.2;text-align:center;text-shadow:0 1px rgba(255,211,142,.35);pointer-events:none}
-#clanCoffer .clan-coffer-sign:before{content:"";position:absolute;left:50%;top:-28px;width:9px;height:35px;transform:translateX(-50%);background:linear-gradient(90deg,#4c2b16,#a06a34,#4c2b16);border:1px solid #2b1a0e;z-index:-1}
-#clanCoffer .clan-coffer-sign:after{content:"";position:absolute;left:50%;top:-5px;width:5px;height:5px;border-radius:50%;background:#473020;box-shadow:0 0 0 1px #d1a26a}
+#clanCoffer .clan-coffer-sign{position:absolute;z-index:3;right:-5px;top:-2px;width:174px;height:258px;pointer-events:none;filter:drop-shadow(3px 6px 5px rgba(0,0,0,.62))}
+#clanCoffer .clan-coffer-sign-art{display:block;width:100%;height:100%;overflow:visible}
+#clanCoffer .clan-coffer-sign-swing{transform-box:fill-box;transform-origin:50% 96%;animation:clanCofferSignSway 4.2s ease-in-out infinite}
+@keyframes clanCofferSignSway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.8deg)}}
 #clanCoffer .clan-coffer-value{position:absolute;z-index:5;top:-9px;left:0;width:100%;color:#ffdf62;font-family:"RuneScape Plain 12","RuneScape UF",Georgia,serif;font-size:27px;font-weight:900;letter-spacing:.3px;text-align:center;white-space:nowrap;text-shadow:2px 2px 0 #211407,-1px -1px 0 #211407,0 0 12px rgba(255,188,42,.75);animation:clanCofferValueRise .45s ease-out both;pointer-events:none}
 #clanCoffer .clan-coffer-value[hidden]{display:none}
 @keyframes clanCofferValueRise{from{opacity:0;transform:translateY(13px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:1580px){#clanCoffer.clan-coffer{right:12px;bottom:0;width:250px;min-height:175px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-4px;top:14px;width:112px;font-size:10px;padding:8px 5px}#clanCoffer .clan-coffer-value{top:-6px;font-size:23px}}
-@media(min-width:1901px){#clanCoffer.clan-coffer{left:calc(50% + 755px);right:auto;width:205px;min-height:170px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:0;top:12px;width:112px;font-size:10px;padding:8px 5px}#clanCoffer .clan-coffer-value{font-size:23px}}
+@media(max-width:1580px){#clanCoffer.clan-coffer{right:12px;bottom:0;width:250px;min-height:225px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-8px;top:0;width:132px;height:210px}#clanCoffer .clan-coffer-value{top:-6px;font-size:23px}}
+@media(min-width:1901px){#clanCoffer.clan-coffer{left:calc(50% + 755px);right:auto;width:205px;min-height:225px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-10px;top:0;width:132px;height:210px}#clanCoffer .clan-coffer-value{font-size:23px}}
 @media(max-width:900px){#clanCoffer.clan-coffer{display:none}}
-@media(prefers-reduced-motion:reduce){#clanCoffer .clan-coffer-lid,#clanCoffer .clan-coffer-glow,#clanCoffer .clan-coffer-coins{transition:none}#clanCoffer .clan-coffer-value{animation:none}}
+@media(prefers-reduced-motion:reduce){#clanCoffer .clan-coffer-lid,#clanCoffer .clan-coffer-glow,#clanCoffer .clan-coffer-coins{transition:none}#clanCoffer .clan-coffer-sign-swing{animation:none}#clanCoffer .clan-coffer-value{animation:none}}

@@ -184,3 +184,9 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 ## 11. Zasada nadrzędna
 
 Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następnie uruchom walidację i testy regresji. Jeśli nie da się potwierdzić zachowania bez testu w przeglądarce lub na działającym backendzie, oznacz etap jako niezweryfikowany — nie deklaruj pełnej izolacji ani gotowości produkcyjnej.
+
+
+### Clan Coffer — drewniany drogowskaz
+- Znak w nagłówku jest wektorowym drogowskazem low-poly; strzalka wskazuje w lewo na skrzynie.
+- Deska ma teksture słojow, pekniecia, sek, gwozdzie i gleboko nacinane litery z trzema zestawami sladow pazurow.
+- Palik i tablica sa wyzsze od skrzyni; znak delikatnie kolysze sie na boki. Animacja respektuje `prefers-reduced-motion`.

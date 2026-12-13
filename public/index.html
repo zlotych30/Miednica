@@ -170,7 +170,43 @@
 
         <!-- CLAN COFFER — interaktywny skarbiec klanu; logika w /js/clan-coffer.js, style w /css/clan-coffer.css. -->
         <section id="clanCoffer" class="clan-coffer" aria-label="Clan Coffer">
-            <div class="clan-coffer-sign" aria-hidden="true"><span>Sprawdz stan</span><span>Clan Coffera</span></div>
+            <div class="clan-coffer-sign" aria-hidden="true">
+                <svg class="clan-coffer-sign-art" viewBox="0 0 180 260" role="presentation">
+                    <g class="clan-coffer-sign-swing">
+                        <!-- Wysoki, drewniany palik wbity przy skrzyni. -->
+                        <path d="M92 93l-5 157 12 3 8-160z" fill="#573318" stroke="#241509" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M94 101l-1 140 4 1 5-140z" fill="#a16b35" opacity=".8"/>
+                        <path d="M88 128l7-7m-8 39 8-8m-9 46 8-8" stroke="#2b170a" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Deska ma ksztalt strzalki skierowanej w lewo, na kufer. -->
+                        <path d="M12 37L43 8H164L174 18V103L163 114H43L12 85L1 61Z" fill="#2c190d" stroke="#1b1009" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="M12 37L43 8H164L174 18V103L163 114H43L12 85L1 61Z" fill="#76502b" stroke="#bd8a4c" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M18 39L46 14H158L166 22V98L158 107H46L18 82L8 61Z" fill="#9a6937" stroke="#4a2b16" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Nieregularne deski, słoje, pekniecia i sęki. -->
+                        <path d="M42 20l22 4 17-5 24 4 20-5 31 4M43 101l25-5 18 5 26-4 23 5 20-5" fill="none" stroke="#c08a50" stroke-width="2" opacity=".8"/>
+                        <path d="M34 28l-9 14 8 8m116-25 11 8-6 10M32 88l9 10 8-4m97 7 11-11" fill="none" stroke="#4a2913" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M70 18q-8 7 0 13q8 6 13-2q3-8-5-11q-5-2-8 0zm0 5q-3 3 1 5q4 2 6-2q1-4-3-5q-2-1-4 2z" fill="#583318" stroke="#3b210f" stroke-width="1.5"/>
+                        <path d="M21 61l18-3m-10 9 14-2m95-44 8 5m-6 76 12-6" stroke="#d1a16a" stroke-width="1.5" opacity=".65"/>
+                        <!-- Napis wyglada jak wyryty w drewnie: cien, gleboki rowek i jasna krawedz. -->
+                        <g font-family="Georgia,serif" font-size="13" font-weight="900" text-anchor="middle" letter-spacing=".1">
+                            <text x="104" y="52" fill="#d2a16b" stroke="#d2a16b" stroke-width="2.2" paint-order="stroke">Sprawdz stan</text>
+                            <text x="104" y="52" fill="#281609">Sprawdz stan</text>
+                            <text x="104" y="73" fill="#d2a16b" stroke="#d2a16b" stroke-width="2.2" paint-order="stroke">Clan Coffera</text>
+                            <text x="104" y="73" fill="#281609">Clan Coffera</text>
+                        </g>
+                        <!-- Trzy glebokie, nieregularne zadrapania jak po pazurach. -->
+                        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M56 34l-7 11 3 5m11-17-7 13 3 4m11-16-7 13 3 4" stroke="#321a0b" stroke-width="3.5"/>
+                            <path d="M55 34l-6 10m17-10-6 11m17-10-6 11" stroke="#d6a56c" stroke-width="1.1" opacity=".9"/>
+                            <path d="M130 82l-6 11 3 4m13-16-7 12 3 4m13-17-7 13 3 4" stroke="#321a0b" stroke-width="3.5"/>
+                            <path d="M130 82l-5 10m18-10-6 11m18-11-6 11" stroke="#d6a56c" stroke-width="1.1" opacity=".9"/>
+                        </g>
+                        <!-- Kute gwozdzie w narożnikach. -->
+                        <g fill="#c59a60" stroke="#38200f" stroke-width="1.5">
+                            <circle cx="27" cy="61" r="3"/><circle cx="157" cy="23" r="3"/><circle cx="157" cy="99" r="3"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
             <div class="clan-coffer-value" id="clanCofferValue" aria-live="polite" aria-atomic="true" hidden>0 GP</div>
             <button type="button" class="clan-coffer-trigger" id="clanCofferTrigger" aria-label="Otworz Clan Coffer i sprawdz jego stan" aria-expanded="false">
                 <svg class="clan-coffer-art" viewBox="0 0 260 190" role="img" aria-label="Low-poly drewniana skrzynia ze zlotem">
