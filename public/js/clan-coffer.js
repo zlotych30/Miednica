@@ -63,7 +63,7 @@
     event.preventDefault();
     if (saveButton.disabled) return;
     const raw = amountInput.value.trim();
-    if (!/^\\d{1,16}$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
+    if (!/^\d{1,16}$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
       adminStatus.textContent = 'Wpisz poprawna liczbe GP.';
       return;
     }

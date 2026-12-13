@@ -313,7 +313,7 @@ export default {
           if (!(await isAdmin(request, env))) return Response.json({ error: "Tylko administrator moze zmienic stan Clan Coffera." }, { status: 401 });
           const body = await request.json();
           const rawAmount = String(body.amount ?? "");
-          if (!/^\\d{1,16}$/.test(rawAmount)) return Response.json({ error: "Wpisz nieujemna liczbe calkowita GP." }, { status: 400 });
+          if (!/^\d{1,16}$/.test(rawAmount)) return Response.json({ error: "Wpisz nieujemna liczbe calkowita GP." }, { status: 400 });
           const amount = Number(rawAmount);
           if (!Number.isSafeInteger(amount) || amount < 0) return Response.json({ error: "Kwota GP jest poza dozwolonym zakresem." }, { status: 400 });
           await env.DB.prepare("INSERT INTO clan_coffer_settings (id, amount, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET amount = excluded.amount, updated_at = excluded.updated_at").bind(amount, Date.now()).run();
