@@ -574,6 +574,19 @@ export default {
           data.author_name || data.username || payload.author_name || payload.username || "Użytkownik Discord"
         ).trim().slice(0, 100) || "Użytkownik Discord";
         const authorId = String(author.id ?? data.author_id ?? payload.author_id ?? "").trim().slice(0, 40) || null;
+        let authorAvatarUrl = String(
+          author.avatar_url ?? author.avatarUrl ?? author.avatarURL ?? author.profile_image_url ??
+          data.author_avatar_url ?? data.avatar_url ?? payload.author_avatar_url ?? payload.avatar_url ?? ""
+        ).trim();
+        if (!authorAvatarUrl && authorId && typeof author.avatar === "string" && /^[a-zA-Z0-9_]+$/.test(author.avatar)) {
+          const extension = author.avatar.startsWith("a_") ? "gif" : "png";
+          authorAvatarUrl = `https://cdn.discordapp.com/avatars/${authorId}/${author.avatar}.${extension}?size=128`;
+        }
+        try {
+          const avatarUrl = new URL(authorAvatarUrl);
+          if (avatarUrl.protocol !== "https:" || !["cdn.discordapp.com", "media.discordapp.net"].includes(avatarUrl.hostname)) authorAvatarUrl = "";
+          else authorAvatarUrl = avatarUrl.href.slice(0, 2000);
+        } catch { authorAvatarUrl = ""; }
         const messageId = String(message.id ?? data.message_id ?? payload.message_id ?? "").trim().slice(0, 40) || null;
         const guildId = String(message.guild_id ?? message.guildId ?? data.guild_id ?? payload.guild_id ?? "").trim();
         const timestampValue = message.timestamp ?? message.created_at ?? data.timestamp ?? data.created_at ?? payload.timestamp ?? payload.created_at;
@@ -596,20 +609,24 @@ export default {
         }
 
         await env.DB.prepare(
-          "CREATE TABLE IF NOT EXISTS discord_event_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, discord_message_id TEXT UNIQUE, content TEXT NOT NULL, author_name TEXT NOT NULL, author_id TEXT, channel_id TEXT, channel_name TEXT, message_url TEXT, attachments_json TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, received_at INTEGER NOT NULL)"
+          "CREATE TABLE IF NOT EXISTS discord_event_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, discord_message_id TEXT UNIQUE, content TEXT NOT NULL, author_name TEXT NOT NULL, author_id TEXT, author_avatar_url TEXT, channel_id TEXT, channel_name TEXT, message_url TEXT, attachments_json TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, received_at INTEGER NOT NULL)"
         ).run();
+        const avatarColumn = await env.DB.prepare("PRAGMA table_info(discord_event_posts)").all();
+        if (!(avatarColumn.results || []).some(column => column.name === "author_avatar_url")) {
+          await env.DB.prepare("ALTER TABLE discord_event_posts ADD COLUMN author_avatar_url TEXT").run();
+        }
         await env.DB.prepare(
           "CREATE INDEX IF NOT EXISTS idx_discord_event_posts_created ON discord_event_posts(created_at DESC, id DESC)"
         ).run();
 
         if (messageId) {
           await env.DB.prepare(
-            "INSERT INTO discord_event_posts (discord_message_id, content, author_name, author_id, channel_id, channel_name, message_url, attachments_json, created_at, received_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(discord_message_id) DO UPDATE SET content = excluded.content, author_name = excluded.author_name, author_id = excluded.author_id, channel_id = excluded.channel_id, channel_name = excluded.channel_name, message_url = excluded.message_url, attachments_json = excluded.attachments_json, created_at = excluded.created_at, received_at = excluded.received_at"
-          ).bind(messageId, content, authorName, authorId, channelId || null, channelName || null, messageUrl || null, JSON.stringify(attachments), createdAt, Date.now()).run();
+            "INSERT INTO discord_event_posts (discord_message_id, content, author_name, author_id, author_avatar_url, channel_id, channel_name, message_url, attachments_json, created_at, received_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(discord_message_id) DO UPDATE SET content = excluded.content, author_name = excluded.author_name, author_id = excluded.author_id, author_avatar_url = excluded.author_avatar_url, channel_id = excluded.channel_id, channel_name = excluded.channel_name, message_url = excluded.message_url, attachments_json = excluded.attachments_json, created_at = excluded.created_at, received_at = excluded.received_at"
+          ).bind(messageId, content, authorName, authorId, authorAvatarUrl || null, channelId || null, channelName || null, messageUrl || null, JSON.stringify(attachments), createdAt, Date.now()).run();
         } else {
           await env.DB.prepare(
-            "INSERT INTO discord_event_posts (discord_message_id, content, author_name, author_id, channel_id, channel_name, message_url, attachments_json, created_at, received_at) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-          ).bind(content, authorName, authorId, channelId || null, channelName || null, messageUrl || null, JSON.stringify(attachments), createdAt, Date.now()).run();
+            "INSERT INTO discord_event_posts (discord_message_id, content, author_name, author_id, author_avatar_url, channel_id, channel_name, message_url, attachments_json, created_at, received_at) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+          ).bind(content, authorName, authorId, authorAvatarUrl || null, channelId || null, channelName || null, messageUrl || null, JSON.stringify(attachments), createdAt, Date.now()).run();
         }
 
         await env.DB.prepare(
@@ -626,15 +643,19 @@ export default {
     if (url.pathname === "/api/discord/events" && request.method === "GET") {
       try {
         await env.DB.prepare(
-          "CREATE TABLE IF NOT EXISTS discord_event_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, discord_message_id TEXT UNIQUE, content TEXT NOT NULL, author_name TEXT NOT NULL, author_id TEXT, channel_id TEXT, channel_name TEXT, message_url TEXT, attachments_json TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, received_at INTEGER NOT NULL)"
+          "CREATE TABLE IF NOT EXISTS discord_event_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, discord_message_id TEXT UNIQUE, content TEXT NOT NULL, author_name TEXT NOT NULL, author_id TEXT, author_avatar_url TEXT, channel_id TEXT, channel_name TEXT, message_url TEXT, attachments_json TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, received_at INTEGER NOT NULL)"
         ).run();
+        const avatarColumn = await env.DB.prepare("PRAGMA table_info(discord_event_posts)").all();
+        if (!(avatarColumn.results || []).some(column => column.name === "author_avatar_url")) {
+          await env.DB.prepare("ALTER TABLE discord_event_posts ADD COLUMN author_avatar_url TEXT").run();
+        }
         await env.DB.prepare(
           "CREATE INDEX IF NOT EXISTS idx_discord_event_posts_created ON discord_event_posts(created_at DESC, id DESC)"
         ).run();
         const requestedLimit = Number(url.searchParams.get("limit") || 20);
         const limit = Number.isInteger(requestedLimit) ? Math.min(50, Math.max(1, requestedLimit)) : 20;
         const { results } = await env.DB.prepare(
-          "SELECT id, discord_message_id AS message_id, content, author_name, author_id, channel_name, message_url, attachments_json, created_at FROM discord_event_posts ORDER BY created_at DESC, id DESC LIMIT ?"
+          "SELECT id, discord_message_id AS message_id, content, author_name, author_id, author_avatar_url, channel_name, message_url, attachments_json, created_at FROM discord_event_posts ORDER BY created_at DESC, id DESC LIMIT ?"
         ).bind(limit).all();
         const events = (results || []).map(row => {
           let attachments = [];
@@ -645,6 +666,7 @@ export default {
             content: row.content,
             author_name: row.author_name,
             author_id: row.author_id,
+            author_avatar_url: row.author_avatar_url,
             channel_name: row.channel_name,
             message_url: row.message_url,
             attachments,
