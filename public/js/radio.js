@@ -252,7 +252,17 @@
   const hasAnyClueSkip=clueSkipBalance+sheepSkipBalance>0;
   const t=state.state&&state.state.video_id?state.state:null;
   $('radioCurrentTitle').textContent=t?.title||'Brak odtwarzanego utworu';
-  $('radioCurrentBy').textContent=t?'Dodał: '+(t.requested_by||'Gość')+' • YouTube':'Dodaj pierwszy utwór do radia';
+  const currentBy=$('radioCurrentBy');
+  currentBy.replaceChildren(document.createTextNode(t?'Dodał: '+(t.requested_by||'Gość')+' • YouTube':'Dodaj pierwszy utwór do radia'));
+  if(isAdmin&&t){
+   const removeCurrent=document.createElement('button');
+   removeCurrent.type='button';
+   removeCurrent.className='mennica-radio-queue-admin-remove mennica-radio-current-admin-remove';
+   removeCurrent.textContent='Usuń';
+   removeCurrent.title='Usuń aktualny utwór i odtwórz następny';
+   removeCurrent.addEventListener('click',removeCurrentSong);
+   currentBy.append(removeCurrent);
+  }
   if(Number.isFinite(Number(state.listenerCount)))paintListenerStatus(state.listenerCount);
   const list=$('radioQueueList');list.replaceChildren();
   state.queue.forEach((q,i)=>{
@@ -264,13 +274,13 @@
    const actions=document.createElement('div');actions.className='mennica-radio-queue-actions';
    const vote=document.createElement('button');vote.type='button';vote.className='mennica-radio-queue-skip'+(q.skipVotedByMe?' is-voted':'');vote.disabled=!userEnabled||Number(state.listenerCount)<1||!!q.skipVotedByMe;vote.hidden=isAdmin;vote.setAttribute('aria-pressed',String(!!q.skipVotedByMe));vote.title=q.skipVotedByMe?'Twój głos został oddany':'Głosuj za usunięciem tego utworu z kolejki';vote.innerHTML='<span>SKIP</span><small>'+(Number(q.skipVoteCount)||0)+'/'+(Number(state.listenerCount)||0)+'</small>';vote.addEventListener('click',()=>voteQueueSong(q.id));actions.append(vote);
    const earned=document.createElement('button');earned.type='button';earned.className='mennica-radio-queue-earned';earned.textContent='SKIP';earned.hidden=clueSkipBalance+sheepSkipBalance<1;earned.disabled=!userEnabled||earned.hidden;earned.title='Zużyj zdobyty skip, aby usunąć ten utwór z kolejki';earned.addEventListener('click',()=>useClueSkip('remove',q.id,sheepSkipBalance>0?'sheep':'chest'));actions.append(earned);
-   if(isAdmin){const remove=document.createElement('button');remove.type='button';remove.className='mennica-radio-queue-admin-remove';remove.textContent='USUŃ';remove.title='Usuń utwór z kolejki';remove.addEventListener('click',()=>removeSong(q.id));actions.append(remove);}
+   if(isAdmin){const remove=document.createElement('button');remove.type='button';remove.className='mennica-radio-queue-admin-remove';remove.textContent='Usuń';remove.title='Usuń utwór z kolejki';remove.addEventListener('click',()=>removeSong(q.id));actions.append(remove);}
    row.append(actions);
    list.append(row);
   });
   const skipBtn=$('radioSkipBtn'),djSkipBtn=$('radioDjSkipBtn'),skipVotes=Number(state.skipVoteCount)||0,skipTotal=Number(state.listenerCount)||0,hasVoted=!!state.skipVotedByMe,hasClueSkip=clueSkipBalance+sheepSkipBalance>0;
   skipBtn.hidden=isAdmin;skipBtn.disabled=!userEnabled||!t||skipTotal<1||hasVoted;
-  if(djSkipBtn){djSkipBtn.hidden=!isAdmin;djSkipBtn.disabled=!isAdmin||!t;}
+  if(djSkipBtn){djSkipBtn.hidden=true;djSkipBtn.disabled=true;}
   skipBtn.classList.toggle('is-voted',hasVoted);
   skipBtn.setAttribute('aria-pressed',String(hasVoted));
   skipBtn.title=hasVoted?'Twój głos został oddany':'Głosuj za pominięciem bieżącego utworu';
@@ -289,6 +299,7 @@
  }
  async function refresh(){if(refreshInFlight)return;refreshInFlight=true;try{const t0=Date.now(),r=await fetch('/api/radio?clientId='+encodeURIComponent(listenerClientId),{cache:'no-store',credentials:'same-origin'}),t1=Date.now(),d=await readApi(r);if(Number.isFinite(Number(d.serverNow))){const rtt=t1-t0,off=Number(d.serverNow)-(t0+t1)/2;if(rtt<=bestRtt*1.2||t1-bestRttAt>60000){if(rtt<bestRtt||t1-bestRttAt>60000)bestRtt=rtt;bestRttAt=t1;clockOffset=off;}}render(d);}catch(e){feedback(e.message,true);}finally{refreshInFlight=false;}}
  async function removeSong(id){if(!confirm('Usunąć ten utwór z kolejki?'))return;try{const r=await fetch('/api/radio/admin',{method:'DELETE',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}),d=await readApi(r);feedback('Usunięto utwór z kolejki.');await refresh();}catch(e){feedback(e.message,true);}}
+ async function removeCurrentSong(){if(!isAdmin||!state.state?.video_id)return;if(!confirm('Usunąć aktualnie odtwarzany utwór i przejść do następnego?'))return;try{const r=await fetch('/api/radio/admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'remove-current'})});await readApi(r);feedback('Aktualny utwór usunięty.');await refresh();}catch(e){feedback(e.message,true);await refresh();}}
  async function autoAdvance(){if(!state.state?.video_id)return;await fetch('/api/radio/advance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({videoId:state.state.video_id,startedAt:Number(state.state.started_at)})});await refresh();}
  window.onYouTubeIframeAPIReady=function(){player=new YT.Player('radioYoutubePlayer',{width:'200',height:'113',videoId:'',playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:()=>{player.setVolume(Number($('radioVolume').value));if(userEnabled&&state.state?.video_id){const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id)startTrack(state.state);}else{ $('radioYoutubePlayer')?.parentElement?.classList.add('is-empty');try{player.stopVideo();player.clearVideo();}catch(_){}}},onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){if(pendingSeek&&player&&player.getVideoData&&player.getVideoData().video_id===pendingSeek.videoId){pendingSeek=null;setTimeout(()=>syncPlayback(true),400);}else if(!pendingSeek)setTimeout(()=>syncPlayback(true),400);}if(e.data===YT.PlayerState.ENDED)autoAdvance();},onError:()=>feedback('Nie można odtworzyć tego filmu. Spróbuj innego linku.',true)}});};
   $('radioVolume').addEventListener('input',e=>{const volume=Number(e.target.value);$('radioVolumeValue').textContent=volume+'%';if(player)player.setVolume(volume);});
