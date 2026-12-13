@@ -147,47 +147,6 @@
             }
             appendTextBlock(source.slice(cursor));
         }
-        const BOSS_ENGRAVINGS = [
-            ['Maiden', 'M10 2c-3 0-5 2-5 5l2 3-3 10h16L17 10l2-3c0-3-3-5-9-5zm-2 7h8l-2 4h-4z'],
-            ['Bloat', 'M4 8c0-4 4-6 8-6s8 2 8 6l-2 11H6L4 8zm3 1 2 2 3-2 3 2 2-2'],
-            ['Nylocas', 'M12 7 9 4 5 5 3 2M12 7l3-3 4 1 2-3M12 7v13M9 10 4 13 2 18M15 10l5 3 2 5M8 15l-4 3M16 15l4 3'],
-            ['Sotetseg', 'M12 3 7 1 8 7 3 5 6 12 4 20l8-3 8 3-2-8 3-7-5 2 1-6-5 2z'],
-            ['Xarpus', 'M12 10 7 4 1 6 5 13 2 19 10 16 12 21 14 16 22 19 19 13 23 6 17 4z'],
-            ['Verzik', 'M12 7 9 3 5 2 4 7 1 10 6 12 3 20 9 17 12 22 15 17 21 20 18 12 23 10 20 7 19 2 15 3z'],
-            ['Jad', 'M12 3 7 1 5 6 2 8 5 12 3 20 9 18 12 21 15 18 21 20 19 12 22 8 19 6 17 1z'],
-            ['Zuk', 'M5 3h14l2 6-4 2v10H7V11L3 9zM8 7h8M9 13h6'],
-            ['Olm', 'M3 5 9 2l3 4 3-4 6 3-3 6 2 8-8-3-8 3 2-8zM9 9h1m4 0h1'],
-            ['Zulrah', 'M12 2c-5 3-7 6-4 9s8 2 8 5-4 5-8 4M12 2l-3 1m3-1 3 1']
-        ];
-        function svgUse(className, symbol) {
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('class', className);
-            svg.setAttribute('aria-hidden', 'true');
-            const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-            use.setAttribute('href', '#' + symbol);
-            svg.appendChild(use);
-            return svg;
-        }
-        function renderBossEngraving() {
-            const strip = element('div', 'discord-event-boss-engraving');
-            strip.setAttribute('aria-hidden', 'true');
-            BOSS_ENGRAVINGS.forEach(([name, path]) => {
-                const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                icon.setAttribute('viewBox', '0 0 24 24');
-                icon.setAttribute('class', 'discord-event-boss-icon');
-                icon.setAttribute('focusable', 'false');
-                icon.setAttribute('aria-label', name);
-                const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                shape.setAttribute('d', path);
-                shape.setAttribute('fill', 'currentColor');
-                shape.setAttribute('stroke', 'currentColor');
-                shape.setAttribute('stroke-width', '0.8');
-                shape.setAttribute('stroke-linejoin', 'round');
-                icon.appendChild(shape);
-                strip.appendChild(icon);
-            });
-            return strip;
-        }
         function attachFloatingImagePreview(link, image) {
             let preview = null;
             link.addEventListener('pointerenter', event => {
@@ -246,7 +205,6 @@
         }
         function renderEvent(event, index) {
             const article = element('article', 'discord-event-parchment' + (index === 0 ? ' is-latest' : ''));
-            article.appendChild(element('span', 'discord-event-pin', '✦'));
             const header = element('div', 'discord-event-entry-header');
             const titleRow = element('div', 'deb-title-row');
             titleRow.appendChild(element('span', 'deb-badge', 'Nº ' + (index + 1)));
@@ -255,20 +213,11 @@
             header.appendChild(titleRow);
             const meta = element('div', 'discord-event-entry-meta');
             const identity = element('div', 'discord-event-author-identity');
-            const avatarUrl = safeHttpsUrl(event.author_avatar_url);
-            if (avatarUrl) {
-                const avatar = document.createElement('img');
-                avatar.className = 'discord-event-avatar';
-                avatar.src = avatarUrl;
-                avatar.alt = '';
-                avatar.loading = 'lazy';
-                avatar.referrerPolicy = 'no-referrer';
-                avatar.onerror = () => { avatar.hidden = true; };
-                identity.appendChild(avatar);
-            }
-            identity.appendChild(element('span', 'discord-event-author', String(event.author_name || 'Użytkownik Discord').slice(0, 100)));
+            const authorName = String(event.author_name || 'Użytkownik Discord').slice(0, 100);
+            const authorInitial = Array.from(authorName.trim())[0] || '✦';
+            identity.appendChild(element('span', 'discord-event-author-mark', authorInitial.toLocaleUpperCase('pl-PL')));
+            identity.appendChild(element('span', 'discord-event-author', authorName));
             meta.appendChild(identity);
-            meta.appendChild(renderBossEngraving());
             meta.appendChild(element('time', 'discord-event-date', formatDate(event.created_at)));
             header.appendChild(meta);
             article.appendChild(header);
@@ -300,7 +249,6 @@
         }
         function showState(message, isError) {
             const box = element('div', 'discord-event-board-state' + (isError ? ' is-error' : ''));
-            box.appendChild(svgUse('deb-crest', 'debCrestSym'));
             box.appendChild(element('span', '', message));
             list.replaceChildren(box);
         }
@@ -324,10 +272,7 @@
                     showState('Tablica jest pusta. Gdy ktoś opublikuje wiadomość na Discordzie, pojawi się tutaj.', false);
                 } else {
                     events.forEach((event, index) => list.appendChild(renderEvent(event, index)));
-                    const endcap = element('div', 'discord-event-endcap');
-                    endcap.appendChild(svgUse('', 'debDividerSym'));
-                    endcap.appendChild(element('span', '', 'Koniec zwoju'));
-                    list.appendChild(endcap);
+
                 }
                 const countEl = root.querySelector('#debStatCount');
                 const latestEl = root.querySelector('#debStatLatest');

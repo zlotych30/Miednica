@@ -204,13 +204,24 @@
  paintRadioPower();
  // Obie skrzynie korzystają z tego samego losowania Workera i wspólnego salda skipów.
  const chestBalance=$('radioChestSkipBalance'),chestHardBalance=$('radioChestHardSkipBalance');
- let clueSkipBalance=0,clueStandardSkipBalance=0,clueHardSkipBalance=0,sheepSkipBalance=0;
- window.addEventListener('mennica:sheep-balance',e=>{sheepSkipBalance=Math.max(0,Math.min(1,Number(e.detail?.skipBalance)||0));state.sheepSkipBalance=sheepSkipBalance;render(state);});
+ let clueSkipBalance=0,clueStandardSkipBalance=0,clueHardSkipBalance=0;
+
  function paintChestBalance(value,hardValue=clueHardSkipBalance){clueStandardSkipBalance=Math.max(0,Math.min(3,Number(value)||0));clueHardSkipBalance=Math.max(0,Math.min(1,Number(hardValue)||0));clueSkipBalance=clueStandardSkipBalance+clueHardSkipBalance;if(chestBalance)chestBalance.textContent=String(clueStandardSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueHardSkipBalance);}
  async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance,d.hardBalance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
  function bindChestPanel(toggleId,panelId){
   const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
-  button.addEventListener('click',()=>{const open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';if(toggleId==='radioChestToggle')$('radioChestHardAnchor')?.classList.toggle('is-available',open);if(toggleId==='radioChestHardToggle')$('sheepGameToggle')?.classList.toggle('is-available',open);if(toggleId==='radioChestToggle'&&!open){const hardPanel=$('radioChestHardPanel'),hardButton=$('radioChestHardToggle'),sheepPanel=$('sheepGamePanel'),sheepButton=$('sheepGameToggle');hardPanel?.classList.remove('is-open');hardPanel?.setAttribute('aria-hidden','true');$('radioChestHardAnchor')?.classList.remove('is-available');if(hardButton){hardButton.setAttribute('aria-expanded','false');hardButton.setAttribute('aria-label','Otwórz skrzynię hard clue');hardButton.textContent='+';}sheepPanel?.classList.remove('is-open');sheepPanel?.setAttribute('aria-hidden','true');if(sheepButton){sheepButton.setAttribute('aria-expanded','false');sheepButton.setAttribute('aria-label','Otwórz grę w owce');sheepButton.textContent='+';}document.getElementById('sheepGameWorld')?.classList.remove('is-active');}});
+  button.addEventListener('click',()=>{
+   const open=!panel.classList.contains('is-open');
+   panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));
+   button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';
+   if(toggleId==='radioChestToggle')$('radioChestHardAnchor')?.classList.toggle('is-available',open);
+   if(toggleId==='radioChestToggle'&&!open){
+    const hardPanel=$('radioChestHardPanel'),hardButton=$('radioChestHardToggle');
+    hardPanel?.classList.remove('is-open');hardPanel?.setAttribute('aria-hidden','true');
+    $('radioChestHardAnchor')?.classList.remove('is-available');
+    if(hardButton){hardButton.setAttribute('aria-expanded','false');hardButton.setAttribute('aria-label','Otwórz skrzynię hard clue');hardButton.textContent='+';}
+   }
+  });
  }
  bindChestPanel('radioChestToggle','radioChestPanel');
  bindChestPanel('radioChestHardToggle','radioChestHardPanel');
@@ -254,8 +265,6 @@
  function render(d){
   state=d||{state:null,queue:[]};state._receivedAt=Date.now();
   paintChestBalance(state.clueStandardSkipBalance??state.clueSkipBalance,state.clueHardSkipBalance??clueHardSkipBalance);
-  sheepSkipBalance=Math.max(0,Math.min(1,Number(state.sheepSkipBalance)||0));
-  const hasAnyClueSkip=clueSkipBalance+sheepSkipBalance>0;
   const t=state.state&&state.state.video_id?state.state:null;
   $('radioCurrentTitle').textContent=t?.title||'Brak odtwarzanego utworu';
   const currentBy=$('radioCurrentBy');
@@ -286,7 +295,7 @@
    const by=document.createElement('small');by.textContent='Dodano przez: '+(q.requestedBy||'Nieznany');details.append(title,by);row.append(number,details);
    const actions=document.createElement('div');actions.className='mennica-radio-queue-actions';
    const vote=document.createElement('button');vote.type='button';vote.className='mennica-radio-queue-skip'+(q.skipVotedByMe?' is-voted':'');vote.disabled=!userEnabled||Number(state.listenerCount)<1||!!q.skipVotedByMe;vote.hidden=false;vote.setAttribute('aria-pressed',String(!!q.skipVotedByMe));vote.title=q.skipVotedByMe?'Twój głos został oddany':'Głosuj za usunięciem tego utworu z kolejki';vote.innerHTML='<span>SKIP</span><small>'+(Number(q.skipVoteCount)||0)+'/'+(Number(state.listenerCount)||0)+'</small>';vote.addEventListener('click',()=>voteQueueSong(q.id));actions.append(vote);
-   const earned=document.createElement('button');earned.type='button';earned.className='mennica-radio-queue-earned';earned.textContent='SKIP';earned.hidden=clueSkipBalance+sheepSkipBalance<1;earned.disabled=!userEnabled||earned.hidden;earned.title='Zużyj zdobyty skip, aby usunąć ten utwór z kolejki';earned.addEventListener('click',()=>useClueSkip('remove',q.id,sheepSkipBalance>0?'sheep':'chest'));actions.append(earned);
+   const earned=document.createElement('button');earned.type='button';earned.className='mennica-radio-queue-earned';earned.textContent='SKIP';earned.hidden=clueSkipBalance<1;earned.disabled=!userEnabled||earned.hidden;earned.title='Zużyj zdobyty skip, aby usunąć ten utwór z kolejki';earned.addEventListener('click',()=>useClueSkip('remove',q.id));actions.append(earned);
    if(isAdmin){
     const remove=document.createElement('button');remove.type='button';remove.className='mennica-radio-queue-admin-remove';remove.textContent='Usuń';remove.title='Usuń utwór z kolejki';remove.addEventListener('click',()=>removeSong(q.id));actions.append(remove);
     const ban=document.createElement('button');ban.type='button';ban.className='mennica-radio-queue-admin-ban';ban.textContent='Ban';ban.title='Zablokuj ten film i usuń go z kolejki';ban.addEventListener('click',()=>banTrack(q.videoId,q.title));actions.append(ban);
@@ -294,7 +303,7 @@
    row.append(actions);
    list.append(row);
   });
-  const skipBtn=$('radioSkipBtn'),djSkipBtn=$('radioDjSkipBtn'),skipVotes=Number(state.skipVoteCount)||0,skipTotal=Number(state.listenerCount)||0,hasVoted=!!state.skipVotedByMe,hasClueSkip=clueSkipBalance+sheepSkipBalance>0;
+  const skipBtn=$('radioSkipBtn'),djSkipBtn=$('radioDjSkipBtn'),skipVotes=Number(state.skipVoteCount)||0,skipTotal=Number(state.listenerCount)||0,hasVoted=!!state.skipVotedByMe,hasClueSkip=clueSkipBalance>0;
   skipBtn.hidden=false;skipBtn.disabled=!userEnabled||!t||skipTotal<1||hasVoted;
   if(djSkipBtn){djSkipBtn.hidden=true;djSkipBtn.disabled=true;}
   skipBtn.classList.toggle('is-voted',hasVoted);
@@ -321,10 +330,17 @@
  window.onYouTubeIframeAPIReady=function(){player=new YT.Player('radioYoutubePlayer',{width:'200',height:'113',videoId:'',playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:()=>{player.setVolume(Number($('radioVolume').value));if(userEnabled&&state.state?.video_id){const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id)startTrack(state.state);}else{ $('radioYoutubePlayer')?.parentElement?.classList.add('is-empty');try{player.stopVideo();player.clearVideo();}catch(_){}}},onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){if(pendingSeek&&player&&player.getVideoData&&player.getVideoData().video_id===pendingSeek.videoId){pendingSeek=null;setTimeout(()=>syncPlayback(true),400);}else if(!pendingSeek)setTimeout(()=>syncPlayback(true),400);}if(e.data===YT.PlayerState.ENDED)autoAdvance();},onError:()=>feedback('Nie można odtworzyć tego filmu. Spróbuj innego linku.',true)}});};
   $('radioVolume').addEventListener('input',e=>{const volume=Number(e.target.value);$('radioVolumeValue').textContent=volume+'%';if(player)player.setVolume(volume);});
  async function voteQueueSong(queueId){try{const r=await fetch('/api/radio/queue-skip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,queueId})}),d=await readApi(r);feedback(d.removed?'Wszyscy słuchacze zagłosowali — utwór usunięty z kolejki.':'Głos oddany: '+d.votes+'/'+d.listeners);await refresh();}catch(e){feedback(e.message,true);await refresh();}}
- async function useClueSkip(action,queueId,source='chest'){if(!confirm(action==='skip'?'Zużyć 1 skip i natychmiast pominąć aktualny utwór?':'Zużyć 1 skip i usunąć ten utwór z kolejki?'))return;try{const r=await fetch('/api/clue/use',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,queueId,source})}),d=await readApi(r);feedback(action==='skip'?'Utwór pominięty.':'Utwór usunięty z kolejki.');if(source==='sheep'){sheepSkipBalance=Number(d.sheepSkipBalance)||0;window.dispatchEvent(new CustomEvent('mennica:sheep-skip-updated',{detail:{skipBalance:sheepSkipBalance}}));}else paintChestBalance(d.balance,d.hardBalance);await refresh();}catch(e){feedback(e.message,true);await refresh();}}
+ async function useClueSkip(action,queueId){
+  if(!confirm(action==='skip'?'Zużyć 1 skip i natychmiast pominąć aktualny utwór?':'Zużyć 1 skip i usunąć ten utwór z kolejki?'))return;
+  try{
+   const r=await fetch('/api/clue/use',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,queueId,source:'chest'})}),d=await readApi(r);
+   feedback(action==='skip'?'Utwór pominięty.':'Utwór usunięty z kolejki.');
+   paintChestBalance(d.balance,d.hardBalance);await refresh();
+  }catch(e){feedback(e.message,true);await refresh();}
+ }
  $('radioSkipBtn').addEventListener('click',async()=>{if(!userEnabled||!state.state?.video_id)return;const b=$('radioSkipBtn');b.disabled=true;try{const r=await fetch('/api/radio/skip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,videoId:state.state.video_id,startedAt:Number(state.state.started_at)})}),d=await readApi(r);feedback(d.skipped?'Wszyscy słuchacze zagłosowali — pomijam utwór.':'Głos oddany: '+d.votes+'/'+d.listeners);await refresh();}catch(e){feedback(e.message,true);await refresh();}});
  $('radioDjSkipBtn')?.addEventListener('click',async()=>{if(!isAdmin||!state.state?.video_id)return;const b=$('radioDjSkipBtn');b.disabled=true;try{const r=await fetch('/api/radio/admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'skip'})}),d=await readApi(r);feedback(d.next?'DJ: pominięto utwór. Odtwarzam następny.':'DJ: utwór pominięty. Kolejka jest pusta.');await refresh();}catch(e){feedback(e.message,true);await refresh();}finally{b.disabled=!isAdmin||!state.state?.video_id;}});
- $('radioEarnedSkipBtn')?.addEventListener('click',()=>{if(userEnabled&&state.state?.video_id&&clueSkipBalance+sheepSkipBalance>0)useClueSkip('skip',null,sheepSkipBalance>0?'sheep':'chest');});
+ $('radioEarnedSkipBtn')?.addEventListener('click',()=>{if(userEnabled&&state.state?.video_id&&clueSkipBalance>0)useClueSkip('skip',null);});
  form.addEventListener('submit',async e=>{e.preventDefault();const input=$('mennicaRadioUrl'),nickInput=$('mennicaRadioNick'),btn=$('radioAddBtn'),url=input.value.trim(),requestedBy=nickInput.value.trim();if(requestedBy.length<2){feedback('Wpisz nick (minimum 2 znaki).',true);nickInput.focus();return;}if(!url){feedback('Wklej link do YouTube.',true);input.focus();return;}btn.disabled=true;feedback('Sprawdzam film YouTube...');try{const r=await fetch('/api/radio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,requestedBy})}),d=await readApi(r);input.value='';feedback('Dodano do kolejki: '+d.title);await refresh();}catch(e){feedback(e.message,true);}finally{btn.disabled=false;}});
  toggle.addEventListener('click',()=>{const c=dock.classList.toggle('collapsed');if(c){dock.style.removeProperty('width');dock.style.removeProperty('height');}else{applySavedRadioSize();}toggle.textContent=c?'+':'−';toggle.title=c?'Rozwiń radio':'Zwiń radio';toggle.setAttribute('aria-expanded',String(!c));toggle.setAttribute('aria-label',c?'Rozwiń radio':'Zwiń radio');});
  async function refreshAdmin(){try{const r=await fetch('/api/admin/status',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);const wasDJ=isAdmin;isAdmin=!!d.isDJ;isSiteAdmin=!!d.isAdmin;const setup=$('radioDjPasswordAdmin');if(setup)setup.hidden=!isSiteAdmin;const bansLink=$('radioBansLink');if(bansLink)bansLink.hidden=!isAdmin;if(window.OSRS_AUTH_CHAT&&typeof window.OSRS_AUTH_CHAT.setDJChatAccess==='function')window.OSRS_AUTH_CHAT.setDJChatAccess(isAdmin&&!isSiteAdmin);if(wasDJ!==isAdmin)render(state);}catch(e){feedback(e.message,true);}}

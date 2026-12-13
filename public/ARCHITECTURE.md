@@ -29,7 +29,6 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `css/radio-bans.css` — samodzielny wygląd strony moderacji zbanowanych utworów; nie współdzieli selektorów z dockiem radia.
 - `css/osrs-skin.css` — wspólna warstwa wizualna OSRS. Nie dodawaj tu reguł specyficznych dla radia lub czatu.
 - `css/wom-activity.css` — komponenty aktywności Wise Old Man.
-- `css/sheep-game.css` — minigra owiec.
 
 ### JavaScript
 - `js/site.js` — mały rdzeń strony: wspólne narzędzia `OSRS_CORE` i inicjalizator modułów. Nie zawiera już logiki zakładek, czatu, radia, popupów, widżetów ani animacji tła.
@@ -52,7 +51,6 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/wom-name-changes.js` — zmiany nicków Wise Old Man.
 - `js/seasonal-popups.js` — sezonowe popupy.
 - `js/tbow-popup.js` — popup Twisted Bow.
-- `js/sheep-game.js` — minigra owiec.
 
 ### Discord Event Board — ogłoszenia z WebhookBridge
 - `POST /api/discord/events/webhook` — osobny odbiornik wiadomości z WebhookBridge. Wymaga `DISCORD_EVENTS_WEBHOOK_SECRET` przekazanego jako `?key=` lub nagłówka `X-Mennica-Webhook-Key`. Nie współdzieli sekretu ani tabeli z radiowym powiadomieniem Discord.
@@ -61,7 +59,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - WebhookBridge przekazuje tylko kanały jawnie połączone przez administratora. Połączenie należy ograniczyć do kanału `Eventy`. Jeśli ustawiono opcjonalną zmienną `DISCORD_EVENTS_CHANNEL_ID`, odbiornik wymaga dokładnego zgodnego ID; bez niej sprawdza nazwę kanału, gdy payload ją zawiera.
 - `wrangler.jsonc` wymaga sekretu `DISCORD_EVENTS_WEBHOOK_SECRET`. Ustaw go jako Cloudflare Worker secret przed wdrożeniem. Nie wpisuj jego wartości do repozytorium.
 - Parser przyjmuje typowe warianty obiektu wiadomości (`message`, `data`, `content`/`text`, `author`, `channel`, `attachments`); rzeczywisty payload WebhookBridge nie był jeszcze potwierdzony testem dostawy. Po wdrożeniu należy wykonać zwykłą publikację na kanale Eventy i sprawdzić, czy wpis pojawia się w feedzie.
-- Wygląd tablicy (kuta rama z ryflowanymi listwami `.deb-flute`, płyty narożne `.deb-plate`, korona `.deb-crown`, herby SVG z `<symbol id="debCrestSym">`, karty z okuciami `.deb-corner`) jest zdefiniowany w sekcji „MAJESTIC REBUILD” na końcu `css/discord-event-board.css`; klasy mają prefiks `deb-` i działają tylko w `#discordEventBoard`. Kontrakt DOM (`#discordEventBoardList/Status/Refresh`, `.discord-event-board-inner`) nie zmienił się; dodano `#debStatCount` i `#debStatLatest`.
+- Wygląd tablicy jest zdefiniowany w `css/discord-event-board.css`: półprzezroczysty panel, oszczędne złoto-pomarańczowe akcenty i lekkie karty wpisów, spójne z menu klanu, radiem i Public Chat. Autor jest oznaczany inicjałem zamiast avatara. Renderer zachowuje bezpieczne formatowanie Markdown, załączniki i podgląd obrazów. Kontrakt DOM (`#discordEventBoardList/Status/Refresh`, `.discord-event-board-inner`) oraz liczniki `#debStatCount` i `#debStatLatest` pozostają bez zmian.
 - Frontend tablicy jest osobnym kolejnym etapem; nie dodawaj logiki ogłoszeń do `radio.js` ani istniejących endpointów `radio/plugin/discord-*`.
 ### Backend i dane
 - `worker.js` — Cloudflare Worker: routing HTTP, autoryzacja, logika API i integracje serwerowe. Nie łącz kodu przeglądarki z backendem. Endpoint `/api/clan-coffer` przechowuje jedną wspólną kwotę GP w D1; GET jest publiczny, POST wymaga sesji administratora.
@@ -81,7 +79,7 @@ Kolejność w `index.html` jest kontraktem zależności:
 6. `tabs-finalize.js` — tworzy immutable `OSRS_TABS`.
 7. `tabs-ui.js` — udostępnia obsługę kliknięć w zakładki.
 8. `chat.js` — korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
-9. Pozostałe moduły niezależne (`wom-activity.js`, `wom-name-changes.js`, popupy, roster, radio i sheep game).
+9. Pozostałe moduły niezależne (`wom-activity.js`, `wom-name-changes.js`, popupy, roster, radio).
 
 Nie przenoś skryptu na inną pozycję bez sprawdzenia jego zależności i inicjalizacji.
 
