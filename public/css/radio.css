@@ -844,3 +844,15 @@ body > .radio-art-floating .radio-art-position-reset{
 
 /* Mniejszy przycisk usuwania obok informacji o aktualnym utworze. */
 .mennica-radio-current-admin-remove{min-width:42px;min-height:23px;padding:2px 6px;margin-left:7px;font-size:9px;letter-spacing:.3px;vertical-align:middle}
+
+
+/* Informacja o autorze aktualnego utworu: bez ramki, sam zolty tekst. */
+.mennica-radio-dock #radioCurrentBy{
+ color:#ffd84d!important;
+ background:transparent!important;
+ border:0!important;
+ border-left:0!important;
+ border-radius:0!important;
+ padding:0!important;
+ text-shadow:1px 1px 0 #000,0 0 5px #000!important;
+}
