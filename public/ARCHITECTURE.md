@@ -1,27 +1,133 @@
-# Mennica — struktura frontendu
+# Architektura serwisu Mennica
 
-## Zasada
-Każdy obszar interfejsu ma własny plik stylów i/lub skrypt. Zmiany w jednym komponencie powinny trafiać do jego modułu, a nie do wspólnego kodu strony.
+> Dokument roboczy dla osób rozwijających serwis, w tym kolejnych modeli AI. Aktualizuj go przy każdej zmianie podziału modułów, kontraktów DOM/API lub kolejności ładowania.
 
-## Pliki
-- `index.html` — struktura dokumentu i znaczniki komponentów.
-- `css/site.css` — globalny wygląd strony i komponenty poza radiem.
-- `css/radio.css` — wyłącznie wygląd Mennica Radio.
-- `css/chat.css` — wyłącznie wygląd czatu Public Chat (ładowany po `site.css`, przesłania stare reguły czatu).
-- `js/site.js` — główna logika strony; zawiera współdzielone narzędzia oraz sekcje funkcjonalne (zakładki, newsy, kalkulatory, chat, efekty tła).
-- `js/seasonal-popups.js` — sezonowe popupy postaci.
+## 1. Cel architektury
+
+Serwis jest aplikacją wielomodułową. Każdy element interfejsu powinien mieć możliwie własny:
+- zakres DOM (root komponentu),
+- arkusz CSS i prefiks klas,
+- plik JavaScript i prywatny stan,
+- kontrakt komunikacji z innymi modułami,
+- dokumentację i checklistę testów.
+
+Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie powinny modyfikować prywatnego DOM ani stanu innego modułu.
+
+## 2. Mapa katalogów i odpowiedzialności
+
+### Dokument i komponenty
+- `index.html` — szkielet dokumentu, markup komponentów, identyfikatory DOM i kolejność ładowania zasobów. Nie umieszczaj tu logiki biznesowej ani rozbudowanych stylów inline.
+- `public/ARCHITECTURE.md` — mapa architektury i reguły utrzymania.
+- `public/css/` — style podzielone według obszarów.
+- `public/js/` — logika przeglądarkowa podzielona według obszarów.
+
+### CSS
+- `css/site.css` — obecnie główny arkusz strony: layout, tło, nagłówek i elementy ogólne. To największy wspólny arkusz; docelowo powinien zawierać wyłącznie tokeny, reset i style powłoki strony.
+- `css/chat.css` — wygląd Public Chat. Selektory czatu powinny być ograniczone do korzenia czatu i prefiksu `.osrs-chat-*` / `.chat-*`.
+- `css/radio.css` — wygląd Mennica Radio. Używaj prefiksów `.mennica-radio-*`, `.radio-*` i korzenia `#mennicaRadioDock`.
+- `css/osrs-skin.css` — wspólna warstwa wizualna OSRS. Nie dodawaj tu reguł specyficznych dla radia lub czatu.
+- `css/wom-activity.css` — komponenty aktywności Wise Old Man.
+- `css/sheep-game.css` — minigra owiec.
+
+### JavaScript
+- `js/site.js` — obecnie duży plik monolityczny. Zawiera wspólne narzędzia `OSRS_CORE`, rejestr `OSRS_TABS`, moduły danych/tabel zakładek, logikę czatu, przełączanie zakładek oraz efekty canvas/tła. To główny kandydat do etapowego rozdzielenia.
+- `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin i interakcje radia.
+- `js/clan-roster.js` — lista członków klanu i ticker.
+- `js/wom-activity.js` — aktywność Wise Old Man.
+- `js/wom-name-changes.js` — zmiany nicków Wise Old Man.
+- `js/seasonal-popups.js` — sezonowe popupy.
 - `js/tbow-popup.js` — popup Twisted Bow.
-- `js/clan-roster.js` — pobieranie i renderowanie listy członków/tickera.
-- `js/radio.js` — odtwarzacz, domyślnie wyłączone lokalne słuchanie, kolejka, synchronizacja i heartbeat licznika słuchaczy.
-- `../worker.js` — API i logika serwerowa; oddzielona od kodu przeglądarki.\n- `../migration_radio_listeners.sql` — tabela obecności słuchaczy Mennica Radio (wymaga zastosowania w D1).
+- `js/sheep-game.js` — minigra owiec.
 
-## Konwencje zmian
-1. Zmiana wyglądu komponentu trafia do jego arkusza CSS.
-2. Zmiana zachowania komponentu trafia do jego pliku JS.
-3. Nie dodajemy kolejnych globalnych listenerów ani stylów inline, jeśli można użyć modułu komponentu.
-4. Selektory komponentów powinny być prefiksowane (np. `.mennica-radio-*`, `.chat-*`, `.news-*`), a zmienne lokalne trzymane w zakresie modułu.
-5. API pozostaje w Workerze; frontend komunikuje się z nim przez jawne endpointy `/api/*`.
-6. Każdy refaktor powinien zachować kontrakty DOM/API i być wykonywany małymi, weryfikowalnymi etapami.
+### Backend i dane
+- `worker.js` — Cloudflare Worker: routing HTTP, autoryzacja, logika API i integracje serwerowe. Nie łącz kodu przeglądarki z backendem.
+- `wrangler.jsonc` — konfiguracja Cloudflare Worker, statycznych assetów i D1.
+- `schema.sql`, `migration_*.sql` — schemat i migracje bazy D1. Migracje są zmianami danych/struktury, nie uruchamiaj ich automatycznie przy refaktorze kodu.
+- `clan-members.json` i `public/clan-members.json` — dane listy członków; przed zmianą ustal, który plik jest źródłem prawdy.
 
-## Ważne
-Ten pierwszy etap jest refaktorem organizacyjnym: przenosi istniejące bloki CSS i JS do osobnych plików bez przepisywania ich logiki. Dzięki temu łatwiej lokalizować zmiany i ograniczać przypadkowe efekty uboczne. Głębszy podział dużego `js/site.js` na niezależne moduły wymaga osobnych etapów, bo część funkcji korzysta ze wspólnych helperów i stanu.
+## 3. Granice modułów — reguły obowiązkowe
+
+1. **DOM lokalny:** moduł wyszukuje elementy wewnątrz własnego korzenia. Globalne `document.querySelector` jest dopuszczalne tylko dla rzeczywiście globalnych elementów lub podczas pobrania własnego root elementu.
+2. **CSS lokalny:** każdy selektor komponentu zaczyna się od jego korzenia lub unikalnego prefiksu. Nie styluj ogólnych tagów (`button`, `input`, `section`) poza resetem i świadomie globalną powłoką.
+3. **Brak przecieków:** nie używaj ogólnych nazw klas, globalnych zmiennych CSS ani nieograniczonych selektorów dla elementów konkretnego modułu.
+4. **Stan prywatny:** stan, timery, listenery i cache należą do modułu, który ich używa. Nie nadpisuj globalnych handlerów należących do innego komponentu.
+5. **Jawne API:** współpraca modułów odbywa się przez nazwane funkcje, CustomEvent z udokumentowanym payloadem albo endpointy API. Nie wywołuj prywatnych funkcji innego modułu.
+6. **Bez duplikowania listenerów:** inicjalizacja musi być idempotentna; ponowne wywołanie nie może dodać kolejnych identycznych listenerów ani timerów.
+7. **Bez globalnych obejść:** nie dodawaj reguł `!important`, szerokich selektorów ani zmian w `site.css` jako szybkiej poprawki dla pojedynczego komponentu.
+8. **Kontrakty DOM:** przed zmianą ID, klas, atrybutów lub struktury sprawdź wszystkie odwołania w HTML, JS, CSS i testach. ID używane przez JS są kontraktem.
+9. **Kontrakty API:** nie zmieniaj nazw endpointów, metod, payloadów, statusów ani kształtu odpowiedzi bez jednoczesnej aktualizacji wszystkich klientów i dokumentacji.
+10. **Małe refaktory:** jeden etap powinien dotyczyć jednej granicy modułu i mieć własną walidację. Nie przepisuj całej aplikacji jednocześnie.
+
+## 4. Konwencje nazewnictwa i dokumentowania
+
+- Klasy CSS: `<modul>-<element>[-<wariant>]`, np. `mennica-radio-queue-remove`.
+- Zmienne i funkcje JS: nazwy opisujące domenę; nie używaj krótkich, współdzielonych nazw typu `state`, `data`, `update` w globalnym zakresie.
+- Publiczne API modułu: jeden jawny obiekt/fasada z krótkim opisem metod i payloadów.
+- Każdy plik modułu zaczyna się od komentarza: odpowiedzialność, root DOM, zależności, publiczne API i sposób inicjalizacji.
+- Każda większa sekcja ma nagłówek z zakresem odpowiedzialności.
+- Komentarze opisują **dlaczego** istnieje nietypowa logika, ograniczenia API, zależności i skutki uboczne; nie powtarzają dosłownie kodu.
+- Dla każdej funkcji eksportowanej/globalnej opisz parametry, wynik, skutki uboczne i ewentualne wymagania uprawnień.
+- Zaktualizuj ten dokument, gdy zmienia się plik, kolejność ładowania lub kontrakt modułu.
+
+## 5. Zasady CSS
+
+- Tokeny globalne (kolory, fonty, skala odstępów) definiuj centralnie, ale nazwy tokenów muszą wskazywać ich przeznaczenie.
+- Style layoutu strony trzymaj oddzielnie od stylów komponentów.
+- Komponenty pływające (czat, radio, popupy) muszą mieć własne warstwy z-index opisane w jednym miejscu.
+- Unikaj stylowania po samym ID, jeśli można użyć prefiksowanej klasy komponentu.
+- Nie przenoś reguł między arkuszami bez sprawdzenia kolejności ładowania i kaskady.
+- Nie wprowadzaj `@layer` ani zmian kolejności arkuszy bez testu przeglądarkowego — zmieniają priorytety kaskady.
+
+## 6. Zasady JavaScript
+
+- Każdy moduł powinien mieć prywatny zakres (IIFE lub ES module) i jawny punkt inicjalizacji.
+- Unikaj dopisywania nowych funkcji do `window`. Jeśli HTML nadal używa `onclick`, zachowaj kompatybilność do czasu osobnego usunięcia inline handlerów.
+- Każdy timer/listener musi mieć właściciela i mechanizm sprzątania, jeśli komponent może być ponownie inicjalizowany.
+- Operacje sieciowe powinny korzystać ze wspólnego, udokumentowanego helpera tylko wtedy, gdy helper nie wiąże ze sobą domen modułów.
+- Błędy jednego widżetu nie mogą zatrzymać inicjalizacji pozostałych.
+- Unikaj współdzielonego mutowalnego stanu. Współdzielone dane przekazuj jako kopie lub wartości niemutowalne.
+
+## 7. Kontrakty komunikacji
+
+- Frontend ↔ backend: wyłącznie udokumentowane endpointy `/api/*`.
+- Moduł UI ↔ moduł UI: preferuj jawne zdarzenia lub małe publiczne API.
+- Zdarzenia: nazwy namespaced, np. `mennica:radio:track-changed`; payload musi być opisany.
+- Uprawnienia DJ/admin są weryfikowane po stronie Worker. Ukrycie przycisku w przeglądarce nie jest zabezpieczeniem.
+- Nie umieszczaj sekretów ani haseł w kodzie frontendu.
+
+## 8. Plan bezpiecznego porządkowania
+
+Kolejność prac:
+1. Inwentaryzacja wszystkich selektorów, globali, listenerów, timerów i endpointów; zapisanie bazowego stanu.
+2. Wydzielenie z `site.js` niezależnych efektów tła i popupów do osobnych modułów — po jednym na etap.
+3. Wydzielenie logiki czatu z `site.js` do osobnego `chat.js`, z zachowaniem istniejących ID i globalnych punktów kompatybilności do czasu migracji HTML.
+4. Wydzielenie logiki zakładek/tabel z `site.js` do modułów domenowych, z zachowaniem kontraktu `OSRS_TABS`.
+5. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
+6. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
+7. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
+
+Nie wykonuj kilku powyższych etapów jednym dużym commitem.
+
+## 9. Checklista przed każdym commitem
+
+- [ ] Zmiana ograniczona do właściwego modułu.
+- [ ] Wszystkie używane ID/klasy i publiczne API sprawdzone.
+- [ ] Brak nowych globali, szerokich selektorów i nieudokumentowanych listenerów.
+- [ ] Składnia JS poprawna; CSS/HTML poprawne.
+- [ ] Sprawdzone linki do assetów i kolejność ładowania.
+- [ ] Przetestowane zachowanie zmienionego modułu oraz sąsiednich komponentów.
+- [ ] Zaktualizowane komentarze i dokumentacja.
+- [ ] Brak niezamierzonych zmian backendu, danych lub migracji.
+- [ ] Brak deploya/publikacji bez osobnego polecenia użytkownika.
+
+## 10. Aktualny dług techniczny
+
+- `js/site.js` ma ponad 5 tys. linii i łączy kilka domen. To największe źródło ryzyka zmian krzyżowych.
+- `css/site.css` jest dużym arkuszem powłoki i wielu komponentów. Docelowo wymaga dalszego podziału.
+- Część HTML używa inline handlerów, co utrudnia pełną enkapsulację JS.
+- `worker.js` zawiera routing i wiele domen API w jednym pliku.
+- Istniejące pliki `chat.css` i `radio.css` są już wydzielone; nie należy ponownie tworzyć ich kopii ani przenosić ich reguł bez audytu kaskady.
+
+## 11. Zasada nadrzędna
+
+Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następnie uruchom walidację i testy regresji. Jeśli nie da się potwierdzić zachowania bez testu w przeglądarce lub na działającym backendzie, oznacz etap jako niezweryfikowany — nie deklaruj pełnej izolacji ani gotowości produkcyjnej.
