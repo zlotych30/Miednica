@@ -1,0 +1,101 @@
+/* DISCORD EVENT BOARD — all selectors are scoped to #discordEventBoard. */
+#panel-news.osrs-tab-panel.active {
+    display: block !important;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 8px;
+}
+#discordEventBoard {
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    color: #ead4a2;
+    font-family: Georgia, "Times New Roman", serif;
+}
+#discordEventBoard .discord-event-board-frame {
+    position: relative;
+    padding: clamp(12px, 2vw, 22px);
+    border: 9px ridge #75451f;
+    outline: 2px solid #211207;
+    background: repeating-linear-gradient(3deg, rgba(28,13,5,.15) 0 3px, transparent 3px 17px), linear-gradient(135deg,#553018,#9a6738 18%,#60371d 42%,#3b2112 72%,#81502a);
+    box-shadow: 0 12px 30px rgba(0,0,0,.58), inset 0 0 0 3px #c08a4d, inset 0 0 0 7px #3b2112;
+}
+#discordEventBoard .discord-event-board-header {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    padding:2px 4px 16px; border-bottom:2px solid rgba(28,13,5,.85); text-shadow:2px 2px #1d1008;
+}
+#discordEventBoard .discord-event-board-kicker {
+    color:#e6b95e; font:700 .68rem "Plus Jakarta Sans",Arial,sans-serif; letter-spacing:.22em;
+}
+#discordEventBoard .discord-event-board-header h2 {
+    margin:3px 0; color:#f3d48b; font-size:clamp(1.35rem,3vw,2rem); letter-spacing:.04em;
+}
+#discordEventBoard .discord-event-board-header p { margin:0; color:#d3b27a; font-size:.88rem; }
+#discordEventBoard .discord-event-board-tools {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:#e2c48e;
+    font:600 .72rem "Plus Jakarta Sans",Arial,sans-serif;
+}
+#discordEventBoard #discordEventBoardRefresh {
+    padding:7px 12px; color:#f4d58c; background:linear-gradient(#76502d,#3c2515);
+    border:2px outset #bd8c51; font:700 .72rem "Plus Jakarta Sans",Arial,sans-serif; cursor:pointer;
+}
+#discordEventBoard #discordEventBoardRefresh:hover { color:#fff3c9; background:#81562d; }
+#discordEventBoard #discordEventBoardRefresh:disabled { opacity:.55; cursor:wait; }
+#discordEventBoard .discord-event-board-inner {
+    max-height:min(66vh,690px); min-height:190px; overflow-y:auto; overscroll-behavior:contain;
+    padding:clamp(12px,2vw,22px);
+    background:radial-gradient(ellipse at 50% 0,rgba(222,181,111,.14),transparent 70%),linear-gradient(135deg,#29190f,#412817 52%,#24150c);
+    border:4px inset #6e4525; box-shadow:inset 0 0 22px rgba(0,0,0,.75);
+    scrollbar-color:#9a6b39 #24160d; scrollbar-width:thin;
+}
+#discordEventBoard .discord-event-board-list { display:flex; flex-direction:column; gap:18px; }
+#discordEventBoard .discord-event-parchment {
+    position:relative; isolation:isolate; padding:21px 22px 16px; color:#3e2816;
+    background:radial-gradient(ellipse at 12% 18%,rgba(116,72,30,.13),transparent 24%),radial-gradient(ellipse at 88% 84%,rgba(116,72,30,.12),transparent 28%),repeating-linear-gradient(0deg,rgba(107,73,35,.045) 0 1px,transparent 1px 5px),linear-gradient(105deg,#d6bd86,#f0dfb2 18%,#e8d3a0 78%,#c9aa70);
+    border:1px solid #8e6938; box-shadow:0 5px 12px rgba(0,0,0,.42),inset 0 0 0 3px rgba(112,75,35,.14),inset 0 0 22px rgba(105,67,30,.12);
+    transform:rotate(-.18deg);
+}
+#discordEventBoard .discord-event-parchment:nth-child(even) { transform:rotate(.16deg); }
+#discordEventBoard .discord-event-pin {
+    position:absolute; z-index:2; top:7px; left:50%; width:18px; height:18px; display:grid; place-items:center;
+    color:#f5d17b; font:700 11px Georgia,serif; background:radial-gradient(circle at 35% 30%,#e5b7a0,#9c3e2e 55%,#4b1b16);
+    border:1px solid #4a2118; border-radius:50%; box-shadow:1px 2px 3px rgba(0,0,0,.5); transform:translateX(-50%);
+}
+#discordEventBoard .discord-event-entry-header { padding-bottom:9px; margin-bottom:10px; border-bottom:1px solid rgba(91,58,27,.35); }
+#discordEventBoard .discord-event-entry-title { margin:0 0 7px; color:#6b431d; font-size:1.06rem; font-weight:800; text-shadow:0 1px rgba(255,244,207,.7); }
+#discordEventBoard .discord-event-entry-meta,#discordEventBoard .discord-event-entry-footer {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px;
+}
+#discordEventBoard .discord-event-author { color:#754719; font:700 .76rem "Plus Jakarta Sans",Arial,sans-serif; }
+#discordEventBoard .discord-event-date,#discordEventBoard .discord-event-channel { color:#755f42; font:600 .68rem "Plus Jakarta Sans",Arial,sans-serif; }
+#discordEventBoard .discord-event-message {
+    margin:0; color:#352416; font:500 .94rem/1.6 "Plus Jakarta Sans",Arial,sans-serif;
+    white-space:pre-wrap; overflow-wrap:anywhere;
+}
+#discordEventBoard .discord-event-attachments { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+#discordEventBoard .discord-event-attachment {
+    display:inline-flex; max-width:min(100%,360px); color:#62401f;
+    font:700 .75rem "Plus Jakarta Sans",Arial,sans-serif; overflow-wrap:anywhere;
+}
+#discordEventBoard .discord-event-attachment img {
+    display:block; max-width:100%; max-height:260px; border:2px solid #8d6738;
+    box-shadow:0 2px 6px rgba(0,0,0,.3); object-fit:contain;
+}
+#discordEventBoard .discord-event-entry-footer { padding-top:11px; margin-top:13px; border-top:1px dashed rgba(91,58,27,.4); }
+#discordEventBoard .discord-event-open-link {
+    color:#704316; font:800 .72rem "Plus Jakarta Sans",Arial,sans-serif; text-decoration:underline; text-underline-offset:3px;
+}
+#discordEventBoard .discord-event-open-link:hover { color:#a04b16; }
+#discordEventBoard .discord-event-board-state {
+    padding:32px 16px; color:#e0c18c; text-align:center; font:600 .86rem/1.6 "Plus Jakarta Sans",Arial,sans-serif;
+}
+#discordEventBoard .discord-event-board-state.is-error { color:#f0a08d; }
+#discordEventBoard .discord-event-board-footer {
+    padding:11px 4px 0; color:#d3b27a; text-align:center;
+    font:600 .68rem "Plus Jakarta Sans",Arial,sans-serif; text-shadow:1px 1px #1d1008;
+}
+@media (max-width:640px) {
+    #discordEventBoard .discord-event-board-frame { padding:10px; border-width:6px; }
+    #discordEventBoard .discord-event-board-inner { max-height:68vh; padding:10px; }
+    #discordEventBoard .discord-event-parchment { padding:21px 14px 14px; }
+}
