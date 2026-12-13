@@ -497,6 +497,154 @@ export default {
       }
     }
 
+    // Discord Events board: isolated WebhookBridge receiver and public read API.
+    // WebhookBridge forwards only channels explicitly connected by a server admin.
+    // Keep this separate from the radio notification-only Discord endpoints.
+    if (url.pathname === "/api/discord/events/webhook" && request.method === "POST") {
+      const expectedSecret = env.DISCORD_EVENTS_WEBHOOK_SECRET || "";
+      const suppliedSecret = url.searchParams.get("key") || request.headers.get("X-Mennica-Webhook-Key") || "";
+      if (!expectedSecret || suppliedSecret !== expectedSecret) {
+        return Response.json({ error: "Unauthorized." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      }
+
+      const contentLength = Number(request.headers.get("Content-Length") || 0);
+      if (contentLength > 65536) {
+        return Response.json({ error: "Payload is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+      }
+
+      try {
+        const payload = await request.json();
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          return Response.json({ error: "Invalid webhook payload." }, { status: 400 });
+        }
+
+        const data = payload.data && typeof payload.data === "object" ? payload.data : payload;
+        const message = data.message && typeof data.message === "object"
+          ? data.message
+          : (payload.message && typeof payload.message === "object" ? payload.message : data);
+        const channelValue = data.channel ?? payload.channel ?? message.channel ?? null;
+        const channel = channelValue && typeof channelValue === "object" ? channelValue : {};
+        const authorValue = message.author ?? data.author ?? payload.author ?? null;
+        const author = authorValue && typeof authorValue === "object" ? authorValue : {};
+
+        const channelId = String(
+          channel.id ?? message.channel_id ?? message.channelId ?? data.channel_id ?? payload.channel_id ?? ""
+        ).trim();
+        const channelName = String(
+          channel.name ?? (typeof channelValue === "string" ? channelValue : "") ??
+          data.channel_name ?? payload.channel_name ?? ""
+        ).trim();
+        const expectedChannelId = String(env.DISCORD_EVENTS_CHANNEL_ID || "").trim();
+        if (expectedChannelId && channelId !== expectedChannelId) {
+          return Response.json({ error: "Message is not from the configured events channel." }, { status: 403 });
+        }
+        if (!expectedChannelId && channelName && channelName.toLocaleLowerCase("en-US") !== "eventy") {
+          return Response.json({ error: "Only the Eventy channel is accepted." }, { status: 403 });
+        }
+
+        const contentValue = message.content ?? message.text ?? data.content ?? data.text ??
+          payload.content ?? payload.text ?? payload.message_content ?? payload.messageContent ??
+          (typeof payload.message === "string" ? payload.message : "");
+        const content = typeof contentValue === "string" ? contentValue.trim().slice(0, 4000) : "";
+
+        const rawAttachments = message.attachments ?? data.attachments ?? payload.attachments ?? [];
+        const attachments = (Array.isArray(rawAttachments) ? rawAttachments : [])
+          .slice(0, 10)
+          .map(item => {
+            const source = typeof item === "string" ? { url: item } : (item || {});
+            const rawUrl = String(source.url ?? source.attachment_url ?? source.proxy_url ?? "").trim();
+            if (!/^https:\/\//i.test(rawUrl)) return null;
+            return {
+              url: rawUrl.slice(0, 2000),
+              filename: String(source.filename ?? source.name ?? "").slice(0, 180),
+              content_type: String(source.content_type ?? source.contentType ?? "").slice(0, 120)
+            };
+          })
+          .filter(Boolean);
+
+        if (!content && attachments.length === 0) {
+          return Response.json({ error: "The Discord message has no text or supported attachments." }, { status: 400 });
+        }
+
+        const authorName = String(
+          author.global_name ?? author.display_name ?? author.username ?? author.name ??
+          (typeof authorValue === "string" ? authorValue : "") ??
+          data.author_name ?? data.username ?? payload.author_name ?? payload.username ?? "Użytkownik Discord"
+        ).trim().slice(0, 100) || "Użytkownik Discord";
+        const authorId = String(author.id ?? data.author_id ?? payload.author_id ?? "").trim().slice(0, 40) || null;
+        const messageId = String(message.id ?? data.message_id ?? payload.message_id ?? "").trim().slice(0, 40) || null;
+        const guildId = String(message.guild_id ?? message.guildId ?? data.guild_id ?? payload.guild_id ?? "").trim();
+        const timestampValue = message.timestamp ?? message.created_at ?? data.timestamp ?? data.created_at ?? payload.timestamp ?? payload.created_at;
+        let createdAt = Date.now();
+        if (typeof timestampValue === "number" && Number.isFinite(timestampValue)) {
+          createdAt = timestampValue < 1000000000000 ? Math.round(timestampValue * 1000) : Math.round(timestampValue);
+        } else if (typeof timestampValue === "string") {
+          const parsed = Date.parse(timestampValue);
+          if (Number.isFinite(parsed)) createdAt = parsed;
+        }
+
+        let messageUrl = String(
+          message.url ?? message.jump_url ?? message.jumpUrl ?? data.message_url ?? data.jump_url ??
+          payload.message_url ?? payload.jump_url ?? ""
+        ).trim();
+        if (!/^https:\/\//i.test(messageUrl)) {
+          messageUrl = messageId && channelId && guildId
+            ? `https://discord.com/channels/${guildId}/${channelId}/${messageId}`
+            : "";
+        }
+
+        await env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS discord_event_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, discord_message_id TEXT UNIQUE, content TEXT NOT NULL, author_name TEXT NOT NULL, author_id TEXT, channel_id TEXT, channel_name TEXT, message_url TEXT, attachments_json TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, received_at INTEGER NOT NULL)"
+        ).run();
+        await env.DB.prepare(
+          "CREATE INDEX IF NOT EXISTS idx_discord_event_posts_created ON discord_event_posts(created_at DESC, id DESC)"
+        ).run();
+
+        if (messageId) {
+          await env.DB.prepare(
+            "INSERT INTO discord_event_posts (discord_message_id, content, author_name, author_id, channel_id, channel_name, message_url, attachments_json, created_at, received_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(discord_message_id) DO UPDATE SET content = excluded.content, author_name = excluded.author_name, author_id = excluded.author_id, channel_id = excluded.channel_id, channel_name = excluded.channel_name, message_url = excluded.message_url, attachments_json = excluded.attachments_json, created_at = excluded.created_at, received_at = excluded.received_at"
+          ).bind(messageId, content, authorName, authorId, channelId || null, channelName || null, messageUrl || null, JSON.stringify(attachments), createdAt, Date.now()).run();
+        } else {
+          await env.DB.prepare(
+            "INSERT INTO discord_event_posts (discord_message_id, content, author_name, author_id, channel_id, channel_name, message_url, attachments_json, created_at, received_at) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+          ).bind(content, authorName, authorId, channelId || null, channelName || null, messageUrl || null, JSON.stringify(attachments), createdAt, Date.now()).run();
+        }
+
+        await env.DB.prepare(
+          "DELETE FROM discord_event_posts WHERE id NOT IN (SELECT id FROM discord_event_posts ORDER BY created_at DESC, id DESC LIMIT 100)"
+        ).run();
+
+        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Unable to store Discord event." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // Public feed for the OSRS-style Events noticeboard on the Home tab.
+    if (url.pathname === "/api/discord/events" && request.method === "GET") {
+      try {
+        await env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS discord_event_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, discord_message_id TEXT UNIQUE, content TEXT NOT NULL, author_name TEXT NOT NULL, author_id TEXT, channel_id TEXT, channel_name TEXT, message_url TEXT, attachments_json TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, received_at INTEGER NOT NULL)"
+        ).run();
+        await env.DB.prepare(
+          "CREATE INDEX IF NOT EXISTS idx_discord_event_posts_created ON discord_event_posts(created_at DESC, id DESC)"
+        ).run();
+        const requestedLimit = Number(url.searchParams.get("limit") || 20);
+        const limit = Number.isInteger(requestedLimit) ? Math.min(50, Math.max(1, requestedLimit)) : 20;
+        const { results } = await env.DB.prepare(
+          "SELECT id, discord_message_id AS message_id, content, author_name, author_id, channel_name, message_url, attachments_json, created_at FROM discord_event_posts ORDER BY created_at DESC, id DESC LIMIT ?"
+        ).bind(limit).all();
+        const events = (results || []).map(row => {
+          let attachments = [];
+          try { attachments = JSON.parse(row.attachments_json || "[]"); } catch {}
+          return { ...row, attachments };
+        });
+        return Response.json({ events }, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
+      } catch (err) {
+        return Response.json({ error: "Unable to fetch Discord events." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
     // Browser playback telemetry used to animate the RuneLite track-title overlay.
     if (url.pathname === "/api/radio/plugin/track-progress" && request.method === "POST") {
       try {
