@@ -878,3 +878,17 @@ body > .radio-art-floating .radio-art-position-reset{
 }
 .mennica-radio-dock .mennica-radio-toggle:hover{background:#8c775e}
 .mennica-radio-dock .mennica-radio-toggle:active{box-shadow:inset 1px 1px 0 #1d1812}
+
+/* Mniejszy uchwyt zmiany rozmiaru calego radia z kierunkowymi strzalkami. */
+.mennica-radio-dock:not(.collapsed) > .radio-resize-handle{
+ width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;
+ border-width:1px!important;
+}
+.mennica-radio-dock .radio-resize-handle:after{
+ content:"↖↘"!important;
+ color:#ff981f!important;
+ font-size:9px!important;font-weight:900!important;letter-spacing:-3px;
+ line-height:1!important;white-space:nowrap;
+ text-shadow:1px 1px 0 #000!important;
+ transform:translateX(-1px);
+}
