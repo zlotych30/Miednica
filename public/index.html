@@ -681,18 +681,43 @@
 
             <main class="osrs-tab-content-area">
                 <section id="panel-news" class="osrs-tab-panel active">
-                    <div id="discordEventBoard" class="discord-event-board" aria-label="Tablica ogloszen klanu">
+                    <div id="discordEventBoard" class="discord-event-board" aria-label="Tablica ogłoszeń klanu">
+                        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+                            <symbol id="debCrestSym" viewBox="0 0 64 64">
+                                <path d="M32 3 57 11v21c0 15-11 25-25 30C18 57 7 47 7 32V11z" fill="#1d1812" stroke="#0b0806" stroke-width="2"/>
+                                <path d="M32 7 53 13.500V32c0 12.500-9.500 21-21 25.500C20.500 53 11 44.500 11 32V13.500z" fill="#2f271d" stroke="#8a7a62" stroke-width="1.500"/>
+                                <path d="M19 17 45 43M45 17 19 43" stroke="#b9ad98" stroke-width="3.600" stroke-linecap="square"/>
+                                <path d="M15 21l7-7M49 21l-7-7M24 45l-6 6M40 45l6 6" stroke="#c28a43" stroke-width="3" stroke-linecap="square"/>
+                                <circle cx="32" cy="30" r="9.500" fill="#7a5714" stroke="#0b0806" stroke-width="1.600"/>
+                                <circle cx="32" cy="30" r="6.500" fill="none" stroke="#e0b16f" stroke-width="1.200"/>
+                                <path d="m32 24.500 1.700 3.600 3.800.5-2.800 2.600.7 3.800-3.400-1.900-3.400 1.900.7-3.800-2.800-2.600 3.800-.5z" fill="#ffd27a"/>
+                            </symbol>
+                            <symbol id="debDividerSym" viewBox="0 0 260 14">
+                                <path d="M2 7h100M158 7h100" stroke="currentColor" stroke-width="1.500"/>
+                                <path d="M20 4h70M170 4h70M20 10h70M170 10h70" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+                                <path d="M130 0l8 7-8 7-8-7z" fill="currentColor"/>
+                                <path d="M130 3.500 134.500 7 130 10.500 125.500 7z" fill="#1d1812"/>
+                                <circle cx="112" cy="7" r="2.300" fill="currentColor"/><circle cx="148" cy="7" r="2.300" fill="currentColor"/>
+                            </symbol>
+                        </svg>
                         <div class="discord-event-board-frame">
-                            <span class="discord-event-rivet tl" aria-hidden="true"></span>
-                            <span class="discord-event-rivet tr" aria-hidden="true"></span>
-                            <span class="discord-event-rivet bl" aria-hidden="true"></span>
-                            <span class="discord-event-rivet br" aria-hidden="true"></span>
+                            <span class="discord-event-rivet tl" aria-hidden="true"></span><span class="discord-event-rivet tr" aria-hidden="true"></span>
+                            <span class="discord-event-rivet bl" aria-hidden="true"></span><span class="discord-event-rivet br" aria-hidden="true"></span>
                             <div class="discord-event-board-header">
-                                <div><h2>Tablica ogloszen</h2><p>Wiadomosci z kanalu Discord Eventy</p></div>
-                                <div class="discord-event-board-tools"><span id="discordEventBoardStatus" role="status" aria-live="polite">Ladowanie ogloszen...</span><button id="discordEventBoardRefresh" type="button">Odswiez</button></div>
+                                <div class="deb-brand">
+                                    <span class="deb-sigil" aria-hidden="true">✦</span>
+                                    <div class="deb-brand-copy"><h2>TABLICA OGŁOSZEŃ</h2><div class="deb-sub">Kanał Discord Eventy</div></div>
+                                </div>
+                                <div class="deb-head-actions">
+                                    <div class="deb-stats">
+                                        <div class="deb-stat"><span>WPISÓW</span><b id="debStatCount">–</b></div>
+                                        <div class="deb-stat"><span>OSTATNI</span><b id="debStatLatest">–</b></div>
+                                    </div>
+                                    <div class="discord-event-board-tools"><span id="discordEventBoardStatus" role="status" aria-live="polite">Ładowanie ogłoszeń...</span><button id="discordEventBoardRefresh" type="button">ODŚWIEŻ</button></div>
+                                </div>
                             </div>
-                            <div class="discord-event-board-inner"><div id="discordEventBoardList" class="discord-event-board-list" aria-live="polite" aria-busy="true"><div class="discord-event-board-state">Przegladanie pergaminow...</div></div></div>
-                            <div class="discord-event-board-footer">Ogloszenia publikowane na Discordzie pojawiaja sie tutaj automatycznie.</div>
+                            <div class="discord-event-board-inner"><div id="discordEventBoardList" class="discord-event-board-list" aria-live="polite" aria-busy="true"><div class="discord-event-board-state">Przeglądanie pergaminów...</div></div></div>
+                            <div class="discord-event-board-footer">Ogłoszenia publikowane na Discordzie pojawiają się tutaj automatycznie.</div>
                         </div>
                     </div>
                 </section>
