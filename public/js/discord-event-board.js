@@ -50,7 +50,9 @@
             if (!url) return null;
             const filename = String(item.filename || 'Zalacznik Discord').slice(0, 180);
             const type = String(item.content_type || '').toLowerCase();
-            const isImage = type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif)$/i.test(filename);
+            let urlPath = '';
+            try { urlPath = new URL(url).pathname; } catch (_) {}
+            const isImage = type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif)$/i.test(filename) || /\.(png|jpe?g|gif|webp|avif)$/i.test(urlPath);
             const link = element('a', 'discord-event-attachment');
             link.href = url;
             link.target = '_blank';
