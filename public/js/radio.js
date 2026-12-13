@@ -272,14 +272,14 @@
    const title=document.createElement('strong');title.textContent=q.title;
    const by=document.createElement('small');by.textContent='Dodano przez: '+(q.requestedBy||'Nieznany');details.append(title,by);row.append(number,details);
    const actions=document.createElement('div');actions.className='mennica-radio-queue-actions';
-   const vote=document.createElement('button');vote.type='button';vote.className='mennica-radio-queue-skip'+(q.skipVotedByMe?' is-voted':'');vote.disabled=!userEnabled||Number(state.listenerCount)<1||!!q.skipVotedByMe;vote.hidden=isAdmin;vote.setAttribute('aria-pressed',String(!!q.skipVotedByMe));vote.title=q.skipVotedByMe?'Twój głos został oddany':'Głosuj za usunięciem tego utworu z kolejki';vote.innerHTML='<span>SKIP</span><small>'+(Number(q.skipVoteCount)||0)+'/'+(Number(state.listenerCount)||0)+'</small>';vote.addEventListener('click',()=>voteQueueSong(q.id));actions.append(vote);
+   const vote=document.createElement('button');vote.type='button';vote.className='mennica-radio-queue-skip'+(q.skipVotedByMe?' is-voted':'');vote.disabled=!userEnabled||Number(state.listenerCount)<1||!!q.skipVotedByMe;vote.hidden=false;vote.setAttribute('aria-pressed',String(!!q.skipVotedByMe));vote.title=q.skipVotedByMe?'Twój głos został oddany':'Głosuj za usunięciem tego utworu z kolejki';vote.innerHTML='<span>SKIP</span><small>'+(Number(q.skipVoteCount)||0)+'/'+(Number(state.listenerCount)||0)+'</small>';vote.addEventListener('click',()=>voteQueueSong(q.id));actions.append(vote);
    const earned=document.createElement('button');earned.type='button';earned.className='mennica-radio-queue-earned';earned.textContent='SKIP';earned.hidden=clueSkipBalance+sheepSkipBalance<1;earned.disabled=!userEnabled||earned.hidden;earned.title='Zużyj zdobyty skip, aby usunąć ten utwór z kolejki';earned.addEventListener('click',()=>useClueSkip('remove',q.id,sheepSkipBalance>0?'sheep':'chest'));actions.append(earned);
    if(isAdmin){const remove=document.createElement('button');remove.type='button';remove.className='mennica-radio-queue-admin-remove';remove.textContent='Usuń';remove.title='Usuń utwór z kolejki';remove.addEventListener('click',()=>removeSong(q.id));actions.append(remove);}
    row.append(actions);
    list.append(row);
   });
   const skipBtn=$('radioSkipBtn'),djSkipBtn=$('radioDjSkipBtn'),skipVotes=Number(state.skipVoteCount)||0,skipTotal=Number(state.listenerCount)||0,hasVoted=!!state.skipVotedByMe,hasClueSkip=clueSkipBalance+sheepSkipBalance>0;
-  skipBtn.hidden=isAdmin;skipBtn.disabled=!userEnabled||!t||skipTotal<1||hasVoted;
+  skipBtn.hidden=false;skipBtn.disabled=!userEnabled||!t||skipTotal<1||hasVoted;
   if(djSkipBtn){djSkipBtn.hidden=true;djSkipBtn.disabled=true;}
   skipBtn.classList.toggle('is-voted',hasVoted);
   skipBtn.setAttribute('aria-pressed',String(hasVoted));
