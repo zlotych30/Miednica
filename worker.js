@@ -50,6 +50,13 @@ export default {
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_ban_history_created ON radio_ban_history(created_at DESC)").run();
     };
 
+    // The moderation page is a static asset, so Wrangler routes this one path
+    // through the Worker first. Unauthenticated visitors are redirected away.
+    if (url.pathname === "/radio-banned.html") {
+      if (!(await isDJ(request, env))) return Response.redirect(new URL("/", url.origin), 302);
+      return env.ASSETS.fetch(request);
+    }
+
     // Publiczny podgląd pięciu ostatnich zmian nicku grupy Wise Old Man.
     if (url.pathname === "/api/wom/name-changes" && request.method === "GET") {
       try {
