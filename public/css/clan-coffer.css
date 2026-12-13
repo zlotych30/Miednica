@@ -20,3 +20,23 @@
 @media(min-width:1901px){#clanCoffer.clan-coffer{left:calc(50% + 755px);right:auto;width:205px;min-height:225px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-10px;top:0;width:132px;height:210px}#clanCoffer .clan-coffer-value{font-size:23px}}
 @media(max-width:900px){#clanCoffer.clan-coffer{display:none}}
 @media(prefers-reduced-motion:reduce){#clanCoffer .clan-coffer-lid,#clanCoffer .clan-coffer-glow,#clanCoffer .clan-coffer-coins{transition:none}#clanCoffer .clan-coffer-sign-swing{animation:none}#clanCoffer .clan-coffer-value{animation:none}}
+
+/* Rare-loot reveal: a warm gold bloom and rotating rays when the coffer opens. */
+#clanCoffer .clan-coffer-trigger{isolation:isolate;overflow:visible}
+#clanCoffer .clan-coffer-trigger::before,
+#clanCoffer .clan-coffer-trigger::after{content:"";position:absolute;pointer-events:none;opacity:0;border-radius:50%}
+#clanCoffer .clan-coffer-trigger::before{z-index:0;inset:-42px -34px 0;background:radial-gradient(ellipse at 50% 48%,rgba(255,250,205,.98) 0%,rgba(255,218,104,.82) 12%,rgba(255,170,35,.48) 31%,rgba(255,128,20,.14) 53%,transparent 72%);filter:blur(3px);transform:scale(.28)}
+#clanCoffer .clan-coffer-trigger::after{z-index:1;inset:-62px -58px -22px;background:repeating-conic-gradient(from 0deg,rgba(255,239,164,0) 0deg 7deg,rgba(255,225,120,.72) 8deg 9deg,rgba(255,239,164,0) 11deg 18deg);-webkit-mask:radial-gradient(ellipse,transparent 0 17%,#000 29% 48%,transparent 72%);mask:radial-gradient(ellipse,transparent 0 17%,#000 29% 48%,transparent 72%);filter:drop-shadow(0 0 8px rgba(255,202,67,.85));transform:scale(.22) rotate(-12deg)}
+#clanCoffer .clan-coffer-art{position:relative;z-index:2}
+#clanCoffer.is-opening .clan-coffer-trigger{filter:drop-shadow(0 0 22px rgba(255,220,100,.95)) drop-shadow(0 0 48px rgba(255,151,28,.68)) drop-shadow(0 8px 5px rgba(0,0,0,.58))}
+#clanCoffer.is-opening .clan-coffer-trigger::before{animation:clanCofferRareBloom 2.9s ease-out both}
+#clanCoffer.is-opening .clan-coffer-trigger::after{animation:clanCofferRareRays 2.9s ease-out both}
+#clanCoffer.is-opening .clan-coffer-glow{animation:clanCofferRareSpark .42s ease-in-out infinite alternate;filter:drop-shadow(0 0 9px #fff3a1) drop-shadow(0 0 20px #ffb52e)}
+@keyframes clanCofferRareBloom{0%{opacity:0;transform:scale(.18)}18%{opacity:1;transform:scale(1.12)}58%{opacity:.76;transform:scale(.92)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes clanCofferRareRays{0%{opacity:0;transform:scale(.18) rotate(-12deg)}16%{opacity:.95;transform:scale(1.02) rotate(18deg)}100%{opacity:0;transform:scale(1.24) rotate(72deg)}}
+@keyframes clanCofferRareSpark{from{opacity:.68}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ #clanCoffer.is-opening .clan-coffer-trigger::before,
+ #clanCoffer.is-opening .clan-coffer-trigger::after,
+ #clanCoffer.is-opening .clan-coffer-glow{animation:none;opacity:.75}
+}
