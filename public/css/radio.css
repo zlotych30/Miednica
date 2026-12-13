@@ -58,7 +58,7 @@
 .mennica-radio-online[data-state="offline"]{color:#c7776b}
 .mennica-radio-online[data-state="offline"]:before{background:var(--o-red)}
 .mennica-radio-toggle{
- width:30px;height:30px;display:grid;place-items:center;cursor:pointer;color:var(--o-orange);font:800 18px/1 var(--font-ui,Arial,sans-serif);text-shadow:1px 1px 0 #000;
+ width:30px;height:30px;display:grid;place-items:center;cursor:pointer;color:var(--o-orange);font:900 22px/1 var(--font-ui,Arial,sans-serif);text-shadow:1px 1px 0 #000;
  background:var(--o-panel);border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d
 }
 .mennica-radio-toggle:hover{background:#4a4033}
@@ -218,6 +218,11 @@
 .mennica-radio-queue-skip.is-clue-skip small{display:none}
 .mennica-radio-queue-skip.is-clue-skip:hover:not(:disabled){background:#625b4f;color:#eee7d8}
 .mennica-radio-queue-skip:disabled{opacity:.7;cursor:default}
+.mennica-radio-queue-admin-remove{display:inline-flex;align-items:center;justify-content:center;min-width:50px;min-height:32px;padding:3px 7px;cursor:pointer;color:#f0c7a8;font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:1px;text-shadow:1px 1px #000;background:#5b2119;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #8a3a2e,inset -1px -1px 0 #2a0c08}
+.mennica-radio-queue-admin-remove:hover{background:#713024;color:#fff0df}
+.mennica-radio-queue-admin-remove:focus-visible,.mennica-radio-dj-skip:focus-visible{outline:2px solid var(--o-orange);outline-offset:2px}
+.mennica-radio-dj-skip{min-width:112px;padding:4px 10px;font-size:10px;letter-spacing:.7px}
+.mennica-radio-dj-skip[hidden],.mennica-radio-skip[hidden]{display:none!important}
 /* ---------- DODAWANIE ---------- */
 .mennica-radio-dock .mennica-radio-add-area{margin-top:14px;padding-top:12px;border-top:0;position:relative}
 .mennica-radio-add-area:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-top:1px solid var(--o-edge);border-bottom:1px solid var(--o-mid)}
