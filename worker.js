@@ -501,7 +501,7 @@ export default {
     // WebhookBridge forwards only channels explicitly connected by a server admin.
     // Keep this separate from the radio notification-only Discord endpoints.
     if (url.pathname === "/api/discord/events/webhook" && request.method === "POST") {
-      const expectedSecret = env.EVENTS_WEBHOOK_SECRET || "";
+      const expectedSecret = env.DISCORD_EVENTS_WEBHOOK_SECRET || "";
       const suppliedSecret = url.searchParams.get("key") || request.headers.get("X-Mennica-Webhook-Key") || "";
       if (!expectedSecret || suppliedSecret !== expectedSecret) {
         return Response.json({ error: "Unauthorized." }, { status: 401, headers: { "Cache-Control": "no-store" } });
