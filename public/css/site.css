@@ -1,3 +1,9 @@
+/* SITE SHELL STYLES — global design tokens, document reset, page layout,
+ * header, background and shared site-level components.
+ * Component-specific styles belong in their own files (chat.css, radio.css,
+ * osrs-skin.css, sheep-game.css, wom-activity.css). Keep selectors scoped;
+ * do not add radio/chat rules here. Legacy rules are being isolated in stages.
+ */
 :root {
             --osrs-bg: #1b1712;
             --osrs-panel: #3e3529;
