@@ -1,3 +1,7 @@
+// CLOUDFLARE WORKER — backend API i serwowanie assetów.
+// Granice domen: routing, autoryzacja admin/DJ, chat, radio, WOM i pozostałe API.
+// Walidacja uprawnień musi pozostać po stronie serwera; UI nie jest zabezpieczeniem.
+// Zmiana endpointu/payloadu wymaga sprawdzenia wszystkich klientów frontendu.
 
 // --- Bezpieczne logowanie administratora: haslo w D1, sesja w ciasteczku HttpOnly ---
 const SESSION_COOKIE = "__Host-admin_session";
