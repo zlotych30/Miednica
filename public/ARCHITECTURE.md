@@ -219,3 +219,9 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - `public/js/discord-event-board.js` — niezalezny modul pobiera `GET /api/discord/events?limit=50`, renderuje tresc jako tekst, dopuszcza tylko linki HTTPS i odswieza dane co 30 sekund.
 - Feed jest tylko do odczytu. Oryginalna wiadomosc otwiera sie w Discordzie; zalaczniki HTTPS sa pokazywane pod trescia.
 - Testy wymagane przed produkcja: pusty feed, wpis tekstowy, wpis z obrazem/zalacznikiem, dluga tresc, niedostepny endpoint, reczne i automatyczne odswiezanie, widok mobilny.
+
+
+### Discord Event Board — aktualizacja stylu OSRS
+- Tablica korzysta z tej samej palety, faktury, fazowanych obramowan, nitow i fontow `--font-rpg` / `--font-ui` co radio i czat.
+- Karty ogloszen pozostaja ciemnymi panelami z czytelnym tekstem; zalaczniki obrazkowe sa prezentowane w ramkach o ciemnym tle.
+- Wykrywanie zdjec uwzglednia typ MIME, nazwe pliku oraz rozszerzenie sciezki URL Discord CDN.
