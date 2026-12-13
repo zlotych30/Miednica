@@ -501,6 +501,122 @@ export default {
       }
     }
 
+    // Pair RuneLite with the active browser listener session.
+    if (url.pathname === "/api/radio/plugin/pair/start" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const code = String(body.code || "");
+        const tokenHash = String(body.tokenHash || "");
+        if (!/^[A-Za-z0-9_-]{40,60}$/.test(code) || !/^[a-f0-9]{64}$/.test(tokenHash)) {
+          return Response.json({ error: "Invalid pairing request." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        }
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pair_requests (code_hash TEXT PRIMARY KEY, token_hash TEXT NOT NULL, confirmed_client_id TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        const now = Date.now();
+        await env.DB.prepare("DELETE FROM radio_plugin_pair_requests WHERE expires_at <= ?").bind(now).run();
+        await env.DB.prepare("INSERT INTO radio_plugin_pair_requests (code_hash, token_hash, confirmed_client_id, expires_at, created_at) VALUES (?, ?, NULL, ?, ?)").bind(await sha256(code), tokenHash, now + 300000, now).run();
+        return Response.json({ success: true, expiresAt: now + 300000 }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Could not start RuneLite pairing." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    if (url.pathname === "/api/radio/plugin/pair/confirm" && request.method === "POST") {
+      try {
+        const origin = request.headers.get("Origin") || "";
+        if (!origin || origin !== url.origin) {
+          return Response.json({ error: "Pairing must be confirmed from the Mennica website." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+        }
+        const body = await request.json();
+        const code = String(body.code || "");
+        const clientId = String(body.clientId || "");
+        if (!/^[A-Za-z0-9_-]{40,60}$/.test(code) || !/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) {
+          return Response.json({ error: "Invalid pairing confirmation." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        }
+        const now = Date.now();
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
+        if (!listener) {
+          return Response.json({ error: "Turn on the radio on the website before connecting RuneLite." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+        }
+        const codeHash = await sha256(code);
+        const pairing = await env.DB.prepare("SELECT token_hash FROM radio_plugin_pair_requests WHERE code_hash = ? AND expires_at > ?").bind(codeHash, now).first();
+        if (!pairing) {
+          return Response.json({ error: "Pairing code expired. Start the connection again in RuneLite." }, { status: 410, headers: { "Cache-Control": "no-store" } });
+        }
+        await env.DB.prepare("INSERT INTO radio_plugin_pairings (token_hash, client_id, created_at) VALUES (?, ?, ?) ON CONFLICT(token_hash) DO UPDATE SET client_id = excluded.client_id, created_at = excluded.created_at").bind(pairing.token_hash, clientId, now).run();
+        await env.DB.prepare("UPDATE radio_plugin_pair_requests SET confirmed_client_id = ? WHERE code_hash = ? AND expires_at > ?").bind(clientId, codeHash, now).run();
+        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Could not confirm RuneLite pairing." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    if (url.pathname === "/api/radio/plugin/pair/status" && request.method === "GET") {
+      try {
+        const codeHash = String(url.searchParams.get("codeHash") || "");
+        if (!/^[a-f0-9]{64}$/.test(codeHash)) return Response.json({ error: "Invalid pairing request." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        const now = Date.now();
+        const pairing = await env.DB.prepare("SELECT confirmed_client_id, expires_at FROM radio_plugin_pair_requests WHERE code_hash = ?").bind(codeHash).first();
+        if (!pairing || Number(pairing.expires_at) <= now) {
+          await env.DB.prepare("DELETE FROM radio_plugin_pair_requests WHERE code_hash = ?").bind(codeHash).run();
+          return Response.json({ expired: true }, { status: 410, headers: { "Cache-Control": "no-store" } });
+        }
+        if (!pairing.confirmed_client_id) return Response.json({ confirmed: false }, { headers: { "Cache-Control": "no-store" } });
+        await env.DB.prepare("DELETE FROM radio_plugin_pair_requests WHERE code_hash = ?").bind(codeHash).run();
+        return Response.json({ confirmed: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Could not check RuneLite pairing." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // RuneLite SKIP resolves its paired browser session, then uses the same vote row as the website.
+    if (url.pathname === "/api/radio/plugin/skip" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const token = String(body.token || "");
+        const videoId = String(body.videoId || "");
+        const startedAt = Number(body.startedAt);
+        if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !/^[\\w-]{11}$/.test(videoId) || !Number.isFinite(startedAt)) {
+          return Response.json({ error: "Invalid RuneLite skip request." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        }
+        const now = Date.now();
+        const tokenHash = await sha256(token);
+        const pairing = await env.DB.prepare("SELECT client_id FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
+        if (!pairing) return Response.json({ error: "Connect RuneLite to the Mennica website first." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+        const clientId = String(pairing.client_id || "");
+        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
+        if (!listener) return Response.json({ error: "Keep the Mennica website open and the radio turned on to vote." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+        const current = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
+        if (!current?.video_id || current.video_id !== videoId || Number(current.started_at) !== startedAt) {
+          return Response.json({ error: "The track has changed. Refresh the vote." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+        }
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_skip_votes (client_id TEXT NOT NULL, video_id TEXT NOT NULL, started_at INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, video_id, started_at))").run();
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_skip_votes_track ON radio_skip_votes(video_id, started_at)").run();
+        await env.DB.prepare("DELETE FROM radio_skip_votes WHERE client_id NOT IN (SELECT client_id FROM radio_listeners WHERE last_seen >= ?)").bind(now - 45000).run();
+        await env.DB.prepare("INSERT OR IGNORE INTO radio_skip_votes (client_id, video_id, started_at, voted_at) VALUES (?, ?, ?, ?)").bind(clientId, videoId, startedAt, now).run();
+        const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM radio_listeners WHERE last_seen >= ?) AS listeners, (SELECT COUNT(*) FROM radio_skip_votes WHERE video_id = ? AND started_at = ?) AS votes").bind(now - 45000, videoId, startedAt).first();
+        const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
+        let skipped = false;
+        if (listeners > 0 && votes >= listeners) {
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+          const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, videoId, startedAt).run();
+          if (Number(changed.meta?.changes || 0) > 0) {
+            await env.DB.batch([
+              env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(current.current_queue_id),
+              env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ?").bind(next?.id || -1),
+              env.DB.prepare("DELETE FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(videoId, startedAt)
+            ]);
+            skipped = true;
+          }
+        }
+        return Response.json({ success: true, votes, listeners, skipped }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Could not process RuneLite SKIP vote." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
     // Mennica Radio: unanimous SKIP vote for the current track.
     if (url.pathname === "/api/radio/skip" && request.method === "POST") {
       try {
