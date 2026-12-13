@@ -54,6 +54,14 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/tbow-popup.js` — popup Twisted Bow.
 - `js/sheep-game.js` — minigra owiec.
 
+### Discord Event Board — ogłoszenia z WebhookBridge
+- `POST /api/discord/events/webhook` — osobny odbiornik wiadomości z WebhookBridge. Wymaga `DISCORD_EVENTS_WEBHOOK_SECRET` przekazanego jako `?key=` lub nagłówka `X-Mennica-Webhook-Key`. Nie współdzieli sekretu ani tabeli z radiowym powiadomieniem Discord.
+- `GET /api/discord/events` — publiczny feed maksymalnie 50 najnowszych wpisów dla tablicy ogłoszeń na stronie głównej.
+- Tabela D1 `discord_event_posts` przechowuje treść, autora, identyfikatory kanału/wiadomości, link do wiadomości, załączniki oraz daty. Zachowywanych jest maksymalnie 100 wpisów; wiadomości z ID Discord są aktualizowane idempotentnie.
+- WebhookBridge przekazuje tylko kanały jawnie połączone przez administratora. Połączenie należy ograniczyć do kanału `Eventy`. Jeśli ustawiono opcjonalną zmienną `DISCORD_EVENTS_CHANNEL_ID`, odbiornik wymaga dokładnego zgodnego ID; bez niej sprawdza nazwę kanału, gdy payload ją zawiera.
+- `wrangler.jsonc` wymaga sekretu `DISCORD_EVENTS_WEBHOOK_SECRET`. Ustaw go jako Cloudflare Worker secret przed wdrożeniem. Nie wpisuj jego wartości do repozytorium.
+- Parser przyjmuje typowe warianty obiektu wiadomości (`message`, `data`, `content`/`text`, `author`, `channel`, `attachments`); rzeczywisty payload WebhookBridge nie był jeszcze potwierdzony testem dostawy. Po wdrożeniu należy wykonać zwykłą publikację na kanale Eventy i sprawdzić, czy wpis pojawia się w feedzie.
+- Frontend tablicy jest osobnym kolejnym etapem; nie dodawaj logiki ogłoszeń do `radio.js` ani istniejących endpointów `radio/plugin/discord-*`.
 ### Backend i dane
 - `worker.js` — Cloudflare Worker: routing HTTP, autoryzacja, logika API i integracje serwerowe. Nie łącz kodu przeglądarki z backendem. Endpoint `/api/clan-coffer` przechowuje jedną wspólną kwotę GP w D1; GET jest publiczny, POST wymaga sesji administratora.
 - `wrangler.jsonc` — konfiguracja Cloudflare Worker, statycznych assetów i D1.
