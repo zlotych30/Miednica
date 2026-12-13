@@ -341,7 +341,7 @@ export default {
                   50: "Mennica w najlepsze!"
                 };
                 if (listenerCount === 1) {
-                  message = "Ktos rozkreca imprezke! Kliknij na mnie ppm i wbijaj!";
+                  message = "Ktos rozkreca imprezke na Miednicy! Kliknij na mnie ppm i wbijaj sluchac razem!";
                 } else if (listenerCount === 10) {
                   message = "Aktualnie 10 osob nakurwia wegorza reka jak zlamana nananananana !@!!@@!@";
                 } else {
