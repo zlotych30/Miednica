@@ -1,3 +1,7 @@
+/* CLAN ROSTER — pobieranie i renderowanie listy członków oraz tickera.
+ * DOM: #clan-roster-group i #clan-roster-copy. Dane: /clan-members.json.
+ * Nie modyfikuje list Wise Old Man ani innych paneli.
+ */
 (async function(){
  const rankIcon={
   "Owner":3063,"Deputy Owner":3064,"Administrator":3065,"Kitten":3067,
