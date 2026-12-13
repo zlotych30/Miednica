@@ -193,10 +193,13 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 
 ## 12. Hybrydowe dopasowanie responsywne
 
-- `css/responsive-scale.css` — warstwa responsywna ladowana po pozostalych arkuszach. Najpierw odzyskuje miejsce przez zmniejszenie zewnetrznych odstepow i poszerzenie glownego obszaru, zachowujac poziomy uklad zakladek.
-- `js/responsive-scale.js` — drugi etap: proporcjonalne skalowanie dopiero ponizej progu 1280x720 CSS px, z dolna granica 55%.
-- Wysokosc strony pozostaje naturalnie przewijalna; wysokosc okna bierze udzial w dopasowaniu skali kompozycji, ale dlugie panele i tabele nie sa sciskane do wysokosci jednego ekranu.
-- Zmiana DPR po zaladowaniu strony jest uwzgledniana przy obliczaniu dostepnego obszaru, aby responsywny zoom nie anulowal recznego powiekszenia przegladarki.
-- Moduly czatu i radia zachowuja wlasne mechanizmy zmiany rozmiaru; modul responsywny nie zapisuje ani nie nadpisuje ich wymiarow.
-- Zawartosc dynamiczna ma zawijac tekst w granicach komponentu, a szerokie tabele otrzymuja lokalne przewijanie.
-- Nie zmieniamy API ani backendu. Walidacja skladni i CSS nie zastapuje testow wizualnych w przegladarce. Do sprawdzenia: 1920x1080, 1600x900, 1366x768, 1280x720, 1024x768, 768x1024 oraz zoom przegladarki 80%, 100%, 125% i 150%.
+- `css/responsive-scale.css` — warstwa pierwszego etapu: płynne odstępy i odzyskiwanie przestrzeni w nagłówku oraz głównym obszarze, bez zmiany kolejności modułów. Arkusz jest ładowany po stylach komponentów.
+- `js/responsive-scale.js` — drugi etap: skaluje całą kompozycję proporcjonalnie dopiero wtedy, gdy kompaktowy układ 1280x720 CSS px nie mieści się w dostępnym obszarze.
+- Kolejność dopasowania: odzyskanie pustej przestrzeni i odstępów przez CSS, następnie skala proporcjonalna, a po osiągnięciu minimum 55% przewijanie zamiast dalszego zmniejszania lub ukrywania elementów.
+- Moduł ustawia jawny stan `data-mennica-scale`: `natural`, `scaled` albo `scroll`. Stan `scroll` oznacza, że nawet minimalna skala nie mieści całej kompozycji w oknie.
+- Wysokość okna bierze udział w dopasowaniu powłoki, ale długie panele i zawartość zakładek pozostają przewijalne; nie próbujemy zmniejszać całej strony do wysokości jednego ekranu.
+- Zmiana DPR po załadowaniu jest normalizowana względem początkowej wartości, aby warstwa responsywna nie przeciwdziałała ręcznemu powiększeniu przeglądarki. Ustawienia zoom przeglądarki pozostają pod kontrolą użytkownika.
+- Moduły czatu i radia zachowują własne mechanizmy zmiany rozmiaru; moduł responsywny nie zapisuje ani nie nadpisuje ich wymiarów.
+- Długie wiadomości i tytuły mają zawijać tekst w granicach komponentu, a szerokie tabele otrzymują lokalne przewijanie.
+- Nie zmieniamy API ani backendu. Walidacja składni i CSS nie zastępuje testów wizualnych w przeglądarce. Obowiązkowy zestaw kontroli: 1920x1080, 1600x900, 1366x768, 1280x720, 1024x768, 768x1024 oraz zoom przeglądarki 80%, 100%, 125% i 150%.
+
