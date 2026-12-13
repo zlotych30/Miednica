@@ -8,7 +8,7 @@
  * ========================================================================== */
 'use strict';
 
-IZOLOWANY MODUL GRAND EXCHANGE LIVE WIDGETS
+// IZOLOWANY MODUL GRAND EXCHANGE LIVE WIDGETS
         // =========================================================================
         const OSRS_GE = Object.freeze((() => {
             function formatGpCompact(num) {
