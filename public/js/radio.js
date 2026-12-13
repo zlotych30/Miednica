@@ -3,8 +3,20 @@
  let player=null,userEnabled=false,isAdmin=false,isSiteAdmin=false,currentVideo='',currentStarted=0,pendingSeek=null,lastDriftCorrectionAt=0,refreshInFlight=false,clockOffset=0,bestRtt=Infinity,bestRttAt=0,state={state:null,queue:[]};
  const powerButton=$('radioPowerBtn'),powerIndicator=$('radioPowerIndicator');
  const listenerCount=$('radioListenerCount'),onlineStatus=$('mennicaRadioOnlineStatus');
+ const makeRadioId=()=>crypto.randomUUID?crypto.randomUUID():('mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
  let listenerClientId='';
- try{listenerClientId=sessionStorage.getItem('mennicaRadioListenerId')||'';if(!listenerClientId){listenerClientId=(crypto.randomUUID?crypto.randomUUID():('mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));sessionStorage.setItem('mennicaRadioListenerId',listenerClientId);}}catch(_){listenerClientId='mr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
+ try{listenerClientId=localStorage.getItem('mennicaRadioListenerId')||'';if(!listenerClientId){listenerClientId=makeRadioId();localStorage.setItem('mennicaRadioListenerId',listenerClientId);}}catch(_){listenerClientId=makeRadioId();}
+ const listenerTabId=makeRadioId();
+ const listenerTabsKey='mennicaRadioActiveTabs';
+ function updateBrowserTabPresence(enabled){
+  try{
+   const now=Date.now(),tabs=JSON.parse(localStorage.getItem(listenerTabsKey)||'{}');
+   Object.keys(tabs).forEach(id=>{if(!Number.isFinite(Number(tabs[id]))||Number(tabs[id])<now-45000)delete tabs[id];});
+   if(enabled)tabs[listenerTabId]=now;else delete tabs[listenerTabId];
+   localStorage.setItem(listenerTabsKey,JSON.stringify(tabs));
+   return Object.keys(tabs).length>0;
+  }catch(_){return !!enabled;}
+ }
  let pendingPairCode=new URLSearchParams(location.search).get('mennicaPair')||'';
  const pairingChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mennica-radio-pairing'):null;
  async function confirmPairCode(code){if(!code||!userEnabled)return false;if(!window.confirm('Polaczyc RuneLite z aktywna sesja radia Mennicy?'))return false;try{const r=await fetch('/api/radio/plugin/pair/confirm',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,clientId:listenerClientId}),cache:'no-store'});await readApi(r);pairingChannel?.postMessage({type:'pair-confirmed',code});if(pendingPairCode===code){pendingPairCode='';const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('mennicaPair');history.replaceState({},'',cleanUrl);}feedback('RuneLite connected to the active radio session.');return true;}catch(e){feedback(e.message,true);return false;}}
@@ -171,7 +183,17 @@
   layoutDancers();
  }
 
- function paintListenerStatus(count){const n=Math.max(0,Number(count)||0);if(listenerCount)listenerCount.textContent=String(n);paintDancers(n);if(onlineStatus){const online=n>0;onlineStatus.textContent=online?'Radio Online':'Radio Offline';onlineStatus.dataset.state=online?'online':'offline';onlineStatus.setAttribute('aria-label',online?'Radio online — aktywni słuchacze: '+n:'Radio offline — brak aktywnych słuchaczy');}} async function reportListenerPresence(){try{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled:userEnabled}),cache:'no-store'});if(!r.ok)return false;const d=await r.json();paintListenerStatus(d.count);return true;}catch(_){return false;}}
+ function paintListenerStatus(count){const n=Math.max(0,Number(count)||0);if(listenerCount)listenerCount.textContent=String(n);paintDancers(n);if(onlineStatus){const online=n>0;onlineStatus.textContent=online?'Radio Online':'Radio Offline';onlineStatus.dataset.state=online?'online':'offline';onlineStatus.setAttribute('aria-label',online?'Radio online — aktywni słuchacze: '+n:'Radio offline — brak aktywnych słuchaczy');}} async function reportListenerPresence(){try{const browserEnabled=updateBrowserTabPresence(userEnabled);const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled:browserEnabled}),cache:'no-store'});if(!r.ok)return false;const d=await r.json();paintListenerStatus(d.count);return true;}catch(_){return false;}}
+ function releaseRadioTabPresence(){
+  const browserEnabled=updateBrowserTabPresence(false);
+  const payload=JSON.stringify({clientId:listenerClientId,enabled:browserEnabled});
+  try{
+   if(navigator.sendBeacon){navigator.sendBeacon('/api/radio/listeners',new Blob([payload],{type:'application/json'}));}
+   else{fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true}).catch(()=>{});}
+  }catch(_){}
+ }
+ window.addEventListener('pagehide',releaseRadioTabPresence);
+ window.addEventListener('pageshow',()=>{reportListenerPresence();});
  function setRadioEnabled(enabled){userEnabled=!!enabled;paintRadioPower();reportListenerPresence().then(ok=>{if(enabled&&ok)confirmPendingPair();});if(!player)return;if(!userEnabled){try{player.pauseVideo();}catch(_){}return;}if(!state.state?.video_id)return;try{const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id||currentVideo!==state.state.video_id||currentStarted!==Number(state.state.started_at)){startTrack(state.state);return;}const target=expectedPosition();const current=player.getCurrentTime?player.getCurrentTime():0;if(Number.isFinite(current)&&Math.abs(current-target)>1.5){lastDriftCorrectionAt=Date.now();player.seekTo(target,true);}player.playVideo();}catch(_){startTrack(state.state);}}
  paintRadioPower();
  // Obie skrzynie korzystają z tego samego losowania Workera i wspólnego salda skipów.
