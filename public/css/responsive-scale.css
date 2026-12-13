@@ -40,7 +40,7 @@ html[data-mennica-scale] body {
         top: 16px;
         width: 238px;
         padding: 6px 12px 6px 18px;
-        margin-left: clamp(-262px, calc(-9.5vw - 80px), -160px);
+        margin-left: -210px;
         margin-right: clamp(12px, 1.25vw, 24px);
         background: transparent;
         border: 0;
@@ -52,6 +52,38 @@ html[data-mennica-scale] body {
         min-width: 0;
         max-width: none;
     }
+}
+
+/* Keep all four header characters visible without changing their order.
+   Their offsets contract with the header width while the central logo stays put. */
+@media (max-width: 1900px) {
+    header {
+        --mennica-header-outer-offset: clamp(460px, calc(50vw - 187px), 773px);
+        --mennica-header-inner-offset: clamp(428px, calc(31vw + 5px), 600px);
+    }
+    .osrs-header-scene.left-scene {
+        right: calc(50% + var(--mennica-header-outer-offset));
+    }
+    .osrs-header-scene.right-scene {
+        left: calc(50% + var(--mennica-header-outer-offset));
+    }
+    .osrs-header-scene.left-scene-dragon {
+        right: calc(50% + var(--mennica-header-inner-offset));
+    }
+    .osrs-header-scene.right-scene-rune {
+        left: calc(50% + var(--mennica-header-inner-offset));
+    }
+}
+@media (max-width: 1580px) {
+    #clanCoffer.clan-coffer {
+        right: max(18px, calc((100% - 1700px) / 2 + 28px));
+        bottom: 4px;
+        width: 310px;
+        min-height: 270px;
+    }
+    #clanCoffer .clan-coffer-trigger { width: 236px; height: 184px; }
+    #clanCoffer .clan-coffer-sign { right: -5px; top: -2px; width: 174px; height: 258px; }
+    #clanCoffer .clan-coffer-value { top: -9px; font-size: 27px; }
 }
 
 /* Preserve the same horizontal composition at narrow widths. The page scale
