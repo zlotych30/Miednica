@@ -30,8 +30,13 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `css/sheep-game.css` — minigra owiec.
 
 ### JavaScript
-- `js/site.js` — rdzeń strony: wspólne narzędzia `OSRS_CORE`, przełączanie paneli oraz efekty canvas/tła. Nie zawiera już rejestru zakładek, logiki czatu ani animacji postaci nagłówka.
+- `js/site.js` — mały rdzeń strony: wspólne narzędzia `OSRS_CORE` i inicjalizator modułów. Nie zawiera już logiki zakładek, czatu, radia, popupów, widżetów ani animacji tła.
+- `js/background-effects.js` — śnieg i low-poly Gielinor; udostępnia `OSRS_SNOW` i `OSRS_WORLD_POLY_BG`.
+- `js/ge-widgets.js` — widżety Grand Exchange; udostępnia `OSRS_GE`.
+- `js/wom-leaderboard.js` — ranking Wise Old Man; udostępnia `OSRS_WOM_LEADERBOARD`.
+- `js/braziers.js` — animowane pochodnie/koksowniki; udostępnia `OSRS_BRAZIERS`.
 - `js/tabs.js` — rejestr `OSRS_TABS` i logika wszystkich paneli danych/tabel. Ładowany po `site.js`, bo korzysta z `OSRS_CORE`.
+- `js/tabs-ui.js` — przełączanie paneli zakładek i efekty dźwiękowo-wizualne; zachowuje `window.switchSideTab(tabName, event)`.
 - `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin i interakcje radia.
 - `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
 - `js/header-actors.js` — niezależna animacja XP postaci w nagłówku. Zachowuje zgodność z `window.cycleHeaderActor(side)`.
@@ -106,10 +111,13 @@ Kolejność prac:
 3. [WYKONANE] Wydzielenie logiki czatu z `site.js` do osobnego `chat.js`, z zachowaniem istniejących ID i globalnych punktów kompatybilności.
 4. [WYKONANE] Wydzielenie animacji postaci nagłówka do `header-actors.js`, z zachowaniem `window.cycleHeaderActor(side)`.
 5. [WYKONANE] Wydzielenie rejestru i logiki zakładek do `tabs.js`, z zachowaniem globalnego kontraktu `OSRS_TABS`.
-6. Dalsze wydzielenie poszczególnych domen zakładek z `tabs.js` do małych modułów, jeśli pozwolą na to ich zależności.
-7. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
-8. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
-9. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
+6. [WYKONANE] Wydzielenie przełączania i efektów zakładek do `tabs-ui.js`.
+7. [WYKONANE] Wydzielenie śniegu i tła świata do `background-effects.js`.
+8. [WYKONANE] Wydzielenie GE, rankingu WOM i pochodni do osobnych plików.
+9. Dalsze wydzielenie poszczególnych domen zakładek z `tabs.js` do małych modułów, jeśli pozwolą na to ich zależności.
+10. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
+11. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
+12. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
 
 Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
@@ -127,8 +135,9 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
 ## 10. Aktualny dług techniczny
 
-- `js/site.js` został zmniejszony przez wydzielenie czatu, zakładek i animacji nagłówka; nadal zawiera wspólne narzędzia oraz rozbudowane efekty tła.
-- Logika zakładek jest obecnie osobnym modułem `js/tabs.js`; wciąż zawiera wiele paneli i może być dalej dzielona.
+- `js/site.js` został ograniczony do wspólnego rdzenia i inicjalizatora; domeny UI są w osobnych plikach.
+- Logika zakładek jest osobnym modułem `js/tabs.js`; wciąż zawiera wiele paneli i może być dalej dzielona.
+- `site.css` nadal zawiera historyczne style czatu/radia; trzeba je stopniowo ograniczyć po testach kaskady.
 - Logika czatu została wydzielona do `js/chat.js`; arkusz `chat.css` ma selektory ograniczone do `#osrsChat`.
 - Animacja postaci nagłówka została wydzielona do `js/header-actors.js`.
 - `css/site.css` jest dużym arkuszem powłoki i wielu komponentów. Docelowo wymaga dalszego podziału.
