@@ -1,35 +1,51 @@
-/* MENNICA RESPONSIVE SCALE
- * Responsibility: scale the complete desktop composition as one canvas-like layout.
- * The reference design is 1920x1080 CSS px. Keep a readable floor; below it,
- * retain the full layout and let the document scroll instead of hiding content.
- * No component state or DOM is changed by this module.
+/* MENNICA RESPONSIVE LAYOUT
+ * Phase 1: let the desktop composition use the available width by tightening
+ * outer spacing and widening the main workspace without moving its modules.
+ * Phase 2: apply proportional page zoom only below the compact-fit threshold.
+ *
+ * Browser zoom is respected: DPR changes after initial load are normalized
+ * against the initial DPR, so the responsive layer does not cancel user zoom.
+ * This module never writes component sizes or their saved drag-resize state.
  */
 (() => {
     'use strict';
 
-    const DESIGN_WIDTH = 1920;
-    const DESIGN_HEIGHT = 1080;
+    const FIT_WIDTH = 1280;
+    const FIT_HEIGHT = 720;
     const MIN_SCALE = 0.55;
     const root = document.documentElement;
+    const initialDpr = Math.max(1, window.devicePixelRatio || 1);
     let scheduled = false;
     let lastScale = '';
 
+    function getEffectiveViewport() {
+        // Desktop browser zoom changes innerWidth and devicePixelRatio together.
+        // Normalize only the viewport calculation; leave the browser zoom intact.
+        const currentDpr = Math.max(1, window.devicePixelRatio || initialDpr);
+        const zoomRatio = currentDpr / initialDpr;
+        return {
+            width: Math.max(1, window.innerWidth * zoomRatio),
+            height: Math.max(1, window.innerHeight * zoomRatio)
+        };
+    }
+
     function updateScale() {
         scheduled = false;
+        const viewport = getEffectiveViewport();
 
-        const viewportWidth = Math.max(1, window.innerWidth || root.clientWidth);
-        const viewportHeight = Math.max(1, window.innerHeight || root.clientHeight);
+        // Do not shrink the 1920x1080 reference design on ordinary laptop sizes.
+        // The fluid CSS layer gets the first chance to reclaim whitespace.
         const fitScale = Math.min(
             1,
-            viewportWidth / DESIGN_WIDTH,
-            viewportHeight / DESIGN_HEIGHT
+            viewport.width / FIT_WIDTH,
+            viewport.height / FIT_HEIGHT
         );
         const scale = Math.max(MIN_SCALE, fitScale);
         const value = scale.toFixed(4);
 
         if (value !== lastScale) {
             root.style.zoom = value;
-            root.dataset.mennicaScale = 'active';
+            root.dataset.mennicaScale = scale < 0.9999 ? 'scaled' : 'natural';
             root.style.setProperty('--mennica-page-scale', value);
             lastScale = value;
         }
@@ -41,9 +57,10 @@
         window.requestAnimationFrame(updateScale);
     }
 
-    // Run before the first paint where possible, then react to viewport changes.
+    // Initial calculation plus viewport, orientation and visual viewport changes.
     updateScale();
     window.addEventListener('resize', scheduleScale, { passive: true });
+    window.addEventListener('orientationchange', scheduleScale, { passive: true });
     if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', scheduleScale, { passive: true });
     }
