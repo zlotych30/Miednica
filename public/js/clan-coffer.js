@@ -19,6 +19,7 @@
   const saveButton = root.querySelector('#clanCofferSave');
   const adminStatus = root.querySelector('#clanCofferAdminStatus');
   let amount = 0, isAnimating = false, hideTimer = null;
+  trigger.disabled = true;
   const formatGp = value => `${new Intl.NumberFormat('en-US').format(value)} GP`;
 
   async function loadCoffer() {
@@ -40,6 +41,8 @@
     } catch (error) {
       root.dataset.loadError = 'true';
       console.warn('[Clan Coffer] Nie udalo sie zaladowac kwoty GP.', error);
+    } finally {
+      trigger.disabled = false;
     }
   }
 

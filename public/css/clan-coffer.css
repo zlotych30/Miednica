@@ -15,7 +15,7 @@
 #clanCoffer .clan-coffer-value{position:absolute;z-index:5;top:-9px;left:0;width:100%;color:#ffdf62;font-family:"RuneScape Plain 12","RuneScape UF",Georgia,serif;font-size:27px;font-weight:900;letter-spacing:.3px;text-align:center;white-space:nowrap;text-shadow:2px 2px 0 #211407,-1px -1px 0 #211407,0 0 12px rgba(255,188,42,.75);animation:clanCofferValueRise .45s ease-out both;pointer-events:none}
 #clanCoffer .clan-coffer-value[hidden],#clanCoffer .clan-coffer-admin[hidden]{display:none}
 @keyframes clanCofferValueRise{from{opacity:0;transform:translateY(13px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
-#clanCoffer .clan-coffer-admin{position:absolute;z-index:6;right:0;bottom:-37px;width:100%;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 7px;color:#e7d2a7;background:rgba(22,16,11,.94);border:1px solid #806342;border-radius:4px;font:700 11px/1.2 Arial,sans-serif;pointer-events:auto}
+#clanCoffer .clan-coffer-admin{position:absolute;z-index:6;left:0;top:-36px;right:auto;bottom:auto;width:100%;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 7px;color:#e7d2a7;background:rgba(22,16,11,.94);border:1px solid #806342;border-radius:4px;font:700 11px/1.2 Arial,sans-serif;pointer-events:auto}
 #clanCoffer .clan-coffer-admin input{width:105px;min-width:0;padding:4px 5px;color:#f4e5c4;background:#17120e;border:1px solid #705638;border-radius:3px;font:12px Arial,sans-serif}
 #clanCoffer .clan-coffer-admin button{padding:4px 8px;color:#ffe09a;background:linear-gradient(#78522c,#493019);border:1px solid #b68b4f;border-radius:3px;font:700 11px Arial,sans-serif;cursor:pointer}
 #clanCoffer .clan-coffer-admin button:disabled{opacity:.55;cursor:wait}

@@ -64,6 +64,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 
 Kolejność w `index.html` jest kontraktem zależności:
 1. `header-actors.js` — niezależny moduł nagłówka.
+1a. `clan-coffer.js` — interaktywny skarbiec; ładowany po markupie nagłówka, przed rdzeniem strony.
 2. `site.js` — tworzy `OSRS_CORE` i rejestruje inicjalizator; nie uruchamia modułów przed DOMContentLoaded.
 3. `background-effects.js`, `ge-widgets.js`, `wom-leaderboard.js`, `braziers.js` — korzystają z rdzenia i wystawiają moduły inicjalizowane przez rdzeń.
 4. `tabs.js` — tworzy `OSRS_TABS_REGISTRY`.
@@ -71,8 +72,7 @@ Kolejność w `index.html` jest kontraktem zależności:
 6. `tabs-finalize.js` — tworzy immutable `OSRS_TABS`.
 7. `tabs-ui.js` — udostępnia obsługę kliknięć w zakładki.
 8. `chat.js` — korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
-9. `clan-coffer.js` — moduł skrzyni; może być załadowany obok `header-actors.js`, nie korzysta z jego globali.
-10. Pozostałe moduły niezależne (`wom-activity.js`, `wom-name-changes.js`, popupy, roster, radio i sheep game).
+9. Pozostałe moduły niezależne (`wom-activity.js`, `wom-name-changes.js`, popupy, roster, radio i sheep game).
 
 Nie przenoś skryptu na inną pozycję bez sprawdzenia jego zależności i inicjalizacji.
 
