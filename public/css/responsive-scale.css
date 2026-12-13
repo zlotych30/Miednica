@@ -25,7 +25,7 @@ html[data-mennica-scale] body {
     }
     .container {
         width: 100%;
-        max-width: min(1420px, calc(100vw - 420px));
+        max-width: min(1420px, calc(100% - 420px));
         padding: clamp(14px, 1.55vw, 26px) clamp(10px, 0.95vw, 16px);
     }
     .osrs-workspace {
