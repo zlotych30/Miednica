@@ -1,7 +1,8 @@
 /* MENNICA RESPONSIVE LAYOUT
- * Keep the established desktop composition and its module positions.
- * Fluid spacing is used first; proportional page zoom is the second phase.
- * Below the minimum scale, preserve the complete layout and allow scrolling.
+ * Stage 1: reclaim whitespace with fluid spacing while preserving module order.
+ * Stage 2: responsive-scale.js proportionally scales the complete composition
+ * only when the compact 1280x720 layout no longer fits.
+ * Below the 55% floor, the complete composition remains available by scrolling.
  */
 html {
     overflow-x: auto;
@@ -156,6 +157,13 @@ html[data-mennica-scale] body {
 .osrs-data-table-wrapper {
     max-width: 100%;
     overflow-x: auto;
+}
+
+/* The scroll state is explicit for diagnostics: nothing is hidden when the
+   viewport is smaller than the minimum scale can accommodate. */
+html[data-mennica-scale="scroll"] {
+    overflow-x: auto;
+    overflow-y: auto;
 }
 
 /* Keep manually resized chat/radio dimensions untouched. Page zoom scales their
