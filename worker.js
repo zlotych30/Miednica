@@ -1184,7 +1184,7 @@ export default {
           const action = String(body.action || "skip");
           if (action === "ban-track") {
             const videoId = String(body.videoId || "");
-            if (!/^[\\w-]{11}$/.test(videoId)) return Response.json({ error: "Nieprawidłowy identyfikator filmu YouTube." }, { status: 400 });
+            if (!/^[\w-]{11}$/.test(videoId)) return Response.json({ error: "Nieprawidłowy identyfikator filmu YouTube." }, { status: 400 });
             const actorRole = await isAdmin(request, env) ? "Administrator" : "DJ";
             const now = Date.now();
             const current = await env.DB.prepare("SELECT s.current_queue_id, s.video_id, s.started_at, q.title, q.thumbnail_url FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1").first();
@@ -1223,7 +1223,7 @@ export default {
           }
           if (action === "unban-track") {
             const videoId = String(body.videoId || "");
-            if (!/^[\\w-]{11}$/.test(videoId)) return Response.json({ error: "Nieprawidłowy identyfikator filmu YouTube." }, { status: 400 });
+            if (!/^[\w-]{11}$/.test(videoId)) return Response.json({ error: "Nieprawidłowy identyfikator filmu YouTube." }, { status: 400 });
             const banned = await env.DB.prepare("SELECT title FROM radio_banned_tracks WHERE video_id = ?").bind(videoId).first();
             if (!banned) return Response.json({ error: "Tego utworu nie ma na liście zbanowanych." }, { status: 404 });
             const actorRole = await isAdmin(request, env) ? "Administrator" : "DJ";
