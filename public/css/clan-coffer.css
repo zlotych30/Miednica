@@ -21,5 +21,6 @@
 #clanCoffer .clan-coffer-admin button:disabled{opacity:.55;cursor:wait}
 #clanCoffer .clan-coffer-admin-status{grid-column:1/-1;min-width:0;color:#d5c39f;font-size:10px}
 @media(max-width:1580px){#clanCoffer.clan-coffer{right:12px;bottom:0;width:250px;min-height:175px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-4px;top:14px;width:112px;font-size:10px;padding:8px 5px}#clanCoffer .clan-coffer-admin{left:-145px;width:138px;top:26px}#clanCoffer .clan-coffer-value{top:-6px;font-size:23px}}
+@media(min-width:1901px){#clanCoffer.clan-coffer{left:calc(50% + 755px);right:auto;width:205px;min-height:170px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:0;top:12px;width:112px;font-size:10px;padding:8px 5px}#clanCoffer .clan-coffer-value{font-size:23px}#clanCoffer .clan-coffer-admin{left:-164px;width:154px;top:26px}}
 @media(max-width:900px){#clanCoffer.clan-coffer{display:none}}
 @media(prefers-reduced-motion:reduce){#clanCoffer .clan-coffer-lid,#clanCoffer .clan-coffer-glow,#clanCoffer .clan-coffer-coins{transition:none}#clanCoffer .clan-coffer-value{animation:none}}
