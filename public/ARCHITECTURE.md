@@ -174,7 +174,7 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 - `js/site.js` został ograniczony do wspólnego rdzenia i inicjalizatora (ok. 400 linii); domeny UI są w osobnych plikach.
 - Każda zakładka ma własny plik JS; zmiany danych/renderowania jednej zakładki nie wymagają edycji pozostałych.
 - `site.css` nadal zawiera historyczne style czatu/radia; trzeba je stopniowo ograniczyć po testach kaskady.
-- Logika czatu została wydzielona do `js/chat.js`; arkusz `chat.css` ma selektory ograniczone do `#osrsChat`.
+- Logika czatu została wydzielona do `js/chat.js`; rejestr komend znajduje się w `js/chat-commands.js`, a arkusz `chat.css` ma selektory ograniczone do `#osrsChat`.
 - Animacja postaci nagłówka została wydzielona do `js/header-actors.js`.
 - `css/site.css` jest dużym arkuszem powłoki i wielu komponentów. Docelowo wymaga dalszego podziału.
 - Część HTML używa inline handlerów, co utrudnia pełną enkapsulację JS.

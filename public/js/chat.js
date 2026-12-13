@@ -25,6 +25,95 @@
             let chatLoading = false;
 
             let isDJChatUnlocked = false;
+            let commandSuggestionIndex = -1;
+
+            function hideCommandSuggestions() {
+                const list = document.getElementById('chatCommandSuggestions');
+                if (list) { list.hidden = true; list.replaceChildren(); }
+                commandSuggestionIndex = -1;
+            }
+
+            function refreshCommandSuggestions() {
+                const input = document.getElementById('chatInput');
+                const list = document.getElementById('chatCommandSuggestions');
+                if (!input || !list || !window.OSRS_CHAT_COMMANDS) return;
+                const value = input.value.trimStart();
+                if (!value.startsWith('/')) { hideCommandSuggestions(); return; }
+                const suggestions = window.OSRS_CHAT_COMMANDS.suggestions(value.split(/\\s/)[0], isChatUnlocked);
+                if (!suggestions.length) { hideCommandSuggestions(); return; }
+                list.replaceChildren();
+                suggestions.forEach((command, index) => {
+                    const option = document.createElement('button');
+                    option.type = 'button';
+                    option.className = 'chat-command-option';
+                    option.setAttribute('role', 'option');
+                    option.setAttribute('aria-selected', String(index === commandSuggestionIndex));
+                    const name = document.createElement('strong');
+                    name.textContent = command.usage;
+                    const description = document.createElement('span');
+                    description.textContent = command.description;
+                    option.append(name, description);
+                    option.addEventListener('mousedown', event => event.preventDefault());
+                    option.addEventListener('click', () => {
+                        input.value = command.insertText;
+                        hideCommandSuggestions();
+                        input.focus();
+                    });
+                    list.appendChild(option);
+                });
+                list.hidden = false;
+                commandSuggestionIndex = -1;
+            }
+
+            function initChatCommands() {
+                const input = document.getElementById('chatInput');
+                if (!input || input.dataset.commandsInitialized === 'true') return;
+                input.dataset.commandsInitialized = 'true';
+                input.addEventListener('input', () => {
+                    if (!isChatUnlocked && !isDJChatUnlocked) {
+                        input.type = input.value.startsWith('/') ? 'text' : 'password';
+                    }
+                    refreshCommandSuggestions();
+                });
+                input.addEventListener('keydown', event => {
+                    const list = document.getElementById('chatCommandSuggestions');
+                    if (!list || list.hidden) return;
+                    const options = [...list.querySelectorAll('.chat-command-option')];
+                    if (!options.length) return;
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        commandSuggestionIndex = event.key === 'ArrowDown'
+                            ? (commandSuggestionIndex + 1) % options.length
+                            : (commandSuggestionIndex <= 0 ? options.length - 1 : commandSuggestionIndex - 1);
+                        options.forEach((option, index) => option.setAttribute('aria-selected', String(index === commandSuggestionIndex)));
+                    } else if (event.key === 'Enter' && commandSuggestionIndex >= 0) {
+                        event.preventDefault();
+                        options[commandSuggestionIndex].click();
+                    } else if (event.key === 'Escape') {
+                        hideCommandSuggestions();
+                    }
+                });
+            }
+
+            async function runChatCommand(content) {
+                if (!content.startsWith('/')) return false;
+                const input = document.getElementById('chatInput');
+                hideCommandSuggestions();
+                if (input) {
+                    input.value = '';
+                    if (!isChatUnlocked && !isDJChatUnlocked) input.type = 'password';
+                }
+                try {
+                    const handled = await window.OSRS_CHAT_COMMANDS.execute(
+                        content, isChatUnlocked,
+                        message => OSRS_CORE.showToast(message)
+                    );
+                    return handled;
+                } catch (error) {
+                    OSRS_CORE.showToast(error.message || 'Nie udalo sie wykonac komendy.');
+                    return true;
+                }
+            }
 
             function renderAuth() {
                 const chatInput = document.getElementById('chatInput');
@@ -33,6 +122,7 @@
                 const chatLogoutBtn = document.getElementById('chatLogoutBtn');
                 if (!chatInput || !chatSendBtn || !chatUserLabel) return;
                 if (chatLogoutBtn) chatLogoutBtn.hidden = !(isChatUnlocked || isDJChatUnlocked);
+                hideCommandSuggestions();
 
                 if (isChatUnlocked) {
                     chatUserLabel.textContent = `${CHAT_NICK}:`;
@@ -193,6 +283,7 @@
                 if (!input) return;
                 const content = input.value.trim();
                 if (!content) return;
+                if (content.startsWith('/')) { await runChatCommand(content); return; }
 
                 if (!isChatUnlocked && !isDJChatUnlocked) {
                     input.value = '';
@@ -351,6 +442,7 @@
                         isChatUnlocked = Boolean(OSRS_TABS.news.isUnlocked());
                     }
                     renderAuth();
+                    initChatCommands();
                     loadChatMessages();
                     if (!chatRefreshTimer) {
                         chatRefreshTimer = window.setInterval(loadChatMessages, 10000);

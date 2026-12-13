@@ -95,3 +95,12 @@
  #osrsChat .chat-logout-btn{padding:3px 6px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){#osrsChat .osrs-wave{animation:none}}
+
+/* OSRS slash-command autocomplete; scoped to the chat component. */
+#osrsChat .osrs-chat-input-row{position:relative}
+#osrsChat .chat-command-suggestions{position:absolute;z-index:30;left:0;right:0;bottom:calc(100% + 5px);display:flex;flex-direction:column;gap:2px;max-height:180px;overflow:auto;padding:5px;background:#21180f;border:2px solid #8a6537;box-shadow:inset 1px 1px 0 #c39a5d,2px 3px 0 #090604}
+#osrsChat .chat-command-suggestions[hidden]{display:none}
+#osrsChat .chat-command-option{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:6px 8px;color:#f0d7a4;background:#382719;border:1px solid #70502c;text-align:left;font:inherit;cursor:pointer}
+#osrsChat .chat-command-option strong{color:#ffdc76;font-size:12px}
+#osrsChat .chat-command-option span{color:#c9b18a;font-size:10px}
+#osrsChat .chat-command-option:hover,#osrsChat .chat-command-option[aria-selected="true"]{background:#65451f;border-color:#d3a14c}
