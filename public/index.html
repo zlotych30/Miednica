@@ -7,6 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23e0b66a%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23a87532%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235a3518%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22h%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f0d18a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23875522%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22%2321180f%22%20stroke%3D%22%23080604%22%20stroke-width%3D%223%22%20d%3D%22M7%2025%2012%2013%2024%207%2040%207%2052%2013%2057%2025%2053%2047%2043%2056%2021%2056%2011%2047Z%22%2F%3E%3Cpath%20fill%3D%22url(%23b)%22%20stroke%3D%22%23f0c77b%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%20d%3D%22M10%2026%2015%2015%2025%2010%2039%2010%2049%2015%2054%2026%2049%2043%2041%2051%2023%2051%2015%2043Z%22%2F%3E%3Cpath%20fill%3D%22url(%23h)%22%20stroke%3D%22%23593719%22%20stroke-width%3D%222%22%20d%3D%22M18%2022%2025%2016%2039%2016%2046%2022%2044%2038%2038%2045%2026%2045%2020%2038Z%22%2F%3E%3Cpath%20fill%3D%22%234a2d16%22%20d%3D%22M27%2019h10l4%205-2%2012-7%206-7-6-2-12z%22%2F%3E%3Cpath%20fill%3D%22%23d6aa60%22%20d%3D%22m8%2026%2016-5-3%207-13%204zm48%200-16-5%203%207%2013%204z%22%2F%3E%3Cpath%20fill%3D%22%23f3d28d%22%20d%3D%22M24%2013%2032%209l8%204-8%204z%22%2F%3E%3Cpath%20fill%3D%22%232a1b10%22%20d%3D%22M13%2044%2032%2049l19-5-8%2010H21z%22%2F%3E%3Cpath%20fill%3D%22%23f0c77b%22%20d%3D%22M22%2048h20l-4%205H26z%22%2F%3E%3C%2Fsvg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/site.css">
+    <link rel="stylesheet" href="/css/clan-coffer.css">
     <link rel="stylesheet" href="/css/chat.css">
     <link rel="stylesheet" href="/css/osrs-skin.css">
     <link rel="stylesheet" href="/css/wom-activity.css">
@@ -167,55 +168,41 @@
             </svg>
         </div>
 
-        <!-- PRAWA POSTAC OSRS (ZWROCONA W LEWO <- KU OGNISKU): LOWCA Z TWISTED BOW -->
-        <div class="osrs-header-scene right-scene" id="osrsRightActor" onclick="cycleHeaderActor('right')" title="Kliknij postac OSRS, aby zmienic czynnosc!">
-            <div class="osrs-xp-drop" id="rightActorXp"><span class="osrs-xp-drop-dot" style="background:#a855f7;"></span>+210 XP</div>
-            <svg width="180" height="165" viewBox="0 0 190 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <g transform="translate(8, 128)">
-                    <ellipse cx="32" cy="30" rx="24" ry="7" fill="rgba(0,0,0,0.6)"/>
-                    <polygon points="14,26 48,18 52,23 18,31" fill="#5c3614" stroke="#181008" stroke-width="1.1"/>
-                    <polygon points="18,17 50,27 46,32 14,22" fill="#78481d" stroke="#181008" stroke-width="1.1"/>
-                    <g class="osrs-flame-flicker">
-                        <polygon points="32,0 21,16 25,25 39,25 43,16" fill="#ff5500"/>
-                        <polygon points="32,5 25,17 28,24 36,24 39,17" fill="#ffaa00"/>
-                        <polygon points="32,11 28,19 32,24 36,19" fill="#ffff66"/>
+        <!-- CLAN COFFER — interaktywny skarbiec klanu; logika w /js/clan-coffer.js, style w /css/clan-coffer.css. -->
+        <section id="clanCoffer" class="clan-coffer" aria-label="Clan Coffer">
+            <div class="clan-coffer-sign" aria-hidden="true"><span>Sprawdz stan</span><span>Clan Coffera</span></div>
+            <div class="clan-coffer-value" id="clanCofferValue" aria-live="polite" aria-atomic="true" hidden>0 GP</div>
+            <button type="button" class="clan-coffer-trigger" id="clanCofferTrigger" aria-label="Otworz Clan Coffer i sprawdz jego stan" aria-expanded="false">
+                <svg class="clan-coffer-art" viewBox="0 0 260 190" role="img" aria-label="Low-poly drewniana skrzynia ze zlotem">
+                    <ellipse cx="130" cy="176" rx="104" ry="10" fill="#080604" opacity=".55"/>
+                    <g class="clan-coffer-coins" fill="#e7ad24" stroke="#684313" stroke-width="2">
+                        <path d="M29 151l20-8 22 8-20 9z"/><path d="M45 163l19-7 21 7-20 9z"/><path d="M190 157l18-8 21 8-19 9z"/><path d="M172 169l18-7 22 7-19 8z"/>
                     </g>
-                </g>
-                <g class="osrs-flip-left">
-                    <ellipse cx="106" cy="158" rx="34" ry="8" fill="rgba(0,0,0,0.55)"/>
-                    <g class="osrs-char-breathe">
-                        <polygon points="94,104 104,104 98,136 87,136" fill="#5e96ba" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="85,134 99,134 95,152 78,154" fill="#4f5219" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="84,132 100,132 101,138 83,138" fill="#635847" stroke="#181512" stroke-width="1"/>
-                        <polygon points="108,104 120,104 124,138 112,138" fill="#73abd1" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="111,136 125,136 134,155 110,155" fill="#5e611e" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="110,134 126,134 127,140 109,140" fill="#736652" stroke="#181512" stroke-width="1"/>
-                        <polygon points="94,98 119,98 120,105 93,105" fill="#6b6e22" stroke="#181512" stroke-width="1.1"/>
-                        <polygon points="94,46 119,46 121,98 93,98" fill="#464d63" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="97,45 117,45 113,53 101,53" fill="#e8ecef" stroke="#181512" stroke-width="1"/>
-                        <polygon points="93,94 121,94 121,98 93,98" fill="#e8ecef"/>
-                        <polygon points="88,50 97,48 94,76 83,74" fill="#d9dee3" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="84,74 93,75 101,94 93,96" fill="#a88356" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="102,37 111,37 113,47 100,47" fill="#a88356"/>
-                        <polygon points="98,20 115,20 117,32 110,39 100,39 97,30" fill="#b89162" stroke="#181512" stroke-width="1.2"/>
-                        <polygon points="113,27 116,27 116,29 113,29" fill="#14100c"/>
-                        <polygon points="96,15 116,14 121,23 116,26 113,20 104,22 100,28 95,24" fill="#e6e9ed" stroke="#181512" stroke-width="1.1"/>
-                        <g class="osrs-bow-draw">
-                            <path d="M 56,112 Q 78,120 100,92 Q 132,78 160,48" fill="none" stroke="#e8ecef" stroke-width="3"/>
-                            <path d="M 50,110 C 60,122 82,114 100,92 C 122,68 144,46 164,46" fill="none" stroke="#3b383c" stroke-width="6.5" stroke-linecap="round"/>
-                            <path d="M 58,108 C 72,112 88,102 100,92 C 116,76 134,58 154,52" fill="none" stroke="#575359" stroke-width="2.5"/>
-                            <polygon points="50,110 43,116 49,120 54,114" fill="#2b292c" stroke="#121012" stroke-width="1"/>
-                            <polygon points="164,46 172,42 170,50 163,50" fill="#2b292c" stroke="#121012" stroke-width="1"/>
-                            <polygon points="60,106 55,99 64,102" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
-                            <polygon points="90,102 87,110 95,105" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
-                            <polygon points="120,80 128,83 122,75" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
-                            <polygon points="148,50 147,42 154,46" fill="#9bc21b" stroke="#181512" stroke-width="0.9"/>
-                            <circle cx="101" cy="94" r="4.5" fill="#b89162" stroke="#181512" stroke-width="1.1"/>
-                        </g>
+                    <g class="clan-coffer-lid">
+                        <path d="M44 88l34-42q6-8 17-8h88q11 0 17 8l18 42-25 16H67z" fill="#89521f" stroke="#21150d" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="M78 46l22 4 14 43-25 13z" fill="#b17a37"/><path d="M100 50l29-9 13 54-28-2z" fill="#784519"/><path d="M129 41h32l12 54h-31z" fill="#a96b2c"/><path d="M161 42l22 4 18 42-26 8z" fill="#704018"/>
+                        <path d="M57 83l18-23 13 48-23 0z" fill="#4a2b16"/><path d="M189 60l21 28-17 18-14-10z" fill="#4d2b14"/>
+                        <path d="M44 88l34-42q6-8 17-8h88q11 0 17 8l18 42" fill="none" stroke="#c08a45" stroke-width="4"/>
                     </g>
-                </g>
-            </svg>
-        </div>
+                    <path d="M47 88h172v71H47z" fill="#633b1b" stroke="#21150d" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M55 100h156v49H55z" fill="#875322" stroke="#b17b3d" stroke-width="3"/>
+                    <path d="M62 105h36v38H62z" fill="#704019"/><path d="M104 105h42v38h-42z" fill="#9b612a"/><path d="M152 105h51v38h-51z" fill="#75431b"/>
+                    <path d="M50 90h166v12H50z" fill="#a5a09a" stroke="#28231e" stroke-width="3"/><path d="M50 151h166v12H50z" fill="#77736e" stroke="#28231e" stroke-width="3"/>
+                    <path d="M72 87v78h13V87zM185 87v78h13V87z" fill="#8a8983" stroke="#28231e" stroke-width="3"/>
+                    <path d="M118 91h26v40h-26z" fill="#d39a26" stroke="#3b260e" stroke-width="3"/><path d="M126 104a5 5 0 1 1 10 0v10h-10z" fill="#2b1c0c"/>
+                    <path d="M35 165l12-5h170l12 5-7 10H42z" fill="#514b44" stroke="#201a14" stroke-width="3"/>
+                    <g class="clan-coffer-glow" fill="#ffd95a"><circle cx="130" cy="22" r="3"/><circle cx="101" cy="30" r="2"/><circle cx="160" cy="31" r="2"/></g>
+                </svg>
+            </button>
+            <form class="clan-coffer-admin" id="clanCofferAdmin" hidden>
+                <label for="clanCofferAmount">Wartosc GP</label>
+                <input id="clanCofferAmount" name="amount" type="number" min="0" max="9007199254740991" step="1" inputmode="numeric" required>
+                <button type="submit" id="clanCofferSave">Zapisz</button>
+                <span class="clan-coffer-admin-status" id="clanCofferAdminStatus" role="status"></span>
+            </form>
+        </section>
+
+        
 
         <div class="title-wrapper">
             <!-- LEWA MONUMENTALNA POCHODNIA OSRS LOGIN SCREEN -->
@@ -1000,6 +987,7 @@
     </div>
 
     <script src="/js/header-actors.js"></script>
+    <script src="/js/clan-coffer.js"></script>
     <script src="/js/site.js"></script>
     <script src="/js/background-effects.js"></script>
     <script src="/js/ge-widgets.js"></script>

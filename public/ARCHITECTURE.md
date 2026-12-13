@@ -45,6 +45,8 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/radio-bans.js` — niezależny panel aktywnych blokad: wyszukiwanie, odbanowywanie i historia moderacji; korzysta z chronionych endpointów Worker.
 - `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
 - `js/header-actors.js` — niezależna animacja XP postaci w nagłówku. Zachowuje zgodność z `window.cycleHeaderActor(side)`.
+- `js/clan-coffer.js` — interakcja Clan Coffera: wspólna kwota GP, 3-sekundowa animacja i panel administratora; korzysta z `/api/clan-coffer` i `/api/admin/status`.
+- `css/clan-coffer.css` — style skrzyni, szyldu, animacji i pola administratora ograniczone do `#clanCoffer`.
 - `js/clan-roster.js` — lista członków klanu i ticker.
 - `js/wom-activity.js` — aktywność Wise Old Man.
 - `js/wom-name-changes.js` — zmiany nicków Wise Old Man.
@@ -53,7 +55,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/sheep-game.js` — minigra owiec.
 
 ### Backend i dane
-- `worker.js` — Cloudflare Worker: routing HTTP, autoryzacja, logika API i integracje serwerowe. Nie łącz kodu przeglądarki z backendem.
+- `worker.js` — Cloudflare Worker: routing HTTP, autoryzacja, logika API i integracje serwerowe. Nie łącz kodu przeglądarki z backendem. Endpoint `/api/clan-coffer` przechowuje jedną wspólną kwotę GP w D1; GET jest publiczny, POST wymaga sesji administratora.
 - `wrangler.jsonc` — konfiguracja Cloudflare Worker, statycznych assetów i D1.
 - `schema.sql`, `migration_*.sql` — schemat i migracje bazy D1. Migracje są zmianami danych/struktury, nie uruchamiaj ich automatycznie przy refaktorze kodu.
 - `clan-members.json` i `public/clan-members.json` — dane listy członków; przed zmianą ustal, który plik jest źródłem prawdy.
@@ -69,7 +71,8 @@ Kolejność w `index.html` jest kontraktem zależności:
 6. `tabs-finalize.js` — tworzy immutable `OSRS_TABS`.
 7. `tabs-ui.js` — udostępnia obsługę kliknięć w zakładki.
 8. `chat.js` — korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
-9. Pozostałe moduły niezależne (`wom-activity.js`, `wom-name-changes.js`, popupy, roster, radio i sheep game).
+9. `clan-coffer.js` — moduł skrzyni; może być załadowany obok `header-actors.js`, nie korzysta z jego globali.
+10. Pozostałe moduły niezależne (`wom-activity.js`, `wom-name-changes.js`, popupy, roster, radio i sheep game).
 
 Nie przenoś skryptu na inną pozycję bez sprawdzenia jego zależności i inicjalizacji.
 
