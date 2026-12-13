@@ -577,7 +577,7 @@ export default {
         const token = String(body.token || "");
         const videoId = String(body.videoId || "");
         const startedAt = Number(body.startedAt);
-        if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !/^[\\w-]{11}$/.test(videoId) || !Number.isFinite(startedAt)) {
+        if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !/^[[A-Za-z0-9_]-]{11}$/.test(videoId) || !Number.isFinite(startedAt)) {
           return Response.json({ error: "Invalid RuneLite skip request." }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
         const now = Date.now();
