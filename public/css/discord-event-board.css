@@ -3,6 +3,9 @@
 #discordEventBoard{--deb-orange:#f0a044;--deb-orange-bright:#ffbd69;--deb-text:#ead9bd;--deb-muted:#b69b76;width:min(100%,1180px);margin:0 auto;padding:14px 16px 12px;box-sizing:border-box;color:var(--deb-text);font-family:var(--font-ui,'Plus Jakarta Sans',Arial,sans-serif);background:rgba(25,18,12,.48);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);filter:drop-shadow(0 2px 5px rgba(0,0,0,.42))}
 #discordEventBoard *{box-sizing:border-box}
 #discordEventBoard .discord-event-board-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;padding:2px 2px 11px;border-bottom:1px solid rgba(240,160,68,.24);background:transparent}
+#discordEventBoard .discord-event-board-header{cursor:pointer}
+#discordEventBoard .discord-event-board-header:hover .deb-heading{text-shadow:0 0 9px rgba(255,174,76,.38),1px 2px 2px #000}
+#discordEventBoard .discord-event-board-header:focus-within .deb-brand:focus-visible{outline-offset:4px}
 #discordEventBoard .deb-brand{display:flex;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
 #discordEventBoard .deb-sigil{display:grid;place-items:center;flex:none;width:27px;height:27px;color:var(--deb-orange);font:700 19px/1 var(--font-rpg,'Cinzel',Georgia,serif);text-shadow:1px 1px 2px #000;border:1px solid rgba(240,160,68,.36);background:rgba(240,160,68,.08)}
 #discordEventBoard .deb-brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
