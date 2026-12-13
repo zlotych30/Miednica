@@ -225,3 +225,10 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - Tablica korzysta z tej samej palety, faktury, fazowanych obramowan, nitow i fontow `--font-rpg` / `--font-ui` co radio i czat.
 - Karty ogloszen pozostaja ciemnymi panelami z czytelnym tekstem; zalaczniki obrazkowe sa prezentowane w ramkach o ciemnym tle.
 - Wykrywanie zdjec uwzglednia typ MIME, nazwe pliku oraz rozszerzenie sciezki URL Discord CDN.
+
+
+### Discord Event Board — avatary i podglad zalacznikow
+- Webhook zapisuje bezpieczny HTTPS avatar autora w kolumnie `author_avatar_url`; dla starszej tabeli kolumna jest dodawana automatycznie przez sprawdzenie `PRAGMA table_info`.
+- API feedu zwraca URL avatara, a frontend pokazuje go obok nazwy autora w ukladzie zblizonym do Discorda. Akceptowane sa hosty CDN Discorda; brak avatara nie blokuje wpisu.
+- Zdjecia sa domyslnie miniaturami; na desktopie powiekszaja sie po najechaniu, bez zmiany rozmiaru pozostalych kart. Na ekranach dotykowych pozostaja linkami do pelnego obrazu.
+- Naglowek tablicy nie zawiera juz etykiety „GILDIA MENNICA”; nity maja przyciemnione metaliczne wykonczenie bez jasnego refleksu.
