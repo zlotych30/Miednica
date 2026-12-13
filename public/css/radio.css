@@ -856,3 +856,13 @@ body > .radio-art-floating .radio-art-position-reset{
  padding:0!important;
  text-shadow:1px 1px 0 #000,0 0 5px #000!important;
 }
+
+
+/* Przycisk minimalizowania radia: taki sam znak X jak w oknach czatu. */
+.mennica-radio-dock .mennica-radio-toggle{
+ width:22px;height:22px;border-radius:50%;
+ background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);
+ color:#fff;font:700 14px/1 Arial,sans-serif;text-shadow:none;
+ box-shadow:none;
+}
+.mennica-radio-dock .mennica-radio-toggle:hover{background:#000}
