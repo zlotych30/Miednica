@@ -866,3 +866,15 @@ body > .radio-art-floating .radio-art-position-reset{
  box-shadow:none;
 }
 .mennica-radio-dock .mennica-radio-toggle:hover{background:#000}
+
+
+/* Przycisk rozwijania radia: ten sam pikselowy uchwyt co zmiana rozmiaru, w kolorze OSRS orange. */
+.mennica-radio-dock .mennica-radio-toggle{
+ width:22px;height:22px;min-width:22px;padding:0;border-radius:0;
+ display:grid;place-items:center;cursor:pointer;
+ color:#ff981f;font:900 13px/1 Arial,sans-serif;text-shadow:1px 1px 0 #000;
+ background:#6e604f;border:2px solid #1d1812;
+ box-shadow:1px 1px 3px rgba(0,0,0,.9);
+}
+.mennica-radio-dock .mennica-radio-toggle:hover{background:#8c775e}
+.mennica-radio-dock .mennica-radio-toggle:active{box-shadow:inset 1px 1px 0 #1d1812}
