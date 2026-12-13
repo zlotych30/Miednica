@@ -1,3 +1,9 @@
+/* MENNICA RADIO — cały stan i obsługa odtwarzacza, kolejki, SKIP, sesji
+ * słuchacza/DJ, resize i synchronizacji należą do tego modułu.
+ * DOM root: #mennicaRadioDock. Style: /css/radio.css.
+ * Backend: /api/radio/*; uprawnienia zawsze weryfikuje Worker.
+ * Komunikacja z innymi widżetami wyłącznie przez opisane zdarzenia/API window.
+ */
 (function(){
  const $=id=>document.getElementById(id),dock=$('mennicaRadioDock'),toggle=$('mennicaRadioToggle'),form=$('mennicaRadioAddForm');if(!dock||!form)return;
  let player=null,userEnabled=false,isAdmin=false,isSiteAdmin=false,currentVideo='',currentStarted=0,pendingSeek=null,lastDriftCorrectionAt=0,refreshInFlight=false,clockOffset=0,bestRtt=Infinity,bestRttAt=0,state={state:null,queue:[]};
