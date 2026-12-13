@@ -1,3 +1,6 @@
+/* SEASONAL POPUPS — niezależne, sezonowe okna postaci.
+ * Własny stan ukrycia przechowywany lokalnie; nie ingeruje w chat/radio.
+ */
 (function () {
             var DISMISSED_KEY = 'mennica_osrs_dismissed_popups_v1';
             var dismissed = {};
