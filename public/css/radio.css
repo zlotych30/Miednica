@@ -892,3 +892,29 @@ body > .radio-art-floating .radio-art-position-reset{
  text-shadow:1px 1px 0 #000!important;
  transform:translateX(-1px);
 }
+
+
+/* ---------- MODERACJA: bany dostępne wyłącznie po zalogowaniu DJ/admin ---------- */
+.mennica-radio-dock .mennica-radio-bans-link{
+ display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:4px 9px;
+ color:#f0c77b;font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:.5px;text-decoration:none;
+ white-space:nowrap;background:#30251a;border:1px solid #110d09;
+ box-shadow:inset 1px 1px 0 #6e604f,inset -1px -1px 0 #17120d;
+}
+.mennica-radio-dock .mennica-radio-bans-link:hover{color:#fff0bd;background:#493522}
+.mennica-radio-dock .mennica-radio-bans-link[hidden]{display:none!important}
+.mennica-radio-dock .mennica-radio-queue-admin-ban{
+ display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:32px;padding:3px 7px;
+ cursor:pointer;color:#ffd2c9;font:800 9px var(--font-ui,Arial,sans-serif);letter-spacing:1px;text-shadow:1px 1px #000;
+ background:#751d17;border:2px solid var(--o-edge);box-shadow:inset 1px 1px 0 #a74336,inset -1px -1px 0 #310b08;
+}
+.mennica-radio-dock .mennica-radio-queue-admin-ban:hover{background:#98271e;color:#fff}
+.mennica-radio-dock .mennica-radio-queue-admin-ban:focus-visible{outline:2px solid var(--o-orange);outline-offset:2px}
+.mennica-radio-dock .mennica-radio-current-admin-ban{min-width:34px;min-height:23px;padding:2px 6px;margin-left:5px;font-size:9px;vertical-align:middle}
+.mennica-radio-dock .mennica-radio-queue-actions{flex-wrap:wrap;gap:4px}
+@media(max-width:560px){
+ .mennica-radio-dock .mennica-radio-head{gap:6px;padding-left:12px;padding-right:12px}
+ .mennica-radio-dock .mennica-radio-brand{gap:6px}
+ .mennica-radio-dock .mennica-radio-brand-text{font-size:15px;letter-spacing:1.5px}
+ .mennica-radio-dock .mennica-radio-bans-link{font-size:8px;padding:3px 5px}
+}
