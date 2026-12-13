@@ -12,5 +12,8 @@
       "database_name": "choinki-db",
       "database_id": "910d00e7-4932-4e1d-88c1-2418fc0296d7"
     }
-  ]
+  ],
+  "secrets": {
+    "required": ["DISCORD_WEBHOOK_SECRET"]
+  }
 }
