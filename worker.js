@@ -524,7 +524,19 @@ export default {
         const channelValue = data.channel ?? payload.channel ?? message.channel ?? null;
         const channel = channelValue && typeof channelValue === "object" ? channelValue : {};
         const authorValue = message.author ?? data.author ?? payload.author ?? null;
-        const author = authorValue && typeof authorValue === "object" ? authorValue : {};
+        const memberValue = message.member ?? data.member ?? payload.member ?? null;
+        const userCandidates = [
+          authorValue,
+          message.user,
+          memberValue && memberValue.user,
+          data.user,
+          data.member && data.member.user,
+          payload.user,
+          payload.member && payload.member.user
+        ].filter(value => value && typeof value === "object");
+        const author = userCandidates[0] || {};
+        const authorIdCandidate = userCandidates.map(user => user.id).find(value => value != null && String(value).trim())
+          ?? data.author_id ?? payload.author_id ?? message.author_id ?? "";
 
         const channelId = String(
           channel.id ?? message.channel_id ?? message.channelId ?? data.channel_id ?? payload.channel_id ?? ""
@@ -569,18 +581,31 @@ export default {
         }
 
         const authorName = String(
-          author.global_name || author.display_name || author.username || author.name ||
+          userCandidates.map(user => user.global_name || user.display_name || user.displayName || user.username || user.name).find(Boolean) ||
           (typeof authorValue === "string" ? authorValue : "") ||
           data.author_name || data.username || payload.author_name || payload.username || "Użytkownik Discord"
         ).trim().slice(0, 100) || "Użytkownik Discord";
-        const authorId = String(author.id ?? data.author_id ?? payload.author_id ?? "").trim().slice(0, 40) || null;
-        let authorAvatarUrl = String(
-          author.avatar_url ?? author.avatarUrl ?? author.avatarURL ?? author.profile_image_url ??
-          data.author_avatar_url ?? data.avatar_url ?? payload.author_avatar_url ?? payload.avatar_url ?? ""
-        ).trim();
-        if (!authorAvatarUrl && authorId && typeof author.avatar === "string" && /^[a-zA-Z0-9_]+$/.test(author.avatar)) {
-          const extension = author.avatar.startsWith("a_") ? "gif" : "png";
-          authorAvatarUrl = `https://cdn.discordapp.com/avatars/${authorId}/${author.avatar}.${extension}?size=128`;
+        const authorId = String(authorIdCandidate || "").trim().slice(0, 40) || null;
+        const avatarDirect = userCandidates.map(user =>
+          user.avatar_url || user.avatarUrl || user.avatarURL || user.display_avatar_url ||
+          user.displayAvatarURL || user.profile_image_url || user.icon_url ||
+          (typeof user.avatar === "string" && /^https:\/\//i.test(user.avatar) ? user.avatar : "")
+        ).find(Boolean) || data.author_avatar_url || data.avatar_url || payload.author_avatar_url || payload.avatar_url || "";
+        let authorAvatarUrl = String(avatarDirect || "").trim();
+        const avatarHash = userCandidates.map(user => user.avatar_hash || user.avatarHash ||
+          (typeof user.avatar === "string" && /^[a-zA-Z0-9_]+$/.test(user.avatar) ? user.avatar : "")).find(Boolean) || "";
+        const guildIdForAvatar = String(message.guild_id ?? message.guildId ?? data.guild_id ?? payload.guild_id ?? "").trim();
+        const memberAvatar = String(memberValue && (memberValue.avatar || memberValue.avatar_hash) || "").trim();
+        if (!authorAvatarUrl && authorId && avatarHash) {
+          const extension = avatarHash.startsWith("a_") ? "gif" : "png";
+          authorAvatarUrl = `https://cdn.discordapp.com/avatars/${authorId}/${avatarHash}.${extension}?size=128`;
+        }
+        if (!authorAvatarUrl && authorId && memberAvatar && /^[a-zA-Z0-9_]+$/.test(memberAvatar) && guildIdForAvatar) {
+          authorAvatarUrl = `https://cdn.discordapp.com/guilds/${guildIdForAvatar}/users/${authorId}/avatars/${memberAvatar}.png?size=128`;
+        }
+        if (!authorAvatarUrl && authorId && /^\d{16,22}$/.test(authorId)) {
+          const defaultIndex = Number((BigInt(authorId) >> 22n) % 6n);
+          authorAvatarUrl = `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
         }
         try {
           const avatarUrl = new URL(authorAvatarUrl);
