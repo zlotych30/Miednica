@@ -15,5 +15,6 @@
   ],
   "secrets": {
     "required": ["DISCORD_WEBHOOK_SECRET"]
-  }
+  },
+  "previews": {}
 }
