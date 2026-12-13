@@ -191,11 +191,12 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - Deska ma teksture słojow, pekniecia, sek, gwozdzie i gleboko nacinane litery z trzema zestawami sladow pazurow.
 - Palik i tablica sa wyzsze od skrzyni; znak delikatnie kolysze sie na boki. Animacja respektuje `prefers-reduced-motion`.
 
-## 12. Responsywne skalowanie calej strony
+## 12. Hybrydowe dopasowanie responsywne
 
-- `css/responsive-scale.css` — warstwa dopasowania calej kompozycji do okna; ladowana po pozostalych arkuszach.
-- `js/responsive-scale.js` — oblicza skale wzgledem projektu 1920x1080, na podstawie mniejszego z ograniczen szerokosci i wysokosci.
-- Skala nie przekracza 100% i nie spada ponizej 55%. Ponizej tej granicy dokument zachowuje minimalny rozmiar ukladu i udostepnia przewijanie zamiast ukrywania tresci.
-- Reguly w `responsive-scale.css` neutralizuja najwazniejsze breakpointy, ktore wczesniej chowaly postacie/skrzynie albo przestawialy glowne zakladki.
-- Zmiana jest po stronie klienta; nie zmienia API, danych ani backendu. Po wdrozeniu nalezy sprawdzic w przegladarce rozmiary 1920x1080, 1600x900, 1366x768, 1280x720, 1024x768 i 768x1024.
-- Uwaga: skladnia i kontrakty sa walidowane automatycznie, ale bez testu przegladarkowego nie nalezy uznawac wizualnego dopasowania za w pelni potwierdzone.
+- `css/responsive-scale.css` — warstwa responsywna ladowana po pozostalych arkuszach. Najpierw odzyskuje miejsce przez zmniejszenie zewnetrznych odstepow i poszerzenie glownego obszaru, zachowujac poziomy uklad zakladek.
+- `js/responsive-scale.js` — drugi etap: proporcjonalne skalowanie dopiero ponizej progu 1280x720 CSS px, z dolna granica 55%.
+- Wysokosc strony pozostaje naturalnie przewijalna; wysokosc okna bierze udzial w dopasowaniu skali kompozycji, ale dlugie panele i tabele nie sa sciskane do wysokosci jednego ekranu.
+- Zmiana DPR po zaladowaniu strony jest uwzgledniana przy obliczaniu dostepnego obszaru, aby responsywny zoom nie anulowal recznego powiekszenia przegladarki.
+- Moduly czatu i radia zachowuja wlasne mechanizmy zmiany rozmiaru; modul responsywny nie zapisuje ani nie nadpisuje ich wymiarow.
+- Zawartosc dynamiczna ma zawijac tekst w granicach komponentu, a szerokie tabele otrzymuja lokalne przewijanie.
+- Nie zmieniamy API ani backendu. Walidacja skladni i CSS nie zastapuje testow wizualnych w przegladarce. Do sprawdzenia: 1920x1080, 1600x900, 1366x768, 1280x720, 1024x768, 768x1024 oraz zoom przegladarki 80%, 100%, 125% i 150%.
