@@ -1,3 +1,7 @@
+/* WISE OLD MAN ACTIVITY — lista ostatnich zdarzeń grupy klanowej.
+ * DOM root: #clanActivityList. Dane pobierane z własnego endpointu /api/wom/activity.
+ * Style: /css/wom-activity.css (wspólne style panelu WOM).
+ */
 (() => {
   // MENU AKTYWNOŚCI KLANU — dane z grupy Wise Old Man #14406.
   const list = document.getElementById("clanActivityList");
