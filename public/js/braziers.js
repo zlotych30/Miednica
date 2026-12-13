@@ -8,7 +8,7 @@
  * ========================================================================== */
 'use strict';
 
-MONUMENTALNE POCHODNIE / KOKSOWNIKI OSRS LOGIN SCREEN (CANVAS HD)
+// MONUMENTALNE POCHODNIE / KOKSOWNIKI OSRS LOGIN SCREEN (CANVAS HD)
         // =========================================================================
         const OSRS_BRAZIERS = Object.freeze((() => {
             const THEMES = [
