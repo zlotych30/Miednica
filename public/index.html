@@ -683,30 +683,24 @@
                 <section id="panel-news" class="osrs-tab-panel active">
                     <div id="discordEventBoard" class="discord-event-board" aria-label="Tablica ogłoszeń klanu">
                         <div class="discord-event-board-header">
-                            <div class="deb-brand">
+                            <button class="deb-brand" id="discordEventBoardToggle" type="button" aria-expanded="true" aria-controls="discordEventBoardContent" aria-label="Zwiń lub rozwiń tablicę ogłoszeń">
                                 <span class="deb-sigil" aria-hidden="true">✦</span>
-                                <div class="deb-brand-copy">
-                                    <h2>TABLICA OGŁOSZEŃ</h2>
-                                    <div class="deb-sub">Kanał Discord Eventy</div>
-                                </div>
+                                <span class="deb-brand-copy">
+                                    <span class="deb-heading">TABLICA OGŁOSZEŃ</span>
+                                    <span class="deb-sub">Kanał Discord Eventy</span>
+                                </span>
+                            </button>
+                            <div class="discord-event-board-tools">
+                                <button id="discordEventBoardRefresh" type="button">ODŚWIEŻ</button>
                             </div>
-                            <div class="deb-head-actions">
-                                <div class="deb-stats">
-                                    <div class="deb-stat"><span>WPISÓW</span><b id="debStatCount">–</b></div>
-                                    <div class="deb-stat"><span>OSTATNI</span><b id="debStatLatest">–</b></div>
-                                </div>
-                                <div class="discord-event-board-tools">
-                                    <span id="discordEventBoardStatus" role="status" aria-live="polite">Ładowanie ogłoszeń...</span>
-                                    <button id="discordEventBoardRefresh" type="button">ODŚWIEŻ</button>
+                        </div>
+                        <div class="discord-event-board-content" id="discordEventBoardContent">
+                            <div class="discord-event-board-inner">
+                                <div id="discordEventBoardList" class="discord-event-board-list" aria-live="polite" aria-busy="true">
+                                    <div class="discord-event-board-state">Ładowanie ogłoszeń...</div>
                                 </div>
                             </div>
                         </div>
-                        <div class="discord-event-board-inner">
-                            <div id="discordEventBoardList" class="discord-event-board-list" aria-live="polite" aria-busy="true">
-                                <div class="discord-event-board-state">Ładowanie ogłoszeń...</div>
-                            </div>
-                        </div>
-                        <div class="discord-event-board-footer">Ogłoszenia publikowane na Discordzie pojawiają się tutaj automatycznie.</div>
                     </div>
                 </section>
 
