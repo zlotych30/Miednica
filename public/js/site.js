@@ -1,5 +1,12 @@
 'use strict';
 
+/* SITE CORE — wspólne narzędzia, rejestr OSRS_TABS, dane/tabele zakładek,
+ * przełączanie paneli i efekty tła. Nie dodawaj tu logiki czatu, radia ani
+ * popupów: te obszary mają własne moduły. Zależności: DOM strony i API /api/*.
+ * Publiczne kontrakty: OSRS_CORE, OSRS_TABS, switchSideTab; część legacy API
+ * jest wystawiona na window dla istniejących onclick w index.html.
+ */
+
         // =========================================================================
         // RDZEN WSPOLNYCH NARZEDZI (NIEMUTOWALNY + SCOPED DOM + DEFENSIVE CLONING)
         // =========================================================================
