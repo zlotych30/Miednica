@@ -25,7 +25,7 @@
       description: 'Ustaw stan Clan Coffera w GP. Bez kwoty pokazuje obecny stan.',
       adminOnly: true,
       async execute({ args, notify }) {
-        if (args.length > 1 || (args.length === 1 && !/^\\d{1,16}$/.test(args[0]))) {
+        if (args.length > 1 || (args.length === 1 && !/^\d{1,16}$/.test(args[0]))) {
           throw new Error('Uzycie: /kufer <kwota>. Kwota musi byc nieujemna liczba calkowita.');
         }
         if (!args.length) {
@@ -56,7 +56,7 @@
         (command.name.startsWith(normalized) || command.usage.toLowerCase().startsWith(normalized)));
     },
     async execute(raw, isAdmin, notify) {
-      const parts = String(raw || '').trim().split(/\\s+/);
+      const parts = String(raw || '').trim().split(/\s+/);
       const name = (parts.shift() || '').toLowerCase();
       if (!name.startsWith('/')) return false;
       const command = commands.find(item => item.name === name);
