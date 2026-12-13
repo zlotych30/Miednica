@@ -531,8 +531,8 @@ export default {
           channel.id ?? message.channel_id ?? message.channelId ?? data.channel_id ?? payload.channel_id ?? ""
         ).trim();
         const channelName = String(
-          channel.name ?? (typeof channelValue === "string" ? channelValue : "") ??
-          data.channel_name ?? payload.channel_name ?? ""
+          channel.name || (typeof channelValue === "string" ? channelValue : "") ||
+          data.channel_name || payload.channel_name || ""
         ).trim();
         const expectedChannelId = String(env.DISCORD_EVENTS_CHANNEL_ID || "").trim();
         if (expectedChannelId && channelId !== expectedChannelId) {
@@ -542,10 +542,13 @@ export default {
           return Response.json({ error: "Only the Eventy channel is accepted." }, { status: 403 });
         }
 
-        const contentValue = message.content ?? message.text ?? data.content ?? data.text ??
-          payload.content ?? payload.text ?? payload.message_content ?? payload.messageContent ??
-          (typeof payload.message === "string" ? payload.message : "");
-        const content = typeof contentValue === "string" ? contentValue.trim().slice(0, 4000) : "";
+        const contentCandidates = [
+          message.content, message.text, data.content, data.text, payload.content, payload.text,
+          payload.message_content, payload.messageContent,
+          typeof payload.message === "string" ? payload.message : ""
+        ];
+        const contentValue = contentCandidates.find(value => typeof value === "string" && value.trim()) || "";
+        const content = contentValue.trim().slice(0, 4000);
 
         const rawAttachments = message.attachments ?? data.attachments ?? payload.attachments ?? [];
         const attachments = (Array.isArray(rawAttachments) ? rawAttachments : [])
@@ -567,9 +570,9 @@ export default {
         }
 
         const authorName = String(
-          author.global_name ?? author.display_name ?? author.username ?? author.name ??
-          (typeof authorValue === "string" ? authorValue : "") ??
-          data.author_name ?? data.username ?? payload.author_name ?? payload.username ?? "Użytkownik Discord"
+          author.global_name || author.display_name || author.username || author.name ||
+          (typeof authorValue === "string" ? authorValue : "") ||
+          data.author_name || data.username || payload.author_name || payload.username || "Użytkownik Discord"
         ).trim().slice(0, 100) || "Użytkownik Discord";
         const authorId = String(author.id ?? data.author_id ?? payload.author_id ?? "").trim().slice(0, 40) || null;
         const messageId = String(message.id ?? data.message_id ?? payload.message_id ?? "").trim().slice(0, 40) || null;
