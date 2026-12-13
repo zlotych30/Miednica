@@ -23,15 +23,17 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 
 ### CSS
 - `css/site.css` — obecnie główny arkusz strony: layout, tło, nagłówek i elementy ogólne. To największy wspólny arkusz; docelowo powinien zawierać wyłącznie tokeny, reset i style powłoki strony.
-- `css/chat.css` — wygląd Public Chat. Selektory czatu powinny być ograniczone do korzenia czatu i prefiksu `.osrs-chat-*` / `.chat-*`.
+- `css/chat.css` — wygląd Public Chat. Wszystkie selektory komponentu są ograniczone do `#osrsChat`; nie dodawaj reguł czatu poza tym korzeniem.
 - `css/radio.css` — wygląd Mennica Radio. Używaj prefiksów `.mennica-radio-*`, `.radio-*` i korzenia `#mennicaRadioDock`.
 - `css/osrs-skin.css` — wspólna warstwa wizualna OSRS. Nie dodawaj tu reguł specyficznych dla radia lub czatu.
 - `css/wom-activity.css` — komponenty aktywności Wise Old Man.
 - `css/sheep-game.css` — minigra owiec.
 
 ### JavaScript
-- `js/site.js` — obecnie duży plik monolityczny. Zawiera wspólne narzędzia `OSRS_CORE`, rejestr `OSRS_TABS`, moduły danych/tabel zakładek, logikę czatu, przełączanie zakładek oraz efekty canvas/tła. To główny kandydat do etapowego rozdzielenia.
+- `js/site.js` — nadal duży plik główny. Zawiera wspólne narzędzia `OSRS_CORE`, rejestr `OSRS_TABS`, moduły danych/tabel zakładek, przełączanie zakładek oraz efekty canvas/tła. Nie zawiera już logiki czatu ani animacji postaci nagłówka; to nadal główny kandydat do etapowego rozdzielenia.
 - `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin i interakcje radia.
+- `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
+- `js/header-actors.js` — niezależna animacja XP postaci w nagłówku. Zachowuje zgodność z `window.cycleHeaderActor(side)`.
 - `js/clan-roster.js` — lista członków klanu i ticker.
 - `js/wom-activity.js` — aktywność Wise Old Man.
 - `js/wom-name-changes.js` — zmiany nicków Wise Old Man.
@@ -100,11 +102,12 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 Kolejność prac:
 1. Inwentaryzacja wszystkich selektorów, globali, listenerów, timerów i endpointów; zapisanie bazowego stanu.
 2. Wydzielenie z `site.js` niezależnych efektów tła i popupów do osobnych modułów — po jednym na etap.
-3. Wydzielenie logiki czatu z `site.js` do osobnego `chat.js`, z zachowaniem istniejących ID i globalnych punktów kompatybilności do czasu migracji HTML.
-4. Wydzielenie logiki zakładek/tabel z `site.js` do modułów domenowych, z zachowaniem kontraktu `OSRS_TABS`.
-5. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
-6. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
-7. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
+3. [WYKONANE] Wydzielenie logiki czatu z `site.js` do osobnego `chat.js`, z zachowaniem istniejących ID i globalnych punktów kompatybilności.
+4. [WYKONANE] Wydzielenie animacji postaci nagłówka do `header-actors.js`, z zachowaniem `window.cycleHeaderActor(side)`.
+5. Wydzielenie logiki zakładek/tabel z `site.js` do modułów domenowych, z zachowaniem kontraktu `OSRS_TABS`.
+6. Rozdzielenie CSS `site.css` na powłokę strony i arkusze konkretnych komponentów; po każdym kroku kontrola kaskady.
+7. Podział `worker.js` na moduły routingu, autoryzacji i domen API bez zmiany kontraktów endpointów.
+8. Dodanie automatycznych testów kontraktów DOM/API, walidacji składni i testów przeglądarkowych najważniejszych ścieżek.
 
 Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
@@ -122,7 +125,9 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
 ## 10. Aktualny dług techniczny
 
-- `js/site.js` ma ponad 5 tys. linii i łączy kilka domen. To największe źródło ryzyka zmian krzyżowych.
+- `js/site.js` nadal ma kilka tysięcy linii i łączy narzędzia wspólne, zakładki oraz efekty tła. To największe źródło ryzyka zmian krzyżowych.
+- Logika czatu została wydzielona do `js/chat.js`; arkusz `chat.css` ma selektory ograniczone do `#osrsChat`.
+- Animacja postaci nagłówka została wydzielona do `js/header-actors.js`.
 - `css/site.css` jest dużym arkuszem powłoki i wielu komponentów. Docelowo wymaga dalszego podziału.
 - Część HTML używa inline handlerów, co utrudnia pełną enkapsulację JS.
 - `worker.js` zawiera routing i wiele domen API w jednym pliku.
