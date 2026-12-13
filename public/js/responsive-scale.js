@@ -1,66 +1,82 @@
 /* MENNICA RESPONSIVE LAYOUT
- * Phase 1: let the desktop composition use the available width by tightening
- * outer spacing and widening the main workspace without moving its modules.
- * Phase 2: apply proportional page zoom only below the compact-fit threshold.
+ * Two-stage fit controller for the existing desktop composition.
  *
- * Browser zoom is respected: DPR changes after initial load are normalized
- * against the initial DPR, so the responsive layer does not cancel user zoom.
- * This module never writes component sizes or their saved drag-resize state.
+ * Stage 1 lives in responsive-scale.css: fluid spacing and available-width
+ * rules run before this controller reduces the page.
+ * Stage 2 applies one proportional page scale only when the 1280x720 compact
+ * layout no longer fits. At the minimum scale, overflow becomes scrollable;
+ * content is never hidden by this controller.
+ *
+ * Browser zoom is intentionally normalized out of the controller's scale
+ * calculation. The browser remains in control of user zoom; this layer must
+ * not counteract a user's 125%/150% zoom by shrinking the page a second time.
+ * The component modules retain ownership of their own drag-resize dimensions.
  */
 (() => {
     'use strict';
 
-    const FIT_WIDTH = 1280;
-    const FIT_HEIGHT = 720;
+    const COMPACT_LAYOUT = Object.freeze({ width: 1280, height: 720 });
     const MIN_SCALE = 0.55;
     const root = document.documentElement;
     const initialDpr = Math.max(1, window.devicePixelRatio || 1);
-    let scheduled = false;
-    let lastScale = '';
+    let framePending = false;
+    let lastAppliedState = '';
 
     function getEffectiveViewport() {
         // Desktop browser zoom changes innerWidth and devicePixelRatio together.
-        // Normalize only the viewport calculation; leave the browser zoom intact.
+        // Normalize that pair so this controller does not undo the user's zoom.
         const currentDpr = Math.max(1, window.devicePixelRatio || initialDpr);
         const zoomRatio = currentDpr / initialDpr;
+
         return {
             width: Math.max(1, window.innerWidth * zoomRatio),
             height: Math.max(1, window.innerHeight * zoomRatio)
         };
     }
 
-    function updateScale() {
-        scheduled = false;
-        const viewport = getEffectiveViewport();
-
-        // Do not shrink the 1920x1080 reference design on ordinary laptop sizes.
-        // The fluid CSS layer gets the first chance to reclaim whitespace.
-        const fitScale = Math.min(
+    function calculateFit(viewport) {
+        return Math.min(
             1,
-            viewport.width / FIT_WIDTH,
-            viewport.height / FIT_HEIGHT
+            viewport.width / COMPACT_LAYOUT.width,
+            viewport.height / COMPACT_LAYOUT.height
         );
-        const scale = Math.max(MIN_SCALE, fitScale);
-        const value = scale.toFixed(4);
+    }
 
-        if (value !== lastScale) {
-            root.style.zoom = value;
-            root.dataset.mennicaScale = scale < 0.9999 ? 'scaled' : 'natural';
-            root.style.setProperty('--mennica-page-scale', value);
-            lastScale = value;
-        }
+    function applyScale() {
+        framePending = false;
+
+        const viewport = getEffectiveViewport();
+        const fitScale = calculateFit(viewport);
+        const scale = Math.max(MIN_SCALE, fitScale);
+        const mode = fitScale >= 0.9999
+            ? 'natural'
+            : fitScale < MIN_SCALE
+                ? 'scroll'
+                : 'scaled';
+        const scaleValue = scale.toFixed(4);
+        const state = mode + ':' + scaleValue;
+
+        if (state === lastAppliedState) return;
+
+        root.style.zoom = scaleValue;
+        root.style.setProperty('--mennica-page-scale', scaleValue);
+        root.dataset.mennicaScale = mode;
+        root.dataset.mennicaScaleMode = mode;
+        lastAppliedState = state;
     }
 
     function scheduleScale() {
-        if (scheduled) return;
-        scheduled = true;
-        window.requestAnimationFrame(updateScale);
+        if (framePending) return;
+        framePending = true;
+        window.requestAnimationFrame(applyScale);
     }
 
-    // Initial calculation plus viewport, orientation and visual viewport changes.
-    updateScale();
+    // Run before first paint where possible, then react to viewport changes.
+    applyScale();
     window.addEventListener('resize', scheduleScale, { passive: true });
     window.addEventListener('orientationchange', scheduleScale, { passive: true });
+    window.addEventListener('pageshow', scheduleScale, { passive: true });
+
     if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', scheduleScale, { passive: true });
     }
