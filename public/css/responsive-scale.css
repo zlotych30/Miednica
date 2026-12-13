@@ -168,3 +168,48 @@ html[data-mennica-scale="scroll"] {
 
 /* Keep manually resized chat/radio dimensions untouched. Page zoom scales their
    rendered size; it does not overwrite the inline dimensions stored by widgets. */
+
+
+/* CLAN HEADER PANELS — keep both panels anchored to the left edge.
+   Earlier breakpoints changed the activity panel to position:relative and
+   centered the name-change panel with translateX(-50%). That made them jump
+   into the header flow/center and overlap the Mennica logo while resizing.
+   These final responsive overrides keep a stable left anchor and let both
+   panels contract gently without changing their content or behavior. */
+@media (max-width: 1580px) {
+    header > .clan-activity-panel,
+    header > .clan-name-changes-panel {
+        position: absolute !important;
+        left: clamp(12px, calc((100vw - 768px) * 0.035 + 12px), 44px) !important;
+        right: auto !important;
+        transform: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: clamp(190px, 17.5vw, 280px) !important;
+        max-width: calc(50% - 28px) !important;
+        align-self: auto !important;
+        z-index: 12;
+    }
+
+    header > .clan-activity-panel {
+        top: 48px !important;
+        margin-bottom: 0 !important;
+    }
+
+    header > .clan-name-changes-panel {
+        top: 250px !important;
+    }
+}
+
+/* At very narrow widths keep a safe inset; the page's minimum-scale/scroll
+   behavior takes over rather than centering either panel over the logo. */
+@media (max-width: 700px) {
+    header > .clan-activity-panel,
+    header > .clan-name-changes-panel {
+        left: 12px !important;
+        width: min(205px, calc(50% - 20px)) !important;
+        max-width: calc(50% - 20px) !important;
+    }
+    header > .clan-activity-panel { top: 8px !important; }
+    header > .clan-name-changes-panel { top: 210px !important; }
+}
