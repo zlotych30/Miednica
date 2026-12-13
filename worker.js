@@ -1166,7 +1166,7 @@ export default {
     // Moderacja kolejki dostępna tylko dla administratora lub zalogowanego DJ.
     if (url.pathname === "/api/radio/admin") {
       await ensureRadioBanTables();
-      if (!(await isDJ(request, env))) return Response.json({ error: "Wymagane zalogowanie jako DJ. Wpisz haslo administratora w oknie logowania na czacie." }, { status: 401 });
+      if (!(await isDJ(request, env))) return Response.json({ error: "Wymagane zalogowanie jako administrator lub DJ." }, { status: 401, headers: { "Cache-Control": "no-store" } });
       if (request.method === "DELETE") {
         try {
           const body = await request.json();
