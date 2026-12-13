@@ -38,8 +38,8 @@
                 const list = document.getElementById('chatCommandSuggestions');
                 if (!input || !list || !window.OSRS_CHAT_COMMANDS) return;
                 const value = input.value.trimStart();
-                if (!value.startsWith('/')) { hideCommandSuggestions(); return; }
-                const suggestions = window.OSRS_CHAT_COMMANDS.suggestions(value.split(/\\s/)[0], isChatUnlocked);
+                if (!value.startsWith('/') || value.includes(' ')) { hideCommandSuggestions(); return; }
+                const suggestions = window.OSRS_CHAT_COMMANDS.suggestions(value, isChatUnlocked);
                 if (!suggestions.length) { hideCommandSuggestions(); return; }
                 list.replaceChildren();
                 suggestions.forEach((command, index) => {
