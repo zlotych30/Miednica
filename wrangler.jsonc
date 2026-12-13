@@ -15,7 +15,7 @@
     }
   ],
   "secrets": {
-    "required": ["DISCORD_WEBHOOK_SECRET"]
+    "required": ["DISCORD_WEBHOOK_SECRET", "DISCORD_EVENTS_WEBHOOK_SECRET"]
   },
   "previews": {}
 }
