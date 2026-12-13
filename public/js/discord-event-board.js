@@ -75,7 +75,20 @@
             const header = element('div', 'discord-event-entry-header');
             header.appendChild(element('h3', 'discord-event-entry-title', 'Ogloszenie'));
             const meta = element('div', 'discord-event-entry-meta');
-            meta.appendChild(element('span', 'discord-event-author', String(event.author_name || 'Uzytkownik Discord').slice(0, 100)));
+            const identity = element('div', 'discord-event-author-identity');
+            const avatarUrl = safeHttpsUrl(event.author_avatar_url);
+            if (avatarUrl) {
+                const avatar = document.createElement('img');
+                avatar.className = 'discord-event-avatar';
+                avatar.src = avatarUrl;
+                avatar.alt = '';
+                avatar.loading = 'lazy';
+                avatar.referrerPolicy = 'no-referrer';
+                avatar.onerror = () => { avatar.hidden = true; };
+                identity.appendChild(avatar);
+            }
+            identity.appendChild(element('span', 'discord-event-author', String(event.author_name || 'Uzytkownik Discord').slice(0, 100)));
+            meta.appendChild(identity);
             meta.appendChild(element('time', 'discord-event-date', formatDate(event.created_at)));
             header.appendChild(meta);
             article.appendChild(header);
