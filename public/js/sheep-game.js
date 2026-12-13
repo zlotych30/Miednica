@@ -1,3 +1,8 @@
+/* SHEEP GAME — logika minigry, portfela, rund i animacji owiec.
+ * DOM root: #sheepGamePanel / #sheepGameWorld. Style: /css/sheep-game.css.
+ * Komunikacja z radiem/skrzyńką przez namespaced CustomEvent mennica:sheep-*.
+ * Endpointy gry są niezależne od API kolejki radia.
+ */
 (function(){
  const $=id=>document.getElementById(id);
  const toggle=$('sheepGameToggle'),panel=$('sheepGamePanel'),world=$('sheepGameWorld'),actors=$('sheepGameActors'),paddock=$('sheepGamePaddock');
