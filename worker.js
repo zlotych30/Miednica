@@ -1207,12 +1207,12 @@ export default {
                 env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, nextVideoId, nextStartedAt, now, current.video_id, current.started_at),
                 env.DB.prepare("INSERT OR IGNORE INTO radio_banned_tracks (video_id, title, thumbnail_url, banned_by_role, banned_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM radio_state WHERE id = 1 AND video_id IS ? AND started_at IS ?)").bind(videoId, String(current.title || videoId), current.thumbnail_url || null, actorRole, now, nextVideoId, nextStartedAt),
                 env.DB.prepare("INSERT INTO radio_ban_history (video_id, title, action, actor_role, created_at) SELECT ?, ?, 'ban', ?, ? WHERE changes() > 0").bind(videoId, String(current.title || videoId), actorRole, now),
-                env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND EXISTS (SELECT 1 FROM radio_state WHERE id = 1 AND video_id IS ? AND started_at IS ?)").bind(current.current_queue_id || -1, nextVideoId, nextStartedAt),
+                env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id IN (SELECT id FROM radio_queue WHERE video_id = ? AND status = 'queued')").bind(videoId),
+                env.DB.prepare("DELETE FROM radio_queue WHERE video_id = ? AND status IN ('queued','playing') AND EXISTS (SELECT 1 FROM radio_state WHERE id = 1 AND video_id IS ? AND started_at IS ?)").bind(videoId, nextVideoId, nextStartedAt),
                 env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ? AND status = 'queued' AND EXISTS (SELECT 1 FROM radio_state WHERE id = 1 AND video_id IS ? AND started_at IS ?)").bind(next?.id || -1, nextVideoId, nextStartedAt),
                 env.DB.prepare("DELETE FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(videoId, current.started_at)
               ]);
               if (!Number(results[0]?.meta?.changes || 0)) return Response.json({ error: "Utwór zdążył się zmienić. Odśwież radio i spróbuj ponownie." }, { status: 409 });
-              await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(current.current_queue_id || -1).run().catch(() => {});
               return Response.json({ success: true, banned: true, removedFromPlayback: true, next: !!next }, { headers: { "Cache-Control": "no-store" } });
             }
 
@@ -1225,8 +1225,8 @@ export default {
             const results = await env.DB.batch([
               env.DB.prepare("INSERT OR IGNORE INTO radio_banned_tracks (video_id, title, thumbnail_url, banned_by_role, banned_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM radio_queue WHERE id = ? AND status = 'queued')").bind(videoId, String(queued.title || videoId), queued.thumbnail_url || null, actorRole, now, queued.id),
               env.DB.prepare("INSERT INTO radio_ban_history (video_id, title, action, actor_role, created_at) SELECT ?, ?, 'ban', ?, ? WHERE changes() > 0").bind(videoId, String(queued.title || videoId), actorRole, now),
-              env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(queued.id),
-              env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(queued.id)
+              env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id IN (SELECT id FROM radio_queue WHERE video_id = ? AND status = 'queued')").bind(videoId),
+              env.DB.prepare("DELETE FROM radio_queue WHERE video_id = ? AND status = 'queued'").bind(videoId)
             ]);
             if (!Number(results[0]?.meta?.changes || 0)) return Response.json({ error: "Utwór zdążył zmienić miejsce. Odśwież kolejkę." }, { status: 409 });
             return Response.json({ success: true, banned: true, removedFromQueue: true }, { headers: { "Cache-Control": "no-store" } });
