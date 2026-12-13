@@ -135,7 +135,7 @@ Nie przenoś skryptu na inną pozycję bez sprawdzenia jego zależności i inicj
 - Ban bieżącego utworu usuwa go z odtwarzania i przełącza na następny dostępny; ban pozycji kolejki usuwa ją z kolejki.
 - Odbanowanie usuwa aktywną blokadę, ale nie dodaje filmu automatycznie do kolejki.
 - Ponieważ logowanie DJ/admin używa wspólnych haseł, historia zapisuje rolę (`Administrator` lub `DJ`), a nie indywidualną nazwę osoby. Pole powodu blokady celowo nie występuje.
-- `radio-banned.html` jest statyczną powłoką strony; lista i operacje są chronione przez API. Bez sesji widok nie pobiera ani nie pokazuje danych.
+- `radio-banned.html` jest statyczną powłoką strony, ale `wrangler.jsonc` ustawia `assets.run_worker_first` dla tej ścieżki; Worker sprawdza `isDJ` przed podaniem pliku i przekierowuje niezalogowanych do strony głównej. Lista i operacje są dodatkowo chronione przez API.
 
 ## 8. Plan bezpiecznego porządkowania
 
