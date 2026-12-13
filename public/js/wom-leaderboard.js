@@ -8,7 +8,7 @@
  * ========================================================================== */
 'use strict';
 
-WISE OLD MAN LEADERBOARD (GRUPA #14406 - WEEKLY XP TOP 3)
+// WISE OLD MAN LEADERBOARD (GRUPA #14406 - WEEKLY XP TOP 3)
         // =========================================================================
         const OSRS_WOM_LEADERBOARD = Object.freeze((() => {
             const WOM_GROUP_ID = '14406';
