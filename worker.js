@@ -42,6 +42,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Mennica Radio moderation storage. Tables are created lazily and persist
+    // independently of the listener queue lifecycle; no manual D1 migration.
+    const ensureRadioBanTables = async () => {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_banned_tracks (video_id TEXT PRIMARY KEY, title TEXT NOT NULL, thumbnail_url TEXT, banned_by_role TEXT NOT NULL, banned_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_ban_history (id INTEGER PRIMARY KEY AUTOINCREMENT, video_id TEXT NOT NULL, title TEXT NOT NULL, action TEXT NOT NULL CHECK(action IN ('ban','unban')), actor_role TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_ban_history_created ON radio_ban_history(created_at DESC)").run();
+    };
+
     // Publiczny podgląd pięciu ostatnich zmian nicku grupy Wise Old Man.
     if (url.pathname === "/api/wom/name-changes" && request.method === "GET") {
       try {
@@ -708,7 +716,7 @@ export default {
         const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
         let skipped = false;
         if (listeners > 0 && votes >= listeners) {
-          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
           const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, videoId, startedAt).run();
           if (Number(changed.meta?.changes || 0) > 0) {
             await env.DB.batch([
@@ -747,7 +755,7 @@ export default {
         const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
         let skipped = false;
         if (listeners > 0 && votes >= listeners) {
-          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
           const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, videoId, startedAt).run();
           if (Number(changed.meta?.changes || 0) > 0) {
             await env.DB.batch([
@@ -961,7 +969,7 @@ export default {
         } else if (action === "skip") {
           const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) { if (source === "sheep") await env.DB.prepare("UPDATE sheep_wallets SET skip_balance = 1, updated_at = ? WHERE token_hash = ?").bind(Date.now(), sheepHash).run(); return Response.json({ error: "Nie ma aktualnie odtwarzanego utworu." }, { status: 409 }); }
-          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
           let spentColumn = "balance";
           let spent = source === "sheep" ? { meta: { changes: 1 } } : await env.DB.prepare("UPDATE clue_skip_balances SET balance = balance - 1, updated_at = ? WHERE token_hash = ? AND balance > 0").bind(Date.now(), tokenHash).run();
           if (!Number(spent.meta?.changes || 0)) {
@@ -994,6 +1002,7 @@ export default {
 
     // Mennica Radio: wspolna kolejka YouTube i zsynchronizowany stan utworu
     if (url.pathname === "/api/radio") {
+      await ensureRadioBanTables();
       if (request.method === "GET") {
         try {
           const state = await env.DB.prepare(
@@ -1017,7 +1026,7 @@ export default {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_queue_skip_votes (client_id TEXT NOT NULL, queue_id INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, queue_id))").run();
           await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_queue_skip_votes_queue ON radio_queue_skip_votes(queue_id)").run();
           const { results: queue } = await env.DB.prepare(
-            "SELECT q.id, q.video_id AS videoId, q.title, q.thumbnail_url AS thumbnailUrl, q.requested_by AS requestedBy, q.created_at AS createdAt, (SELECT COUNT(*) FROM radio_queue_skip_votes v WHERE v.queue_id = q.id) AS skipVoteCount, EXISTS(SELECT 1 FROM radio_queue_skip_votes v WHERE v.queue_id = q.id AND v.client_id = ?) AS skipVotedByMe FROM radio_queue q WHERE q.status = 'queued' ORDER BY q.id ASC LIMIT 30"
+            "SELECT q.id, q.video_id AS videoId, q.title, q.thumbnail_url AS thumbnailUrl, q.requested_by AS requestedBy, q.created_at AS createdAt, (SELECT COUNT(*) FROM radio_queue_skip_votes v WHERE v.queue_id = q.id) AS skipVoteCount, EXISTS(SELECT 1 FROM radio_queue_skip_votes v WHERE v.queue_id = q.id AND v.client_id = ?) AS skipVotedByMe FROM radio_queue q WHERE q.status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = q.video_id) ORDER BY q.id ASC LIMIT 30"
           ).bind(clientId).all();
           await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(Date.now() - 45000).run();
           const now = Date.now();
@@ -1075,6 +1084,8 @@ export default {
 
           const now = Date.now();
 
+          const bannedTrack = await env.DB.prepare("SELECT video_id FROM radio_banned_tracks WHERE video_id = ?").bind(videoId).first();
+          if (bannedTrack) return Response.json({ error: "Ten utwór jest zablokowany i nie można go dodać do kolejki." }, { status: 403, headers: { "Cache-Control": "no-store" } });
           const duplicate = await env.DB.prepare(
             "SELECT id FROM radio_queue WHERE video_id = ? AND status IN ('queued','playing')"
           ).bind(videoId).first();
@@ -1087,12 +1098,13 @@ export default {
           const title = String(meta.title || "Utwor YouTube").slice(0, 180);
           const thumbnail = String(meta.thumbnail_url || "").startsWith("https://") ? meta.thumbnail_url : null;
 
-          await env.DB.prepare(
-            "INSERT INTO radio_queue (video_id, title, thumbnail_url, requested_by, status, created_at) VALUES (?, ?, ?, ?, 'queued', ?)"
-          ).bind(videoId, title, thumbnail, requestedBy, now).run();
+          const inserted = await env.DB.prepare(
+            "INSERT INTO radio_queue (video_id, title, thumbnail_url, requested_by, status, created_at) SELECT ?, ?, ?, ?, 'queued', ? WHERE NOT EXISTS (SELECT 1 FROM radio_banned_tracks WHERE video_id = ?)"
+          ).bind(videoId, title, thumbnail, requestedBy, now, videoId).run();
+          if (!Number(inserted.meta?.changes || 0)) return Response.json({ error: "Ten utwór jest zablokowany i nie można go dodać do kolejki." }, { status: 403, headers: { "Cache-Control": "no-store" } });
           const current = await env.DB.prepare("SELECT video_id FROM radio_state WHERE id = 1").first();
           if (!current?.video_id) {
-            const first = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+            const first = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
             if (first) {
               await env.DB.batch([
                 env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ? AND status = 'queued'").bind(first.id),
@@ -1111,6 +1123,7 @@ export default {
 
     // Automatyczne przejscie po zdarzeniu ENDED; expectedStartedAt zabezpiecza przed starymi klientami.
     if (url.pathname === "/api/radio/advance" && request.method === "POST") {
+      await ensureRadioBanTables();
       try {
         const body = await request.json();
         const expectedVideoId = String(body.videoId || "");
@@ -1120,7 +1133,7 @@ export default {
           return Response.json({ success: false, stale: true }, { status: 409 });
         }
         if (Date.now() - expectedStartedAt < 20000) return Response.json({ error: "Utwor nie mogl sie jeszcze zakonczyc." }, { status: 409 });
-        const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+        const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
         const now = Date.now();
         const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, expectedVideoId, expectedStartedAt).run();
         if (Number(changed.meta?.changes || 0) === 0) return Response.json({ success: false, stale: true }, { status: 409 });
@@ -1134,8 +1147,25 @@ export default {
       }
     }
 
-    // Moderacja kolejki dostepna tylko dla administratora
+    // Lista aktywnych blokad i historia moderacji — tylko administrator/DJ.
+    if (url.pathname === "/api/radio/bans") {
+      if (!(await isDJ(request, env))) return Response.json({ error: "Dostęp tylko dla administratora lub DJ." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      await ensureRadioBanTables();
+      if (request.method !== "GET") return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
+      try {
+        const [banned, history] = await Promise.all([
+          env.DB.prepare("SELECT video_id AS videoId, title, thumbnail_url AS thumbnailUrl, banned_by_role AS bannedByRole, banned_at AS bannedAt FROM radio_banned_tracks ORDER BY banned_at DESC").all(),
+          env.DB.prepare("SELECT id, video_id AS videoId, title, action, actor_role AS actorRole, created_at AS createdAt FROM radio_ban_history ORDER BY created_at DESC LIMIT 200").all()
+        ]);
+        return Response.json({ banned: banned.results || [], history: history.results || [] }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udało się pobrać listy zbanowanych utworów: " + String(err?.message || err) }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // Moderacja kolejki dostępna tylko dla administratora lub zalogowanego DJ.
     if (url.pathname === "/api/radio/admin") {
+      await ensureRadioBanTables();
       if (!(await isDJ(request, env))) return Response.json({ error: "Wymagane zalogowanie jako DJ. Wpisz haslo administratora w oknie logowania na czacie." }, { status: 401 });
       if (request.method === "DELETE") {
         try {
@@ -1152,10 +1182,61 @@ export default {
         try {
           const body = await request.json().catch(() => ({}));
           const action = String(body.action || "skip");
+          if (action === "ban-track") {
+            const videoId = String(body.videoId || "");
+            if (!/^[\\w-]{11}$/.test(videoId)) return Response.json({ error: "Nieprawidłowy identyfikator filmu YouTube." }, { status: 400 });
+            const actorRole = await isAdmin(request, env) ? "Administrator" : "DJ";
+            const now = Date.now();
+            const current = await env.DB.prepare("SELECT s.current_queue_id, s.video_id, s.started_at, q.title, q.thumbnail_url FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id WHERE s.id = 1").first();
+
+            // Banning the current track advances playback in the same D1 batch.
+            if (current?.video_id === videoId) {
+              const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
+              const nextVideoId = next?.video_id || null, nextStartedAt = next ? now : null;
+              const results = await env.DB.batch([
+                env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, nextVideoId, nextStartedAt, now, current.video_id, current.started_at),
+                env.DB.prepare("INSERT OR IGNORE INTO radio_banned_tracks (video_id, title, thumbnail_url, banned_by_role, banned_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM radio_state WHERE id = 1 AND video_id IS ? AND started_at IS ?)").bind(videoId, String(current.title || videoId), current.thumbnail_url || null, actorRole, now, nextVideoId, nextStartedAt),
+                env.DB.prepare("INSERT INTO radio_ban_history (video_id, title, action, actor_role, created_at) SELECT ?, ?, 'ban', ?, ? WHERE changes() > 0").bind(videoId, String(current.title || videoId), actorRole, now),
+                env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND EXISTS (SELECT 1 FROM radio_state WHERE id = 1 AND video_id IS ? AND started_at IS ?)").bind(current.current_queue_id || -1, nextVideoId, nextStartedAt),
+                env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ? AND status = 'queued' AND EXISTS (SELECT 1 FROM radio_state WHERE id = 1 AND video_id IS ? AND started_at IS ?)").bind(next?.id || -1, nextVideoId, nextStartedAt),
+                env.DB.prepare("DELETE FROM radio_skip_votes WHERE video_id = ? AND started_at = ?").bind(videoId, current.started_at)
+              ]);
+              if (!Number(results[0]?.meta?.changes || 0)) return Response.json({ error: "Utwór zdążył się zmienić. Odśwież radio i spróbuj ponownie." }, { status: 409 });
+              await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(current.current_queue_id || -1).run().catch(() => {});
+              return Response.json({ success: true, banned: true, removedFromPlayback: true, next: !!next }, { headers: { "Cache-Control": "no-store" } });
+            }
+
+            const queued = await env.DB.prepare("SELECT id, title, thumbnail_url FROM radio_queue WHERE video_id = ? AND status = 'queued' LIMIT 1").bind(videoId).first();
+            if (!queued) {
+              const existing = await env.DB.prepare("SELECT video_id FROM radio_banned_tracks WHERE video_id = ?").bind(videoId).first();
+              if (existing) return Response.json({ success: true, alreadyBanned: true }, { headers: { "Cache-Control": "no-store" } });
+              return Response.json({ error: "Tego utworu nie ma już w kolejce ani w odtwarzaczu." }, { status: 409 });
+            }
+            const results = await env.DB.batch([
+              env.DB.prepare("INSERT OR IGNORE INTO radio_banned_tracks (video_id, title, thumbnail_url, banned_by_role, banned_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM radio_queue WHERE id = ? AND status = 'queued')").bind(videoId, String(queued.title || videoId), queued.thumbnail_url || null, actorRole, now, queued.id),
+              env.DB.prepare("INSERT INTO radio_ban_history (video_id, title, action, actor_role, created_at) SELECT ?, ?, 'ban', ?, ? WHERE changes() > 0").bind(videoId, String(queued.title || videoId), actorRole, now),
+              env.DB.prepare("DELETE FROM radio_queue WHERE id = ? AND status = 'queued'").bind(queued.id),
+              env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(queued.id)
+            ]);
+            if (!Number(results[0]?.meta?.changes || 0)) return Response.json({ error: "Utwór zdążył zmienić miejsce. Odśwież kolejkę." }, { status: 409 });
+            return Response.json({ success: true, banned: true, removedFromQueue: true }, { headers: { "Cache-Control": "no-store" } });
+          }
+          if (action === "unban-track") {
+            const videoId = String(body.videoId || "");
+            if (!/^[\\w-]{11}$/.test(videoId)) return Response.json({ error: "Nieprawidłowy identyfikator filmu YouTube." }, { status: 400 });
+            const banned = await env.DB.prepare("SELECT title FROM radio_banned_tracks WHERE video_id = ?").bind(videoId).first();
+            if (!banned) return Response.json({ error: "Tego utworu nie ma na liście zbanowanych." }, { status: 404 });
+            const actorRole = await isAdmin(request, env) ? "Administrator" : "DJ";
+            const now = Date.now();
+            const removed = await env.DB.prepare("DELETE FROM radio_banned_tracks WHERE video_id = ?").bind(videoId).run();
+            if (!Number(removed.meta?.changes || 0)) return Response.json({ error: "Utwór został już odbanowany." }, { status: 409 });
+            await env.DB.prepare("INSERT INTO radio_ban_history (video_id, title, action, actor_role, created_at) VALUES (?, ?, 'unban', ?, ?)").bind(videoId, banned.title, actorRole, now).run();
+            return Response.json({ success: true, unbanned: true }, { headers: { "Cache-Control": "no-store" } });
+          }
           if (action !== "skip" && action !== "remove-current") return Response.json({ error: "Nieznana operacja radia." }, { status: 400 });
           const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) return Response.json({ success: true, message: "Radio jest puste." });
-          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' ORDER BY id ASC LIMIT 1").first();
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
           const now = Date.now();
           const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, state.video_id, state.started_at).run();
           if (Number(changed.meta?.changes || 0) === 0) return Response.json({ error: "Utwór zdążył się zmienić. Odśwież radio." }, { status: 409 });
