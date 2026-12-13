@@ -55,6 +55,21 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `schema.sql`, `migration_*.sql` — schemat i migracje bazy D1. Migracje są zmianami danych/struktury, nie uruchamiaj ich automatycznie przy refaktorze kodu.
 - `clan-members.json` i `public/clan-members.json` — dane listy członków; przed zmianą ustal, który plik jest źródłem prawdy.
 
+## 2A. Kolejność ładowania skryptów
+
+Kolejność w `index.html` jest kontraktem zależności:
+1. `header-actors.js` — niezależny moduł nagłówka.
+2. `site.js` — tworzy `OSRS_CORE` i rejestruje inicjalizator; nie uruchamia modułów przed DOMContentLoaded.
+3. `background-effects.js`, `ge-widgets.js`, `wom-leaderboard.js`, `braziers.js` — korzystają z rdzenia i wystawiają moduły inicjalizowane przez rdzeń.
+4. `tabs.js` — tworzy `OSRS_TABS_REGISTRY`.
+5. `tabs-*.js` — rejestrują poszczególne zakładki; każdy plik musi poprzedzać finalizer.
+6. `tabs-finalize.js` — tworzy immutable `OSRS_TABS`.
+7. `tabs-ui.js` — udostępnia obsługę kliknięć w zakładki.
+8. `chat.js` — korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
+9. Pozostałe moduły niezależne (`wom-activity.js`, `wom-name-changes.js`, popupy, roster, radio i sheep game).
+
+Nie przenoś skryptu na inną pozycję bez sprawdzenia jego zależności i inicjalizacji.
+
 ## 3. Granice modułów — reguły obowiązkowe
 
 1. **DOM lokalny:** moduł wyszukuje elementy wewnątrz własnego korzenia. Globalne `document.querySelector` jest dopuszczalne tylko dla rzeczywiście globalnych elementów lub podczas pobrania własnego root elementu.
