@@ -1,3 +1,6 @@
+/* TWISTED BOW POPUP — osobny popup promocyjny i jego animacja.
+ * DOM: elementy o prefiksie/ID tbow*. Nie współdzieli stanu z sezonowymi popupami.
+ */
 (function () {
             var DISMISSED_KEY = 'mennica_osrs_dismissed_popups_v1';
             var dismissed = {};
