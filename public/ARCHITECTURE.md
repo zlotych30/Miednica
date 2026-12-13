@@ -232,3 +232,12 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - API feedu zwraca URL avatara, a frontend pokazuje go obok nazwy autora w ukladzie zblizonym do Discorda. Akceptowane sa hosty CDN Discorda; brak avatara nie blokuje wpisu.
 - Zdjecia sa domyslnie miniaturami; na desktopie powiekszaja sie po najechaniu, bez zmiany rozmiaru pozostalych kart. Na ekranach dotykowych pozostaja linkami do pelnego obrazu.
 - Naglowek tablicy nie zawiera juz etykiety „GILDIA MENNICA”; nity maja przyciemnione metaliczne wykonczenie bez jasnego refleksu.
+
+
+### Discord Event Board — Discord formatting, author identity and engraved separator
+- Webhook author parsing accepts nested author/user/member objects, direct avatar URLs, Discord avatar hashes and guild-specific member avatars. If only a Discord user ID is available, the feed can use the matching default Discord avatar.
+- Announcement text remains raw Discord markdown in D1. The frontend converts supported formatting to DOM nodes using text nodes and safe HTTPS links; it does not render message HTML.
+- Supported message formatting: bold, italic, underline, strikethrough, spoiler, inline code, fenced code blocks, block quotes and HTTPS links.
+- The author row uses a 40px circular avatar, a black engraved boss-motif separator (Theatre of Blood bosses, TzTok-Jad, TzKal-Zuk, Great Olm and Zulrah), and the post date.
+- Image hover previews are detached into the document body and displayed at 225% of thumbnail size, avoiding clipping and stacking contexts inside the scrollable post list. Touch devices retain the direct full-image link.
+- Larger typography improves readability. Browser testing is still required for real WebhookBridge payload variants, nested markdown combinations, hover layering and mobile layout.
