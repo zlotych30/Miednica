@@ -190,3 +190,12 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - Znak w nagłówku jest wektorowym drogowskazem low-poly; strzalka wskazuje w lewo na skrzynie.
 - Deska ma teksture słojow, pekniecia, sek, gwozdzie i gleboko nacinane litery z trzema zestawami sladow pazurow.
 - Palik i tablica sa wyzsze od skrzyni; znak delikatnie kolysze sie na boki. Animacja respektuje `prefers-reduced-motion`.
+
+## 12. Responsywne skalowanie calej strony
+
+- `css/responsive-scale.css` — warstwa dopasowania calej kompozycji do okna; ladowana po pozostalych arkuszach.
+- `js/responsive-scale.js` — oblicza skale wzgledem projektu 1920x1080, na podstawie mniejszego z ograniczen szerokosci i wysokosci.
+- Skala nie przekracza 100% i nie spada ponizej 55%. Ponizej tej granicy dokument zachowuje minimalny rozmiar ukladu i udostepnia przewijanie zamiast ukrywania tresci.
+- Reguly w `responsive-scale.css` neutralizuja najwazniejsze breakpointy, ktore wczesniej chowaly postacie/skrzynie albo przestawialy glowne zakladki.
+- Zmiana jest po stronie klienta; nie zmienia API, danych ani backendu. Po wdrozeniu nalezy sprawdzic w przegladarce rozmiary 1920x1080, 1600x900, 1366x768, 1280x720, 1024x768 i 768x1024.
+- Uwaga: skladnia i kontrakty sa walidowane automatycznie, ale bez testu przegladarkowego nie nalezy uznawac wizualnego dopasowania za w pelni potwierdzone.
