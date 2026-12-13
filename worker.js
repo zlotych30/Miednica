@@ -1238,9 +1238,11 @@ export default {
             if (!banned) return Response.json({ error: "Tego utworu nie ma na liście zbanowanych." }, { status: 404 });
             const actorRole = await isAdmin(request, env) ? "Administrator" : "DJ";
             const now = Date.now();
-            const removed = await env.DB.prepare("DELETE FROM radio_banned_tracks WHERE video_id = ?").bind(videoId).run();
-            if (!Number(removed.meta?.changes || 0)) return Response.json({ error: "Utwór został już odbanowany." }, { status: 409 });
-            await env.DB.prepare("INSERT INTO radio_ban_history (video_id, title, action, actor_role, created_at) VALUES (?, ?, 'unban', ?, ?)").bind(videoId, banned.title, actorRole, now).run();
+            const results = await env.DB.batch([
+              env.DB.prepare("DELETE FROM radio_banned_tracks WHERE video_id = ?").bind(videoId),
+              env.DB.prepare("INSERT INTO radio_ban_history (video_id, title, action, actor_role, created_at) SELECT ?, ?, 'unban', ?, ? WHERE changes() > 0").bind(videoId, banned.title, actorRole, now)
+            ]);
+            if (!Number(results[0]?.meta?.changes || 0)) return Response.json({ error: "Utwór został już odbanowany." }, { status: 409 });
             return Response.json({ success: true, unbanned: true }, { headers: { "Cache-Control": "no-store" } });
           }
           if (action !== "skip" && action !== "remove-current") return Response.json({ error: "Nieznana operacja radia." }, { status: 400 });
