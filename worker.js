@@ -507,13 +507,12 @@ export default {
         return Response.json({ error: "Unauthorized." }, { status: 401, headers: { "Cache-Control": "no-store" } });
       }
 
-      const contentLength = Number(request.headers.get("Content-Length") || 0);
-      if (contentLength > 65536) {
-        return Response.json({ error: "Payload is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
-      }
-
       try {
-        const payload = await request.json();
+        const rawBody = await request.text();
+        if (new TextEncoder().encode(rawBody).length > 65536) {
+          return Response.json({ error: "Payload is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+        }
+        const payload = JSON.parse(rawBody);
         if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
           return Response.json({ error: "Invalid webhook payload." }, { status: 400 });
         }
@@ -640,7 +639,17 @@ export default {
         const events = (results || []).map(row => {
           let attachments = [];
           try { attachments = JSON.parse(row.attachments_json || "[]"); } catch {}
-          return { ...row, attachments };
+          return {
+            id: row.id,
+            message_id: row.message_id,
+            content: row.content,
+            author_name: row.author_name,
+            author_id: row.author_id,
+            channel_name: row.channel_name,
+            message_url: row.message_url,
+            attachments,
+            created_at: row.created_at
+          };
         });
         return Response.json({ events }, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
       } catch (err) {
