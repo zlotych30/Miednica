@@ -53,9 +53,9 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #51463a;
+    background: radial-gradient(circle at 35% 30%, #75644d 0 18%, #403528 48%, #17120d 78%);
     border: 1px solid #0d0a06;
-    box-shadow: inset 1px 1px 0 #8a7a62, 1px 1px 0 rgba(0,0,0,.6);
+    box-shadow: 0 1px 2px rgba(0,0,0,.75), inset 0 0 0 1px rgba(125,105,78,.28);
     pointer-events: none;
 }
 #discordEventBoard .discord-event-rivet.tl { top: 9px; left: 9px; }
@@ -185,9 +185,25 @@
     flex-wrap: wrap;
     gap: 7px 12px;
 }
+#discordEventBoard .discord-event-author-identity {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+}
+#discordEventBoard .discord-event-avatar {
+    display: block;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #100c08;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px #6e604f, 0 2px 4px rgba(0,0,0,.55);
+}
 #discordEventBoard .discord-event-author {
     color: #e0b16f;
-    font: 800 10px var(--font-ui, Arial, sans-serif);
+    font: 800 11px var(--font-ui, Arial, sans-serif);
     text-shadow: 1px 1px 0 #000;
 }
 #discordEventBoard .discord-event-date,
@@ -210,9 +226,11 @@
     margin-top: 12px;
 }
 #discordEventBoard .discord-event-attachment {
+    position: relative;
     display: flex;
     align-items: flex-start;
     justify-content: center;
+    width: fit-content;
     min-width: 0;
     max-width: 100%;
     padding: 4px;
@@ -225,12 +243,26 @@
 }
 #discordEventBoard .discord-event-attachment img {
     display: block;
-    width: 100%;
-    max-width: 100%;
-    max-height: 360px;
+    width: auto;
+    max-width: min(100%, 220px);
+    max-height: 150px;
     object-fit: contain;
     background: #100c08;
     border: 1px solid #080604;
+    transform: scale(1);
+    transform-origin: top left;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+#discordEventBoard .discord-event-attachment:has(img):hover {
+    z-index: 8;
+    box-shadow: 0 8px 20px rgba(0,0,0,.75);
+}
+#discordEventBoard .discord-event-attachment:has(img):hover img {
+    transform: scale(1.75);
+    box-shadow: 0 0 0 2px #ff981f;
+}
+@media (prefers-reduced-motion: reduce) {
+    #discordEventBoard .discord-event-attachment img { transition: none; }
 }
 #discordEventBoard .discord-event-entry-footer {
     padding-top: 9px;
