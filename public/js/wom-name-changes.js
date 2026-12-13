@@ -1,3 +1,7 @@
+/* WISE OLD MAN NAME CHANGES — lista ostatnich zmian nicków grupy.
+ * DOM: #clanNameChangesPanel i #clanNameChangesList.
+ * Dane pobierane z /api/wom/name-changes; niezależne od listy aktywności.
+ */
 (() => {
   // MENU ZMIAN NICKU — pięć najnowszych zmian grupy Wise Old Man #14406.
   const panel = document.getElementById("clanNameChangesPanel");
