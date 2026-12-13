@@ -688,6 +688,7 @@ export default {
 
     // RuneLite SKIP resolves its paired browser session, then uses the same vote row as the website.
     if (url.pathname === "/api/radio/plugin/skip" && request.method === "POST") {
+      await ensureRadioBanTables();
       try {
         const body = await request.json();
         const token = String(body.token || "");
@@ -735,6 +736,7 @@ export default {
 
     // Mennica Radio: unanimous SKIP vote for the current track.
     if (url.pathname === "/api/radio/skip" && request.method === "POST") {
+      await ensureRadioBanTables();
       try {
         const body = await request.json();
         const clientId = String(body.clientId || "");
@@ -967,6 +969,7 @@ export default {
           }
           await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(id).run();
         } else if (action === "skip") {
+          await ensureRadioBanTables();
           const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) { if (source === "sheep") await env.DB.prepare("UPDATE sheep_wallets SET skip_balance = 1, updated_at = ? WHERE token_hash = ?").bind(Date.now(), sheepHash).run(); return Response.json({ error: "Nie ma aktualnie odtwarzanego utworu." }, { status: 409 }); }
           const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
