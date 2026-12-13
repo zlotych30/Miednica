@@ -4,7 +4,8 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "run_worker_first": ["/radio-banned.html"]
   },
   "d1_databases": [
     {
