@@ -239,16 +239,6 @@
                 });
                 if (group.childNodes.length) article.appendChild(group);
             }
-            const messageUrl = safeHttpsUrl(event.message_url);
-            if (messageUrl) {
-                const footer = element('div', 'discord-event-entry-footer');
-                const link = element('a', 'discord-event-open-link', 'Otwórz wiadomość na Discordzie');
-                link.href = messageUrl;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                footer.appendChild(link);
-                article.appendChild(footer);
-            }
             return article;
         }
         function showState(message, isError) {
