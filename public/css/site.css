@@ -306,38 +306,20 @@
             height: 190px;
         }
 
-        .osrs-xp-drop {
-            position: absolute;
-            top: 28px;
-            right: 12px;
-            font-family: var(--font-ui);
-            font-weight: 700;
-            font-size: 0.72rem;
-            color: #ffffff;
-            text-shadow: 1px 1px 0 #000;
-            background: rgba(16, 13, 9, 0.82);
-            border: 1px solid #6e604f;
-            border-radius: 4px;
-            padding: 1px 6px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            animation: osrsXpFloat 3.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
-            pointer-events: none;
+        .osrs-overhead-chat {
+            position: absolute; left: 50%; top: -26px; z-index: 20;
+            width: max-content; max-width: min(320px, 42vw);
+            color: #ffff00; font-family: var(--font-osrs, var(--font-ui));
+            font-size: clamp(13px, 0.95vw, 17px); font-weight: 700; line-height: 1.18;
+            text-align: center; white-space: normal; overflow-wrap: anywhere;
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px #000;
+            transform: translateX(-50%); pointer-events: none; user-select: none;
         }
-
-        .osrs-xp-drop-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        @keyframes osrsXpFloat {
-            0% { transform: translateY(10px); opacity: 0; }
-            16% { transform: translateY(0px); opacity: 1; }
-            72% { transform: translateY(-28px); opacity: 0.95; }
-            100% { transform: translateY(-44px); opacity: 0; }
+        .osrs-overhead-chat[hidden] { display: none; }
+        .osrs-overhead-chat.is-speaking { animation: osrsOverheadSpeak 180ms ease-out both; }
+        @keyframes osrsOverheadSpeak {
+            from { opacity: 0; transform: translate(-50%, 4px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
         }
 
         .osrs-char-breathe {
