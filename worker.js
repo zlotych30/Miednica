@@ -419,7 +419,7 @@ export default {
         if (!pairing) return Response.json({ error: "Plugin RuneLite nie jest sparowany z Mennica." }, { status: 401, headers: { "Cache-Control": "no-store" } });
 
         const now = Date.now();
-        await env.DB.prepare(
+        const insertResult = await env.DB.prepare(
           "INSERT OR IGNORE INTO clan_achievements (event_key, category, player_name, item_name, value_gp, source_name, raw_message, source_timestamp, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
         ).bind(eventKey, category, playerName, itemName, valueGp, sourceName, rawMessage, sourceTimestamp, now).run();
 
@@ -450,7 +450,7 @@ export default {
         return Response.json({
           success: true,
           achievementId: achievement.id,
-          duplicate: false,
+          duplicate: !(Number(insertResult.meta?.changes || 0) > 0),
           canShare: !!shareToken,
           shareToken
         }, { headers: { "Cache-Control": "no-store" } });
