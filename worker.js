@@ -50,9 +50,8 @@ export default {
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_ban_history_created ON radio_ban_history(created_at DESC)").run();
     };
 
-    // Clan achievements: D1 stores permanent event metadata; R2 stores only the
-    // latest ten shared screenshots. Tables are created lazily to avoid an
-    // unreviewed manual migration against the existing production database.
+    // Clan achievements: D1 stores permanent event metadata and the latest ten
+    // original screenshots as ordered BLOB chunks. Tables are created lazily.
     const ensureClanAchievementTables = async () => {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_achievements (id INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT NOT NULL UNIQUE, category TEXT NOT NULL, player_name TEXT NOT NULL, item_name TEXT NOT NULL DEFAULT '', value_gp INTEGER NOT NULL DEFAULT 0, source_name TEXT NOT NULL DEFAULT '', raw_message TEXT NOT NULL, source_timestamp INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, share_token_hash TEXT, share_owner_token_hash TEXT, share_token_used_at INTEGER)").run();
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_achievements_created ON clan_achievements(created_at DESC)").run();
