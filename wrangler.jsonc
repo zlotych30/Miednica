@@ -10,6 +10,12 @@
   "vars": {
     "DISCORD_EVENTS_CHANNEL_ID": "937443397852090418"
   },
+  "r2_buckets": [
+    {
+      "binding": "DROP_IMAGES",
+      "bucket_name": "mennica-clan-drops"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
