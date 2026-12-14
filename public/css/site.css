@@ -2734,22 +2734,14 @@
 @media(max-width:760px){#osrsWomHeading .osrs-wom-duck{top:-17px;width:34px;height:44px}#osrsWomHeading .osrs-wom-duck img{height:30px;max-width:36px}#osrsWomHeading .osrs-wom-duck-speech{max-width:min(190px,48vw);font-size:8px}}
 
 
-/* Global duck placement editor. Coordinates are viewport percentages shared by all visitors. */
-#osrsWomDucks{position:fixed!important;inset:0!important;width:100vw;height:100vh;z-index:1200;overflow:visible;pointer-events:none}
-#osrsWomDucks .osrs-wom-duck{position:absolute!important;left:var(--duck-x,50%)!important;top:var(--duck-y,35%)!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;pointer-events:none}
-#osrsWomDucks .osrs-wom-duck-speech{bottom:calc(100% - 1px)}
-#osrsWomDucks.duck-edit-active{pointer-events:none}
-#osrsWomDucks.duck-edit-active .osrs-wom-duck{pointer-events:auto;cursor:grab;touch-action:none;outline:1px dashed rgba(255,215,0,.8);border-radius:5px}
-#osrsWomDucks.duck-edit-active .osrs-wom-duck:active{cursor:grabbing}
-.duck-edit-toggle,.duck-edit-actions button,.duck-edit-dialog button{font:700 12px Georgia,serif;color:#f5d58a;background:linear-gradient(#604321,#2a1a0d);border:1px solid #b78b4b;border-radius:4px;padding:7px 11px;cursor:pointer;text-shadow:1px 1px #000;box-shadow:0 2px 6px #0008}
-.header-corner{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-.duck-edit-dialog{position:fixed;inset:0;z-index:1400;background:#000a;display:grid;place-items:center;padding:18px}
-.duck-edit-dialog[hidden],.duck-edit-actions[hidden]{display:none!important}
-.duck-edit-dialog-card{width:min(340px,100%);padding:18px;background:linear-gradient(#4b351f,#21160d);border:2px solid #b78b4b;box-shadow:0 8px 30px #000;border-radius:6px;color:#ffe0a0;display:grid;gap:10px}
-.duck-edit-dialog-card label{font:700 14px Georgia,serif}
-.duck-edit-dialog-card input{width:100%;box-sizing:border-box;padding:9px;background:#120d08;color:#fff;border:1px solid #a77c42;border-radius:3px}
-.duck-edit-dialog-card p{margin:0;color:#ff9b83;font:12px Arial,sans-serif}
-.duck-edit-dialog-card>div{display:flex;gap:8px;justify-content:flex-end}
-.duck-edit-actions{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1300;display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px;background:#21160eeF;border:1px solid #b78b4b;border-radius:6px;color:#ffe0a0;font:12px Arial,sans-serif;box-shadow:0 4px 18px #0009}
-#duckEditStatus{max-width:220px}
-@media(max-width:600px){.duck-edit-actions{bottom:8px;gap:6px;padding:7px}.duck-edit-toggle{font-size:11px;padding:6px 8px}}
+/* Ducks sit on the top edge of the WOM leaderboard heading; coordinates are relative to that heading. */
+#osrsWomHeading .osrs-wom-ducks{position:absolute;inset:0;z-index:3;overflow:visible;pointer-events:none}
+#osrsWomHeading .osrs-wom-duck{position:absolute;top:0;left:var(--duck-x,50%);width:42px;height:36px;transform:translate(-50%,-100%);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#osrsWomHeading .osrs-wom-duck img{display:block;width:auto;height:36px;max-width:44px;object-fit:contain;image-rendering:pixelated;transform:scaleX(var(--duck-direction,1));transform-origin:center bottom;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.8));user-select:none}
+#osrsWomHeading .osrs-wom-duck-speech{position:absolute;left:50%;bottom:calc(100% - 1px);transform:translateX(-50%);width:max-content;max-width:min(280px,42vw);color:#ffff00;font-family:"RuneScape Chat Font",var(--font-ui);font-size:clamp(8px,.78vw,12px);line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 3px #000;pointer-events:none}
+#osrsWomHeading .osrs-wom-duck-speech[hidden]{display:none}
+#osrsWomHeading .osrs-wom-duck-speech.is-speaking{animation:osrsOverheadSpeak 180ms ease-out both}
+@media(max-width:760px){#osrsWomHeading .osrs-wom-duck{width:34px;height:30px}#osrsWomHeading .osrs-wom-duck img{height:30px;max-width:36px}#osrsWomHeading .osrs-wom-duck-speech{max-width:min(190px,48vw);font-size:8px}}
+.duck-edit-actions{position:fixed;top:88px;right:18px;z-index:1300;max-width:min(360px,calc(100vw - 28px));padding:10px 13px;background:#21160eef;border:1px solid #b78b4b;border-radius:6px;color:#ffe0a0;font:12px Arial,sans-serif;box-shadow:0 4px 18px #0009}
+.duck-edit-actions[hidden]{display:none!important}
+@media(max-width:600px){.duck-edit-actions{top:72px;right:10px;max-width:calc(100vw - 20px);padding:8px;font-size:11px}}
