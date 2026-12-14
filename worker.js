@@ -429,8 +429,8 @@ export default {
         if (!achievement) throw new Error("Event insert failed.");
 
         let shareToken = null;
-        const isOwner = localPlayerName && localPlayerName.toLowerCase().replace(/_/g, " ").replace(/\\s+/g, " ").trim()
-          === String(achievement.player_name).toLowerCase().replace(/_/g, " ").replace(/\\s+/g, " ").trim();
+        const isOwner = localPlayerName && localPlayerName.toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim()
+          === String(achievement.player_name).toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
         const shareable = ["DROP", "RAID_DROP"].includes(achievement.category)
           && String(achievement.item_name || "").length > 0 && Number(achievement.value_gp) > 0;
         if (isOwner && shareable && !achievement.share_token_used_at) {
@@ -1622,7 +1622,7 @@ export default {
         try {
           const body = await request.json();
           const rawUrl = String(body.url || "").trim();
-          const requestedBy = String(body.requestedBy || "").trim().replace(/[<>]/g, "").replace(/\\s+/g, " ").slice(0, 20);
+          const requestedBy = String(body.requestedBy || "").trim().replace(/[<>]/g, "").replace(/\s+/g, " ").slice(0, 20);
           if (requestedBy.length < 2) return Response.json({ error: "Podaj nick (od 2 do 20 znakow), aby dodac utwor." }, { status: 400 });
           let videoId = "";
           try {
