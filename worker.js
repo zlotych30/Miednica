@@ -445,8 +445,9 @@ export default {
         let shareToken = null;
         const isOwner = localPlayerName && localPlayerName.toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim()
           === String(achievement.player_name).toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
-        const shareable = ["DROP", "RAID_DROP"].includes(achievement.category)
-          && String(achievement.item_name || "").length > 0 && Number(achievement.value_gp) > 0;
+        const shareable = ["DROP", "RAID_DROP", "PET_DROP"].includes(achievement.category)
+          && String(achievement.item_name || "").length > 0
+          && (achievement.category === "PET_DROP" || Number(achievement.value_gp) > 0);
         if (isOwner && shareable && !achievement.share_token_used_at) {
           const candidate = await sha256("mennica-clan-drop-share:" + eventKey + ":" + token);
           const candidateHash = await sha256(candidate);
