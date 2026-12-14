@@ -439,6 +439,7 @@ export default {
         await env.DB.prepare("INSERT INTO radio_plugin_discord_events (created_at) VALUES (?)").bind(Date.now()).run();
 
         let boardPostStored = false;
+        try {
         const rawBody = await request.text();
         // Oversized or non-JSON bodies remain valid notification triggers, but are not stored
         // on the public noticeboard.
@@ -575,6 +576,10 @@ export default {
               boardPostStored = true;
             }
           }
+        }
+        } catch {
+          // Board forwarding must never suppress the existing RuneLite notification trigger.
+          boardPostStored = false;
         }
         return Response.json({ success: true, board_post_stored: boardPostStored }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
