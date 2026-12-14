@@ -246,11 +246,11 @@ export default {
           const seen = new Set();
           const positions = body.positions.map(item => {
             const slot = Number(item.slot), x = Number(item.x), y = Number(item.y);
-            if (![1,2,3].includes(slot) || seen.has(slot) || !Number.isFinite(x) || !Number.isFinite(y) || x < 2 || x > 98 || y < 3 || y > 96) throw new Error("Nieprawidlowa pozycja kaczki.");
+            if (![1,2,3].includes(slot) || seen.has(slot) || !Number.isFinite(x) || !Number.isFinite(y) || x < 2 || x > 98 || y < 3 || y > 96) return null;
             seen.add(slot);
             return { slot, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
           });
-          if (seen.size !== 3) return Response.json({ error: "Brakuje pozycji jednej z kaczek." }, { status: 400 });
+          if (positions.some(position => !position) || seen.size !== 3) return Response.json({ error: "Nieprawidlowa pozycja lub brak pozycji jednej z kaczek." }, { status: 400 });
           await env.DB.prepare("INSERT INTO header_duck_positions (id, positions_json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET positions_json = excluded.positions_json, updated_at = excluded.updated_at").bind(JSON.stringify(positions), Date.now()).run();
           return Response.json({ success: true, positions }, { headers: { "Cache-Control": "no-store" } });
         }
