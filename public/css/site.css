@@ -2716,3 +2716,7 @@
  content:"";position:absolute;inset:3px;pointer-events:none;
  border:1px solid rgba(191,126,62,.28);
 }
+
+
+/* Tymczasowo ukryte postacie naglowka — mozna przywrocic przez usuniecie tej reguly. */
+#osrsLeftActor,#osrsLeftDragonActor,#osrsRightRuneActor{display:none!important;}
