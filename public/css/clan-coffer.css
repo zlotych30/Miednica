@@ -1,5 +1,5 @@
 /* CLAN COFFER — selektory ograniczone do #clanCoffer. */
-#clanCoffer.clan-coffer{position:absolute;z-index:4;right:max(18px,calc((100% - 1700px)/2 + 28px));bottom:4px;width:310px;min-height:270px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;user-select:none}
+#clanCoffer.clan-coffer{position:absolute;z-index:4;left:calc(50% + 600px);right:auto;bottom:4px;width:310px;min-height:270px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;user-select:none}
 #clanCoffer .clan-coffer-trigger{position:relative;z-index:2;width:236px;height:184px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 9px 5px rgba(0,0,0,.58));transition:filter .2s ease,transform .2s ease}
 #clanCoffer .clan-coffer-trigger:hover,#clanCoffer .clan-coffer-trigger:focus-visible{filter:drop-shadow(0 0 13px rgba(255,195,65,.58)) drop-shadow(0 8px 5px rgba(0,0,0,.58));outline:none}
 #clanCoffer .clan-coffer-art{display:block;width:100%;height:100%;overflow:visible}
