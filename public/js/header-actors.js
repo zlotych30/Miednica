@@ -1,76 +1,59 @@
-/* ==========================================================================
- * HEADER ACTORS — niezależna animacja postaci w nagłówku.
- *
- * Odpowiedzialność: cykliczna zmiana XP przy kliknięciu postaci.
- * DOM: #leftActorXp, #leftDragonXp, #rightRuneXp, #rightActorXp.
- * Publiczny kontrakt zgodności: window.cycleHeaderActor(side).
- * Zależności: wyłącznie DOM przeglądarki; brak zależności od OSRS_CORE/site.js.
- * Inicjalizacja: synchroniczna przy załadowaniu skryptu; markup nagłówka
- * znajduje się wcześniej w dokumencie.
- * ========================================================================== */
+/* HEADER ACTORS — persistent rotating overhead announcements in OSRS style. */
 'use strict';
-
-// =========================================================================
-        // INTERAKTYWNE POSTACIE OSRS W NAGLOWKU
-        // =========================================================================
-        const OSRS_HEADER_ACTORS = (() => {
-            const leftActions = [
-                { xp: '+684 XP', color: '#00cc44' },
-                { xp: '+336 XP', color: '#00cc44' },
-                { xp: '+25,200 XP', color: '#8c8c8c' },
-                { xp: '+1,200 XP', color: '#ffd700' }
-            ];
-            const dragonActions = [
-                { xp: '+352 XP', color: '#cc2222' },
-                { xp: '+20,000 XP', color: '#ff981f' },
-                { xp: '+180 XP', color: '#8c8c8c' },
-                { xp: '+88 XP', color: '#00ff00' }
-            ];
-            const runeActions = [
-                { xp: '+240 XP', color: '#38a8c7' },
-                { xp: '+18,650 XP', color: '#38a8c7' },
-                { xp: '+75 XP', color: '#b8a892' },
-                { xp: '+320 XP', color: '#cc2222' }
-            ];
-            const rightActions = [
-                { xp: '+210 XP', color: '#a855f7' },
-                { xp: '+65 XP', color: '#3b82f6' },
-                { xp: '+303 XP', color: '#ff981f' },
-                { xp: '+1,250 XP', color: '#00ffff' }
-            ];
-            let leftIdx = 0;
-            let dragonIdx = 0;
-            let runeIdx = 0;
-            let rightIdx = 0;
-
-            function cycle(side) {
-                let list, idx, xpEl;
-                if (side === 'left') {
-                    leftIdx = (leftIdx + 1) % leftActions.length;
-                    list = leftActions; idx = leftIdx;
-                    xpEl = document.getElementById('leftActorXp');
-                } else if (side === 'dragon') {
-                    dragonIdx = (dragonIdx + 1) % dragonActions.length;
-                    list = dragonActions; idx = dragonIdx;
-                    xpEl = document.getElementById('leftDragonXp');
-                } else if (side === 'rune') {
-                    runeIdx = (runeIdx + 1) % runeActions.length;
-                    list = runeActions; idx = runeIdx;
-                    xpEl = document.getElementById('rightRuneXp');
-                } else {
-                    rightIdx = (rightIdx + 1) % rightActions.length;
-                    list = rightActions; idx = rightIdx;
-                    xpEl = document.getElementById('rightActorXp');
-                }
-                const item = list[idx];
-                if (xpEl) {
-                    xpEl.style.animation = 'none';
-                    void xpEl.offsetWidth;
-                    xpEl.style.animation = '';
-                    xpEl.innerHTML = `<span class="osrs-xp-drop-dot" style="background:${item.color};"></span>${item.xp}`;
-                }
-            }
-
-            window.cycleHeaderActor = cycle;
-            return Object.freeze({ cycle });
-        })();
+(() => {
+  const actors = [
+    { slot: 'left', bubble: 'leftActorSpeech', prefix: 'Ej, slyszales?' },
+    { slot: 'dragon', bubble: 'leftDragonSpeech', prefix: 'Grazyna mowila, ze Stefan jej mowil, ze' },
+    { slot: 'rune', bubble: 'rightRuneSpeech', prefix: 'Ptaszki cwierkaja, ze' }
+  ];
+  const state = { announcements: { left: '', dragon: '', rune: '' }, version: '', timer: null };
+  const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[łŁ]/g, c => c === 'Ł' ? 'L' : 'l');
+  const durationFor = text => Math.min(11000, Math.max(5200, 3600 + text.length * 38));
+  function hideAll() {
+    actors.forEach(actor => { const el = document.getElementById(actor.bubble); if (el) { el.hidden = true; el.textContent = ''; } });
+  }
+  function show(actor) {
+    const message = state.announcements[actor.slot];
+    const el = document.getElementById(actor.bubble);
+    if (!el || !message) return;
+    el.textContent = actor.prefix + ' ' + message;
+    el.hidden = false;
+    el.classList.remove('is-speaking');
+    void el.offsetWidth;
+    el.classList.add('is-speaking');
+  }
+  function startSequence() {
+    if (state.timer) window.clearTimeout(state.timer);
+    hideAll();
+    let index = 0;
+    const speakNext = () => {
+      while (index < actors.length && !state.announcements[actors[index].slot]) index++;
+      if (index >= actors.length) { state.timer = window.setTimeout(startSequence, 2500); return; }
+      const actor = actors[index++];
+      show(actor);
+      state.timer = window.setTimeout(() => {
+        const el = document.getElementById(actor.bubble);
+        if (el) { el.hidden = true; el.classList.remove('is-speaking'); }
+        state.timer = window.setTimeout(speakNext, 1100);
+      }, durationFor(actor.prefix + " " + state.announcements[actor.slot]));
+    };
+    speakNext();
+  }
+  async function loadAnnouncements() {
+    try {
+      const response = await fetch('/api/header-announcements', { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) return;
+      const result = await response.json();
+      const next = result.announcements || {};
+      const normalized = { left: normalize(next.left), dragon: normalize(next.dragon), rune: normalize(next.rune) };
+      const version = JSON.stringify(normalized);
+      if (version === state.version) return;
+      state.version = version;
+      state.announcements = normalized;
+      startSequence();
+    } catch (_) { /* Keep last successfully loaded announcements during brief network failures. */ }
+  }
+  window.cycleHeaderActor = () => {};
+  loadAnnouncements();
+  window.setInterval(loadAnnouncements, 12000);
+})();
