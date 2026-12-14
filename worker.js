@@ -58,6 +58,7 @@ export default {
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_achievements_created ON clan_achievements(created_at DESC)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_drop_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, achievement_id INTEGER NOT NULL UNIQUE, object_key TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_drop_photos_created ON clan_drop_photos(created_at DESC)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_drop_photo_chunks (photo_id INTEGER NOT NULL, chunk_index INTEGER NOT NULL, chunk_data BLOB NOT NULL, PRIMARY KEY (photo_id, chunk_index))").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
     };
 
@@ -473,12 +474,14 @@ export default {
       }
     }
 
-    // One-time screenshot upload. Requires the same paired RuneLite token that
-    // received the owner-only share token. Original PNG bytes are stored in R2.
+    // One-time screenshot upload. Original PNG bytes are split into D1 BLOB
+    // chunks below the platform's 2 MB per-value/row limit.
     if (url.pathname === "/api/clan/drops/share" && request.method === "POST") {
+      let claimedAchievementId = 0;
+      let claimedAt = 0;
+      let insertedPhotoId = 0;
       try {
         await ensureClanAchievementTables();
-        if (!env.DROP_IMAGES) return Response.json({ error: "Magazyn zdjec R2 nie jest jeszcze skonfigurowany." }, { status: 503, headers: { "Cache-Control": "no-store" } });
         const body = await request.json();
         const token = String(body.token || "");
         const shareToken = String(body.shareToken || "");
@@ -501,7 +504,6 @@ export default {
           || achievement.share_owner_token_hash !== tokenHash || achievement.share_token_used_at) {
           return Response.json({ error: "Ten drop nie moze byc juz udostepniony." }, { status: 409, headers: { "Cache-Control": "no-store" } });
         }
-
         let bytes;
         try { bytes = Uint8Array.from(atob(imageBase64), ch => ch.charCodeAt(0)); }
         catch { return Response.json({ error: "Nieprawidlowy obraz PNG." }, { status: 400 }); }
@@ -509,36 +511,58 @@ export default {
           || bytes[0] !== 137 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71) {
           return Response.json({ error: "Screenshot musi byc plikiem PNG do 10 MB." }, { status: 400 });
         }
-
-        const objectKey = "clan-drops/" + achievementId + "/" + crypto.randomUUID() + ".png";
-        await env.DROP_IMAGES.put(objectKey, bytes, {
-          httpMetadata: { contentType: "image/png", cacheControl: "public, max-age=31536000, immutable" }
-        });
-        const usedAt = Date.now();
+        const now = Date.now();
+        const photoInsert = await env.DB.prepare(
+          "INSERT INTO clan_drop_photos (achievement_id, object_key, created_at) VALUES (?, ?, ?)"
+        ).bind(achievementId, "d1:" + crypto.randomUUID(), now).run();
+        insertedPhotoId = Number(photoInsert.meta?.last_row_id || 0);
+        if (!Number.isSafeInteger(insertedPhotoId) || insertedPhotoId <= 0) throw new Error("Could not create D1 photo record.");
+        claimedAt = Date.now();
         const claim = await env.DB.prepare(
           "UPDATE clan_achievements SET share_token_used_at = ? WHERE id = ? AND share_token_hash = ? AND share_owner_token_hash = ? AND share_token_used_at IS NULL"
-        ).bind(usedAt, achievementId, shareHash, tokenHash).run();
+        ).bind(claimedAt, achievementId, shareHash, tokenHash).run();
         if (!claim.meta?.changes) {
-          await env.DROP_IMAGES.delete(objectKey);
+          await env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(insertedPhotoId).run();
+          insertedPhotoId = 0;
           return Response.json({ error: "Drop zostal juz udostepniony." }, { status: 409, headers: { "Cache-Control": "no-store" } });
         }
-
-        await env.DB.prepare(
-          "INSERT INTO clan_drop_photos (achievement_id, object_key, created_at) VALUES (?, ?, ?)"
-        ).bind(achievementId, objectKey, usedAt).run();
-
+        claimedAchievementId = achievementId;
+        const chunkSize = 1500000;
+        const chunkStatements = [];
+        for (let offset = 0, chunkIndex = 0; offset < bytes.length; offset += chunkSize, chunkIndex++) {
+          const chunk = bytes.slice(offset, Math.min(offset + chunkSize, bytes.length));
+          chunkStatements.push(env.DB.prepare(
+            "INSERT INTO clan_drop_photo_chunks (photo_id, chunk_index, chunk_data) VALUES (?, ?, ?)"
+          ).bind(insertedPhotoId, chunkIndex, chunk));
+        }
+        await env.DB.batch(chunkStatements);
         const oldPhotos = await env.DB.prepare(
-          "SELECT id, object_key FROM clan_drop_photos ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET 10"
+          "SELECT id FROM clan_drop_photos ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET 10"
         ).all();
         if (oldPhotos.results?.length) {
-          await env.DB.batch(oldPhotos.results.map(photo =>
-            env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id)
-          ));
-          await Promise.all(oldPhotos.results.map(photo => env.DROP_IMAGES.delete(photo.object_key)));
+          const cleanup = [];
+          for (const oldPhoto of oldPhotos.results) {
+            cleanup.push(env.DB.prepare("DELETE FROM clan_drop_photo_chunks WHERE photo_id = ?").bind(oldPhoto.id));
+            cleanup.push(env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(oldPhoto.id));
+          }
+          await env.DB.batch(cleanup);
         }
-        const photo = await env.DB.prepare("SELECT id FROM clan_drop_photos WHERE achievement_id = ?").bind(achievementId).first();
-        return Response.json({ success: true, photoId: photo?.id || null, retained: true }, { headers: { "Cache-Control": "no-store" } });
+        return Response.json({ success: true, photoId: insertedPhotoId, retained: true }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
+        if (insertedPhotoId) {
+          try {
+            await env.DB.batch([
+              env.DB.prepare("DELETE FROM clan_drop_photo_chunks WHERE photo_id = ?").bind(insertedPhotoId),
+              env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(insertedPhotoId)
+            ]);
+          } catch (_) {}
+        }
+        if (claimedAchievementId && claimedAt) {
+          try {
+            await env.DB.prepare("UPDATE clan_achievements SET share_token_used_at = NULL WHERE id = ? AND share_token_used_at = ?")
+              .bind(claimedAchievementId, claimedAt).run();
+          } catch (_) {}
+        }
         return Response.json({ error: "Nie udalo sie udostepnic screenshotu dropu." }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }
     }
@@ -546,26 +570,32 @@ export default {
     if (url.pathname === "/api/clan/drops/image" && request.method === "GET") {
       try {
         await ensureClanAchievementTables();
-        if (!env.DROP_IMAGES) return new Response("Image storage unavailable.", { status: 503 });
         const photoId = Number(url.searchParams.get("id"));
         if (!Number.isSafeInteger(photoId) || photoId <= 0) return new Response("Not found.", { status: 404 });
-        const photo = await env.DB.prepare("SELECT object_key FROM clan_drop_photos WHERE id = ?").bind(photoId).first();
+        const photo = await env.DB.prepare("SELECT id FROM clan_drop_photos WHERE id = ?").bind(photoId).first();
         if (!photo) return new Response("Not found.", { status: 404 });
-        const object = await env.DROP_IMAGES.get(photo.object_key);
-        if (!object) return new Response("Not found.", { status: 404 });
-        return new Response(object.body, {
-          headers: {
-            "Content-Type": "image/png",
-            "Cache-Control": "public, max-age=60",
-            "X-Content-Type-Options": "nosniff"
-          }
+        const chunks = await env.DB.prepare(
+          "SELECT chunk_data FROM clan_drop_photo_chunks WHERE photo_id = ? ORDER BY chunk_index ASC"
+        ).bind(photoId).all();
+        if (!chunks.results?.length) return new Response("Not found.", { status: 404 });
+        const byteParts = chunks.results.map(row => new Uint8Array(row.chunk_data));
+        const totalLength = byteParts.reduce((total, part) => total + part.length, 0);
+        if (totalLength < 8 || totalLength > 10000000) return new Response("Invalid image.", { status: 500 });
+        const imageBytes = new Uint8Array(totalLength);
+        let cursor = 0;
+        for (const part of byteParts) { imageBytes.set(part, cursor); cursor += part.length; }
+        if (imageBytes[0] !== 137 || imageBytes[1] !== 80 || imageBytes[2] !== 78 || imageBytes[3] !== 71) {
+          return new Response("Invalid image.", { status: 500 });
+        }
+        return new Response(imageBytes, {
+          headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff" }
         });
       } catch (err) {
         return new Response("Unable to load image.", { status: 500 });
       }
     }
 
-    // Admin-only removal of an achievement also removes its associated R2 image.
+    // Admin-only removal of an achievement also removes all D1 image chunks.
     if (url.pathname === "/api/admin/clan/achievements" && request.method === "DELETE") {
       try {
         if (!(await isAdmin(request, env))) return Response.json({ error: "Wymagana sesja administratora." }, { status: 401, headers: { "Cache-Control": "no-store" } });
@@ -573,11 +603,12 @@ export default {
         const body = await request.json();
         const id = Number(body.id);
         if (!Number.isSafeInteger(id) || id <= 0) return Response.json({ error: "Nieprawidlowe ID osiagniecia." }, { status: 400 });
-        const photo = await env.DB.prepare("SELECT id, object_key FROM clan_drop_photos WHERE achievement_id = ?").bind(id).first();
+        const photo = await env.DB.prepare("SELECT id FROM clan_drop_photos WHERE achievement_id = ?").bind(id).first();
         if (photo) {
-          if (!env.DROP_IMAGES) return Response.json({ error: "Magazyn zdjec R2 nie jest dostepny; usuwanie zostalo wstrzymane." }, { status: 503, headers: { "Cache-Control": "no-store" } });
-          await env.DROP_IMAGES.delete(photo.object_key);
-          await env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id).run();
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM clan_drop_photo_chunks WHERE photo_id = ?").bind(photo.id),
+            env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id)
+          ]);
         }
         const result = await env.DB.prepare("DELETE FROM clan_achievements WHERE id = ?").bind(id).run();
         if (!result.meta?.changes) return Response.json({ error: "Osiagniecie nie istnieje." }, { status: 404 });
