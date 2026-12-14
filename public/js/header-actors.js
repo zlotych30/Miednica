@@ -93,7 +93,7 @@
     actions.hidden = !enabled;
     toggle.textContent = enabled ? 'Tryb edycji aktywny' : 'Tryb edycji';
     if (enabled) { if (state.timer) clearTimeout(state.timer); hideAll(); }
-    else startSequence();
+    else { startSequence(); fetch('/api/header-duck-edit', { method: 'DELETE', credentials: 'same-origin' }).catch(() => {}); }
   }
   toggle?.addEventListener('click', () => {
     if (state.editing) { setEditing(false); return; }
@@ -109,7 +109,7 @@
     const submit = form.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
-      const response = await fetch('/api/admin/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: password.value }) });
+      const response = await fetch('/api/header-duck-edit', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: password.value }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie zalogowac.');
       dialog.hidden = true;
