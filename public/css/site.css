@@ -2745,3 +2745,6 @@
 .duck-edit-actions{position:fixed;top:88px;right:18px;z-index:1300;max-width:min(360px,calc(100vw - 28px));padding:10px 13px;background:#21160eef;border:1px solid #b78b4b;border-radius:6px;color:#ffe0a0;font:12px Arial,sans-serif;box-shadow:0 4px 18px #0009}
 .duck-edit-actions[hidden]{display:none!important}
 @media(max-width:600px){.duck-edit-actions{top:72px;right:10px;max-width:calc(100vw - 20px);padding:8px;font-size:11px}}
+
+/* Delikatne wyrownanie srodkowej kaczki nr 2 z pozostala para. */
+#osrsWomHeading .osrs-wom-duck[data-duck-slot="2"] img{transform:translateY(-3px) scaleX(var(--duck-direction,1));}
