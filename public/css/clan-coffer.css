@@ -40,3 +40,7 @@
  #clanCoffer.is-opening .clan-coffer-trigger::after,
  #clanCoffer.is-opening .clan-coffer-glow{animation:none;opacity:.75}
 }
+
+
+/* TEMPORARILY HIDDEN: Clan Coffer pozostaje w kodzie, ale nie jest wyswietlany. */
+#clanCoffer{display:none!important;}
