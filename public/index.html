@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/css/wom-activity.css">
     <link rel="stylesheet" href="/css/discord-event-board.css">
     <link rel="stylesheet" href="/css/responsive-scale.css">
+    <link rel="stylesheet" href="/css/clan-achievements.css">
 </head>
 <body>
 <div id="clan-roster-ticker" aria-label="Lista członków klanu">
@@ -709,6 +710,30 @@
                             </div>
                         </div>
                     </div>
+
+                    <section id="clanAchievements" class="clan-achievements" aria-label="Osiagniecia klanu">
+                        <div class="clan-achievements-header">
+                            <div>
+                                <h2>OSIAGNIECIA KLanu</h2>
+                                <p>Rzadkie dropy i wazne wydarzenia czlonkow Mennicy.</p>
+                            </div>
+                            <button type="button" id="clanAchievementsRefresh">ODSWIEZ</button>
+                        </div>
+                        <div class="clan-achievements-columns">
+                            <section class="clan-achievements-section">
+                                <h3>OSIAGNIECIA</h3>
+                                <div id="clanAchievementsList" class="clan-achievements-list" aria-live="polite">
+                                    <p class="clan-achievements-state">Ladowanie osiagniec...</p>
+                                </div>
+                            </section>
+                            <section class="clan-achievements-section">
+                                <h3>OSTATNIE DROPY</h3>
+                                <div id="clanDropGallery" class="clan-drop-gallery" aria-live="polite">
+                                    <p class="clan-achievements-state">Ladowanie galerii...</p>
+                                </div>
+                            </section>
+                        </div>
+                    </section>
                 </section>
 
                 <!-- PANEL 2: PRAYER -->
@@ -1301,6 +1326,7 @@
 <script src="/js/radio.js"></script>
 
     <script src="/js/discord-event-board.js"></script>
+    <script src="/js/clan-achievements.js"></script>
     <script src="/js/responsive-scale.js"></script>
 </body>
 </html>
