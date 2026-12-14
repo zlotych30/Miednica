@@ -366,7 +366,7 @@ export default {
       try {
         await ensureClanAchievementTables();
         const achievements = await env.DB.prepare(
-          "SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements ORDER BY created_at DESC, id DESC LIMIT 100"
+          "SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements ORDER BY created_at DESC, id DESC"
         ).all();
         const photos = await env.DB.prepare(
           "SELECT p.id AS photo_id, p.created_at AS shared_at, a.id AS achievement_id, a.player_name, a.item_name, a.value_gp, a.source_name FROM clan_drop_photos p JOIN clan_achievements a ON a.id = p.achievement_id ORDER BY p.created_at DESC, p.id DESC LIMIT 10"
