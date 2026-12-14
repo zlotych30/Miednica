@@ -50,6 +50,17 @@ export default {
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_ban_history_created ON radio_ban_history(created_at DESC)").run();
     };
 
+    // Clan achievements: D1 stores permanent event metadata; R2 stores only the
+    // latest ten shared screenshots. Tables are created lazily to avoid an
+    // unreviewed manual migration against the existing production database.
+    const ensureClanAchievementTables = async () => {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_achievements (id INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT NOT NULL UNIQUE, category TEXT NOT NULL, player_name TEXT NOT NULL, item_name TEXT NOT NULL DEFAULT '', value_gp INTEGER NOT NULL DEFAULT 0, source_name TEXT NOT NULL DEFAULT '', raw_message TEXT NOT NULL, source_timestamp INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, share_token_hash TEXT, share_owner_token_hash TEXT, share_token_used_at INTEGER)").run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_achievements_created ON clan_achievements(created_at DESC)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_drop_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, achievement_id INTEGER NOT NULL UNIQUE, object_key TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_drop_photos_created ON clan_drop_photos(created_at DESC)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+    };
+
     // The moderation page is a static asset, so Wrangler routes this one path
     // through the Worker first. Unauthenticated visitors are redirected away.
     if (url.pathname === "/radio-banned.html") {
@@ -347,6 +358,217 @@ export default {
         return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
       } catch (err) {
         return Response.json({ error: "Nie udalo sie pobrac lub zapisac stanu Clan Coffera." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // Clan achievements: public event list and last ten screenshots.
+    if (url.pathname === "/api/clan/achievements" && request.method === "GET") {
+      try {
+        await ensureClanAchievementTables();
+        const achievements = await env.DB.prepare(
+          "SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements ORDER BY created_at DESC, id DESC LIMIT 100"
+        ).all();
+        const photos = await env.DB.prepare(
+          "SELECT p.id AS photo_id, p.created_at AS shared_at, a.id AS achievement_id, a.player_name, a.item_name, a.value_gp, a.source_name FROM clan_drop_photos p JOIN clan_achievements a ON a.id = p.achievement_id ORDER BY p.created_at DESC, p.id DESC LIMIT 10"
+        ).all();
+        return Response.json({
+          achievements: achievements.results || [],
+          drops: (photos.results || []).map(photo => ({
+            id: photo.photo_id,
+            achievementId: photo.achievement_id,
+            playerName: photo.player_name,
+            itemName: photo.item_name,
+            valueGp: Number(photo.value_gp || 0),
+            sourceName: photo.source_name,
+            sharedAt: photo.shared_at,
+            imageUrl: "/api/clan/drops/image?id=" + encodeURIComponent(photo.photo_id)
+          }))
+        }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie pobrac osiagniec klanu." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // RuneLite submits only system Clan chat events. The paired token identifies
+    // the client; player-name comparison controls the share button but is not
+    // cryptographic proof of the game event.
+    if (url.pathname === "/api/clan/achievements/events" && request.method === "POST") {
+      try {
+        await ensureClanAchievementTables();
+        const body = await request.json();
+        const token = String(body.token || "");
+        const eventKey = String(body.eventKey || "");
+        const category = String(body.category || "");
+        const playerName = String(body.playerName || "").trim();
+        const localPlayerName = String(body.localPlayerName || "").trim();
+        const itemName = String(body.itemName || "").trim();
+        const sourceName = String(body.sourceName || "").trim();
+        const rawMessage = String(body.rawMessage || "").trim();
+        const valueGp = Number(body.valueGp || 0);
+        const sourceTimestamp = Number(body.sourceTimestamp || 0);
+        if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !/^[a-f0-9]{64}$/.test(eventKey)
+          || !["DROP", "RAID_DROP", "PET_DROP"].includes(category)
+          || !playerName || playerName.length > 40 || !rawMessage || rawMessage.length > 1000
+          || itemName.length > 160 || sourceName.length > 160
+          || !Number.isSafeInteger(valueGp) || valueGp < 0 || valueGp > 9000000000000
+          || !Number.isSafeInteger(sourceTimestamp) || sourceTimestamp < 0) {
+          return Response.json({ error: "Nieprawidlowe dane zdarzenia Clan Chatu." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        }
+        const tokenHash = await sha256(token);
+        const pairing = await env.DB.prepare("SELECT token_hash FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
+        if (!pairing) return Response.json({ error: "Plugin RuneLite nie jest sparowany z Mennica." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+
+        const now = Date.now();
+        await env.DB.prepare(
+          "INSERT OR IGNORE INTO clan_achievements (event_key, category, player_name, item_name, value_gp, source_name, raw_message, source_timestamp, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        ).bind(eventKey, category, playerName, itemName, valueGp, sourceName, rawMessage, sourceTimestamp, now).run();
+
+        const achievement = await env.DB.prepare(
+          "SELECT id, category, player_name, item_name, value_gp, share_token_hash, share_owner_token_hash, share_token_used_at FROM clan_achievements WHERE event_key = ?"
+        ).bind(eventKey).first();
+        if (!achievement) throw new Error("Event insert failed.");
+
+        let shareToken = null;
+        const isOwner = localPlayerName && localPlayerName.toLowerCase().replace(/_/g, " ").replace(/\\s+/g, " ").trim()
+          === String(achievement.player_name).toLowerCase().replace(/_/g, " ").replace(/\\s+/g, " ").trim();
+        const shareable = ["DROP", "RAID_DROP"].includes(achievement.category)
+          && String(achievement.item_name || "").length > 0 && Number(achievement.value_gp) > 0;
+        if (isOwner && shareable && !achievement.share_token_used_at) {
+          const candidate = await sha256("mennica-clan-drop-share:" + eventKey + ":" + token);
+          const candidateHash = await sha256(candidate);
+          await env.DB.prepare(
+            "UPDATE clan_achievements SET share_token_hash = COALESCE(share_token_hash, ?), share_owner_token_hash = COALESCE(share_owner_token_hash, ?) WHERE id = ? AND share_token_used_at IS NULL"
+          ).bind(candidateHash, tokenHash, achievement.id).run();
+          const updated = await env.DB.prepare(
+            "SELECT share_token_hash, share_owner_token_hash, share_token_used_at FROM clan_achievements WHERE id = ?"
+          ).bind(achievement.id).first();
+          if (updated && !updated.share_token_used_at
+            && updated.share_owner_token_hash === tokenHash && updated.share_token_hash === candidateHash) {
+            shareToken = candidate;
+          }
+        }
+        return Response.json({
+          success: true,
+          achievementId: achievement.id,
+          duplicate: false,
+          canShare: !!shareToken,
+          shareToken
+        }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie zapisac zdarzenia klanu." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // One-time screenshot upload. Requires the same paired RuneLite token that
+    // received the owner-only share token. Original PNG bytes are stored in R2.
+    if (url.pathname === "/api/clan/drops/share" && request.method === "POST") {
+      try {
+        await ensureClanAchievementTables();
+        if (!env.DROP_IMAGES) return Response.json({ error: "Magazyn zdjec R2 nie jest jeszcze skonfigurowany." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+        const body = await request.json();
+        const token = String(body.token || "");
+        const shareToken = String(body.shareToken || "");
+        const achievementId = Number(body.achievementId);
+        const imageBase64 = String(body.imageBase64 || "");
+        if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !/^[a-f0-9]{64}$/.test(shareToken)
+          || !Number.isSafeInteger(achievementId) || achievementId <= 0
+          || imageBase64.length < 100 || imageBase64.length > 15000000
+          || !/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) {
+          return Response.json({ error: "Nieprawidlowy upload screenshotu." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        }
+        const tokenHash = await sha256(token);
+        const pairing = await env.DB.prepare("SELECT token_hash FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
+        if (!pairing) return Response.json({ error: "Plugin RuneLite nie jest sparowany." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+        const shareHash = await sha256(shareToken);
+        const achievement = await env.DB.prepare(
+          "SELECT id, share_token_hash, share_owner_token_hash, share_token_used_at FROM clan_achievements WHERE id = ?"
+        ).bind(achievementId).first();
+        if (!achievement || achievement.share_token_hash !== shareHash
+          || achievement.share_owner_token_hash !== tokenHash || achievement.share_token_used_at) {
+          return Response.json({ error: "Ten drop nie moze byc juz udostepniony." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+        }
+
+        let bytes;
+        try { bytes = Uint8Array.from(atob(imageBase64), ch => ch.charCodeAt(0)); }
+        catch { return Response.json({ error: "Nieprawidlowy obraz PNG." }, { status: 400 }); }
+        if (bytes.length < 8 || bytes.length > 10000000
+          || bytes[0] !== 137 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71) {
+          return Response.json({ error: "Screenshot musi byc plikiem PNG do 10 MB." }, { status: 400 });
+        }
+
+        const objectKey = "clan-drops/" + achievementId + "/" + crypto.randomUUID() + ".png";
+        await env.DROP_IMAGES.put(objectKey, bytes, {
+          httpMetadata: { contentType: "image/png", cacheControl: "public, max-age=31536000, immutable" }
+        });
+        const usedAt = Date.now();
+        const claim = await env.DB.prepare(
+          "UPDATE clan_achievements SET share_token_used_at = ? WHERE id = ? AND share_token_hash = ? AND share_owner_token_hash = ? AND share_token_used_at IS NULL"
+        ).bind(usedAt, achievementId, shareHash, tokenHash).run();
+        if (!claim.meta?.changes) {
+          await env.DROP_IMAGES.delete(objectKey);
+          return Response.json({ error: "Drop zostal juz udostepniony." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+        }
+
+        await env.DB.prepare(
+          "INSERT INTO clan_drop_photos (achievement_id, object_key, created_at) VALUES (?, ?, ?)"
+        ).bind(achievementId, objectKey, usedAt).run();
+
+        const oldPhotos = await env.DB.prepare(
+          "SELECT id, object_key FROM clan_drop_photos ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET 10"
+        ).all();
+        if (oldPhotos.results?.length) {
+          await env.DB.batch(oldPhotos.results.map(photo =>
+            env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id)
+          ));
+          await Promise.all(oldPhotos.results.map(photo => env.DROP_IMAGES.delete(photo.object_key)));
+        }
+        const photo = await env.DB.prepare("SELECT id FROM clan_drop_photos WHERE achievement_id = ?").bind(achievementId).first();
+        return Response.json({ success: true, photoId: photo?.id || null, retained: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie udostepnic screenshotu dropu." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    if (url.pathname === "/api/clan/drops/image" && request.method === "GET") {
+      try {
+        await ensureClanAchievementTables();
+        if (!env.DROP_IMAGES) return new Response("Image storage unavailable.", { status: 503 });
+        const photoId = Number(url.searchParams.get("id"));
+        if (!Number.isSafeInteger(photoId) || photoId <= 0) return new Response("Not found.", { status: 404 });
+        const photo = await env.DB.prepare("SELECT object_key FROM clan_drop_photos WHERE id = ?").bind(photoId).first();
+        if (!photo) return new Response("Not found.", { status: 404 });
+        const object = await env.DROP_IMAGES.get(photo.object_key);
+        if (!object) return new Response("Not found.", { status: 404 });
+        return new Response(object.body, {
+          headers: {
+            "Content-Type": "image/png",
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff"
+          }
+        });
+      } catch (err) {
+        return new Response("Unable to load image.", { status: 500 });
+      }
+    }
+
+    // Admin-only removal of an achievement also removes its associated R2 image.
+    if (url.pathname === "/api/admin/clan/achievements" && request.method === "DELETE") {
+      try {
+        if (!(await isAdmin(request, env))) return Response.json({ error: "Wymagana sesja administratora." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+        await ensureClanAchievementTables();
+        const body = await request.json();
+        const id = Number(body.id);
+        if (!Number.isSafeInteger(id) || id <= 0) return Response.json({ error: "Nieprawidlowe ID osiagniecia." }, { status: 400 });
+        const photo = await env.DB.prepare("SELECT id, object_key FROM clan_drop_photos WHERE achievement_id = ?").bind(id).first();
+        if (photo) {
+          await env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id).run();
+          if (env.DROP_IMAGES) await env.DROP_IMAGES.delete(photo.object_key);
+        }
+        const result = await env.DB.prepare("DELETE FROM clan_achievements WHERE id = ?").bind(id).run();
+        if (!result.meta?.changes) return Response.json({ error: "Osiagniecie nie istnieje." }, { status: 404 });
+        return Response.json({ success: true, deleted: id }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie usunac osiagniecia." }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }
     }
 
