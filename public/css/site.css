@@ -2748,3 +2748,7 @@
 
 /* Delikatne wyrownanie srodkowej kaczki nr 2 z pozostala para. */
 #osrsWomHeading .osrs-wom-duck[data-duck-slot="2"] img{transform:translateY(-6px) scaleX(var(--duck-direction,1));}
+
+/* Kaczki 1 i 3 maja jednoliniowe komunikaty; kaczka 2 zachowuje zawijanie. */
+#osrsWomHeading .osrs-wom-duck[data-duck-slot="1"] .osrs-wom-duck-speech,
+#osrsWomHeading .osrs-wom-duck[data-duck-slot="3"] .osrs-wom-duck-speech{white-space:nowrap;overflow-wrap:normal;}
