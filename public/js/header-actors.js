@@ -16,7 +16,12 @@
   function defaultPositions() {
     const heading = document.getElementById('osrsWomHeading');
     const rect = heading ? heading.getBoundingClientRect() : { left: 0, top: innerHeight * .25, width: innerWidth };
-    const fractions = [.08, .5, .92];
+    const fractions = [];
+    ducks.forEach(() => {
+      let fraction = .05 + Math.random() * .9;
+      for (let attempt = 0; attempt < 30 && fractions.some(existing => Math.abs(existing - fraction) < .15); attempt++) fraction = .05 + Math.random() * .9;
+      fractions.push(fraction);
+    });
     const y = Math.max(3, Math.min(96, (rect.top + 3) / innerHeight * 100));
     ducks.forEach((duck, i) => {
       const x = Math.max(2, Math.min(98, (rect.left + rect.width * fractions[i]) / innerWidth * 100));
