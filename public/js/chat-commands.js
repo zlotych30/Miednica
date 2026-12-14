@@ -1,6 +1,6 @@
 /* ==========================================================================
  * CHAT COMMANDS — registry of slash commands.
- * Public: /pomoc. Administrator-only: /kufer [amount], /ogloszenie <1|2|3> <text>.
+ * Public: /pomoc. Administrator-only: /kufer [amount].
  * Permissions are checked in the UI for discoverability and again by Worker
  * for writes. Do not add a command here without implementing its action.
  * ========================================================================== */
@@ -16,25 +16,6 @@
       adminOnly: false,
       async execute({ notify }) {
         notify('Brak dodatkowych komend.');
-      }
-    },
-    {
-      name: '/ogloszenie', insertText: '/ogloszenie ', usage: '/ogloszenie <1|2|3> <tekst>',
-      description: 'Ustaw pelny dialog jednej z trzech postaci.', adminOnly: true,
-      async execute({ args, notify }) {
-        const slotNumber = args.shift();
-        const slots = { '1': 'left', '2': 'dragon', '3': 'rune' };
-        const slot = slots[slotNumber];
-        const text = args.join(' ').trim();
-        if (!slot || !text) throw new Error('Uzycie: /ogloszenie <1|2|3> <tekst>.');
-        const response = await fetch('/api/header-announcements', {
-          method: 'POST', credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slot, text })
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie ustawic dialogu.');
-        notify('Zapisano dialog postaci ' + slotNumber + ': ' + result.text);
       }
     },
     {
