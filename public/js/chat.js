@@ -148,15 +148,21 @@
                 }
             }
 
+            function notifyAdminAuthChange() {
+                window.dispatchEvent(new CustomEvent('osrs-admin-auth-change', { detail: { authenticated: isChatUnlocked } }));
+            }
+
             function setAdminChatAccess(unlocked) {
                 isChatUnlocked = Boolean(unlocked);
                 if (isChatUnlocked) isDJChatUnlocked = false;
                 renderAuth();
+                notifyAdminAuthChange();
             }
 
             function setDJChatAccess(unlocked) {
                 isDJChatUnlocked = Boolean(unlocked) && !isChatUnlocked;
                 renderAuth();
+                notifyAdminAuthChange();
             }
 
             function formatOsrsText(rawText) {
@@ -323,8 +329,7 @@
                     const result = await response.json().catch(() => ({}));
                     if (!response.ok) {
                         if (response.status === 401) {
-                            isChatUnlocked = false;
-                            renderAuth();
+                            setAdminChatAccess(false);
                         }
                         throw new Error(result.error || 'Nie udało się wysłać wiadomości.');
                     }
@@ -437,11 +442,13 @@
             const api = Object.freeze({
                 setAdminChatAccess,
                 setDJChatAccess,
+                isAdminUnlocked() { return isChatUnlocked; },
                 init() {
                     if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.isUnlocked === 'function') {
                         isChatUnlocked = Boolean(OSRS_TABS.news.isUnlocked());
                     }
                     renderAuth();
+                    notifyAdminAuthChange();
                     initChatCommands();
                     loadChatMessages();
                     if (!chatRefreshTimer) {
