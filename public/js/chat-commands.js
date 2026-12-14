@@ -19,6 +19,23 @@
       }
     },
     {
+      name: '/ogloszenia',
+      insertText: '/ogloszenia ',
+      usage: '/ogloszenia <1|2|3> <tekst>',
+      description: 'Ustaw pelny dialog jednej z trzech kaczek na belce leaderboardu.',
+      adminOnly: true,
+      async execute({ args, notify }) {
+        const slotNumber = args.shift();
+        const slots = { '1': 'left', '2': 'dragon', '3': 'rune' };
+        const slot = slots[slotNumber], text = args.join(' ').trim();
+        if (!slot || !text) throw new Error('Uzycie: /ogloszenia <1|2|3> <tekst>.');
+        const response = await fetch('/api/header-announcements', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot, text }) });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie ustawic dialogu.');
+        notify('Zapisano dialog kaczki ' + slotNumber + ': ' + result.text);
+      }
+    },
+    {
       name: '/kufer',
       insertText: '/kufer ',
       usage: '/kufer <kwota>',
