@@ -341,6 +341,23 @@
             </a>
         </div>
 
+            <button type="button" id="duckEditToggle" class="duck-edit-toggle">Tryb edycji</button>
+        </div>
+        <div id="duckEditDialog" class="duck-edit-dialog" hidden>
+          <form id="duckEditLoginForm" class="duck-edit-dialog-card">
+            <label for="duckEditPassword">Haslo Administratora</label>
+            <input id="duckEditPassword" type="password" autocomplete="current-password" required maxlength="200">
+            <p id="duckEditLoginError" role="alert"></p>
+            <div><button type="submit">Odblokuj edycje</button><button type="button" id="duckEditCancel">Anuluj</button></div>
+          </form>
+        </div>
+        <div id="duckEditActions" class="duck-edit-actions" hidden>
+          <span>Przeciagnij kaczki w wybrane miejsca.</span>
+          <button type="button" id="duckEditSave">Zapisz pozycje</button>
+          <button type="button" id="duckEditExit">Zakoncz edycje</button>
+          <span id="duckEditStatus" role="status"></span>
+        </div>
+
         <!-- KOMPAKTOWE PODIUM TOP 3 WEEKLY EXPERIENCE (WISE OLD MAN GRUPA 14406) -->
         <div class="osrs-wom-section" aria-label="Wise Old Man Weekly Experience Top 3">
             <div class="osrs-wom-heading" id="osrsWomHeading">
