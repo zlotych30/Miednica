@@ -288,8 +288,8 @@
 
         /* Prawa wewnetrzna: Rycerz Full Rune */
         .osrs-header-scene.right-scene-rune {
-            left: calc(50% + 600px);
-            right: auto;
+            left: auto;
+            right: max(18px, calc((100% - 1700px)/2 + 28px));
             top: auto;
             bottom: 10px;
             width: 155px;
