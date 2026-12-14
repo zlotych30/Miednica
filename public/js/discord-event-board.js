@@ -216,10 +216,6 @@
         function renderEvent(event, index) {
             const article = element('article', 'discord-event-parchment' + (index === 0 ? ' is-latest' : ''));
             const header = element('div', 'discord-event-entry-header');
-            const titleRow = element('div', 'deb-title-row');
-            titleRow.appendChild(element('h3', 'discord-event-entry-title', 'Ogłoszenie'));
-            if (index === 0) titleRow.appendChild(element('span', 'deb-ribbon', 'NAJNOWSZE'));
-            header.appendChild(titleRow);
             const meta = element('div', 'discord-event-entry-meta');
             const identity = element('div', 'discord-event-author-identity');
             const authorName = String(event.author_name || 'Użytkownik Discord').slice(0, 100);
