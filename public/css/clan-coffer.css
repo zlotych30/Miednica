@@ -17,7 +17,7 @@
 #clanCoffer .clan-coffer-value[hidden]{display:none}
 @keyframes clanCofferValueRise{from{opacity:0;transform:translateY(13px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:1580px){#clanCoffer.clan-coffer{right:12px;bottom:0;width:250px;min-height:225px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-8px;top:0;width:132px;height:210px}#clanCoffer .clan-coffer-value{top:-6px;font-size:23px}}
-@media(min-width:1901px){#clanCoffer.clan-coffer{left:calc(50% + 470px);right:auto;width:205px;min-height:225px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-10px;top:0;width:132px;height:210px}#clanCoffer .clan-coffer-value{font-size:23px}}
+@media(min-width:1901px){#clanCoffer.clan-coffer{left:calc(50% + 530px);right:auto;width:205px;min-height:225px}#clanCoffer .clan-coffer-trigger{width:190px;height:150px}#clanCoffer .clan-coffer-sign{right:-10px;top:0;width:132px;height:210px}#clanCoffer .clan-coffer-value{font-size:23px}}
 @media(max-width:900px){#clanCoffer.clan-coffer{display:none}}
 @media(prefers-reduced-motion:reduce){#clanCoffer .clan-coffer-lid,#clanCoffer .clan-coffer-glow,#clanCoffer .clan-coffer-coins{transition:none}#clanCoffer .clan-coffer-sign-swing{animation:none}#clanCoffer .clan-coffer-value{animation:none}}
 
