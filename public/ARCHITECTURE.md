@@ -252,8 +252,8 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 
 ## Persistent OSRS header announcements
 
-- Three independent administrator commands: `/ogloszenie1 <text>`, `/ogloszenie2 <text>`, and `/ogloszenie3 <text>`.
-- The commands update the Twisted Bow hunter, Full Dragon warrior, and Full Rune knight respectively. Each text is stored in the D1 table `header_announcements` and persists until that same slot is changed.
+- One administrator command accepts a slot number and full custom message: `/ogloszenie 1 <text>`, `/ogloszenie 2 <text>`, or `/ogloszenie 3 <text>`.
+- The commands update the Twisted Bow hunter, Full Dragon warrior, and Full Rune knight respectively. Each text is stored in the D1 table `header_announcements` and persists until that same slot is changed. Characters display only the supplied text; no built-in phrases or prefixes are added.
 - The public GET endpoint `/api/header-announcements` supplies the three texts to the header. The administrator-only POST endpoint updates exactly one slot; authorization is enforced by `isAdmin` in the Worker.
-- Polish diacritics are normalized to ASCII both on write and before display. Each character speaks in sequence with yellow, black-outlined OSRS-style overhead text; the sequence repeats continuously while the page is open. Clients poll for updates every 12 seconds.
+- Polish diacritics are normalized to ASCII both on write and before display. Each character speaks in sequence with yellow, black-outlined OSRS-style overhead text at half the previous font size; the sequence repeats continuously while the page is open. Clients poll for updates every 12 seconds.
 - The old floating XP labels are removed from the three header characters.
