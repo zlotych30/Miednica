@@ -303,6 +303,11 @@
             bottom: 10px;
             width: 155px;
             height: 190px;
+            z-index: 8;
+        }
+        /* Rycerz i jego dialog musza byc nad kufrem oraz tabliczka. */
+        .osrs-header-scene.right-scene-rune .osrs-overhead-chat {
+            z-index: 50;
         }
 
         /* Prawa zewnetrzna: Lowca przy ognisku */
