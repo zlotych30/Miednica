@@ -414,6 +414,20 @@ export default {
           || !Number.isSafeInteger(sourceTimestamp) || sourceTimestamp < 0) {
           return Response.json({ error: "Nieprawidlowe dane zdarzenia Clan Chatu." }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
+        const normalizedPlayer = value => String(value || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+        const normalizedMessage = normalizedPlayer(rawMessage);
+        const categoryPhraseValid = category === "DROP"
+          ? normalizedMessage.includes("received a drop")
+          : category === "RAID_DROP"
+            ? normalizedMessage.includes("received special loot from a raid:")
+            : (normalizedMessage.includes("has a funny feeling like")
+              || normalizedMessage.includes("backpack:")
+              || normalizedMessage.includes("something special:"));
+        if (!categoryPhraseValid || !normalizedMessage.startsWith(normalizedPlayer(playerName))
+          || await sha256(sourceTimestamp + "|" + rawMessage) !== eventKey) {
+          return Response.json({ error: "Zdarzenie nie pasuje do oczekiwanego komunikatu systemowego." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        }
+
         const tokenHash = await sha256(token);
         const pairing = await env.DB.prepare("SELECT token_hash FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
         if (!pairing) return Response.json({ error: "Plugin RuneLite nie jest sparowany z Mennica." }, { status: 401, headers: { "Cache-Control": "no-store" } });
