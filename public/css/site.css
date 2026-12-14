@@ -310,7 +310,7 @@
             position: absolute; left: 50%; top: -26px; z-index: 20;
             width: max-content; max-width: min(320px, 42vw);
             color: #ffff00; font-family: var(--font-osrs, var(--font-ui));
-            font-size: clamp(13px, 0.95vw, 17px); font-weight: 700; line-height: 1.18;
+            font-size: clamp(6.5px, 0.475vw, 8.5px); font-weight: 700; line-height: 1.18;
             text-align: center; white-space: normal; overflow-wrap: anywhere;
             text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px #000;
             transform: translateX(-50%); pointer-events: none; user-select: none;
