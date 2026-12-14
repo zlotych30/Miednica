@@ -248,3 +248,12 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - Brak/nieobsługiwany JSON, pusty body lub błąd samego przekazania do tablicy nie blokuje dotychczasowego zapisu sygnału dla RuneLite. Endpoint zwraca pole `board_post_stored` informujące, czy wpis trafił również na tablicę.
 - Obsługiwany zakres danych jest taki sam jak obecny odbiornik Eventy: tekst, autor, dostępne dane avatara, do 10 załączników HTTPS i timestamp/link wiadomości. Treść jest ograniczona do 4000 znaków. Rich embeds Discorda nie są jeszcze renderowane.
 - Po wdrożeniu trzeba wykonać testową publikację na kanale Ogłoszenia i sprawdzić `board_post_stored: true` oraz wpis z etykietą `#ogłoszenia` w `GET /api/discord/events`. Zmiana w repozytorium sama nie wdraża Workera na Cloudflare.
+
+
+## Persistent OSRS header announcements
+
+- Three independent administrator commands: `/ogloszenie1 <text>`, `/ogloszenie2 <text>`, and `/ogloszenie3 <text>`.
+- The commands update the Twisted Bow hunter, Full Dragon warrior, and Full Rune knight respectively. Each text is stored in the D1 table `header_announcements` and persists until that same slot is changed.
+- The public GET endpoint `/api/header-announcements` supplies the three texts to the header. The administrator-only POST endpoint updates exactly one slot; authorization is enforced by `isAdmin` in the Worker.
+- Polish diacritics are normalized to ASCII both on write and before display. Each character speaks in sequence with yellow, black-outlined OSRS-style overhead text; the sequence repeats continuously while the page is open. Clients poll for updates every 12 seconds.
+- The old floating XP labels are removed from the three header characters.
