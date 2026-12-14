@@ -15,11 +15,11 @@
   }
   function defaultPositions() {
     const heading = document.getElementById('osrsWomHeading');
-    const rect = heading ? heading.getBoundingClientRect() : { top: innerHeight * .25, height: 50 };
-    const y = Math.max(8, Math.min(90, (rect.top + rect.height / 2) / innerHeight * 100));
-    const xs = [18, 50, 82];
+    const rect = heading ? heading.getBoundingClientRect() : { left: 0, top: innerHeight * .25, width: innerWidth };
+    const fractions = [.08, .5, .92];
+    const y = Math.max(3, Math.min(96, (rect.top + 3) / innerHeight * 100));
     ducks.forEach((duck, i) => {
-      const x = xs[i] ?? 50;
+      const x = Math.max(2, Math.min(98, (rect.left + rect.width * fractions[i]) / innerWidth * 100));
       setPosition(duck, { x, y });
       duck.style.setProperty('--duck-direction', Math.random() < .5 ? '-1' : '1');
     });
