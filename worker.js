@@ -561,8 +561,9 @@ export default {
         if (!Number.isSafeInteger(id) || id <= 0) return Response.json({ error: "Nieprawidlowe ID osiagniecia." }, { status: 400 });
         const photo = await env.DB.prepare("SELECT id, object_key FROM clan_drop_photos WHERE achievement_id = ?").bind(id).first();
         if (photo) {
+          if (!env.DROP_IMAGES) return Response.json({ error: "Magazyn zdjec R2 nie jest dostepny; usuwanie zostalo wstrzymane." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+          await env.DROP_IMAGES.delete(photo.object_key);
           await env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id).run();
-          if (env.DROP_IMAGES) await env.DROP_IMAGES.delete(photo.object_key);
         }
         const result = await env.DB.prepare("DELETE FROM clan_achievements WHERE id = ?").bind(id).run();
         if (!result.meta?.changes) return Response.json({ error: "Osiagniecie nie istnieje." }, { status: 404 });
