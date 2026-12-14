@@ -2,9 +2,9 @@
 'use strict';
 (() => {
   const actors = [
-    { slot: 'left', bubble: 'leftActorSpeech', prefix: 'Ej, slyszales?' },
-    { slot: 'dragon', bubble: 'leftDragonSpeech', prefix: 'Grazyna mowila, ze Stefan jej mowil, ze' },
-    { slot: 'rune', bubble: 'rightRuneSpeech', prefix: 'Ptaszki cwierkaja, ze' }
+    { slot: 'left', bubble: 'leftActorSpeech' },
+    { slot: 'dragon', bubble: 'leftDragonSpeech' },
+    { slot: 'rune', bubble: 'rightRuneSpeech' }
   ];
   const state = { announcements: { left: '', dragon: '', rune: '' }, version: '', timer: null };
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[łŁ]/g, c => c === 'Ł' ? 'L' : 'l');
@@ -16,7 +16,7 @@
     const message = state.announcements[actor.slot];
     const el = document.getElementById(actor.bubble);
     if (!el || !message) return;
-    el.textContent = actor.prefix + ' ' + message;
+    el.textContent = message;
     el.hidden = false;
     el.classList.remove('is-speaking');
     void el.offsetWidth;
@@ -35,7 +35,7 @@
         const el = document.getElementById(actor.bubble);
         if (el) { el.hidden = true; el.classList.remove('is-speaking'); }
         state.timer = window.setTimeout(speakNext, 1100);
-      }, durationFor(actor.prefix + " " + state.announcements[actor.slot]));
+      }, durationFor(state.announcements[actor.slot]));
     };
     speakNext();
   }
