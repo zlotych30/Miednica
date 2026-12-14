@@ -1,6 +1,6 @@
 /* ==========================================================================
  * CHAT COMMANDS — registry of slash commands.
- * Public: /pomoc. Administrator-only: /kufer [amount].
+ * Public: /pomoc. Administrator-only: /kufer [amount], /ogloszenie <1|2|3> <text>.
  * Permissions are checked in the UI for discoverability and again by Worker
  * for writes. Do not add a command here without implementing its action.
  * ========================================================================== */
@@ -19,39 +19,22 @@
       }
     },
     {
-      name: '/ogloszenie1', insertText: '/ogloszenie1 ', usage: '/ogloszenie1 <tekst>',
-      description: 'Ustaw dialog lowczyni z Twisted Bow.', adminOnly: true,
+      name: '/ogloszenie', insertText: '/ogloszenie ', usage: '/ogloszenie <1|2|3> <tekst>',
+      description: 'Ustaw pelny dialog jednej z trzech postaci.', adminOnly: true,
       async execute({ args, notify }) {
+        const slotNumber = args.shift();
+        const slots = { '1': 'left', '2': 'dragon', '3': 'rune' };
+        const slot = slots[slotNumber];
         const text = args.join(' ').trim();
-        if (!text) throw new Error('Uzycie: /ogloszenie1 <tekst>.');
-        const response = await fetch('/api/header-announcements', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot: 'left', text }) });
+        if (!slot || !text) throw new Error('Uzycie: /ogloszenie <1|2|3> <tekst>.');
+        const response = await fetch('/api/header-announcements', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slot, text })
+        });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie ustawic dialogu.');
-        notify('Zapisano dialog postaci 1: ' + result.text);
-      }
-    },
-    {
-      name: '/ogloszenie2', insertText: '/ogloszenie2 ', usage: '/ogloszenie2 <tekst>',
-      description: 'Ustaw dialog wojownika Full Dragon.', adminOnly: true,
-      async execute({ args, notify }) {
-        const text = args.join(' ').trim();
-        if (!text) throw new Error('Uzycie: /ogloszenie2 <tekst>.');
-        const response = await fetch('/api/header-announcements', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot: 'dragon', text }) });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie ustawic dialogu.');
-        notify('Zapisano dialog postaci 2: ' + result.text);
-      }
-    },
-    {
-      name: '/ogloszenie3', insertText: '/ogloszenie3 ', usage: '/ogloszenie3 <tekst>',
-      description: 'Ustaw dialog rycerza Full Rune.', adminOnly: true,
-      async execute({ args, notify }) {
-        const text = args.join(' ').trim();
-        if (!text) throw new Error('Uzycie: /ogloszenie3 <tekst>.');
-        const response = await fetch('/api/header-announcements', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot: 'rune', text }) });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie ustawic dialogu.');
-        notify('Zapisano dialog postaci 3: ' + result.text);
+        notify('Zapisano dialog postaci ' + slotNumber + ': ' + result.text);
       }
     },
     {
