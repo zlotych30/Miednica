@@ -266,3 +266,15 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - Administrator commands `/ogloszenia 1 <text>`, `/ogloszenia 2 <text>` and `/ogloszenia 3 <text>` update the corresponding persistent announcement slots through the existing `POST /api/header-announcements` endpoint. D1 storage and server-side administrator authorization remain unchanged.
 - Announcements are displayed sequentially above their matching duck, using RuneScape Chat Font, yellow text and black outline. Text is normalized to ASCII.
 - The previous header characters remain hidden and Clan Coffer remains hidden. Browser checks are required for sprite availability, visual placement, random distribution, mobile widths and announcement rendering.
+
+## Clan Achievements and drop screenshots
+
+- `public/js/clan-achievements.js` owns the `#clanAchievements` UI; `public/css/clan-achievements.css` is scoped to the same root.
+- `GET /api/clan/achievements` returns the permanent achievement history and the ten most recent shared screenshots.
+- RuneLite posts parsed `CLAN_MESSAGE` events to `POST /api/clan/achievements/events`. The endpoint accepts only a valid existing RuneLite pairing token and deduplicates by the supplied SHA-256 event key.
+- The owner-only share token is returned only when the submitted local player name matches the achievement player name. This is a client-side identity assertion, not cryptographic proof that a game drop occurred.
+- RuneLite captures the screenshot on explicit click through RuneLite's `ImageCapture`; the original PNG is uploaded to `POST /api/clan/drops/share`.
+- D1 stores permanent achievement metadata and share state. R2 stores screenshot objects through the `DROP_IMAGES` binding. The Worker retains the newest ten gallery objects and deletes older R2 files.
+- `DELETE /api/admin/clan/achievements` requires the existing administrator session and deletes the achievement plus its associated screenshot object.
+- Before deployment, create the Cloudflare R2 bucket `mennica-clan-drops` and ensure the `DROP_IMAGES` binding in `wrangler.jsonc` points to it. The Worker returns HTTP 503 for screenshot uploads until the binding is available.
+- No production deployment or RuneLite Plugin Hub publication is implied by commits. Validate the R2 binding, D1 lazy table creation, paired event submission, owner/non-owner share visibility, screenshot upload, ten-image retention, and administrator deletion before treating the feature as production-ready.
