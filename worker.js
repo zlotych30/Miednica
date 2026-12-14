@@ -229,6 +229,37 @@ export default {
       }
     }
 
+    // Global viewport-relative OSRS duck positions; only an administrator may save them.
+    if (url.pathname === "/api/header-duck-positions") {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS header_duck_positions (id INTEGER PRIMARY KEY CHECK(id = 1), positions_json TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        if (request.method === "GET") {
+          const row = await env.DB.prepare("SELECT positions_json, updated_at FROM header_duck_positions WHERE id = 1").first();
+          let positions = [];
+          if (row?.positions_json) { try { positions = JSON.parse(row.positions_json); } catch (_) {} }
+          return Response.json({ positions, updated_at: row?.updated_at || null }, { headers: { "Cache-Control": "no-store" } });
+        }
+        if (request.method === "POST") {
+          if (!(await isAdmin(request, env))) return Response.json({ error: "Tylko administrator moze zmieniac polozenie kaczek." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+          const body = await request.json();
+          if (!Array.isArray(body.positions) || body.positions.length !== 3) return Response.json({ error: "Wymagane sa pozycje wszystkich trzech kaczek." }, { status: 400 });
+          const seen = new Set();
+          const positions = body.positions.map(item => {
+            const slot = Number(item.slot), x = Number(item.x), y = Number(item.y);
+            if (![1,2,3].includes(slot) || seen.has(slot) || !Number.isFinite(x) || !Number.isFinite(y) || x < 2 || x > 98 || y < 3 || y > 96) throw new Error("Nieprawidlowa pozycja kaczki.");
+            seen.add(slot);
+            return { slot, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
+          });
+          if (seen.size !== 3) return Response.json({ error: "Brakuje pozycji jednej z kaczek." }, { status: 400 });
+          await env.DB.prepare("INSERT INTO header_duck_positions (id, positions_json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET positions_json = excluded.positions_json, updated_at = excluded.updated_at").bind(JSON.stringify(positions), Date.now()).run();
+          return Response.json({ success: true, positions }, { headers: { "Cache-Control": "no-store" } });
+        }
+        return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie pobrac lub zapisac polozenia kaczek: " + String(err?.message || err) }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
     // Persistent OSRS header announcements; writes require an administrator session.
     if (url.pathname === "/api/header-announcements") {
       try {
