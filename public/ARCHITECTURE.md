@@ -257,3 +257,12 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - The public GET endpoint `/api/header-announcements` supplies the three texts to the header. The administrator-only POST endpoint updates exactly one slot; authorization is enforced by `isAdmin` in the Worker.
 - Polish diacritics are normalized to ASCII both on write and before display. Each character speaks in sequence with yellow, black-outlined OSRS-style overhead text at half the previous font size; the sequence repeats continuously while the page is open. Clients poll for updates every 12 seconds.
 - The old floating XP labels are removed from the three header characters.
+
+
+## OSRS ducks on the leaderboard heading
+
+- Three OSRS duck sprites are anchored as an absolute overlay inside `#osrsWomHeading`; they do not contribute to leaderboard layout dimensions.
+- Each duck receives an independent random horizontal position along the heading width and a random horizontal mirror direction on page load and viewport resize.
+- Administrator commands `/ogloszenia 1 <text>`, `/ogloszenia 2 <text>` and `/ogloszenia 3 <text>` update the corresponding persistent announcement slots through the existing `POST /api/header-announcements` endpoint. D1 storage and server-side administrator authorization remain unchanged.
+- Announcements are displayed sequentially above their matching duck, using RuneScape Chat Font, yellow text and black outline. Text is normalized to ASCII.
+- The previous header characters remain hidden and Clan Coffer remains hidden. Browser checks are required for sprite availability, visual placement, random distribution, mobile widths and announcement rendering.
