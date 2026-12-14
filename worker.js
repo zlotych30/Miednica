@@ -6,6 +6,7 @@
 // --- Bezpieczne logowanie administratora: haslo w D1, sesja w ciasteczku HttpOnly ---
 const SESSION_COOKIE = "__Host-admin_session";
 const DJ_SESSION_COOKIE = "__Host-dj_session";
+const DUCK_EDIT_COOKIE = "__Host-duck_edit_session";
 // Cloudflare Workers WebCrypto ogranicza PBKDF2 do 100000 iteracji.
 const PBKDF2_ITERATIONS = 100000;
 function toHex(bytes) { return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join(""); }
@@ -26,6 +27,13 @@ async function isAdmin(request, env) {
   const token = cookieValue(request, SESSION_COOKIE);
   if (!token) return false;
   const row = await env.DB.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash = ? AND expires_at > ?").bind(await sha256(token), Date.now()).first();
+  return !!row;
+}
+async function isDuckEditor(request, env) {
+  const token = cookieValue(request, DUCK_EDIT_COOKIE);
+  if (!token) return false;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS header_duck_edit_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)").run();
+  const row = await env.DB.prepare("SELECT token_hash FROM header_duck_edit_sessions WHERE token_hash = ? AND expires_at > ?").bind(await sha256(token), Date.now()).first();
   return !!row;
 }
 function sessionCookie(token, maxAge=43200) { return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`; }
@@ -229,6 +237,29 @@ export default {
       }
     }
 
+    // Dedicated short-lived duck-editor session; does not grant the full administrator session.
+    if (url.pathname === "/api/header-duck-edit") {
+      if (request.method === "POST") {
+        try {
+          const password = String((await request.json()).password || "");
+          if (!password || password.length > 200) return Response.json({ error: "Wpisz haslo Administratora." }, { status: 400 });
+          const credential = await env.DB.prepare("SELECT salt, password_hash FROM admin_credentials WHERE id = 1").first();
+          if (!credential || await hashPassword(password, credential.salt) !== credential.password_hash) return Response.json({ error: "Nieprawidlowe haslo Administratora." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS header_duck_edit_sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)").run();
+          const token = toHex(crypto.getRandomValues(new Uint8Array(32)));
+          const expires = Date.now() + 30 * 60 * 1000;
+          await env.DB.prepare("INSERT INTO header_duck_edit_sessions (token_hash, expires_at) VALUES (?, ?)").bind(await sha256(token), expires).run();
+          return Response.json({ success: true }, { headers: { "Set-Cookie": `${DUCK_EDIT_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=1800`, "Cache-Control": "no-store" } });
+        } catch (err) { return Response.json({ error: "Nie udalo sie uruchomic trybu edycji." }, { status: 500 }); }
+      }
+      if (request.method === "DELETE") {
+        const token = cookieValue(request, DUCK_EDIT_COOKIE);
+        if (token) await env.DB.prepare("DELETE FROM header_duck_edit_sessions WHERE token_hash = ?").bind(await sha256(token)).run().catch(() => {});
+        return Response.json({ success: true }, { headers: { "Set-Cookie": `${DUCK_EDIT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`, "Cache-Control": "no-store" } });
+      }
+      return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
+    }
+
     // Global viewport-relative OSRS duck positions; only an administrator may save them.
     if (url.pathname === "/api/header-duck-positions") {
       try {
@@ -240,7 +271,7 @@ export default {
           return Response.json({ positions, updated_at: row?.updated_at || null }, { headers: { "Cache-Control": "no-store" } });
         }
         if (request.method === "POST") {
-          if (!(await isAdmin(request, env))) return Response.json({ error: "Tylko administrator moze zmieniac polozenie kaczek." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+          if (!(await isDuckEditor(request, env))) return Response.json({ error: "Sesja edycji wygasla. Wprowadz ponownie haslo Administratora." }, { status: 401, headers: { "Cache-Control": "no-store" } });
           const body = await request.json();
           if (!Array.isArray(body.positions) || body.positions.length !== 3) return Response.json({ error: "Wymagane sa pozycje wszystkich trzech kaczek." }, { status: 400 });
           const seen = new Set();
