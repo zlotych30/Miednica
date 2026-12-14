@@ -240,3 +240,11 @@ Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następ
 - The author row uses a 40px circular avatar, a black engraved boss-motif separator (Theatre of Blood bosses, TzTok-Jad, TzKal-Zuk, Great Olm and Zulrah), and the post date.
 - Image hover previews are detached into the document body and displayed at 225% of thumbnail size, avoiding clipping and stacking contexts inside the scrollable post list. Touch devices retain the direct full-image link.
 - Larger typography improves readability. Browser testing is still required for real WebhookBridge payload variants, nested markdown combinations, hover layering and mobile layout.
+
+### Discord Ogłoszenia — forwarding do tablicy (aktualny stan)
+- Istniejący `POST /api/radio/plugin/discord-webhook` nadal zapisuje zdarzenie w `radio_plugin_discord_events`, z którego korzysta plugin RuneLite. Zachowano ten zapis i osobny sekret `DISCORD_WEBHOOK_SECRET`.
+- Ten sam endpoint dodatkowo próbuje odczytać JSON WebhookBridge i, jeśli zawiera tekst lub obsługiwane załączniki HTTPS, zapisuje wiadomość do wspólnej tabeli `discord_event_posts`. Dzięki temu wpisy z kanałów Ogłoszenia i Eventy trafiają do jednego feedu `GET /api/discord/events` i jednej tablicy.
+- Odbiornik Ogłoszenia nie stosuje filtra `DISCORD_EVENTS_CHANNEL_ID`; jest osobno autoryzowany sekretem Ogłoszenia i zakłada, że WebhookBridge dla tego webhooka jest przypięty do kanału Ogłoszenia. Gdy payload nie zawiera nazwy kanału, używa etykiety `ogłoszenia`.
+- Brak/nieobsługiwany JSON, pusty body lub błąd samego przekazania do tablicy nie blokuje dotychczasowego zapisu sygnału dla RuneLite. Endpoint zwraca pole `board_post_stored` informujące, czy wpis trafił również na tablicę.
+- Obsługiwany zakres danych jest taki sam jak obecny odbiornik Eventy: tekst, autor, dostępne dane avatara, do 10 załączników HTTPS i timestamp/link wiadomości. Treść jest ograniczona do 4000 znaków. Rich embeds Discorda nie są jeszcze renderowane.
+- Po wdrożeniu trzeba wykonać testową publikację na kanale Ogłoszenia i sprawdzić `board_post_stored: true` oraz wpis z etykietą `#ogłoszenia` w `GET /api/discord/events`. Zmiana w repozytorium sama nie wdraża Workera na Cloudflare.
