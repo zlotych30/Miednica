@@ -430,6 +430,9 @@ export default {
         const weeklyDropStats = await env.DB.prepare(
           "SELECT COALESCE(SUM(value_gp), 0) AS total_value_gp, COUNT(*) AS drop_count FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ?"
         ).bind(totalsStart, week.end).first();
+        const weeklyDropDetails = await env.DB.prepare(
+          "SELECT player_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC"
+        ).bind(totalsStart, week.end).all();
         const totalValueGp = Number(weeklyDropStats?.total_value_gp || 0);
         const dropCount = Number(weeklyDropStats?.drop_count || 0);
         let weeklyBestEntryCount = 0;
@@ -440,6 +443,11 @@ export default {
         }
         return Response.json({
           weeklyDropStats: { totalValueGp, dropCount },
+          weeklyDropDetails: (weeklyDropDetails.results || []).map(drop => ({
+            playerName: drop.player_name,
+            valueGp: Number(drop.value_gp || 0),
+            createdAt: drop.created_at
+          })),
           weeklyBestEntryCount,
           weeklyBestDrop: weeklyBest ? {
             achievementId: weeklyBest.id,
