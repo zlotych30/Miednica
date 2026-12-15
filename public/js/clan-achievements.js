@@ -11,6 +11,7 @@
 
     const list = root.querySelector('#clanAchievementsList');
     const gallery = root.querySelector('#clanDropGallery');
+    const collectionLog = root.querySelector('#clanCollectionLogList');
     const weeklyDrop = root.querySelector('#clanWeeklyDropContent');
     const monthlyTop = root.querySelector('#clanMonthlyTopContent');
     const weeklyTab = root.querySelector('#clanWeeklyTab');
@@ -466,6 +467,33 @@
         }
     }
 
+    function renderCollectionLog(items) {
+        if (!collectionLog) return;
+        collectionLog.replaceChildren();
+        const entries = items.filter(item => item.category === 'COLLECTION_LOG');
+        if (!entries.length) {
+            state(collectionLog, 'Nie zapisano jeszcze zadnych wpisow Collection Log.');
+            return;
+        }
+        for (const item of entries) {
+            const card = document.createElement('article');
+            card.className = 'clan-achievement-card clan-collection-log-card';
+            const main = document.createElement('div');
+            main.className = 'clan-achievement-copy';
+            const heading = document.createElement('h4');
+            heading.textContent = item.player_name || 'Nieznany gracz';
+            const summary = document.createElement('p');
+            summary.textContent = item.item_name || 'Nieznany przedmiot';
+            const meta = document.createElement('small');
+            meta.textContent = [item.source_name || 'Collection Log', formatDate(item.created_at)].join(' | ');
+            main.append(heading, summary, meta);
+            card.append(main);
+            const remove = makeDeleteButton(item.id);
+            if (remove) card.append(remove);
+            collectionLog.append(card);
+        }
+    }
+
     function renderGallery(items) {
         gallery.replaceChildren();
         if (!items.length) {
@@ -544,11 +572,14 @@
             renderWeeklyDrop(data.weeklyBestDrop || null, data.weeklyBestEntryCount || 0);
             renderWeeklyStats(data.weeklyDropStats || null, data.weeklyDropDetails || [], data.weeklyAggregateRecord || null);
             renderMonthlyTop(data.monthlyTopDropper || null, data.monthlyDropDetails || [], data.monthlyTopEntryCount || 0);
-            renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
+            const achievements = Array.isArray(data.achievements) ? data.achievements : [];
+            renderAchievements(achievements.filter(item => item.category !== 'COLLECTION_LOG'));
+            renderCollectionLog(achievements);
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
             state(weeklyDrop, 'Nie udalo sie pobrac Dropu tygodnia.', true);
             state(list, error.message || 'Nie udalo sie pobrac osiagniec.', true);
+            state(collectionLog, 'Collection Log jest chwilowo niedostepny.', true);
             state(gallery, 'Galeria jest chwilowo niedostepna.', true);
         } finally {
             loading = false;
