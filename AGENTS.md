@@ -12,3 +12,5 @@ Keep changes small and reversible; one module or boundary per commit. Do not com
 Do not remove apparently unused code until references and runtime usage are checked. Preserve external plugin contracts.
 ## Verification
 Record baseline and post-change results using docs/REGRESSION.md. Run relevant automated checks and browser tests where available. Report unrun tests explicitly; do not claim success based only on static inspection. Do not merge or deploy unverified changes. Update module documentation with each contract change.
+
+For HTML edits, read docs/HTML-MAP.md and preserve DOM IDs, nesting, stylesheet cascade and script execution order.
