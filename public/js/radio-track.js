@@ -1,9 +1,14 @@
 /* Current-track metadata and administrator controls. */
 const OSRS_RADIO_TRACK = Object.freeze({
  render({$,t,isAdmin,removeCurrentSong,banTrack}){
-  $('radioCurrentTitle').textContent=t?.title||'Brak odtwarzanego utworu';
+  const title=$('radioCurrentTitle');
+  const label=t?.title||'Brak odtwarzanego utworu';
+  if(title.textContent!==label)title.textContent=label;
   const currentBy=$('radioCurrentBy');
-  currentBy.replaceChildren(document.createTextNode(t?'Dodał: '+(t.requested_by||'Gość')+' • YouTube':'Dodaj pierwszy utwór do radia'));
+  const byLabel=t?'Dodał: '+(t.requested_by||'Gość')+' • YouTube':'Dodaj pierwszy utwór do radia';
+  // Non-admin display has no action handlers to refresh.
+  if(!isAdmin&&currentBy.childNodes.length===1&&currentBy.firstChild.nodeType===3&&currentBy.textContent===byLabel)return;
+  currentBy.replaceChildren(document.createTextNode(byLabel));
   if(isAdmin&&t){
    const removeCurrent=document.createElement('button');
    removeCurrent.type='button';

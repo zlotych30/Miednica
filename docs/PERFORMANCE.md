@@ -14,3 +14,6 @@ Header widgets now prefer /api/ge-prices (four tracked items, existing 60-second
 
 ## Radio progress DOM writes
 Compare displayed time and width before writing. Retains 250 ms cadence and original formulas; no playback, polling or telemetry changes. MutationObserver fixture checks identical values do not mutate DOM and changed values still render. CPU savings not yet measured.
+
+## Current track metadata
+Avoid identical title writes and non-admin text replacement. Admin action buttons still rebuild as before to preserve handlers; role downgrade removes them. Fixture tests unchanged text identity and role transitions. No polling changes.
