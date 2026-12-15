@@ -17,3 +17,5 @@ radio-layout.js owns pure dock size clamping. The coordinator passes viewport di
 radio-presence.js owns browser-tab presence bookkeeping with explicit storage and clock dependencies. The 45-second expiry and fallback behavior remain unchanged. Network reporting stays in radio.js.
 
 radio-chests.js owns chest panel toggles and balance normalization. The coordinator supplies scoped DOM lookup and retains draw requests, cooldowns and server-authoritative state. Existing limits (3 standard, 1 hard), labels and nested panel behavior are unchanged.
+
+radio-queue.js renders queue rows into an explicit list element. It receives state, permissions, balances and action callbacks; it owns no requests, timers or playback state. Existing classes, labels, ordering and action availability are preserved.
