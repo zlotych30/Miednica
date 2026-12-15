@@ -96,7 +96,7 @@ header .osrs-inv-price-sub{color:var(--mx-muted); font-size:.66rem; opacity:1}
 .container aside.osrs-side-stones .osrs-stone-tab{
  background:var(--mx-panel); border:2px solid var(--mx-edge); border-radius:0; outline:0;
  box-shadow:inset 1px 1px 0 var(--mx-hi),inset -1px -1px 0 #17120d;
- font-family:var(--font-rpg,'Cinzel',Georgia,serif); font-weight:800; font-size:.72rem; letter-spacing:1.2px; text-transform:uppercase;
+ font-family:var(--font-rpg,'Cinzel',Georgia,serif); font-weight:800; font-size:18px; letter-spacing:1.2px; text-transform:uppercase;
  color:var(--mx-orange); text-shadow:1px 1px 0 #000; transform:none; transition:none;
 }
 .container aside.osrs-side-stones .osrs-stone-tab:hover{background:#4a4033; color:var(--mx-orange); transform:none}
