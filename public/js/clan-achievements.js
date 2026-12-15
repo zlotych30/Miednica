@@ -429,7 +429,12 @@
             const main = document.createElement('div');
             main.className = 'clan-achievement-copy';
             const heading = document.createElement('h4');
-            heading.textContent = categoryLabels[item.category] || 'WYDARZENIE KLANU';
+            if (item.category === 'DROP' && item.player_name) {
+                heading.className = 'clan-weekly-drop-player';
+                heading.textContent = item.player_name;
+            } else {
+                heading.textContent = categoryLabels[item.category] || 'WYDARZENIE KLANU';
+            }
             const summary = document.createElement('p');
             if (item.player_name) summary.append(createPlayerHover(item.player_name, gzPlayerTotals));
             if (item.item_name) {
