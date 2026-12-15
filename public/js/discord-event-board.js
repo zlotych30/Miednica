@@ -15,12 +15,12 @@
     function start() {
         const root = document.getElementById(ROOT_ID);
         if (!root || root.dataset.initialized === 'true') return;
-        root.dataset.initialized = 'true';
         const list = root.querySelector('#discordEventBoardList');
         const refreshButton = root.querySelector('#discordEventBoardRefresh');
         const toggleButton = root.querySelector('#discordEventBoardToggle');
         const boardHeader = root.querySelector('.discord-event-board-header');
         if (!list || !refreshButton || !toggleButton || !boardHeader) return;
+        root.dataset.initialized = 'true';
         const toggleBoard = () => {
             const collapsed = root.classList.toggle('is-collapsed');
             toggleButton.setAttribute('aria-expanded', String(!collapsed));
