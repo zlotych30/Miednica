@@ -107,7 +107,7 @@
         label.textContent = 'Najwyzsza wartosc dropu zarejestrowana w tym tygodniu';
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter';
-        counter.textContent = 'To juz ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
+        counter.textContent = 'To już ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
         weeklyDrop.append(details, label, counter);
     }
 
