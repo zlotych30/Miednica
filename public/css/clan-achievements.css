@@ -736,3 +736,10 @@
 #clanAchievements .clan-drop-pagination button{min-width:36px;min-height:32px;background:var(--ca-panel);border:2px solid var(--ca-edge);color:var(--ca-orange);font:inherit;cursor:pointer}
 #clanAchievements .clan-drop-pagination button:disabled{opacity:.4;cursor:default}
 @media(max-width:600px){#clanAchievements .clan-weekly-total-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#clanAchievements .clan-weekly-total-entry-date{grid-column:auto;text-align:right}}
+
+/* Readability: enlarge only the text in achievement rows, without changing
+   their existing DOM structure, spacing or column layout. */
+#clanAchievements .clan-achievement-copy p{font-size:17px}
+#clanAchievements .clan-achievement-copy small{font-size:13px}
+#clanAchievements .clan-achievement-copy h4{font-size:16px}
+#clanAchievements .clan-achievement-copy h4.clan-weekly-drop-player{font-size:18px}
