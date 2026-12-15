@@ -401,3 +401,9 @@
 @media(prefers-reduced-motion:reduce){
  #clanAchievements .clan-weekly-drop-item-highlight,#clanAchievements .clan-drop-item-highlight{animation:none;background-position:50% 50%}
 }
+
+/* The GP label and amount are separate spans for authentic OSRS gold/green colors. */
+#clanAchievements .clan-weekly-drop-value .clan-coins-amount{font-size:inherit}
+#clanAchievements .clan-weekly-stat-total .clan-coins-amount{font-size:23px}
+#clanAchievements .clan-monthly-top-details .clan-coins-amount{font-size:inherit}
+#clanAchievements .clan-weekly-record-value .clan-coins-amount{font-size:25px}
