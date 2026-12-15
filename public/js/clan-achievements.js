@@ -472,7 +472,7 @@
             state(gallery, 'Nie udostepniono jeszcze zadnych screenshotow dropow.');
             return;
         }
-        for (const item of items.slice(0, 10)) {
+        for (const item of items.slice(0, 12)) {
             const card = document.createElement('article');
             card.className = 'clan-drop-card';
             const content = document.createElement('div');
