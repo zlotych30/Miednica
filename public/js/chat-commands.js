@@ -38,13 +38,13 @@
     {
       name: '/reset',
       insertText: '/reset ',
-      usage: '/reset <topweekly|allweekly>',
-      description: 'Recznie resetuje Drop tygodnia lub wszystkie tygodniowe statystyki.',
+      usage: '/reset <topweekly|allweekly|weeklyrecord>',
+      description: 'Recznie resetuje Drop tygodnia, tygodniowe statystyki lub Nasz tygodniowy rekord.',
       adminOnly: true,
       async execute({ args, notify }) {
         const mode = String(args[0] || '').toLowerCase();
-        if (args.length !== 1 || !['topweekly', 'allweekly'].includes(mode)) {
-          throw new Error('Uzycie: /reset <topweekly|allweekly>.');
+        if (args.length !== 1 || !['topweekly', 'allweekly', 'weeklyrecord'].includes(mode)) {
+          throw new Error('Uzycie: /reset <topweekly|allweekly|weeklyrecord>.');
         }
         const response = await fetch('/api/admin/clan/weekly-reset', {
           method: 'POST',
@@ -56,7 +56,9 @@
         if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie wykonac resetu.');
         notify(mode === 'topweekly'
           ? 'Zresetowano Drop tygodnia.'
-          : 'Zresetowano Drop tygodnia i laczna wartosc dropow.');
+          : mode === 'allweekly'
+            ? 'Zresetowano Drop tygodnia i laczna wartosc dropow.'
+            : 'Zresetowano Nasz tygodniowy rekord.');
       }
     },
     {
