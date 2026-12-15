@@ -19,3 +19,5 @@ radio-presence.js owns browser-tab presence bookkeeping with explicit storage an
 radio-chests.js owns chest panel toggles and balance normalization. The coordinator supplies scoped DOM lookup and retains draw requests, cooldowns and server-authoritative state. Existing limits (3 standard, 1 hard), labels and nested panel behavior are unchanged.
 
 radio-queue.js renders queue rows into an explicit list element. It receives state, permissions, balances and action callbacks; it owns no requests, timers or playback state. Existing classes, labels, ordering and action availability are preserved.
+
+radio-pairing.js owns pending pair code, BroadcastChannel and confirmation lifecycle. It receives a live enabled-state getter, client ID and API/feedback callbacks. Existing channel name, request body, confirmation prompt and URL cleanup are preserved.
