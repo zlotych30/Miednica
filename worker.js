@@ -884,6 +884,7 @@ export default {
             env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id)
           ]);
         }
+        await env.DB.prepare("DELETE FROM clan_drop_gz_votes WHERE achievement_id = ?").bind(id).run();
         const result = await env.DB.prepare("DELETE FROM clan_achievements WHERE id = ?").bind(id).run();
         if (!result.meta?.changes) return Response.json({ error: "Osiagniecie nie istnieje." }, { status: 404 });
         return Response.json({ success: true, deleted: id }, { headers: { "Cache-Control": "no-store" } });
