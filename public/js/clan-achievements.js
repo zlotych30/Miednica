@@ -178,7 +178,7 @@
                         score -= Math.max(0, tokens.length - preferred.split(' ').length) * 12;
                         return { title, score };
                     }).sort((a, b) => b.score - a.score);
-                    const chosen = exactDetail || exactItem || candidates[0]?.title;
+                    const chosen = exactDetail || exactItem || (candidates[0]?.score > 0 && (candidates.length === 1 || candidates[0].score > candidates[1].score) ? candidates[0].title : '');
                     if (chosen) {
                         const url = await getFileUrl(chosen);
                         if (url) return url;
