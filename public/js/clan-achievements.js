@@ -438,7 +438,7 @@
             const summary = document.createElement('p');
             if (item.player_name && item.category !== 'DROP') summary.append(createPlayerHover(item.player_name, gzPlayerTotals));
             if (item.item_name) {
-                if (item.player_name) summary.append(document.createTextNode(' - '));
+                if (item.player_name && item.category !== 'DROP') summary.append(document.createTextNode(' - '));
                 const itemName = document.createElement('span');
                 itemName.className = 'clan-drop-item-highlight';
                 itemName.textContent = item.item_name;
