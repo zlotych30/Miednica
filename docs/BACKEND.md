@@ -70,3 +70,6 @@ src/routes/news.mjs owns public GET /api/news and /api/admin/news. Preserves ord
 
 ## Contest administration
 src/routes/admin-trees.mjs owns /api/admin/trees. Preserves authorization, validation and paired vote/tree deletion batch. Tests cover anonymous denial and public route isolation; authenticated writes remain unverified.
+
+## Public contest
+src/routes/contest.mjs owns GET /api/trees and POST /api/vote. Preserves Discord identity verification, duplicate vote protection, ordering and paired vote/count writes. Mock tests cover list and duplicate rejection. Live OAuth and writes remain unverified.
