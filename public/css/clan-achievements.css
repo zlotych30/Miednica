@@ -469,3 +469,23 @@
  #clanAchievements .clan-drop-heading-row{gap:7px}
  #clanAchievements .clan-gallery-gz .clan-gz-button img{max-width:58px}
 }
+
+/* Fix weekly total card layout and restore the same GP emphasis as the weekly top drop. */
+#clanAchievements .clan-weekly-stat-total{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ gap:7px;min-width:0;
+}
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-hover{
+ display:block;max-width:100%;font-size:23px!important;line-height:1.25;
+}
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-trigger,
+#clanAchievements .clan-weekly-stat-total .clan-coins-value,
+#clanAchievements .clan-weekly-stat-total .clan-coins-value strong,
+#clanAchievements .clan-weekly-stat-total .clan-coins-amount{
+ font-size:23px!important;
+}
+#clanAchievements .clan-weekly-stat-total .clan-weekly-deposit-prompt,
+#clanAchievements .clan-weekly-stat-total .clan-weekly-drop-count{
+ display:block;max-width:100%;line-height:1.35;
+}
+#clanAchievements .clan-gallery-gz{margin-top:-8px}
