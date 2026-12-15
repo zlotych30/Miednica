@@ -23,3 +23,6 @@ Skip canvas backing-store resets on resize events when viewport dimensions are u
 
 ## World canvas frame allocations
 Replace the five boss-position array and map allocation inside renderFrame with equivalent scalar multiplications. Coordinates, order, drawing and frame cadence unchanged. This is a small allocation reduction, not a measured frame-rate improvement.
+
+## Repeatable local measurement
+Browser CI now records one-second animation-frame sample, DOM element count, local resource count/transfer bytes, navigation timings and viewport screenshot per desktop/mobile project. Results are uploaded in browser-evidence. External requests are blocked, APIs are not live, reduced-motion is enabled and shared CI hardware varies. This is diagnostic evidence, not a production benchmark or a before/after comparison. No arbitrary FPS threshold.
