@@ -28,3 +28,6 @@ src/routes/weekly-reset.mjs owns POST /api/admin/clan/weekly-reset. Admin author
 
 ## Achievement event and statistics routes
 src/routes/achievements.mjs owns public GET /api/clan/achievements and RuneLite POST /api/clan/achievements/events. Existing statistics, record updates, validation, pairing checks, deduplication and share-token logic are preserved. Screenshot endpoints remain separate. Tests use mock D1 for empty history and invalid event rejection; live RuneLite and populated D1 require integration verification.
+
+## Drop screenshots and deletion
+src/routes/drop-photos.mjs owns screenshot upload, image retrieval and admin achievement deletion with image cleanup. Preserves token checks, chunk ordering, retention of 12 photos and rollback logic. Mock D1 tests cover validation, authorization and chunk assembly; live upload and rollback remain unverified.
