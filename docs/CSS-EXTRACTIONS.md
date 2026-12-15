@@ -14,3 +14,6 @@ Split site-legacy-tail.css into chat-classic-overrides.css, radio-legacy.css and
 
 ## Seasonal popup styles
 Extracted the contiguous final popup section of site.css into seasonal-popups.css, immediately after site.css in index.html. Exact concatenation verified; selectors, media queries, animations and order unchanged. Includes elf, popup stack, Twisted Bow overlay and newspaper styles.
+
+## Chat shell and seasonal header
+Extracted the contiguous chatbox section into chat-shell.css and remaining header styles into header-seasonal.css. Both links immediately follow site.css, before seasonal-popups.css. Exact concatenation verified; no CSS rules or cascade order changed.
