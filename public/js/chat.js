@@ -22,6 +22,7 @@
             let isChatUnlocked = false;
             const chatMessagesData = [];
             let chatRefreshTimer = null;
+            let chatClockTimer = null;
             let chatLoading = false;
 
             let isDJChatUnlocked = false;
@@ -444,6 +445,7 @@
                 setDJChatAccess,
                 isAdminUnlocked() { return isChatUnlocked; },
                 init() {
+                    if (!document.getElementById('osrsChat')) return;
                     if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.isUnlocked === 'function') {
                         isChatUnlocked = Boolean(OSRS_TABS.news.isUnlocked());
                     }
@@ -455,8 +457,8 @@
                         chatRefreshTimer = window.setInterval(loadChatMessages, 10000);
                     }
                     updateChatClock();
-                    if (!window.__osrsChatClockTimer) {
-                        window.__osrsChatClockTimer = window.setInterval(updateChatClock, 1000);
+                    if (!chatClockTimer) {
+                        chatClockTimer = window.setInterval(updateChatClock, 1000);
                     }
                     initChatResize();
                 }
