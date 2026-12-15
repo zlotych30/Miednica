@@ -13,7 +13,7 @@
     "Imp":3077, "Lieutenant":3100, "Proselyte":3101, "Captain":3102,
     "Major":3103, "General":3104, "Master":3105, "Defiler":3287
   };
-  const rankIconUrl = id => "https://osrsclans.cc/api/v1/osrs/sprites/" + id + ".webp?scale=8";
+  const rankIconUrl = id => "/images/clan-ranks/" + id + ".webp";
 
   const roleLabels = {
     owner: "Owner", "deputy owner": "Deputy Owner", administrator: "Administrator",
