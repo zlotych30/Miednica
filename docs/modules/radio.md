@@ -11,3 +11,5 @@ Pure display formatting extracted to radio-format.js, loaded immediately before 
 radio-api.js owns response decoding only (OSRS_RADIO_API.readApi). Existing status handling, JSON parsing and Polish errors are preserved verbatim. It does not issue requests. Load before radio.js.
 
 radio-clock.js exposes pure expectedPosition(track, clockOffset, now). The coordinator supplies the current clock and track. Paused and running position calculations retain the original arithmetic; drift thresholds and polling are unchanged.
+
+radio-layout.js owns pure dock size clamping. The coordinator passes viewport dimensions explicitly. Original minimum and maximum bounds are retained, including legacy behavior on extremely small viewports. No CSS or pointer handling changes.
