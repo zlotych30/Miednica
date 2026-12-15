@@ -67,3 +67,6 @@ src/routes/ge-prices.mjs owns GET /api/ge-prices. Preserves tracked item IDs, up
 
 ## News
 src/routes/news.mjs owns public GET /api/news and /api/admin/news. Preserves ordering, image validation and size limits, admin authorization, SQL and response shape. Mock tests cover public read and anonymous admin denial; authenticated writes remain unverified.
+
+## Contest administration
+src/routes/admin-trees.mjs owns /api/admin/trees. Preserves authorization, validation and paired vote/tree deletion batch. Tests cover anonymous denial and public route isolation; authenticated writes remain unverified.
