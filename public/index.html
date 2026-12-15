@@ -699,11 +699,17 @@
                         </div>
                         <section id="clanWeeklyDrop" class="clan-weekly-drop" aria-live="polite">
                             <div class="clan-weekly-drop-heading">
-                                <span class="clan-weekly-drop-kicker">DROP TYGODNIA</span>
-                                <span class="clan-weekly-drop-period">PONIEDZIAŁEK – NIEDZIELA</span>
+                                <div class="clan-weekly-tabs" role="tablist" aria-label="Rankingi dropów">
+                                    <button type="button" class="clan-weekly-tab is-active" id="clanWeeklyTab" role="tab" aria-selected="true" aria-controls="clanWeeklyDropContent">DROP TYGODNIA</button>
+                                    <button type="button" class="clan-weekly-tab" id="clanMonthlyTab" role="tab" aria-selected="false" aria-controls="clanMonthlyTopContent">ZAROBAS MIESIĄCA</button>
+                                </div>
+                                <span class="clan-weekly-drop-period" id="clanWeeklyDropPeriod">PONIEDZIAŁEK – NIEDZIELA</span>
                             </div>
-                            <div id="clanWeeklyDropContent" class="clan-weekly-drop-content">
+                            <div id="clanWeeklyDropContent" class="clan-weekly-drop-content" role="tabpanel" aria-labelledby="clanWeeklyTab">
                                 <p class="clan-achievements-state">Sprawdzanie najlepszego dropu...</p>
+                            </div>
+                            <div id="clanMonthlyTopContent" class="clan-weekly-drop-content" role="tabpanel" aria-labelledby="clanMonthlyTab" hidden>
+                                <p class="clan-achievements-state">Obliczanie zarobasa miesiąca...</p>
                             </div>
                         </section>
                         <section class="clan-weekly-stats-panel" aria-label="Laczna wartosc dropow w tym tygodniu">
@@ -711,6 +717,9 @@
                             <p class="clan-weekly-stats-joke">A ile z tego wpłaciłeś do kufra klanu :D?</p>
                             <div id="clanWeeklyDropStats" class="clan-weekly-drop-stats" aria-live="polite">
                                 <p class="clan-achievements-state">Obliczanie tygodniowych statystyk...</p>
+                            </div>
+                            <div id="clanWeeklyRecord" class="clan-weekly-record" aria-live="polite">
+                                <p class="clan-achievements-state">Sprawdzanie rekordu tygodnia...</p>
                             </div>
                         </section>
                         <div class="clan-achievements-columns">
