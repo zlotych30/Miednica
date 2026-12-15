@@ -23,3 +23,5 @@ radio-queue.js renders queue rows into an explicit list element. It receives sta
 radio-pairing.js owns pending pair code, BroadcastChannel and confirmation lifecycle. It receives a live enabled-state getter, client ID and API/feedback callbacks. Existing channel name, request body, confirmation prompt and URL cleanup are preserved.
 
 radio-auth.js binds the DJ password form using injected scoped DOM lookup, response decoder, feedback and refresh callback. The existing endpoint, validation and session-refresh behavior remain unchanged. The coordinator still owns role state and chat access; Worker remains authoritative.
+
+radio-playback.js isolates drift correction using explicit player, track identity, clock, thresholds and correction callback. The coordinator retains track loading, player lifecycle and timer ownership. Cooldown, thresholds and seek behavior are unchanged.
