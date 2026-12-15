@@ -110,9 +110,6 @@ export default {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_aggregate_record (id INTEGER PRIMARY KEY CHECK(id = 1), value_gp INTEGER NOT NULL DEFAULT 0, week_start INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_record_reset_state (id INTEGER PRIMARY KEY CHECK(id = 1), reset_at INTEGER NOT NULL DEFAULT 0)").run();
       await env.DB.prepare("INSERT OR IGNORE INTO clan_weekly_record_reset_state (id, reset_at) VALUES (1, 0)").run();
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_drop_gz_votes (achievement_id INTEGER NOT NULL, voter_key TEXT NOT NULL, voter_name TEXT NOT NULL, ip_hash TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (achievement_id, voter_key))").run();
-      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_drop_gz_votes_achievement ON clan_drop_gz_votes(achievement_id)").run();
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_gz_ip_salt (id INTEGER PRIMARY KEY CHECK(id = 1), salt TEXT NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
     };
 
@@ -439,40 +436,6 @@ export default {
       }
     }
 
-    // One GZ per drop and browser profile. The client ID is kept in localStorage
-    // and hashed server-side; closing/reopening the tab does not reset the vote.
-    if (url.pathname === "/api/clan/achievements/gz" && request.method === "POST") {
-      try {
-        await ensureClanAchievementTables();
-        const body = await request.json();
-        const achievementId = Number(body.achievementId);
-        const voterId = String(body.voterId || "").trim();
-        if (!Number.isSafeInteger(achievementId) || achievementId <= 0
-          || !/^[a-f0-9-]{36}$/i.test(voterId)) {
-          return Response.json({ error: "Nieprawidlowy identyfikator przegladarki." }, { status: 400, headers: { "Cache-Control": "no-store" } });
-        }
-        const achievement = await env.DB.prepare("SELECT id, category FROM clan_achievements WHERE id = ?").bind(achievementId).first();
-        if (!achievement || !["DROP", "RAID_DROP", "PET_DROP"].includes(achievement.category)) {
-          return Response.json({ error: "Nie znaleziono tego dropu." }, { status: 404, headers: { "Cache-Control": "no-store" } });
-        }
-        let saltRow = await env.DB.prepare("SELECT salt FROM clan_gz_ip_salt WHERE id = 1").first();
-        if (!saltRow) {
-          const salt = toHex(crypto.getRandomValues(new Uint8Array(32)));
-          await env.DB.prepare("INSERT OR IGNORE INTO clan_gz_ip_salt (id, salt) VALUES (1, ?)").bind(salt).run();
-          saltRow = await env.DB.prepare("SELECT salt FROM clan_gz_ip_salt WHERE id = 1").first();
-        }
-        const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
-        const ipHash = ip ? await sha256(String(saltRow?.salt || "") + "|" + ip) : null;
-        const voterKey = "browser:" + await sha256(voterId);
-        const now = Date.now();
-        const inserted = await env.DB.prepare("INSERT OR IGNORE INTO clan_drop_gz_votes (achievement_id, voter_key, voter_name, ip_hash, created_at) VALUES (?, ?, ?, ?, ?)").bind(achievementId, voterKey, "Browser", ipHash, now).run();
-        const count = await env.DB.prepare("SELECT COUNT(*) AS gz_count FROM clan_drop_gz_votes WHERE achievement_id = ?").bind(achievementId).first();
-        return Response.json({ success: true, duplicate: Number(inserted.meta?.changes || 0) === 0, gzCount: Number(count?.gz_count || 0) }, { headers: { "Cache-Control": "no-store" } });
-      } catch (err) {
-        return Response.json({ error: "Nie udalo sie zapisac GZ." }, { status: 500, headers: { "Cache-Control": "no-store" } });
-      }
-    }
-
     // Clan achievements: public event list and last ten screenshots.
     if (url.pathname === "/api/clan/achievements" && request.method === "GET") {
       try {
@@ -502,9 +465,6 @@ export default {
         ).bind(totalsStart, week.end).all();
         const totalValueGp = Number(weeklyDropStats?.total_value_gp || 0);
         const dropCount = Number(weeklyDropStats?.drop_count || 0);
-        const gzVoteCounts = await env.DB.prepare("SELECT achievement_id, COUNT(*) AS gz_count FROM clan_drop_gz_votes GROUP BY achievement_id").all();
-        const gzPlayerTotals = await env.DB.prepare("SELECT LOWER(REPLACE(a.player_name, '_', ' ')) AS player_key, MAX(a.player_name) AS player_name, COUNT(*) AS gz_total FROM clan_drop_gz_votes v JOIN clan_achievements a ON a.id = v.achievement_id GROUP BY LOWER(REPLACE(a.player_name, '_', ' '))").all();
-
         // Seed the permanent record from all existing history on first use.
         let weeklyAggregateRecord = await env.DB.prepare(
           "SELECT value_gp, week_start FROM clan_weekly_aggregate_record WHERE id = 1"
@@ -599,8 +559,6 @@ export default {
             createdAt: weeklyBest.created_at
           } : null,
           achievements: achievements.results || [],
-          gzVoteCounts: Object.fromEntries((gzVoteCounts.results || []).map(row => [String(row.achievement_id), Number(row.gz_count || 0)])),
-          gzPlayerTotals: Object.fromEntries((gzPlayerTotals.results || []).map(row => [String(row.player_key || "").toLowerCase().replace(/\s+/g, " ").trim(), Number(row.gz_total || 0)])),
           drops: (photos.results || []).map(photo => ({
             id: photo.photo_id,
             achievementId: photo.achievement_id,
@@ -884,8 +842,6 @@ export default {
             env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(photo.id)
           ]);
         }
-        await env.DB.prepare("DELETE FROM clan_drop_gz_votes WHERE achievement_id = ?").bind(id).run();
-        await env.DB.prepare("DELETE FROM clan_drop_gz_votes WHERE achievement_id = ?").bind(id).run();
         const result = await env.DB.prepare("DELETE FROM clan_achievements WHERE id = ?").bind(id).run();
         if (!result.meta?.changes) return Response.json({ error: "Osiagniecie nie istnieje." }, { status: 404 });
         return Response.json({ success: true, deleted: id }, { headers: { "Cache-Control": "no-store" } });
