@@ -37,6 +37,29 @@
         }).format(date);
     }
 
+    function getIsoWeekNumber(value) {
+        const date = new Date(Number(value) || 0);
+        if (!Number.isFinite(date.getTime()) || date.getTime() <= 0) return null;
+        const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+        const day = utc.getUTCDay() || 7;
+        utc.setUTCDate(utc.getUTCDate() + 4 - day);
+        const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+        return Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getGzVariation(achievementId) {
+        const key = String(achievementId ?? '');
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+        const seed = Math.abs(hash);
+        return {
+            width: 34 + (seed % 17),
+            height: 22 + (seed % 10),
+            offsetY: ((seed >>> 3) % 13) - 6,
+            offsetRight: (seed >>> 5) % 7
+        };
+    }
+
     function state(target, message, error = false) {
         const p = document.createElement('p');
         p.className = 'clan-achievements-state' + (error ? ' is-error' : '');
@@ -154,9 +177,14 @@
         const image = document.createElement('img');
         image.src = 'https://cdn.frankerfacez.com/emoticon/570791/1';
         image.alt = 'Gz!';
-        image.width = 42;
-        image.height = 28;
+        const variation = getGzVariation(achievementId);
+        image.width = variation.width;
+        image.height = variation.height;
+        image.style.width = variation.width + 'px';
+        image.style.height = variation.height + 'px';
         image.loading = 'eager';
+        wrap.style.setProperty('--gz-offset-y', variation.offsetY + 'px');
+        wrap.style.setProperty('--gz-offset-right', variation.offsetRight + 'px');
         button.append(image);
         const count = document.createElement('span');
         count.className = 'clan-gz-count';
@@ -214,9 +242,15 @@
         const value = document.createElement('span');
         value.className = 'clan-weekly-drop-value';
         appendCoinsValue(value, item.valueGp);
+        const depositPrompt = document.createElement('small');
+        depositPrompt.className = 'clan-weekly-deposit-prompt';
+        depositPrompt.textContent = 'A ile z tego wpłaciłeś do kufra klanu :D?';
+        const valueBlock = document.createElement('div');
+        valueBlock.className = 'clan-weekly-drop-value-block';
+        valueBlock.append(value, depositPrompt);
         const details = document.createElement('div');
         details.className = 'clan-weekly-drop-details';
-        details.append(player, itemName, value);
+        details.append(player, itemName, valueBlock);
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter clan-monthly-entry-counter';
         counter.textContent = 'To już ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
@@ -295,7 +329,14 @@
             const value = document.createElement('span');
             value.className = 'clan-weekly-record-value';
             appendCoinsValue(value, Number(record?.totalValueGp || 0));
-            trigger.replaceChildren(value);
+            const recordWeek = getIsoWeekNumber(record?.weekStart);
+            const weekLabel = document.createElement('small');
+            weekLabel.className = 'clan-weekly-entry-counter clan-monthly-entry-counter clan-weekly-record-week';
+            weekLabel.textContent = recordWeek ? 'Tydzień #' + recordWeek : 'Tydzień #—';
+            const recordLine = document.createElement('div');
+            recordLine.className = 'clan-weekly-record-line';
+            recordLine.append(value, weekLabel);
+            trigger.replaceChildren(recordLine);
             trigger.classList.add('clan-weekly-record-trigger');
             recordCard.append(recordHover);
             weeklyRecord.append(recordCard);

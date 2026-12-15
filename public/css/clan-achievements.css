@@ -407,3 +407,34 @@
 #clanAchievements .clan-weekly-stat-total .clan-coins-amount{font-size:23px}
 #clanAchievements .clan-monthly-top-details .clan-coins-amount{font-size:inherit}
 #clanAchievements .clan-weekly-record-value .clan-coins-amount{font-size:25px}
+
+
+/* Latest drop-panel refinements: player GZ totals, per-card GZ placement, and record week. */
+#clanAchievements .clan-achievement-card{overflow:visible}
+#clanAchievements .clan-achievement-card .clan-achievement-copy{position:relative;z-index:1}
+#clanAchievements .clan-gz-player-hover{z-index:4}
+#clanAchievements .clan-achievement-card .clan-gz-player-tooltip{display:none}
+#clanAchievements .clan-gz-control{position:relative;z-index:3;transform:translateY(var(--gz-offset-y,0px));margin-right:var(--gz-offset-right,0px)}
+#clanAchievements .clan-achievement-card .clan-gz-control{align-self:center}
+#clanAchievements .clan-drop-card .clan-gz-control{align-self:flex-end;margin-left:0}
+#clanAchievements .clan-gz-button{min-width:0;min-height:0;width:auto;height:auto;padding:0}
+#clanAchievements .clan-gz-button img{max-width:52px;object-fit:contain;image-rendering:pixelated}
+#clanAchievements .clan-weekly-drop-value-block{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#clanAchievements .clan-weekly-deposit-prompt{color:var(--ca-muted);font-size:11px;font-style:italic;line-height:1.25}
+#clanAchievements .clan-weekly-record-trigger{align-items:stretch;justify-content:center}
+#clanAchievements .clan-weekly-record-line{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+#clanAchievements .clan-weekly-record-value{margin-right:auto;text-align:left}
+#clanAchievements .clan-weekly-record-value .clan-coins-value strong{font-size:23px}
+#clanAchievements .clan-weekly-record-week{
+ display:block;flex:0 0 auto;width:auto;max-width:48%;margin:0;text-align:center;
+ padding:7px 10px;color:#e8c77d;font-size:13px;font-weight:800;
+ background:linear-gradient(90deg,rgba(142,101,43,.08),rgba(142,101,43,.2));
+ border-right:2px solid #b98a43;text-shadow:0 1px 2px #000;
+}
+#clanAchievements .clan-weekly-stat-total .clan-coins-amount,
+#clanAchievements .clan-weekly-record-value .clan-coins-amount{font-size:23px}
+@media(max-width:460px){
+ #clanAchievements .clan-weekly-record-line{gap:6px}
+ #clanAchievements .clan-weekly-record-week{padding:6px 7px;font-size:11px}
+ #clanAchievements .clan-weekly-deposit-prompt{font-size:10px}
+}
