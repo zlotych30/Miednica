@@ -435,8 +435,11 @@ export default {
         let weeklyBestEntryCount = 0;
         if (weeklyBest) {
           const playerKey = String(weeklyBest.player_name || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO clan_weekly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?)"
+          ).bind(playerKey, weeklyBest.player_name, Date.now()).run();
           const entry = await env.DB.prepare("SELECT entry_count FROM clan_weekly_player_entries WHERE player_key = ?").bind(playerKey).first();
-          weeklyBestEntryCount = Number(entry?.entry_count || 0);
+          weeklyBestEntryCount = Number(entry?.entry_count || 1);
         }
         return Response.json({
           weeklyDropStats: { totalValueGp, dropCount },
