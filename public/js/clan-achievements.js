@@ -53,14 +53,32 @@
 
     function getGzVariation(achievementId) {
         const key = String(achievementId ?? '');
-        let hash = 0;
-        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
-        const seed = Math.abs(hash);
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+            hash ^= key.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        // Stable per entry, but mixed across the full range so adjacent cards look less alike.
+        let seed = hash >>> 0;
+        seed ^= seed >>> 16;
+        seed = Math.imul(seed, 0x7feb352d);
+        seed ^= seed >>> 15;
+        seed = Math.imul(seed, 0x846ca68b);
+        seed ^= seed >>> 16;
+        seed >>>= 0;
+        const next = salt => {
+            let value = (seed ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0;
+            value ^= value >>> 16;
+            value = Math.imul(value, 0x21f0aaad);
+            value ^= value >>> 15;
+            return value >>> 0;
+        };
+        const width = 30 + (next(0) % 35);
         return {
-            width: 34 + (seed % 17),
-            height: 22 + (seed % 10),
-            offsetY: ((seed >>> 3) % 13) - 6,
-            offsetRight: (seed >>> 5) % 7
+            width,
+            height: Math.round(width * 0.67),
+            offsetY: (next(1) % 25) - 12,
+            offsetRight: next(2) % 15
         };
     }
 
