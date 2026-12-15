@@ -90,7 +90,7 @@
     }
 
     function normalizePlayerKey(value) {
-        return String(value || '').toLowerCase().replace(/_/g, ' ').replace(/\\s+/g, ' ').trim();
+        return String(value || '').toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
     function createPlayerHover(name, totals) {
