@@ -227,3 +227,48 @@
  #clanAchievements .clan-weekly-total-entry{grid-template-columns:minmax(0,1fr) auto;gap:5px}
  #clanAchievements .clan-weekly-total-entry-date{grid-column:1/-1;text-align:left}
 }
+
+
+/* Final polish: keep the existing typefaces; only increase readability slightly. */
+#clanAchievements h2{font-size:clamp(20px,2.25vw,25px)}
+#clanAchievements h3{font-size:16px}
+#clanAchievements .clan-ranking-card-heading{font-size:15px}
+#clanAchievements .clan-ranking-period{font-size:12px}
+#clanAchievements .clan-ranking-card .clan-weekly-drop-player{font-size:23px}
+#clanAchievements .clan-ranking-card .clan-weekly-drop-value{font-size:23px}
+#clanAchievements .clan-weekly-drop-item-highlight{
+ color:#f4d27c;font-size:17px;font-weight:900;letter-spacing:.7px;
+ text-shadow:0 0 5px rgba(226,174,66,.42),0 1px 1px #000;
+}
+#clanAchievements .clan-weekly-drop-details{gap:9px 16px}
+#clanAchievements .clan-weekly-entry-counter{font-size:13px}
+#clanAchievements .clan-monthly-top-details .clan-weekly-total-trigger .clan-coins-value strong{color:var(--ca-green)}
+#clanAchievements .clan-monthly-entry-counter{
+ display:block;width:min(72%,520px);margin:10px auto 0;text-align:right;
+ padding:7px 10px;color:#e8c77d;font-size:13px;font-weight:800;
+ background:linear-gradient(90deg,transparent,rgba(142,101,43,.12));
+ border-right:2px solid #b98a43;text-shadow:0 1px 2px #000;
+}
+#clanAchievements .clan-weekly-record-card{padding:0;overflow:visible}
+#clanAchievements .clan-weekly-record-hover{display:block;width:100%}
+#clanAchievements .clan-weekly-record-trigger{
+ display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+ width:100%;min-height:74px;padding:11px 13px;cursor:help;
+}
+#clanAchievements .clan-weekly-record-label{font-size:15px}
+#clanAchievements .clan-weekly-record-value .clan-coins-value strong{font-size:23px;color:var(--ca-green)}
+#clanAchievements .clan-weekly-record-hover .clan-weekly-total-tooltip{bottom:calc(100% + 1px);left:0}
+#clanAchievements .clan-weekly-total-tooltip{width:min(520px,calc(100vw - 32px));max-height:390px}
+#clanAchievements .clan-weekly-total-entry-player{font-size:13px}
+#clanAchievements .clan-weekly-total-entry-value .clan-coins-value strong{font-size:14px}
+#clanAchievements .clan-weekly-total-entry-date{font-size:11px}
+#clanAchievements .clan-weekly-total-hover:hover .clan-weekly-total-tooltip,
+#clanAchievements .clan-weekly-total-hover:focus-within .clan-weekly-total-tooltip{display:block}
+#clanAchievements .clan-weekly-total-tooltip{bottom:100%}
+#clanAchievements .clan-weekly-total-tooltip:after{
+ content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+}
+@media(max-width:760px){
+ #clanAchievements .clan-monthly-entry-counter{width:100%}
+ #clanAchievements .clan-weekly-record-trigger{min-height:68px}
+}
