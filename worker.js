@@ -41,6 +41,27 @@ function getWarsawWeekBounds(now = Date.now()) {
   return { start: localMidnightToUtc(monday), end: localMidnightToUtc(nextMonday) };
 }
 
+function getWarsawMonthBounds(now = Date.now()) {
+  const dateFormatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit"
+  });
+  const dateParts = Object.fromEntries(dateFormatter.formatToParts(new Date(now))
+    .filter(part => part.type !== "literal").map(part => [part.type, Number(part.value)]));
+  const monthStart = new Date(Date.UTC(dateParts.year, dateParts.month - 1, 1));
+  const nextMonthStart = new Date(Date.UTC(dateParts.year, dateParts.month, 1));
+  const localMidnightToUtc = date => {
+    const wallClockUtc = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date(wallClockUtc))
+      .filter(part => part.type !== "literal").map(part => [part.type, Number(part.value)]));
+    const observedWallClock = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    return wallClockUtc - (observedWallClock - wallClockUtc);
+  };
+  return { start: localMidnightToUtc(monthStart), end: localMidnightToUtc(nextMonthStart) };
+}
+
 function cookieValue(request, name) {
   const raw = request.headers.get("Cookie") || "";
   for (const part of raw.split(";")) { const i = part.indexOf("="); if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim()); }
@@ -85,6 +106,7 @@ export default {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_reset_state (id INTEGER PRIMARY KEY CHECK(id = 1), top_reset_at INTEGER NOT NULL DEFAULT 0, all_reset_at INTEGER NOT NULL DEFAULT 0)").run();
       await env.DB.prepare("INSERT OR IGNORE INTO clan_weekly_reset_state (id, top_reset_at, all_reset_at) VALUES (1, 0, 0)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_player_entries (player_key TEXT PRIMARY KEY, player_name TEXT NOT NULL, entry_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_aggregate_record (id INTEGER PRIMARY KEY CHECK(id = 1), value_gp INTEGER NOT NULL DEFAULT 0, week_start INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
     };
 
@@ -435,6 +457,46 @@ export default {
         ).bind(totalsStart, week.end).all();
         const totalValueGp = Number(weeklyDropStats?.total_value_gp || 0);
         const dropCount = Number(weeklyDropStats?.drop_count || 0);
+
+        // Seed the permanent record from all existing history on first use.
+        let weeklyAggregateRecord = await env.DB.prepare(
+          "SELECT value_gp, week_start FROM clan_weekly_aggregate_record WHERE id = 1"
+        ).first();
+        if (!weeklyAggregateRecord) {
+          const history = await env.DB.prepare(
+            "SELECT created_at, value_gp FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 ORDER BY created_at ASC, id ASC"
+          ).all();
+          const totalsByWeek = new Map();
+          for (const drop of (history.results || [])) {
+            const bounds = getWarsawWeekBounds(Number(drop.created_at) || 0);
+            const key = bounds.start;
+            totalsByWeek.set(key, (totalsByWeek.get(key) || 0) + Number(drop.value_gp || 0));
+          }
+          let historicalBest = { valueGp: 0, weekStart: week.start };
+          for (const [weekStart, valueGp] of totalsByWeek) {
+            if (valueGp > historicalBest.valueGp) historicalBest = { valueGp, weekStart };
+          }
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO clan_weekly_aggregate_record (id, value_gp, week_start, updated_at) VALUES (1, ?, ?, ?)"
+          ).bind(historicalBest.valueGp, historicalBest.weekStart, Date.now()).run();
+        }
+        const currentCalendarWeekTotal = await env.DB.prepare(
+          "SELECT COALESCE(SUM(value_gp), 0) AS total_value_gp FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ?"
+        ).bind(week.start, week.end).first();
+        await env.DB.prepare(
+          "INSERT INTO clan_weekly_aggregate_record (id, value_gp, week_start, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET value_gp = excluded.value_gp, week_start = excluded.week_start, updated_at = excluded.updated_at WHERE excluded.value_gp > clan_weekly_aggregate_record.value_gp"
+        ).bind(Number(currentCalendarWeekTotal?.total_value_gp || 0), week.start, Date.now()).run();
+        weeklyAggregateRecord = await env.DB.prepare(
+          "SELECT value_gp, week_start FROM clan_weekly_aggregate_record WHERE id = 1"
+        ).first();
+
+        const month = getWarsawMonthBounds();
+        const monthlyTop = await env.DB.prepare(
+          "SELECT LOWER(REPLACE(player_name, '_', ' ')) AS player_key, MAX(player_name) AS player_name, COALESCE(SUM(value_gp), 0) AS total_value_gp, COUNT(*) AS drop_count FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? GROUP BY LOWER(REPLACE(player_name, '_', ' ')) ORDER BY total_value_gp DESC, player_key ASC LIMIT 1"
+        ).bind(month.start, month.end).first();
+        const monthlyDropDetails = monthlyTop ? await env.DB.prepare(
+          "SELECT player_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? AND LOWER(REPLACE(player_name, '_', ' ')) = ? ORDER BY value_gp DESC, created_at DESC, id DESC"
+        ).bind(month.start, month.end, monthlyTop.player_key).all() : { results: [] };
         let weeklyBestEntryCount = 0;
         if (weeklyBest) {
           const playerKey = String(weeklyBest.player_name || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
@@ -443,6 +505,20 @@ export default {
         }
         return Response.json({
           weeklyDropStats: { totalValueGp, dropCount },
+          weeklyAggregateRecord: {
+            totalValueGp: Number(weeklyAggregateRecord?.value_gp || 0),
+            weekStart: Number(weeklyAggregateRecord?.week_start || 0)
+          },
+          monthlyTopDropper: monthlyTop ? {
+            playerName: monthlyTop.player_name,
+            totalValueGp: Number(monthlyTop.total_value_gp || 0),
+            dropCount: Number(monthlyTop.drop_count || 0)
+          } : null,
+          monthlyDropDetails: (monthlyDropDetails.results || []).map(drop => ({
+            playerName: drop.player_name,
+            valueGp: Number(drop.value_gp || 0),
+            createdAt: drop.created_at
+          })),
           weeklyDropDetails: (weeklyDropDetails.results || []).map(drop => ({
             playerName: drop.player_name,
             valueGp: Number(drop.value_gp || 0),
