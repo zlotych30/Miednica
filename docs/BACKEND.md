@@ -58,3 +58,6 @@ src/routes/radio-events.mjs owns Discord announcement webhook and anonymous plug
 
 ## Radio queue and advance
 src/routes/radio-queue.mjs owns GET/POST /api/radio and POST /api/radio/advance. Preserves queue order, YouTube metadata, ban checks, wallet and vote response fields, last-listener cleanup and guarded track transition. Upstream fetch is injectable for tests. Mock tests cover invalid input, stale advance and empty queue; live playback remains unverified.
+
+## Radio moderation
+src/routes/radio-moderation.mjs owns /api/radio/bans and /api/radio/admin. Existing DJ/admin checks, ban history, guarded playback transitions and SQL batches are preserved. Tests cover anonymous access denial and route isolation; authenticated moderation and live concurrency remain unverified.
