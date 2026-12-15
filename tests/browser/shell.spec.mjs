@@ -43,3 +43,18 @@ test('roster renders both ticker copies without modifying other module roots', a
   await expect(page.locator('#osrsChat')).toHaveCount(1);
   await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
 });
+
+test('roster ignores duplicate script initialization', async ({page}) => {
+ await page.route('**/*', route=>{
+  const u=new URL(route.request().url());
+  if(u.origin!=='http://127.0.0.1:4173'||u.pathname.startsWith('/api/'))return route.abort();
+  if(u.pathname==='/clan-members.json')return route.fulfill({json:[{name:'Fixture Owner',rank:'Owner'}]});
+  return route.continue();
+ });
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ const members=page.locator('#clan-roster-group .ticker-member');
+ await expect(members).toHaveCount(1);
+ await page.addScriptTag({url:'/js/clan-roster.js'});
+ await expect(members).toHaveCount(1);
+ await expect(page.locator('#clan-roster-copy .ticker-member')).toHaveCount(1);
+});

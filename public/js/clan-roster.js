@@ -9,12 +9,17 @@
   "Major":3103,"General":3104,"Master":3105,"Defiler":3287
  };
  const iconUrl=id=>"https://osrsclans.cc/api/v1/osrs/sprites/"+id+".webp?scale=8";
- const group=document.getElementById("clan-roster-group");
- const copy=document.getElementById("clan-roster-copy");
+ const root=document.getElementById("clan-roster-ticker");
+ if(!root || root.dataset.rosterInitialized==="true") return;
+ const group=root.querySelector("#clan-roster-group");
+ const copy=root.querySelector("#clan-roster-copy");
+ if(!group || !copy) return;
+ root.dataset.rosterInitialized="true";
  try{
   const response=await fetch("/clan-members.json",{cache:"force-cache"});
   if(!response.ok) throw new Error("Roster unavailable");
   const members=await response.json();
+  if(!Array.isArray(members)) throw new Error("Invalid roster response");
   // Losowa kolejność przy każdym wejściu/odświeżeniu; Fisher-Yates.
   for(let i=members.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));
