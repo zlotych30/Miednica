@@ -1,3 +1,9 @@
+/* RuneScape UF by Nayfan (2010), used unmodified under CC BY-ND 3.0. */
+@font-face{
+ font-family:'RuneScape UF';
+ src:url('https://static.wfonts.com/data/2014/06/09/runescape-uf/runescape_uf.woff') format('woff');
+ font-style:normal;font-weight:400 1000;font-display:swap;
+}
 /* Mennica clan achievements — OSRS metal-and-stone interface.
    Palette, bevels, rivets and typography intentionally match radio.css/chat.css. */
 #clanAchievements{
