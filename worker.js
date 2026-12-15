@@ -108,6 +108,11 @@ export default {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_player_entries (player_key TEXT PRIMARY KEY, player_name TEXT NOT NULL, entry_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_monthly_player_entries (player_key TEXT PRIMARY KEY, player_name TEXT NOT NULL, entry_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_aggregate_record (id INTEGER PRIMARY KEY CHECK(id = 1), value_gp INTEGER NOT NULL DEFAULT 0, week_start INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_record_reset_state (id INTEGER PRIMARY KEY CHECK(id = 1), reset_at INTEGER NOT NULL DEFAULT 0)").run();
+      await env.DB.prepare("INSERT OR IGNORE INTO clan_weekly_record_reset_state (id, reset_at) VALUES (1, 0)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_drop_gz_votes (achievement_id INTEGER NOT NULL, voter_key TEXT NOT NULL, voter_name TEXT NOT NULL, ip_hash TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (achievement_id, voter_key))").run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_drop_gz_votes_achievement ON clan_drop_gz_votes(achievement_id)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_gz_ip_salt (id INTEGER PRIMARY KEY CHECK(id = 1), salt TEXT NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
     };
 
@@ -418,9 +423,12 @@ export default {
         await ensureClanAchievementTables();
         const body = await request.json();
         const mode = String(body.mode || "");
-        if (!["topweekly", "allweekly"].includes(mode)) return Response.json({ error: "Nieprawidlowa komenda resetu." }, { status: 400 });
+        if (!["topweekly", "allweekly", "weeklyrecord"].includes(mode)) return Response.json({ error: "Nieprawidlowa komenda resetu." }, { status: 400 });
         const now = Date.now();
-        if (mode === "topweekly") {
+        if (mode === "weeklyrecord") {
+          await env.DB.prepare("UPDATE clan_weekly_aggregate_record SET value_gp = 0, week_start = 0, updated_at = ? WHERE id = 1").bind(now).run();
+          await env.DB.prepare("UPDATE clan_weekly_record_reset_state SET reset_at = ? WHERE id = 1").bind(now).run();
+        } else if (mode === "topweekly") {
           await env.DB.prepare("UPDATE clan_weekly_reset_state SET top_reset_at = ? WHERE id = 1").bind(now).run();
         } else {
           await env.DB.prepare("UPDATE clan_weekly_reset_state SET top_reset_at = ?, all_reset_at = ? WHERE id = 1").bind(now, now).run();
@@ -428,6 +436,40 @@ export default {
         return Response.json({ success: true, mode, resetAt: now }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         return Response.json({ error: "Nie udalo sie zresetowac tygodniowych statystyk." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
+    // One GZ per drop and RuneScape nickname. IP is stored only as a salted hash
+    // for abuse diagnostics; it is not a unique key, so shared networks are allowed.
+    if (url.pathname === "/api/clan/achievements/gz" && request.method === "POST") {
+      try {
+        await ensureClanAchievementTables();
+        const body = await request.json();
+        const achievementId = Number(body.achievementId);
+        const voterName = String(body.voterName || "").trim();
+        const voterKey = voterName.toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+        if (!Number.isSafeInteger(achievementId) || achievementId <= 0
+          || !/^[A-Za-z0-9 _]{1,12}$/.test(voterName) || !voterKey) {
+          return Response.json({ error: "Podaj prawidlowy nick RuneScape (1-12 znakow)." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+        }
+        const achievement = await env.DB.prepare("SELECT id, category FROM clan_achievements WHERE id = ?").bind(achievementId).first();
+        if (!achievement || !["DROP", "RAID_DROP", "PET_DROP"].includes(achievement.category)) {
+          return Response.json({ error: "Nie znaleziono tego dropu." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+        }
+        let saltRow = await env.DB.prepare("SELECT salt FROM clan_gz_ip_salt WHERE id = 1").first();
+        if (!saltRow) {
+          const salt = toHex(crypto.getRandomValues(new Uint8Array(32)));
+          await env.DB.prepare("INSERT OR IGNORE INTO clan_gz_ip_salt (id, salt) VALUES (1, ?)").bind(salt).run();
+          saltRow = await env.DB.prepare("SELECT salt FROM clan_gz_ip_salt WHERE id = 1").first();
+        }
+        const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
+        const ipHash = ip ? await sha256(String(saltRow?.salt || "") + "|" + ip) : null;
+        const now = Date.now();
+        const inserted = await env.DB.prepare("INSERT OR IGNORE INTO clan_drop_gz_votes (achievement_id, voter_key, voter_name, ip_hash, created_at) VALUES (?, ?, ?, ?, ?)").bind(achievementId, voterKey, voterName, ipHash, now).run();
+        const count = await env.DB.prepare("SELECT COUNT(*) AS gz_count FROM clan_drop_gz_votes WHERE achievement_id = ?").bind(achievementId).first();
+        return Response.json({ success: true, duplicate: Number(inserted.meta?.changes || 0) === 0, gzCount: Number(count?.gz_count || 0) }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie zapisac GZ." }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }
     }
 
@@ -442,6 +484,8 @@ export default {
           "SELECT p.id AS photo_id, p.created_at AS shared_at, a.id AS achievement_id, a.player_name, a.item_name, a.value_gp, a.source_name FROM clan_drop_photos p JOIN clan_achievements a ON a.id = p.achievement_id ORDER BY p.created_at DESC, p.id DESC LIMIT 10"
         ).all();
         const week = getWarsawWeekBounds();
+        const recordResetState = await env.DB.prepare("SELECT reset_at FROM clan_weekly_record_reset_state WHERE id = 1").first();
+        const recordResetAt = Number(recordResetState?.reset_at || 0);
         const resetState = await env.DB.prepare(
           "SELECT top_reset_at, all_reset_at FROM clan_weekly_reset_state WHERE id = 1"
         ).first();
@@ -458,6 +502,8 @@ export default {
         ).bind(totalsStart, week.end).all();
         const totalValueGp = Number(weeklyDropStats?.total_value_gp || 0);
         const dropCount = Number(weeklyDropStats?.drop_count || 0);
+        const gzVoteCounts = await env.DB.prepare("SELECT achievement_id, COUNT(*) AS gz_count FROM clan_drop_gz_votes GROUP BY achievement_id").all();
+        const gzPlayerTotals = await env.DB.prepare("SELECT LOWER(REPLACE(a.player_name, '_', ' ')) AS player_key, MAX(a.player_name) AS player_name, COUNT(*) AS gz_total FROM clan_drop_gz_votes v JOIN clan_achievements a ON a.id = v.achievement_id GROUP BY LOWER(REPLACE(a.player_name, '_', ' '))").all();
 
         // Seed the permanent record from all existing history on first use.
         let weeklyAggregateRecord = await env.DB.prepare(
@@ -465,8 +511,8 @@ export default {
         ).first();
         if (!weeklyAggregateRecord) {
           const history = await env.DB.prepare(
-            "SELECT created_at, value_gp FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 ORDER BY created_at ASC, id ASC"
-          ).all();
+            "SELECT created_at, value_gp FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? ORDER BY created_at ASC, id ASC"
+          ).bind(recordResetAt).all();
           const totalsByWeek = new Map();
           for (const drop of (history.results || [])) {
             const bounds = getWarsawWeekBounds(Number(drop.created_at) || 0);
@@ -483,7 +529,7 @@ export default {
         }
         const currentCalendarWeekTotal = await env.DB.prepare(
           "SELECT COALESCE(SUM(value_gp), 0) AS total_value_gp FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ?"
-        ).bind(week.start, week.end).first();
+        ).bind(Math.max(week.start, recordResetAt), week.end).first();
         await env.DB.prepare(
           "INSERT INTO clan_weekly_aggregate_record (id, value_gp, week_start, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET value_gp = excluded.value_gp, week_start = excluded.week_start, updated_at = excluded.updated_at WHERE excluded.value_gp > clan_weekly_aggregate_record.value_gp"
         ).bind(Number(currentCalendarWeekTotal?.total_value_gp || 0), week.start, Date.now()).run();
@@ -493,7 +539,7 @@ export default {
         const recordWeek = getWarsawWeekBounds(Number(weeklyAggregateRecord?.week_start || week.start));
         const weeklyAggregateRecordDetails = await env.DB.prepare(
           "SELECT player_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC"
-        ).bind(recordWeek.start, recordWeek.end).all();
+        ).bind(Math.max(recordWeek.start, recordResetAt), recordWeek.end).all();
 
         const month = getWarsawMonthBounds();
         const monthlyTop = await env.DB.prepare(
@@ -553,6 +599,8 @@ export default {
             createdAt: weeklyBest.created_at
           } : null,
           achievements: achievements.results || [],
+          gzVoteCounts: Object.fromEntries((gzVoteCounts.results || []).map(row => [String(row.achievement_id), Number(row.gz_count || 0)])),
+          gzPlayerTotals: Object.fromEntries((gzPlayerTotals.results || []).map(row => [String(row.player_key || "").toLowerCase().replace(/\s+/g, " ").trim(), Number(row.gz_total || 0)])),
           drops: (photos.results || []).map(photo => ({
             id: photo.photo_id,
             achievementId: photo.achievement_id,
