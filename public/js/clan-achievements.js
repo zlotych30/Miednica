@@ -67,7 +67,24 @@
         return button;
     }
 
-    function renderWeeklyDrop(item) {
+    const COINS_ICON = 'https://oldschool.runescape.wiki/wiki/Special:FilePath/Coins_detail.png';
+
+    function appendCoinsValue(container, amount, suffix = ' GP') {
+        const wrap = document.createElement('span');
+        wrap.className = 'clan-coins-value';
+        const image = document.createElement('img');
+        image.src = COINS_ICON;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.width = 20;
+        image.height = 20;
+        const text = document.createElement('strong');
+        text.textContent = Number(amount || 0).toLocaleString('en-US') + suffix;
+        wrap.append(image, text);
+        container.append(wrap);
+    }
+
+    function renderWeeklyDrop(item, entryCount) {
         weeklyDrop.replaceChildren();
         if (!item || Number(item.valueGp) <= 0) {
             state(weeklyDrop, 'W tym tygodniu nie zapisano jeszcze dropu z wartoscia GP.');
@@ -79,16 +96,19 @@
         const itemName = document.createElement('span');
         itemName.className = 'clan-weekly-drop-item';
         itemName.textContent = item.itemName || 'Nieznany przedmiot';
-        const value = document.createElement('strong');
+        const value = document.createElement('span');
         value.className = 'clan-weekly-drop-value';
-        value.textContent = Number(item.valueGp).toLocaleString('en-US') + ' GP';
+        appendCoinsValue(value, item.valueGp);
         const details = document.createElement('div');
         details.className = 'clan-weekly-drop-details';
         details.append(player, itemName, value);
         const label = document.createElement('p');
         label.className = 'clan-weekly-drop-caption';
         label.textContent = 'Najwyzsza wartosc dropu zarejestrowana w tym tygodniu';
-        weeklyDrop.append(details, label);
+        const counter = document.createElement('small');
+        counter.className = 'clan-weekly-entry-counter';
+        counter.textContent = 'To juz ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
+        weeklyDrop.append(details, label, counter);
     }
 
     function renderWeeklyStats(stats) {
@@ -96,25 +116,16 @@
         const data = stats || {};
         const total = Number(data.totalValueGp) || 0;
         const count = Number(data.dropCount) || 0;
-        const players = Number(data.playerCount) || 0;
-        const average = Number(data.averageValueGp) || 0;
-        const values = [
-            ['LACZNA WARTOSC', total.toLocaleString('en-US') + ' GP'],
-            ['LICZBA DROPOW', count.toLocaleString('pl-PL')],
-            ['LICZBA GRACZY', players.toLocaleString('pl-PL')],
-            ['SREDNIA WARTOSC', average.toLocaleString('en-US') + ' GP']
-        ];
         weeklyStats.replaceChildren();
-        for (const [label, value] of values) {
-            const card = document.createElement('div');
-            card.className = 'clan-weekly-stat';
-            const title = document.createElement('span');
-            title.textContent = label;
-            const amount = document.createElement('strong');
-            amount.textContent = value;
-            card.append(title, amount);
-            weeklyStats.append(card);
-        }
+        const card = document.createElement('div');
+        card.className = 'clan-weekly-stat clan-weekly-stat-total';
+        const amount = document.createElement('div');
+        appendCoinsValue(amount, total);
+        const countLabel = document.createElement('span');
+        countLabel.className = 'clan-weekly-drop-count';
+        countLabel.textContent = 'Liczba dropow: ' + count.toLocaleString('pl-PL');
+        card.append(amount, countLabel);
+        weeklyStats.append(card);
     }
 
     function renderAchievements(items) {
@@ -202,7 +213,7 @@
             }
             const data = await dataResponse.json();
             if (!dataResponse.ok) throw new Error(data.error || 'Nie udalo sie pobrac danych.');
-            renderWeeklyDrop(data.weeklyBestDrop || null);
+            renderWeeklyDrop(data.weeklyBestDrop || null, data.weeklyBestEntryCount || 0);
             renderWeeklyStats(data.weeklyDropStats || null);
             renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
