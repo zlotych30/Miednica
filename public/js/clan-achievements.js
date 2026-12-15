@@ -384,7 +384,10 @@
         if (!monthlyTop) return;
         monthlyTop.replaceChildren();
         if (!item || Number(item.totalValueGp) <= 0) {
-            state(monthlyTop, 'W tym miesiacu nie zapisano jeszcze dropow z wartoscia GP.');
+            const emptyValue = document.createElement('span');
+            emptyValue.className = 'clan-weekly-drop-value clan-weekly-empty-value';
+            appendCoinsValue(emptyValue, 0);
+            monthlyTop.append(emptyValue);
             return;
         }
         const player = createPlayerLabel(item.playerName);
