@@ -13,3 +13,6 @@ src/routes/wom.mjs owns GET /api/wom/activity and GET /api/wom/name-changes. Ret
 
 ## Chat routes
 src/routes/chat.mjs owns /api/chat GET, POST and DELETE. Uses shared isAdmin; preserves public history, 40-message limit, chronological output, admin-only writes, 140-character validation and three-second rate limit. SQL and response contracts moved unchanged. Tests mock D1 and verify unauthenticated writes are rejected.
+
+## Discord public feed
+src/routes/discord-feed.mjs owns GET /api/discord/events. Existing schema checks, query, limit, attachment parsing and CORS/cache headers are unchanged. Incoming Discord webhook remains in worker.js for separate review. Tests use mock D1.
