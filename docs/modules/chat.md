@@ -1,0 +1,3 @@
+# Public chat
+
+Owner: public/js/chat.js, chat-commands.js and chat CSS files. Root #osrsChat. Public API window.OSRS_AUTH_CHAT and legacy inline handlers; preserve existing signatures. Dependencies OSRS_CORE, OSRS_TABS.news and window.OSRS_CHAT_COMMANDS. Radio integration via window.OSRS_RADIO_AUTH_REFRESH and setDJChatAccess. Private message array, admin/DJ unlock flags, loading lock, suggestion index and refresh timer. GET/POST/DELETE chat operations and DJ login/logout are Worker-authorized. Poll messages every 10 seconds; clock every second. Do not treat UI flags as authorization. Before changing auth, test admin, DJ, anonymous, logout, command permissions and radio access together.
