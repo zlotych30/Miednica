@@ -556,3 +556,9 @@
 }
 #clanAchievements .clan-achievements-brand{display:flex;align-items:center;min-width:0}
 #clanAchievements .clan-achievements-brand h2{display:flex;align-items:center;gap:9px}
+
+/* Rare-drop headings use the same typography as player nicknames. */
+#clanAchievements .clan-achievement-copy h4.clan-weekly-drop-player{
+ color:#f0d7a4;font-family:var(--font-rpg,'Cinzel',Georgia,serif);
+ font-size:17px;font-weight:800;letter-spacing:.5px;
+}
