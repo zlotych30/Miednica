@@ -19,22 +19,6 @@
     const weeklyStats = root.querySelector('#clanWeeklyDropStats');
     const weeklyRecord = root.querySelector('#clanWeeklyRecord');
     const refreshButton = root.querySelector('#clanAchievementsRefresh');
-
-    function setupSectionToggle(buttonId, content) {
-        const button = root.querySelector('#' + buttonId);
-        if (!button || !content) return;
-        button.addEventListener('click', () => {
-            const minimized = !content.hidden;
-            content.hidden = minimized;
-            button.textContent = minimized ? '+' : '−';
-            button.setAttribute('aria-expanded', String(!minimized));
-            button.setAttribute('aria-label', (minimized ? 'Rozwiń ' : 'Zminimalizuj ') + (buttonId === 'clanDropsToggle' ? 'Dropy' : 'Screeny'));
-            button.title = (minimized ? 'Rozwiń ' : 'Zminimalizuj ') + (buttonId === 'clanDropsToggle' ? 'Dropy' : 'Screeny');
-        });
-    }
-
-    setupSectionToggle('clanDropsToggle', list);
-    setupSectionToggle('clanScreensToggle', gallery);
     let isAdmin = false;
     let loading = false;
 

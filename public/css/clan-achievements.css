@@ -659,20 +659,3 @@
   #clanAchievements .clan-drop-image-link{flex-basis:38%;min-width:92px}
   #clanAchievements .clan-drop-heading{gap:3px 6px}
 }
-
-/* Collapsible Dropy and Screeny headers — same control treatment as Mennica Radio. */
-#clanAchievements .clan-achievements-section-header{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;
-}
-#clanAchievements .clan-achievements-section-header h3{margin:0;min-width:0}
-#clanAchievements .clan-section-toggle{
-  flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;
-  color:var(--o-orange);font:900 22px/1 var(--font-ui,Arial,sans-serif);text-shadow:1px 1px 0 #000;
-  background:var(--o-panel);border:2px solid var(--o-edge);
-  box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d;
-}
-#clanAchievements .clan-section-toggle:hover{background:#4a4033}
-#clanAchievements .clan-section-toggle:active{box-shadow:inset 1px 1px 0 #17120d,inset -1px -1px 0 var(--o-hi)}
-#clanAchievements .clan-section-toggle:focus-visible{outline:2px solid var(--o-orange);outline-offset:2px}
-#clanAchievements .clan-achievements-list[hidden],
-#clanAchievements .clan-drop-gallery[hidden]{display:none!important}
