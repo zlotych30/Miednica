@@ -496,13 +496,26 @@
             const main = document.createElement('div');
             main.className = 'clan-achievement-copy';
             const heading = document.createElement('h4');
+            heading.className = 'clan-weekly-drop-player';
             heading.textContent = item.player_name || 'Nieznany gracz';
             const summary = document.createElement('p');
-            summary.textContent = item.item_name || 'Nieznany przedmiot';
+            const itemName = document.createElement('span');
+            itemName.className = 'clan-drop-item-highlight';
+            itemName.textContent = item.item_name || 'Nieznany przedmiot';
+            summary.append(itemName);
             const meta = document.createElement('small');
             meta.textContent = [item.source_name || 'Collection Log', formatDate(item.created_at)].join(' | ');
             main.append(heading, summary, meta);
             card.append(main);
+
+            const counterMatch = String(item.raw_message || '').match(/\((\d[\d,]*)\s*\/\s*(\d[\d,]*)\)\s*$/);
+            if (counterMatch) {
+                const counter = document.createElement('span');
+                counter.className = 'clan-collection-log-counter';
+                counter.textContent = counterMatch[1] + '/' + counterMatch[2];
+                card.append(counter);
+            }
+
             const remove = makeDeleteButton(item.id);
             if (remove) card.append(remove);
             collectionLog.append(card);
