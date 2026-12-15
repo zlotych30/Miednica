@@ -19,3 +19,6 @@ src/routes/discord-feed.mjs owns GET /api/discord/events. Existing schema checks
 
 ## Discord incoming webhook
 src/routes/discord-webhook.mjs owns POST /api/discord/events/webhook. Secret verification, channel filtering, payload size, attachment/avatar normalization, upsert and retention are moved unchanged. Tests use synthetic secrets and reject invalid requests before D1 access. Live webhook delivery is not tested.
+
+## Achievement storage initialization
+src/storage/achievements.mjs owns the existing lazy D1 initialization sequence. All SQL statements and ordering are preserved, including the legacy radio_plugin_pairings dependency. No migrations or production data changes. The worker retains a request-local wrapper. Unit tests capture statements using mock D1.
