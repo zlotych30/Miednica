@@ -357,3 +357,61 @@
     color: #bca47c;
     font-size: .78rem;
 }
+
+
+/* Monthly ranking tabs and all-time weekly aggregate record. */
+.clan-weekly-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.clan-weekly-tab {
+    padding: 7px 11px;
+    color: #c7ad7c;
+    background: rgba(0, 0, 0, .28);
+    border: 1px solid rgba(202, 158, 82, .42);
+    border-radius: 5px;
+    font: 800 .78rem Cinzel, Georgia, serif;
+    letter-spacing: .06em;
+    cursor: pointer;
+}
+.clan-weekly-tab:hover,
+.clan-weekly-tab.is-active {
+    color: #fff0c8;
+    background: rgba(151, 94, 37, .34);
+    border-color: rgba(240, 195, 109, .78);
+}
+.clan-weekly-tab:focus-visible {
+    outline: 2px solid #f0c36d;
+    outline-offset: 3px;
+}
+#clanMonthlyTopContent[hidden],
+#clanWeeklyDropContent[hidden] { display: none; }
+.clan-monthly-top-details { align-items: center; }
+.clan-monthly-top-details .clan-weekly-total-hover { margin-left: 2px; }
+.clan-weekly-record { margin-top: 10px; }
+.clan-weekly-record-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    border: 1px solid rgba(190, 135, 65, .42);
+    border-radius: 5px;
+    background: rgba(0, 0, 0, .28);
+}
+.clan-weekly-record-label {
+    color: #f0c36d;
+    font-family: var(--font-rpg, Georgia, serif);
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+}
+.clan-weekly-record-value .clan-coins-value strong {
+    color: #8fe0a2;
+    font-size: 1.15rem;
+}
+@media (max-width: 640px) {
+    .clan-weekly-drop-heading { align-items: flex-start; flex-direction: column; }
+    .clan-weekly-record-card { align-items: flex-start; flex-direction: column; }
+}
