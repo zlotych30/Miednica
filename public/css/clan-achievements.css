@@ -725,8 +725,8 @@
   text-shadow:0 1px 2px #000;
 }
 
-/* Larger, equally sized achievement view tabs. */
-#clanAchievements .clan-achievements-table-tab{flex:1 1 0;min-width:0;min-height:34px;padding:5px 8px;font-size:13px;letter-spacing:1px}
+/* Center compact achievement view tabs; enlarge labels only. */
+#clanAchievements .clan-achievements-table-tab{flex:0 0 auto;font-size:18px}
 
 /* Shared GP detail rows and server-paginated drop list. */
 #clanAchievements .clan-weekly-total-tooltip{width:min(720px,calc(100vw - 32px))}
