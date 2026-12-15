@@ -31,3 +31,5 @@ radio-controls.js renders current-track skip controls from explicit state and sc
 radio-track.js renders current track metadata and administrator buttons using scoped DOM lookup and injected action callbacks. No network, player or authorization state is owned by this module.
 
 radio-progress.js paints elapsed time and progress from an injected player, track, scoped DOM lookup and formatter. The coordinator retains the original 250 ms timer and player lifecycle.
+
+radio-telemetry.js reports matching track progress to RuneLite using injected player, track, playing-state getter and transport. The original one-second interval, endpoint and payload are preserved; the coordinator owns scheduling.
