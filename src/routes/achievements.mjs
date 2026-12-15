@@ -13,9 +13,14 @@ export async function handleAchievements(request,env,url){
         const pages = Math.max(1, Math.ceil(total / pageSize));
         const page = Math.min(pages, Math.max(1, Number.isSafeInteger(requestedPage) ? requestedPage : 1));
         const dropEntries = await env.DB.prepare("SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements WHERE category <> 'COLLECTION_LOG' ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?").bind(pageSize, (page - 1) * pageSize).all();
+        const requestedCollectionPage = Number(url.searchParams.get("collectionPage") || 1);
+        const collectionCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM clan_achievements WHERE category = 'COLLECTION_LOG'").first();
+        const collectionTotal = Number(collectionCount?.count || 0);
+        const collectionPages = Math.max(1, Math.ceil(collectionTotal / pageSize));
+        const collectionPage = Math.min(collectionPages, Math.max(1, Number.isSafeInteger(requestedCollectionPage) ? requestedCollectionPage : 1));
         const achievements = await env.DB.prepare(
-          "SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements WHERE category = 'COLLECTION_LOG' ORDER BY created_at DESC, id DESC"
-        ).all();
+          "SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements WHERE category = 'COLLECTION_LOG' ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
+        ).bind(pageSize, (collectionPage - 1) * pageSize).all();
         const photos = await env.DB.prepare(
           "SELECT p.id AS photo_id, p.created_at AS shared_at, a.id AS achievement_id, a.category, a.player_name, a.item_name, a.value_gp, a.source_name FROM clan_drop_photos p JOIN clan_achievements a ON a.id = p.achievement_id ORDER BY p.created_at DESC, p.id DESC LIMIT 12"
         ).all();
@@ -138,6 +143,7 @@ export async function handleAchievements(request,env,url){
           } : null,
           achievements: [...(dropEntries.results || []), ...(achievements.results || [])],
           dropPagination: { page, pages, total, pageSize },
+          collectionPagination: { page: collectionPage, pages: collectionPages, total: collectionTotal, pageSize },
           drops: (photos.results || []).map(photo => ({
             id: photo.photo_id,
             achievementId: photo.achievement_id,
