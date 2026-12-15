@@ -37,3 +37,6 @@ src/routes/radio-telemetry.mjs owns track-progress POST, current-track GET and l
 
 ## Radio plugin pairing
 src/routes/radio-pairing.mjs owns pair/start, pair/confirm, pair/status and plugin/status. Preserves five-minute pairing expiry, 45-second listener window, token hashing, origin validation and SQL. Mock tests cover invalid requests and expired pairing; live pairing remains unverified.
+
+## Current track SKIP
+src/routes/radio-skip.mjs owns plugin/skip-status, plugin/skip and browser skip. Preserves shared vote rows, unanimous threshold, guarded track transition and ban filtering. Existing ban-table initializer is injected by worker; queue-skip remains separate. Mock tests cover validation and unpaired plugin rejection; live concurrent voting remains unverified.
