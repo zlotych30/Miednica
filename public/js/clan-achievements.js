@@ -185,7 +185,7 @@
         }
     }
 
-    function renderMonthlyTop(item, details) {
+    function renderMonthlyTop(item, details, entryCount) {
         if (!monthlyTop) return;
         monthlyTop.replaceChildren();
         if (!item || Number(item.totalValueGp) <= 0) {
@@ -195,16 +195,18 @@
         const player = document.createElement('strong');
         player.className = 'clan-weekly-drop-player';
         player.textContent = item.playerName || 'Nieznany gracz';
-        const value = document.createElement('span');
-        value.className = 'clan-weekly-drop-value';
         const hover = createDropHover(item.totalValueGp, details, 'Dropy gracza skladajace sie na zarobek miesiaca', 'Brak dropow tego gracza w tym miesiacu.');
+        hover.classList.add('clan-monthly-total-hover');
         const totalLabel = document.createElement('span');
         totalLabel.className = 'clan-weekly-drop-item';
         totalLabel.textContent = 'ŁĄCZNIE W MIESIĄCU';
         const content = document.createElement('div');
         content.className = 'clan-weekly-drop-details clan-monthly-top-details';
         content.append(player, totalLabel, hover);
-        monthlyTop.append(content);
+        const counter = document.createElement('small');
+        counter.className = 'clan-weekly-entry-counter clan-monthly-entry-counter';
+        counter.textContent = 'To już ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do zarobasa miesiąca!';
+        monthlyTop.append(content, counter);
     }
 
     function setRankingTab(monthly) {
@@ -337,7 +339,7 @@
             if (!dataResponse.ok) throw new Error(data.error || 'Nie udalo sie pobrac danych.');
             renderWeeklyDrop(data.weeklyBestDrop || null, data.weeklyBestEntryCount || 0);
             renderWeeklyStats(data.weeklyDropStats || null, data.weeklyDropDetails || [], data.weeklyAggregateRecord || null);
-            renderMonthlyTop(data.monthlyTopDropper || null, data.monthlyDropDetails || []);
+            renderMonthlyTop(data.monthlyTopDropper || null, data.monthlyDropDetails || [], data.monthlyTopEntryCount || 0);
             renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
