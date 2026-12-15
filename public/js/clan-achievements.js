@@ -327,10 +327,7 @@
         const countLabel = document.createElement('span');
         countLabel.className = 'clan-weekly-drop-count clan-weekly-entry-counter clan-monthly-entry-counter';
         countLabel.textContent = 'Liczba dropow: ' + count.toLocaleString('pl-PL');
-        const depositPrompt = document.createElement('small');
-        depositPrompt.className = 'clan-weekly-deposit-prompt';
-        depositPrompt.textContent = 'A ile z tego wpłaciłeś do kufra klanu :D?';
-        card.append(hover, depositPrompt, countLabel);
+        card.append(hover, countLabel);
         weeklyStats.append(card);
 
         if (weeklyRecord) {
