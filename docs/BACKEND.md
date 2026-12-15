@@ -31,3 +31,6 @@ src/routes/achievements.mjs owns public GET /api/clan/achievements and RuneLite 
 
 ## Drop screenshots and deletion
 src/routes/drop-photos.mjs owns screenshot upload, image retrieval and admin achievement deletion with image cleanup. Preserves token checks, chunk ordering, retention of 12 photos and rollback logic. Mock D1 tests cover validation, authorization and chunk assembly; live upload and rollback remain unverified.
+
+## Radio plugin telemetry
+src/routes/radio-telemetry.mjs owns track-progress POST, current-track GET and listener-events GET. Origin validation, track identity, progress payload, cursor semantics, SQL and response headers are unchanged. Tests mock D1; live plugin synchronization remains unverified.
