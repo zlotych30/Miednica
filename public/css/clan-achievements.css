@@ -519,3 +519,40 @@
 #clanAchievements .clan-weekly-record-value .clan-coins-value,
 #clanAchievements .clan-weekly-record-value .clan-coins-value strong,
 #clanAchievements .clan-weekly-record-value .clan-coins-amount{font-size:18px!important;}
+
+
+/* Final symmetry pass: consistent headings, GP values and right-aligned week marker. */
+#clanAchievements .clan-weekly-summary-card .clan-ranking-card-heading,
+#clanAchievements .clan-ranking-panels .clan-ranking-card-heading{
+  font-size:14px!important;
+}
+#clanAchievements .clan-ranking-card .clan-weekly-drop-value,
+#clanAchievements .clan-ranking-card .clan-weekly-drop-value .clan-coins-value,
+#clanAchievements .clan-ranking-card .clan-weekly-drop-value .clan-coins-value strong,
+#clanAchievements .clan-ranking-card .clan-weekly-drop-value .clan-coins-amount,
+#clanAchievements .clan-monthly-top-details .clan-weekly-total-trigger,
+#clanAchievements .clan-monthly-top-details .clan-weekly-total-trigger .clan-coins-value,
+#clanAchievements .clan-monthly-top-details .clan-weekly-total-trigger .clan-coins-value strong,
+#clanAchievements .clan-monthly-top-details .clan-weekly-total-trigger .clan-coins-amount,
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-trigger,
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-trigger .clan-coins-value,
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-trigger .clan-coins-value strong,
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-trigger .clan-coins-amount,
+#clanAchievements .clan-weekly-record-value,
+#clanAchievements .clan-weekly-record-value .clan-coins-value,
+#clanAchievements .clan-weekly-record-value .clan-coins-value strong,
+#clanAchievements .clan-weekly-record-value .clan-coins-amount{
+  font-size:18px!important;
+}
+#clanAchievements .clan-weekly-record-trigger{
+  padding:10px 13px!important;
+}
+#clanAchievements .clan-weekly-record-line{
+  display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;
+}
+#clanAchievements .clan-weekly-record-week{
+  display:block;flex:0 0 auto;width:min(72%,520px);max-width:72%;
+  margin:0 0 0 auto;padding:7px 10px;text-align:right;
+}
+#clanAchievements .clan-achievements-brand{display:flex;align-items:center;min-width:0}
+#clanAchievements .clan-achievements-brand h2{display:flex;align-items:center;gap:9px}
