@@ -718,12 +718,6 @@
   color:#f0d7a4;font-family:var(--font-rpg,'Cinzel',Georgia,serif);
   font-size:17px;font-weight:800;letter-spacing:.5px;
 }
-#clanAchievements .clan-collection-log-card .clan-achievement-copy p{
-  margin:0 0 3px;color:var(--ca-text);font-size:13px;line-height:1.35;
-}
-#clanAchievements .clan-collection-log-card .clan-achievement-copy p .clan-drop-item-highlight{
-  color:#e4c477!important;font-size:14px;line-height:1.35;font-weight:800;
-}
 #clanAchievements .clan-collection-log-counter{
   flex:0 0 auto;align-self:center;margin-left:auto;
   color:#e8c77d;font-size:12px;font-weight:800;
