@@ -17,3 +17,6 @@ Extracted the contiguous final popup section of site.css into seasonal-popups.cs
 
 ## Chat shell and seasonal header
 Extracted the contiguous chatbox section into chat-shell.css and remaining header styles into header-seasonal.css. Both links immediately follow site.css, before seasonal-popups.css. Exact concatenation verified; no CSS rules or cascade order changed.
+
+## Workspace, news and calculator tables
+Split the contiguous workspace, news and calculator sections of site.css into workspace-tabs.css, news-board.css and calculator-tables.css. Exact concatenation verified; original link cascade retained. No selector or declaration changes.
