@@ -246,15 +246,9 @@
         const value = document.createElement('span');
         value.className = 'clan-weekly-drop-value';
         appendCoinsValue(value, item.valueGp);
-        const depositPrompt = document.createElement('small');
-        depositPrompt.className = 'clan-weekly-deposit-prompt';
-        depositPrompt.textContent = 'A ile z tego wpłaciłeś do kufra klanu :D?';
-        const valueBlock = document.createElement('div');
-        valueBlock.className = 'clan-weekly-drop-value-block';
-        valueBlock.append(value, depositPrompt);
         const details = document.createElement('div');
         details.className = 'clan-weekly-drop-details';
-        details.append(player, itemName, valueBlock);
+        details.append(player, itemName, value);
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter clan-monthly-entry-counter';
         counter.textContent = 'To już ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
@@ -315,7 +309,10 @@
         const countLabel = document.createElement('span');
         countLabel.className = 'clan-weekly-drop-count clan-weekly-entry-counter clan-monthly-entry-counter';
         countLabel.textContent = 'Liczba dropow: ' + count.toLocaleString('pl-PL');
-        card.append(hover, countLabel);
+        const depositPrompt = document.createElement('small');
+        depositPrompt.className = 'clan-weekly-deposit-prompt';
+        depositPrompt.textContent = 'A ile z tego wpłaciłeś do kufra klanu :D?';
+        card.append(hover, depositPrompt, countLabel);
         weeklyStats.append(card);
 
         if (weeklyRecord) {
@@ -471,12 +468,22 @@
             attachGalleryImagePreview(imageLink, image);
             const copy = document.createElement('div');
             copy.className = 'clan-drop-copy';
-            const title = document.createElement('h4');
+            const headingRow = document.createElement('div');
+            headingRow.className = 'clan-drop-heading-row';
+            const headingText = document.createElement('div');
+            headingText.className = 'clan-drop-heading-text';
+            const heading = document.createElement('div');
+            heading.className = 'clan-drop-heading';
+            const owner = document.createElement('span');
+            owner.className = 'clan-drop-owner';
+            owner.append(createPlayerHover(item.playerName, gzPlayerTotals));
+            const title = document.createElement('span');
             title.className = 'clan-drop-item-highlight';
             title.textContent = item.itemName || 'Drop';
-            const owner = document.createElement('p');
-            owner.append(createPlayerHover(item.playerName, gzPlayerTotals));
-            const meta = document.createElement('small');
+            heading.append(owner, title);
+            headingText.append(heading);
+            const meta = document.createElement('div');
+            meta.className = 'clan-drop-meta';
             if (Number(item.valueGp) > 0) {
                 const amount = document.createElement('span');
                 amount.className = 'clan-drop-value-text';
@@ -484,12 +491,17 @@
                 const gp = document.createElement('span');
                 gp.className = 'clan-drop-gp-text';
                 gp.textContent = ' GP';
-                meta.append(amount, gp, document.createTextNode(' | '));
+                meta.append(amount, gp);
             }
-            meta.append(document.createTextNode([item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ')));
-            copy.append(title, owner, meta);
+            const sourceDate = document.createElement('small');
+            sourceDate.className = 'clan-drop-source-date';
+            sourceDate.textContent = [item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ');
+            headingText.append(meta, sourceDate);
+            const gz = createGzButton(item.achievementId, gzVoteCounts[String(item.achievementId)] || 0);
+            gz.classList.add('clan-gallery-gz');
+            headingRow.append(headingText, gz);
+            copy.append(headingRow);
             card.append(imageLink, copy);
-            card.append(createGzButton(item.achievementId, gzVoteCounts[String(item.achievementId)] || 0));
             const remove = makeDeleteButton(item.achievementId);
             if (remove) card.append(remove);
             gallery.append(card);
