@@ -118,8 +118,14 @@
         return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     }
 
+    function getWikiSearchName(itemName) {
+        // Remove a leading stack quantity (e.g. "3 x ", "7x ", "12 × ")
+        // for Wiki lookup only; the original drop label remains unchanged.
+        return String(itemName || '').trim().replace(/^\\s*\\d+\\s*[x×]\\s*/i, '').trim();
+    }
+
     async function findWikiItemImage(itemName, category = '') {
-        const name = String(itemName || '').trim();
+        const name = getWikiSearchName(itemName);
         if (!name) return '';
         const normalized = normalizeWikiName(name);
         const isPet = category === 'PET_DROP' || /pet|heron|beaver|bloodhound|chinchompa|rock golem|rift guardian|phoenix|tangleroot|rocky/i.test(name);
