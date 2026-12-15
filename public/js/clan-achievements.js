@@ -12,7 +12,12 @@
     const list = root.querySelector('#clanAchievementsList');
     const gallery = root.querySelector('#clanDropGallery');
     const weeklyDrop = root.querySelector('#clanWeeklyDropContent');
+    const monthlyTop = root.querySelector('#clanMonthlyTopContent');
+    const weeklyTab = root.querySelector('#clanWeeklyTab');
+    const monthlyTab = root.querySelector('#clanMonthlyTab');
+    const periodLabel = root.querySelector('#clanWeeklyDropPeriod');
     const weeklyStats = root.querySelector('#clanWeeklyDropStats');
+    const weeklyRecord = root.querySelector('#clanWeeklyRecord');
     const refreshButton = root.querySelector('#clanAchievementsRefresh');
     let isAdmin = false;
     let loading = false;
@@ -108,31 +113,24 @@
         weeklyDrop.append(details, counter);
     }
 
-    function renderWeeklyStats(stats, details) {
-        if (!weeklyStats) return;
-        const data = stats || {};
-        const total = Number(data.totalValueGp) || 0;
-        const count = Number(data.dropCount) || 0;
-        weeklyStats.replaceChildren();
-        const card = document.createElement('div');
-        card.className = 'clan-weekly-stat clan-weekly-stat-total';
+    function createDropHover(amount, details, ariaLabel, emptyText) {
         const hover = document.createElement('div');
         hover.className = 'clan-weekly-total-hover';
         hover.tabIndex = 0;
         hover.setAttribute('role', 'group');
-        hover.setAttribute('aria-label', 'Szczegoly dropow skladajacych sie na laczna wartosc tygodnia');
-        const amount = document.createElement('div');
-        appendCoinsValue(amount, total);
-        amount.classList.add('clan-weekly-total-trigger');
+        hover.setAttribute('aria-label', ariaLabel);
+        const trigger = document.createElement('div');
+        appendCoinsValue(trigger, amount);
+        trigger.classList.add('clan-weekly-total-trigger');
         const tooltip = document.createElement('div');
         tooltip.className = 'clan-weekly-total-tooltip';
         tooltip.setAttribute('role', 'region');
-        tooltip.setAttribute('aria-label', 'Dropy wliczone do lacznej wartosci');
+        tooltip.setAttribute('aria-label', ariaLabel);
         const entries = Array.isArray(details) ? details : [];
         if (!entries.length) {
             const empty = document.createElement('p');
             empty.className = 'clan-weekly-total-empty';
-            empty.textContent = 'Brak dropow w tym tygodniu.';
+            empty.textContent = emptyText;
             tooltip.append(empty);
         } else {
             for (const drop of entries) {
@@ -146,18 +144,109 @@
                 appendCoinsValue(value, drop.valueGp);
                 const date = document.createElement('time');
                 date.className = 'clan-weekly-total-entry-date';
-                date.dateTime = new Date(Number(drop.createdAt) || 0).toISOString();
+                const timestamp = Number(drop.createdAt) || 0;
+                if (timestamp > 0) date.dateTime = new Date(timestamp).toISOString();
                 date.textContent = formatDate(drop.createdAt);
                 row.append(nick, value, date);
                 tooltip.append(row);
             }
         }
-        hover.append(amount, tooltip);
+        hover.append(trigger, tooltip);
+        return hover;
+    }
+
+    function renderWeeklyStats(stats, details, record) {
+        if (!weeklyStats) return;
+        const data = stats || {};
+        const total = Number(data.totalValueGp) || 0;
+        const count = Number(data.dropCount) || 0;
+        weeklyStats.replaceChildren();
+        const card = document.createElement('div');
+        card.className = 'clan-weekly-stat clan-weekly-stat-total';
+        const hover = createDropHover(total, details, 'Szczegoly dropow skladajacych sie na laczna wartosc tygodnia', 'Brak dropow w tym tygodniu.');
         const countLabel = document.createElement('span');
         countLabel.className = 'clan-weekly-drop-count';
         countLabel.textContent = 'Liczba dropow: ' + count.toLocaleString('pl-PL');
         card.append(hover, countLabel);
         weeklyStats.append(card);
+
+        if (weeklyRecord) {
+            weeklyRecord.replaceChildren();
+            const recordCard = document.createElement('div');
+            recordCard.className = 'clan-weekly-record-card';
+            const label = document.createElement('span');
+            label.className = 'clan-weekly-record-label';
+            label.textContent = 'Nasz tygodniowy rekord';
+            const value = document.createElement('div');
+            value.className = 'clan-weekly-record-value';
+            appendCoinsValue(value, Number(record?.totalValueGp || 0));
+            recordCard.append(label, value);
+            weeklyRecord.append(recordCard);
+        }
+    }
+
+    function renderMonthlyTop(item, details) {
+        if (!monthlyTop) return;
+        monthlyTop.replaceChildren();
+        if (!item || Number(item.totalValueGp) <= 0) {
+            state(monthlyTop, 'W tym miesiacu nie zapisano jeszcze dropow z wartoscia GP.');
+            return;
+        }
+        const player = document.createElement('strong');
+        player.className = 'clan-weekly-drop-player';
+        player.textContent = item.playerName || 'Nieznany gracz';
+        const value = document.createElement('span');
+        value.className = 'clan-weekly-drop-value';
+        const hover = createDropHover(item.totalValueGp, details, 'Dropy gracza skladajace sie na zarobek miesiaca', 'Brak dropow tego gracza w tym miesiacu.');
+        const totalLabel = document.createElement('span');
+        totalLabel.className = 'clan-weekly-drop-item';
+        totalLabel.textContent = 'ŁĄCZNIE W MIESIĄCU';
+        const content = document.createElement('div');
+        content.className = 'clan-weekly-drop-details clan-monthly-top-details';
+        content.append(player, totalLabel, hover);
+        monthlyTop.append(content);
+    }
+
+    function setRankingTab(monthly) {
+        if (!weeklyDrop || !monthlyTop) return;
+        weeklyDrop.hidden = monthly;
+        monthlyTop.hidden = !monthly;
+        weeklyTab?.classList.toggle('is-active', !monthly);
+        monthlyTab?.classList.toggle('is-active', monthly);
+        weeklyTab?.setAttribute('aria-selected', String(!monthly));
+        monthlyTab?.setAttribute('aria-selected', String(monthly));
+        if (periodLabel) periodLabel.textContent = monthly ? 'BIEŻĄCY MIESIĄC' : 'PONIEDZIAŁEK – NIEDZIELA';
+    }
+
+    function attachGalleryImagePreview(link, image) {
+        let preview = null;
+        link.addEventListener('pointerenter', event => {
+            if (event.pointerType === 'touch' || !image.naturalWidth) return;
+            const rect = image.getBoundingClientRect();
+            const floating = document.createElement('div');
+            floating.className = 'discord-event-floating-preview';
+            const enlarged = document.createElement('img');
+            enlarged.src = image.currentSrc || image.src;
+            enlarged.alt = image.alt || '';
+            const width = Math.min(rect.width * 3, window.innerWidth - 32);
+            enlarged.style.width = width + 'px';
+            enlarged.style.maxWidth = (window.innerWidth - 32) + 'px';
+            enlarged.style.maxHeight = (window.innerHeight - 32) + 'px';
+            floating.appendChild(enlarged);
+            document.body.appendChild(floating);
+            const height = Math.min(rect.height * 3, window.innerHeight - 32);
+            let left = rect.left;
+            let top = rect.top;
+            if (left + width > window.innerWidth - 12) left = Math.max(12, window.innerWidth - width - 12);
+            if (top + height > window.innerHeight - 12) top = Math.max(12, window.innerHeight - height - 12);
+            floating.style.left = left + 'px';
+            floating.style.top = top + 'px';
+            preview = floating;
+            requestAnimationFrame(() => floating.classList.add('is-visible'));
+        });
+        const clear = () => { if (preview) { preview.remove(); preview = null; } };
+        link.addEventListener('pointerleave', clear);
+        link.addEventListener('blur', clear);
     }
 
     function renderAchievements(items) {
@@ -208,6 +297,7 @@
             image.alt = 'Screenshot dropu: ' + (item.itemName || 'drop');
             image.loading = 'lazy';
             imageLink.append(image);
+            attachGalleryImagePreview(imageLink, image);
             const copy = document.createElement('div');
             copy.className = 'clan-drop-copy';
             const title = document.createElement('h4');
@@ -246,7 +336,8 @@
             const data = await dataResponse.json();
             if (!dataResponse.ok) throw new Error(data.error || 'Nie udalo sie pobrac danych.');
             renderWeeklyDrop(data.weeklyBestDrop || null, data.weeklyBestEntryCount || 0);
-            renderWeeklyStats(data.weeklyDropStats || null, data.weeklyDropDetails || []);
+            renderWeeklyStats(data.weeklyDropStats || null, data.weeklyDropDetails || [], data.weeklyAggregateRecord || null);
+            renderMonthlyTop(data.monthlyTopDropper || null, data.monthlyDropDetails || []);
             renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
@@ -259,6 +350,9 @@
         }
     }
 
+    weeklyTab?.addEventListener('click', () => setRankingTab(false));
+    monthlyTab?.addEventListener('click', () => setRankingTab(true));
+    setRankingTab(false);
     refreshButton.addEventListener('click', load);
     load();
 })();
