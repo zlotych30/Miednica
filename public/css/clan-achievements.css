@@ -357,3 +357,47 @@
 
 #clanAchievements .clan-achievement-card .clan-gz-player-tooltip{display:none}
 #clanAchievements .clan-achievement-card .clan-gz-player-hover{cursor:help}
+
+
+/* Drop item names glow like valuable OSRS loot; GP stays gold, numeric value green. */
+#clanAchievements .clan-weekly-drop-item-highlight,
+#clanAchievements .clan-drop-item-highlight{
+ color:transparent!important;
+ background:linear-gradient(105deg,#9b7028 0%,#f1d27a 20%,#fff5bd 34%,#c99735 49%,#fff0a0 62%,#9b7028 78%,#f7dc8a 100%);
+ background-size:240% 100%;
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+ text-shadow:none!important;
+ filter:drop-shadow(0 0 3px rgba(238,190,75,.38));
+ animation:clanLootGleam 2.7s linear infinite;
+}
+@keyframes clanLootGleam{0%{background-position:100% 50%}100%{background-position:-140% 50%}}
+#clanAchievements .clan-drop-value-text,
+#clanAchievements .clan-coins-amount{color:var(--ca-green)!important;font-weight:900}
+#clanAchievements .clan-drop-gp-text,
+#clanAchievements .clan-coins-gp{color:#f1d16e!important;font-weight:900}
+#clanAchievements .clan-weekly-drop-count.clan-monthly-entry-counter{
+ display:block;width:min(72%,520px);margin:10px auto 0;text-align:right;padding:7px 10px;
+ color:#e8c77d;font-size:13px;font-weight:800;
+ background:linear-gradient(90deg,transparent,rgba(142,101,43,.12));
+ border-right:2px solid #b98a43;text-shadow:0 1px 2px #000;
+}
+#clanAchievements .clan-weekly-record-trigger{
+ background:var(--ca-deep)!important;border:2px solid var(--ca-edge);
+ box-shadow:0 0 0 1px var(--ca-mid),inset 1px 3px 6px rgba(0,0,0,.68);
+}
+#clanAchievements .clan-gz-button{
+ display:grid;place-items:center;min-width:48px;min-height:36px;padding:2px 4px;
+ background:transparent!important;border:0!important;clip-path:none!important;
+ box-shadow:none!important;filter:drop-shadow(1px 2px 1px #000);
+}
+#clanAchievements .clan-gz-button img{
+ display:block;width:42px;height:28px;object-fit:contain;image-rendering:pixelated;
+}
+#clanAchievements .clan-gz-button:hover:not(:disabled){filter:brightness(1.16) drop-shadow(1px 2px 2px #000);transform:translateY(-1px)}
+#clanAchievements .clan-gz-button:disabled{opacity:.72;cursor:default}
+#clanAchievements .clan-gz-button.is-given{filter:drop-shadow(0 0 3px rgba(255,213,91,.65))}
+#clanAchievements .clan-gz-count{color:#f2d18a}
+@media(max-width:760px){#clanAchievements .clan-weekly-drop-count.clan-monthly-entry-counter{width:100%}}
+@media(prefers-reduced-motion:reduce){
+ #clanAchievements .clan-weekly-drop-item-highlight,#clanAchievements .clan-drop-item-highlight{animation:none;background-position:50% 50%}
+}
