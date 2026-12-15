@@ -5,3 +5,5 @@ Owner: public/js/radio.js, radio.css, radio-legacy.css and radio-bans module. Ro
 Radio initialization is guarded on #mennicaRadioDock after the required form is found. Duplicate script execution must not create another listener identity, BroadcastChannel, player callback or polling loop. Playback, pairing, presence and polling cadence remain unchanged.
 
 Radio child lookup helper now resolves IDs within #mennicaRadioDock. All 39 literal IDs (including root) verified against the aside markup. Floating art stays within the dock DOM even in the popover top layer. No playback or timing changes.
+
+Pure display formatting extracted to radio-format.js, loaded immediately before radio.js. OSRS_RADIO_FORMAT.formatTime preserves existing minute:second output including minutes above 59. No DOM/network dependencies.

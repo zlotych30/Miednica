@@ -260,7 +260,7 @@
   if(!raw.trim())throw Error('Serwer zwrócił pustą odpowiedź (HTTP '+r.status+'). Najpewniej endpoint /api/radio nie jest obsługiwany przez aktualnie wdrożonego Workera.');
   return data;
  }
- const fmt=v=>{v=Math.max(0,Math.floor(Number(v)||0));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
+ const fmt=OSRS_RADIO_FORMAT.formatTime;
  function expectedPosition(){const t=state.state;if(!t?.video_id)return 0;if(t.paused&&t.paused_at)return Math.max(0,(Number(t.paused_at)-Number(t.started_at))/1000);return Math.max(0,(Date.now()+clockOffset-Number(t.started_at))/1000);}
   const DRIFT_MAX=1.5,DRIFT_COOLDOWN=4000;
   function syncPlayback(force){if(!player||!userEnabled||!state.state?.video_id)return;if(!force&&Date.now()-lastDriftCorrectionAt<DRIFT_COOLDOWN)return;try{const ps=player.getPlayerState?player.getPlayerState():-1;if(ps!==YT.PlayerState.PLAYING)return;const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id||currentVideo!==state.state.video_id||currentStarted!==Number(state.state.started_at))return;const target=expectedPosition(),current=player.getCurrentTime();if(Number.isFinite(current)&&Math.abs(current-target)>DRIFT_MAX){lastDriftCorrectionAt=Date.now();player.seekTo(target,true);}}catch(_){}}
