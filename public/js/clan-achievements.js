@@ -456,7 +456,9 @@
             }
             if (!item.player_name && !item.item_name && !(Number(item.value_gp) > 0)) summary.textContent = item.raw_message || 'Wydarzenie klanu';
             const meta = document.createElement('small');
-            meta.textContent = [item.source_name, formatDate(item.created_at)].filter(Boolean).join(' | ');
+            const sourceName = String(item.source_name || '').trim();
+            const knownSource = sourceName && !/^unknown source$/i.test(sourceName) ? sourceName : '';
+            meta.textContent = [knownSource, formatDate(item.created_at)].filter(Boolean).join(' | ');
             main.append(heading, summary, meta);
             card.append(main);
             if (['DROP', 'RAID_DROP', 'PET_DROP'].includes(item.category)) card.append(createGzButton(item.id, gzVoteCounts[String(item.id)] || 0));
