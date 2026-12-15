@@ -209,15 +209,9 @@
         monthlyTop.append(content, counter);
     }
 
-    function setRankingTab(monthly) {
-        if (!weeklyDrop || !monthlyTop) return;
-        weeklyDrop.hidden = monthly;
-        monthlyTop.hidden = !monthly;
-        weeklyTab?.classList.toggle('is-active', !monthly);
-        monthlyTab?.classList.toggle('is-active', monthly);
-        weeklyTab?.setAttribute('aria-selected', String(!monthly));
-        monthlyTab?.setAttribute('aria-selected', String(monthly));
-        if (periodLabel) periodLabel.textContent = monthly ? 'BIEŻĄCY MIESIĄC' : 'PONIEDZIAŁEK – NIEDZIELA';
+    function setRankingTab() {
+        if (weeklyDrop) weeklyDrop.hidden = false;
+        if (monthlyTop) monthlyTop.hidden = false;
     }
 
     function attachGalleryImagePreview(link, image) {
@@ -352,9 +346,7 @@
         }
     }
 
-    weeklyTab?.addEventListener('click', () => setRankingTab(false));
-    monthlyTab?.addEventListener('click', () => setRankingTab(true));
-    setRankingTab(false);
+    setRankingTab();
     refreshButton.addEventListener('click', load);
     load();
 })();
