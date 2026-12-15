@@ -272,3 +272,9 @@
  #clanAchievements .clan-monthly-entry-counter{width:100%}
  #clanAchievements .clan-weekly-record-trigger{min-height:68px}
 }
+
+#clanAchievements .clan-achievement-copy h4{font-size:14px}
+#clanAchievements .clan-achievement-copy p{font-size:15px}
+#clanAchievements .clan-achievement-copy small{font-size:12px}
+#clanAchievements .clan-drop-card{font-size:13px}
+#clanAchievements .clan-achievements-state{font-size:13px;padding:14px}
