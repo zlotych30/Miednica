@@ -16,3 +16,6 @@ src/routes/chat.mjs owns /api/chat GET, POST and DELETE. Uses shared isAdmin; pr
 
 ## Discord public feed
 src/routes/discord-feed.mjs owns GET /api/discord/events. Existing schema checks, query, limit, attachment parsing and CORS/cache headers are unchanged. Incoming Discord webhook remains in worker.js for separate review. Tests use mock D1.
+
+## Discord incoming webhook
+src/routes/discord-webhook.mjs owns POST /api/discord/events/webhook. Secret verification, channel filtering, payload size, attachment/avatar normalization, upsert and retention are moved unchanged. Tests use synthetic secrets and reject invalid requests before D1 access. Live webhook delivery is not tested.
