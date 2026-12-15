@@ -20,6 +20,7 @@ test('capture local frontend performance evidence',async({page},testInfo)=>{
   const navigation=performance.getEntriesByType('navigation')[0];
   return {viewport:{width:innerWidth,height:innerHeight},sampleMs:elapsed,frames,estimatedFps:frames*1000/elapsed,localResourceCount:resources.length,localTransferBytes:resources.reduce((a,r)=>a+r.transferSize,0),domElements:document.querySelectorAll('*').length,domContentLoadedMs:navigation?.domContentLoadedEventEnd,loadMs:navigation?.loadEventEnd};
  });
+ console.log('PERFORMANCE_EVIDENCE '+testInfo.project.name+' '+JSON.stringify(metrics));
  writeFileSync(testInfo.outputPath('performance.json'),JSON.stringify(metrics,null,2));
  await page.screenshot({path:testInfo.outputPath('performance-viewport.png')});
  expect(metrics.frames).toBeGreaterThan(0);
