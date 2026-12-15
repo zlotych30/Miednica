@@ -84,8 +84,12 @@
         image.width = 20;
         image.height = 20;
         const text = document.createElement('strong');
-        text.textContent = Number(amount || 0).toLocaleString('en-US') + suffix;
-        wrap.append(image, text);
+        text.className = 'clan-coins-amount';
+        text.textContent = Number(amount || 0).toLocaleString('en-US');
+        const gp = document.createElement('span');
+        gp.className = 'clan-coins-gp';
+        gp.textContent = suffix.trim();
+        wrap.append(image, text, gp);
         container.append(wrap);
     }
 
@@ -107,45 +111,87 @@
         return hover;
     }
 
+    function getGzBrowserId() {
+        const key = 'clanGzBrowserId';
+        try {
+            let id = window.localStorage.getItem(key);
+            if (!id) {
+                id = window.crypto?.randomUUID
+                    ? window.crypto.randomUUID()
+                    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                        const r = Math.random() * 16 | 0;
+                        return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+                    });
+                window.localStorage.setItem(key, id);
+            }
+            return id;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function getLocalGzVotes() {
+        try { return JSON.parse(window.localStorage.getItem('clanGzVotedDrops') || '[]'); }
+        catch (_) { return []; }
+    }
+
+    function rememberGzVote(achievementId) {
+        try {
+            const votes = new Set(getLocalGzVotes().map(String));
+            votes.add(String(achievementId));
+            window.localStorage.setItem('clanGzVotedDrops', JSON.stringify([...votes]));
+        } catch (_) {}
+    }
+
     function createGzButton(achievementId, initialCount) {
         const wrap = document.createElement('div');
         wrap.className = 'clan-gz-control';
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'clan-gz-button';
-        button.textContent = 'GZ!';
         button.setAttribute('aria-label', 'Daj GZ za ten drop');
+        button.title = 'Daj GZ!';
+        const image = document.createElement('img');
+        image.src = 'https://cdn.frankerfacez.com/emoticon/570791/1';
+        image.alt = 'Gz!';
+        image.width = 42;
+        image.height = 28;
+        image.loading = 'eager';
+        button.append(image);
         const count = document.createElement('span');
         count.className = 'clan-gz-count';
         count.textContent = Number(initialCount || 0).toLocaleString('pl-PL');
+        const alreadyVoted = getLocalGzVotes().map(String).includes(String(achievementId));
+        if (alreadyVoted) {
+            button.disabled = true;
+            button.classList.add('is-given');
+            button.title = 'GZ juz oddane';
+        }
         button.addEventListener('click', async () => {
-            let voterName = '';
-            try { voterName = window.localStorage.getItem('clanGzVoterName') || ''; } catch (_) {}
-            voterName = window.prompt('Podaj swoj nick RuneScape (1-12 znakow). Ten sam nick pozwoli zachowac limit takze na innym urzadzeniu:', voterName);
-            if (voterName === null) return;
-            voterName = voterName.trim();
-            if (!/^[A-Za-z0-9 _]{1,12}$/.test(voterName)) {
-                window.alert('Nick musi miec od 1 do 12 znakow.');
+            if (button.disabled) return;
+            const voterId = getGzBrowserId();
+            if (!voterId) {
+                window.alert('Przegladarka blokuje pamiec lokalna. Wlacz ja, aby oddac GZ.');
                 return;
             }
-            try { window.localStorage.setItem('clanGzVoterName', voterName); } catch (_) {}
             button.disabled = true;
             try {
                 const response = await fetch('/api/clan/achievements/gz', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ achievementId, voterName }),
+                    body: JSON.stringify({ achievementId, voterId }),
                     cache: 'no-store'
                 });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie dodac GZ.');
                 count.textContent = Number(result.gzCount || 0).toLocaleString('pl-PL');
-                if (result.duplicate) window.alert('Ten nick oddal juz GZ za ten drop.');
+                rememberGzVote(achievementId);
+                button.classList.add('is-given');
+                button.title = 'GZ juz oddane';
                 await load();
             } catch (error) {
-                window.alert(error.message || 'Blad dodawania GZ.');
-            } finally {
                 button.disabled = false;
+                window.alert(error.message || 'Blad dodawania GZ.');
             }
         });
         wrap.append(button, count);
@@ -229,7 +275,7 @@
         card.className = 'clan-weekly-stat clan-weekly-stat-total';
         const hover = createDropHover(total, details, 'Szczegoly dropow skladajacych sie na laczna wartosc tygodnia', 'Brak dropow w tym tygodniu.');
         const countLabel = document.createElement('span');
-        countLabel.className = 'clan-weekly-drop-count';
+        countLabel.className = 'clan-weekly-drop-count clan-weekly-entry-counter clan-monthly-entry-counter';
         countLabel.textContent = 'Liczba dropow: ' + count.toLocaleString('pl-PL');
         card.append(hover, countLabel);
         weeklyStats.append(card);
@@ -329,11 +375,24 @@
             heading.textContent = categoryLabels[item.category] || 'WYDARZENIE KLANU';
             const summary = document.createElement('p');
             if (item.player_name) summary.append(createPlayerHover(item.player_name, gzPlayerTotals));
-            const details = [];
-            if (item.item_name) details.push(item.item_name);
-            if (Number(item.value_gp) > 0) details.push(Number(item.value_gp).toLocaleString('en-US') + ' GP');
-            if (details.length) summary.append(document.createTextNode((item.player_name ? ' - ' : '') + details.join(' - ')));
-            else if (!item.player_name) summary.textContent = item.raw_message || 'Wydarzenie klanu';
+            if (item.item_name) {
+                if (item.player_name) summary.append(document.createTextNode(' - '));
+                const itemName = document.createElement('span');
+                itemName.className = 'clan-drop-item-highlight';
+                itemName.textContent = item.item_name;
+                summary.append(itemName);
+            }
+            if (Number(item.value_gp) > 0) {
+                if (item.item_name || item.player_name) summary.append(document.createTextNode(' - '));
+                const amount = document.createElement('span');
+                amount.className = 'clan-drop-value-text';
+                amount.textContent = Number(item.value_gp).toLocaleString('en-US');
+                const gp = document.createElement('span');
+                gp.className = 'clan-drop-gp-text';
+                gp.textContent = ' GP';
+                summary.append(amount, gp);
+            }
+            if (!item.player_name && !item.item_name && !(Number(item.value_gp) > 0)) summary.textContent = item.raw_message || 'Wydarzenie klanu';
             const meta = document.createElement('small');
             meta.textContent = [item.source_name, formatDate(item.created_at)].filter(Boolean).join(' | ');
             main.append(heading, summary, meta);
@@ -368,15 +427,21 @@
             const copy = document.createElement('div');
             copy.className = 'clan-drop-copy';
             const title = document.createElement('h4');
+            title.className = 'clan-drop-item-highlight';
             title.textContent = item.itemName || 'Drop';
             const owner = document.createElement('p');
             owner.append(createPlayerHover(item.playerName, gzPlayerTotals));
             const meta = document.createElement('small');
-            const parts = [];
-            if (Number(item.valueGp) > 0) parts.push(Number(item.valueGp).toLocaleString('en-US') + ' GP');
-            if (item.sourceName) parts.push(item.sourceName);
-            parts.push(formatDate(item.sharedAt));
-            meta.textContent = parts.join(' | ');
+            if (Number(item.valueGp) > 0) {
+                const amount = document.createElement('span');
+                amount.className = 'clan-drop-value-text';
+                amount.textContent = Number(item.valueGp).toLocaleString('en-US');
+                const gp = document.createElement('span');
+                gp.className = 'clan-drop-gp-text';
+                gp.textContent = ' GP';
+                meta.append(amount, gp, document.createTextNode(' | '));
+            }
+            meta.append(document.createTextNode([item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ')));
             copy.append(title, owner, meta);
             card.append(imageLink, copy);
             card.append(createGzButton(item.achievementId, gzVoteCounts[String(item.achievementId)] || 0));
