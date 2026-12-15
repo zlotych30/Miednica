@@ -13,3 +13,5 @@ radio-api.js owns response decoding only (OSRS_RADIO_API.readApi). Existing stat
 radio-clock.js exposes pure expectedPosition(track, clockOffset, now). The coordinator supplies the current clock and track. Paused and running position calculations retain the original arithmetic; drift thresholds and polling are unchanged.
 
 radio-layout.js owns pure dock size clamping. The coordinator passes viewport dimensions explicitly. Original minimum and maximum bounds are retained, including legacy behavior on extremely small viewports. No CSS or pointer handling changes.
+
+radio-presence.js owns browser-tab presence bookkeeping with explicit storage and clock dependencies. The 45-second expiry and fallback behavior remain unchanged. Network reporting stays in radio.js.

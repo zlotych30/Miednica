@@ -18,15 +18,7 @@
  try{listenerClientId=localStorage.getItem('mennicaRadioListenerId')||'';if(!listenerClientId){listenerClientId=makeRadioId();localStorage.setItem('mennicaRadioListenerId',listenerClientId);}}catch(_){listenerClientId=makeRadioId();}
  const listenerTabId=makeRadioId();
  const listenerTabsKey='mennicaRadioActiveTabs';
- function updateBrowserTabPresence(enabled){
-  try{
-   const now=Date.now(),tabs=JSON.parse(localStorage.getItem(listenerTabsKey)||'{}');
-   Object.keys(tabs).forEach(id=>{if(!Number.isFinite(Number(tabs[id]))||Number(tabs[id])<now-45000)delete tabs[id];});
-   if(enabled)tabs[listenerTabId]=now;else delete tabs[listenerTabId];
-   localStorage.setItem(listenerTabsKey,JSON.stringify(tabs));
-   return Object.keys(tabs).length>0;
-  }catch(_){return !!enabled;}
- }
+ function updateBrowserTabPresence(enabled){return OSRS_RADIO_PRESENCE.updateBrowserTabPresence(enabled,localStorage,listenerTabsKey,listenerTabId,Date.now);}
  let pendingPairCode=new URLSearchParams(location.search).get('mennicaPair')||'';
  const pairingChannel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('mennica-radio-pairing'):null;
  async function confirmPairCode(code){if(!code||!userEnabled)return false;if(!window.confirm('Polaczyc RuneLite z aktywna sesja radia Mennicy?'))return false;try{const r=await fetch('/api/radio/plugin/pair/confirm',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,clientId:listenerClientId}),cache:'no-store'});await readApi(r);pairingChannel?.postMessage({type:'pair-confirmed',code});if(pendingPairCode===code){pendingPairCode='';const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('mennicaPair');history.replaceState({},'',cleanUrl);}feedback('RuneLite connected to the active radio session.');return true;}catch(e){feedback(e.message,true);return false;}}
