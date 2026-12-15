@@ -20,3 +20,6 @@ Extracted the contiguous chatbox section into chat-shell.css and remaining heade
 
 ## Workspace, news and calculator tables
 Split the contiguous workspace, news and calculator sections of site.css into workspace-tabs.css, news-board.css and calculator-tables.css. Exact concatenation verified; original link cascade retained. No selector or declaration changes.
+
+## Background, braziers, header actors, WOM and GE
+Extracted six contiguous sections from site.css, preserving exact concatenation and link order: world-background-layout.css, braziers.css, header-actors.css, wom-podium.css, header-divider.css, ge-layout.css. Section names describe primary ownership, not strict selector isolation; shared layout rules remain unchanged pending audit.
