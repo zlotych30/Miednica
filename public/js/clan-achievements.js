@@ -102,16 +102,13 @@
         const details = document.createElement('div');
         details.className = 'clan-weekly-drop-details';
         details.append(player, itemName, value);
-        const label = document.createElement('p');
-        label.className = 'clan-weekly-drop-caption';
-        label.textContent = 'Najwyzsza wartosc dropu zarejestrowana w tym tygodniu';
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter';
         counter.textContent = 'To już ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
-        weeklyDrop.append(details, label, counter);
+        weeklyDrop.append(details, counter);
     }
 
-    function renderWeeklyStats(stats) {
+    function renderWeeklyStats(stats, details) {
         if (!weeklyStats) return;
         const data = stats || {};
         const total = Number(data.totalValueGp) || 0;
@@ -119,12 +116,47 @@
         weeklyStats.replaceChildren();
         const card = document.createElement('div');
         card.className = 'clan-weekly-stat clan-weekly-stat-total';
+        const hover = document.createElement('div');
+        hover.className = 'clan-weekly-total-hover';
+        hover.tabIndex = 0;
+        hover.setAttribute('role', 'group');
+        hover.setAttribute('aria-label', 'Szczegoly dropow skladajacych sie na laczna wartosc tygodnia');
         const amount = document.createElement('div');
         appendCoinsValue(amount, total);
+        amount.classList.add('clan-weekly-total-trigger');
+        const tooltip = document.createElement('div');
+        tooltip.className = 'clan-weekly-total-tooltip';
+        tooltip.setAttribute('role', 'region');
+        tooltip.setAttribute('aria-label', 'Dropy wliczone do lacznej wartosci');
+        const entries = Array.isArray(details) ? details : [];
+        if (!entries.length) {
+            const empty = document.createElement('p');
+            empty.className = 'clan-weekly-total-empty';
+            empty.textContent = 'Brak dropow w tym tygodniu.';
+            tooltip.append(empty);
+        } else {
+            for (const drop of entries) {
+                const row = document.createElement('div');
+                row.className = 'clan-weekly-total-entry';
+                const nick = document.createElement('span');
+                nick.className = 'clan-weekly-total-entry-player';
+                nick.textContent = drop.playerName || 'Nieznany gracz';
+                const value = document.createElement('span');
+                value.className = 'clan-weekly-drop-value clan-weekly-total-entry-value';
+                appendCoinsValue(value, drop.valueGp, '');
+                const date = document.createElement('time');
+                date.className = 'clan-weekly-total-entry-date';
+                date.dateTime = new Date(Number(drop.createdAt) || 0).toISOString();
+                date.textContent = formatDate(drop.createdAt);
+                row.append(nick, value, date);
+                tooltip.append(row);
+            }
+        }
+        hover.append(amount, tooltip);
         const countLabel = document.createElement('span');
         countLabel.className = 'clan-weekly-drop-count';
         countLabel.textContent = 'Liczba dropow: ' + count.toLocaleString('pl-PL');
-        card.append(amount, countLabel);
+        card.append(hover, countLabel);
         weeklyStats.append(card);
     }
 
@@ -214,7 +246,7 @@
             const data = await dataResponse.json();
             if (!dataResponse.ok) throw new Error(data.error || 'Nie udalo sie pobrac danych.');
             renderWeeklyDrop(data.weeklyBestDrop || null, data.weeklyBestEntryCount || 0);
-            renderWeeklyStats(data.weeklyDropStats || null);
+            renderWeeklyStats(data.weeklyDropStats || null, data.weeklyDropDetails || []);
             renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
