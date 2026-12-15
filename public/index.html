@@ -733,14 +733,14 @@
                         </section>
                         <div class="clan-achievements-columns">
                             <section class="clan-achievements-section">
-                                <h3>Dropy</h3>
+                                <h3 class="clan-achievements-table-heading">
+                                    <button type="button" class="clan-achievements-table-tab is-active" id="clanDropsTab" aria-pressed="true">DROPY</button>
+                                    <button type="button" class="clan-achievements-table-tab" id="clanCollectionLogTab" aria-pressed="false">COLLECTION LOG</button>
+                                </h3>
                                 <div id="clanAchievementsList" class="clan-achievements-list" aria-live="polite">
                                     <p class="clan-achievements-state">Ladowanie osiagniec...</p>
                                 </div>
-                            </section>
-                            <section class="clan-achievements-section">
-                                <h3>Collection Log</h3>
-                                <div id="clanCollectionLogList" class="clan-collection-log-list" aria-live="polite">
+                                <div id="clanCollectionLogList" class="clan-achievements-list" aria-live="polite" hidden>
                                     <p class="clan-achievements-state">Ladowanie Collection Log...</p>
                                 </div>
                             </section>
