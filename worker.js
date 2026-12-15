@@ -66,30 +66,6 @@ export default {
     const chatResponse = await handleChat(request,env,url);
     if (chatResponse) return chatResponse;
 
-    // Clan Coffer: publiczny odczyt kwoty i zapis chroniony sesja administratora.
-    if (url.pathname === "/api/clan-coffer") {
-      try {
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_coffer_settings (id INTEGER PRIMARY KEY CHECK(id = 1), amount INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
-        if (request.method === "GET") {
-          const row = await env.DB.prepare("SELECT amount FROM clan_coffer_settings WHERE id = 1").first();
-          return Response.json({ amount: Number(row?.amount || 0) }, { headers: { "Cache-Control": "no-store" } });
-        }
-        if (request.method === "POST") {
-          if (!(await isAdmin(request, env))) return Response.json({ error: "Tylko administrator moze zmienic stan Clan Coffera." }, { status: 401 });
-          const body = await request.json();
-          const rawAmount = String(body.amount ?? "");
-          if (!/^\d{1,16}$/.test(rawAmount)) return Response.json({ error: "Wpisz nieujemna liczbe calkowita GP." }, { status: 400 });
-          const amount = Number(rawAmount);
-          if (!Number.isSafeInteger(amount) || amount < 0) return Response.json({ error: "Kwota GP jest poza dozwolonym zakresem." }, { status: 400 });
-          await env.DB.prepare("INSERT INTO clan_coffer_settings (id, amount, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET amount = excluded.amount, updated_at = excluded.updated_at").bind(amount, Date.now()).run();
-          return Response.json({ success: true, amount }, { headers: { "Cache-Control": "no-store" } });
-        }
-        return Response.json({ error: "Metoda niedozwolona." }, { status: 405 });
-      } catch (err) {
-        return Response.json({ error: "Nie udalo sie pobrac lub zapisac stanu Clan Coffera." }, { status: 500, headers: { "Cache-Control": "no-store" } });
-      }
-    }
-
     const weeklyResetResponse = await handleWeeklyReset(request,env,url);
     if (weeklyResetResponse) return weeklyResetResponse;
 
