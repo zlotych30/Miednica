@@ -5,7 +5,8 @@
 (() => {
   // MENU AKTYWNOŚCI KLANU — dane z grupy Wise Old Man #14406.
   const list = document.getElementById("clanActivityList");
-  if (!list) return;
+  if (!list || list.dataset.activityInitialized === 'true') return;
+  list.dataset.activityInitialized = 'true';
 
   const rankIcons = {
     "Owner":3063, "Deputy Owner":3064, "Administrator":3065, "Kitten":3067,
