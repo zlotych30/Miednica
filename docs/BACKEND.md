@@ -55,3 +55,6 @@ src/routes/radio-listeners.mjs owns POST /api/radio/listeners. Preserves 45-seco
 
 ## RuneLite event streams
 src/routes/radio-events.mjs owns Discord announcement webhook and anonymous plugin events/discord-events feeds. Preserves secret validation, unconditional notification insert, optional board forwarding, retention and cursors. Mock tests cover unauthorized and empty webhook and initial cursors. Live Discord delivery remains unverified.
+
+## Radio queue and advance
+src/routes/radio-queue.mjs owns GET/POST /api/radio and POST /api/radio/advance. Preserves queue order, YouTube metadata, ban checks, wallet and vote response fields, last-listener cleanup and guarded track transition. Upstream fetch is injectable for tests. Mock tests cover invalid input, stale advance and empty queue; live playback remains unverified.
