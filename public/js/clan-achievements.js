@@ -121,7 +121,7 @@
     function getWikiSearchName(itemName) {
         // Remove a leading stack quantity (e.g. "3 x ", "7x ", "12 × ")
         // for Wiki lookup only; the original drop label remains unchanged.
-        return String(itemName || '').trim().replace(/^\\s*\\d+\\s*[x×]\\s*/i, '').trim();
+        return String(itemName || '').trim().replace(/^\s*\d+\s*[x×]\s*/i, '').trim();
     }
 
     async function findWikiItemImage(itemName, category = '') {
