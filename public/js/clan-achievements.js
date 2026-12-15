@@ -40,7 +40,11 @@
     function getIsoWeekNumber(value) {
         const date = new Date(Number(value) || 0);
         if (!Number.isFinite(date.getTime()) || date.getTime() <= 0) return null;
-        const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(date);
+        const part = type => parts.find(entry => entry.type === type)?.value;
+        const utc = new Date(Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day'))));
         const day = utc.getUTCDay() || 7;
         utc.setUTCDate(utc.getUTCDate() + 4 - day);
         const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
