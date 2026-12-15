@@ -399,7 +399,18 @@ export default {
         const weeklyBest = await env.DB.prepare(
           "SELECT id, player_name, item_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC LIMIT 1"
         ).bind(week.start, week.end).first();
+        const weeklyDropStats = await env.DB.prepare(
+          "SELECT COALESCE(SUM(value_gp), 0) AS total_value_gp, COUNT(*) AS drop_count, COUNT(DISTINCT LOWER(REPLACE(TRIM(player_name), '_', ' '))) AS player_count FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ?"
+        ).bind(week.start, week.end).first();
+        const totalValueGp = Number(weeklyDropStats?.total_value_gp || 0);
+        const dropCount = Number(weeklyDropStats?.drop_count || 0);
         return Response.json({
+          weeklyDropStats: {
+            totalValueGp,
+            dropCount,
+            playerCount: Number(weeklyDropStats?.player_count || 0),
+            averageValueGp: dropCount > 0 ? Math.round(totalValueGp / dropCount) : 0
+          },
           weeklyBestDrop: weeklyBest ? {
             achievementId: weeklyBest.id,
             playerName: weeklyBest.player_name,
