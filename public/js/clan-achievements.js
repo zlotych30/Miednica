@@ -143,7 +143,7 @@
                 nick.textContent = drop.playerName || 'Nieznany gracz';
                 const value = document.createElement('span');
                 value.className = 'clan-weekly-drop-value clan-weekly-total-entry-value';
-                appendCoinsValue(value, drop.valueGp, '');
+                appendCoinsValue(value, drop.valueGp);
                 const date = document.createElement('time');
                 date.className = 'clan-weekly-total-entry-date';
                 date.dateTime = new Date(Number(drop.createdAt) || 0).toISOString();
