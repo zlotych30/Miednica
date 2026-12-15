@@ -348,3 +348,6 @@
  #clanAchievements .clan-achievement-card{gap:7px;padding:7px}
  #clanAchievements .clan-gz-button{min-width:54px;min-height:32px;padding:4px 9px;font-size:15px}
 }
+
+#clanAchievements .clan-achievement-card .clan-gz-player-tooltip{display:none}
+#clanAchievements .clan-achievement-card .clan-gz-player-hover{cursor:help}
