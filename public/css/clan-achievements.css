@@ -562,3 +562,18 @@
  color:#f0d7a4;font-family:var(--font-rpg,'Cinzel',Georgia,serif);
  font-size:17px;font-weight:800;letter-spacing:.5px;
 }
+
+
+/* Keep the weekly-record week marker on the right, vertically centered, like the weekly-drop panel. */
+#clanAchievements .clan-weekly-record-line{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;
+}
+#clanAchievements .clan-weekly-record-value{flex:1 1 auto;min-width:0;margin:0;text-align:left}
+#clanAchievements .clan-weekly-record-week{
+ display:block;flex:0 0 auto;width:auto;max-width:none;white-space:nowrap;
+ margin:0 0 0 auto;padding:7px 10px;text-align:right;align-self:center;
+}
+@media(max-width:460px){
+ #clanAchievements .clan-weekly-record-line{gap:6px}
+ #clanAchievements .clan-weekly-record-week{padding:6px 7px;font-size:11px}
+}
