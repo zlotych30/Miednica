@@ -40,3 +40,6 @@ src/routes/radio-pairing.mjs owns pair/start, pair/confirm, pair/status and plug
 
 ## Current track SKIP
 src/routes/radio-skip.mjs owns plugin/skip-status, plugin/skip and browser skip. Preserves shared vote rows, unanimous threshold, guarded track transition and ban filtering. Existing ban-table initializer is injected by worker; queue-skip remains separate. Mock tests cover validation and unpaired plugin rejection; live concurrent voting remains unverified.
+
+## Queue SKIP
+src/routes/radio-queue-skip.mjs owns POST /api/radio/queue-skip. Preserves active listener validation, unanimous vote threshold, queued-only deletion and vote cleanup. Mock tests verify partial and unanimous votes without touching playback state. Live concurrency remains unverified.
