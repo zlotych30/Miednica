@@ -20,3 +20,6 @@ Avoid identical title writes and non-admin text replacement. Admin action button
 
 ## Snow canvas resize
 Skip canvas backing-store resets on resize events when viewport dimensions are unchanged. Actual dimension changes still resize normally; particles, frame cadence and drawing unchanged. Browser fixture observes width/height mutations. No measured CPU/GPU improvement claimed.
+
+## World canvas frame allocations
+Replace the five boss-position array and map allocation inside renderFrame with equivalent scalar multiplications. Coordinates, order, drawing and frame cadence unchanged. This is a small allocation reduction, not a measured frame-rate improvement.

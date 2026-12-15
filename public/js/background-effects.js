@@ -892,13 +892,13 @@
                         const fit = Math.min(1, width / 1440, height / 820);
                         const scale = Math.max(0.56, 0.84 * fit);
                         const baseY = height * 0.91;
-                        const xs = [0.105, 0.30, 0.50, 0.70, 0.895].map(v => width * v);
+                        const x0 = width * 0.105, x1 = width * 0.30, x2 = width * 0.50, x3 = width * 0.70, x4 = width * 0.895;
 
-                        drawGreatOlm(ctx, xs[0], baseY, scale, t);
-                        drawZulrah(ctx, xs[1], baseY, scale * 1.04, t);
-                        drawVerzik(ctx, xs[2], baseY, scale * 1.02, t);
-                        drawVorkath(ctx, xs[3], baseY, scale * 1.03, t);
-                        drawWardens(ctx, xs[4], baseY, scale, t);
+                        drawGreatOlm(ctx, x0, baseY, scale, t);
+                        drawZulrah(ctx, x1, baseY, scale * 1.04, t);
+                        drawVerzik(ctx, x2, baseY, scale * 1.02, t);
+                        drawVorkath(ctx, x3, baseY, scale * 1.03, t);
+                        drawWardens(ctx, x4, baseY, scale, t);
 
                         for (let i = 0; i < embers.length; i++) {
                             const e = embers[i];
