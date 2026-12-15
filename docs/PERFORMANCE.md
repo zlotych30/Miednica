@@ -1,0 +1,10 @@
+# Performance audit
+
+Initial source audit, not a measured benchmark. Preserve radio synchronization, listener presence and chat delivery until dedicated tests exist.
+
+- Background effects: two requestAnimationFrame loops; braziers: one. Browsers normally throttle hidden tabs; measure before adding lifecycle changes.
+- Radio: refresh 3s, admin 10s, presence 15s, progress paint 250ms, sync 2s, telemetry 1s. These are callback cadences, not necessarily network requests. Do not change blindly.
+- Chat: refresh 10s, clock 1s.
+- WOM activity: refresh 60s, direct upstream then proxy fallback. Prevent overlapping refreshes while an earlier request is pending.
+- GE: one fetch on init; direct upstream currently returns full dataset. Evaluate existing filtered Worker endpoint separately, preserving fallback.
+- Baseline required: desktop/mobile network requests and bytes, main-thread time, frame rate, visual screenshots. Existing browser smoke tests use blocked external APIs and are not production benchmarks.

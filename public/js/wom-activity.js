@@ -83,11 +83,16 @@
     throw lastError || new Error("Wise Old Man niedostępny");
   }
 
+  let loading = false;
   async function load() {
+    if (loading) return;
+    loading = true;
     try {
       render(await getActivity());
     } catch (_) {
       list.innerHTML = '<div class="clan-activity-state error">Nie udało się pobrać aktywności WOM.</div>';
+    } finally {
+      loading = false;
     }
   }
 
