@@ -179,3 +179,49 @@
     .clan-weekly-drop { padding: 14px; }
     .clan-weekly-drop-heading { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Weekly total clan drop value */
+.clan-weekly-stats-panel {
+    margin: -6px 0 20px;
+    padding: 16px 18px;
+    border: 1px solid rgba(190, 135, 65, .42);
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(28, 23, 17, .9), rgba(17, 15, 12, .92));
+}
+.clan-weekly-stats-panel h3 {
+    margin: 0 0 12px;
+    color: #f0c36d;
+    font-family: var(--font-rpg, Georgia, serif);
+    font-size: .9rem;
+    letter-spacing: .08em;
+}
+.clan-weekly-drop-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.clan-weekly-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid rgba(170, 125, 68, .25);
+    border-radius: 5px;
+    background: rgba(0, 0, 0, .28);
+}
+.clan-weekly-stat span {
+    color: #bca47c;
+    font-size: .68rem;
+    letter-spacing: .05em;
+}
+.clan-weekly-stat strong {
+    color: #8fe0a2;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+    .clan-weekly-drop-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
