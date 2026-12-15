@@ -1,0 +1,5 @@
+# Wise Old Man modules
+
+Activity: public/js/wom-activity.js, root #clanActivityList, public/css/wom-activity.css. Direct WOM group 14406 activity endpoint then /api/wom/activity fallback. Renders up to five records, escapes text, refreshes every 60000 ms. Empty and error states distinct. Rank mapping is private and duplicated with roster; do not unify without tests.
+
+Leaderboard: public/js/wom-leaderboard.js, root #osrsWomRow, child IDs wom-name-0..2 and wom-xp-0..2. Public lexical global OSRS_WOM_LEADERBOARD.init; depends on OSRS_CORE.fetchWithTimeout and stripPolishDiacritics. Direct weekly overall XP API, then JSON proxies, then HTML fallback, finally placeholders. Preserve order and XP formatting. Duck overlay is separate visual behavior. No production requests in browser fixtures.
