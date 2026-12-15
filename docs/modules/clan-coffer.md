@@ -7,3 +7,5 @@ Browser run 49632556456: desktop trigger not visible; mobile pointer intercepted
 
 ## Retirement decision (2026-12-15)
 Repository owner confirms coffer is intentionally disabled and may be removed eventually. Desktop invisibility is expected; mobile interception is not a reason to restore it. Remove coffer from active UI regression requirements. Plan retirement separately: inventory markup, scripts, CSS, /kufer command, API and database dependencies; preserve stored data and do not drop tables without explicit approval. WOM fallback test remains active.
+
+Frontend retirement step: removed coffer section and CSS/JS links from index.html, and removed root from shell test. Source assets, chat command, API and database retained for now; no schema changes. The page no longer initializes the coffer or requests its amount on load.

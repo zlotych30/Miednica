@@ -9,7 +9,7 @@ test('static preview: shell and independent module roots', async ({page}) => {
     return route.continue();
   });
   await page.goto('/',{waitUntil:'domcontentloaded'});
-  for(const id of ['mennicaRadioDock','osrsChat','clanCoffer','clanAchievements','clan-roster-ticker']) await expect(page.locator('#'+id)).toHaveCount(1);
+  for(const id of ['mennicaRadioDock','osrsChat','clanAchievements','clan-roster-ticker']) await expect(page.locator('#'+id)).toHaveCount(1);
   expect(failures).toEqual([]);
   await page.screenshot({path:test.info().outputPath('shell.png'),animations:'disabled',fullPage:true});
 });
