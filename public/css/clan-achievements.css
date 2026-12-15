@@ -489,3 +489,20 @@
  display:block;max-width:100%;line-height:1.35;
 }
 #clanAchievements .clan-gallery-gz{margin-top:-8px}
+
+/* Weekly total: keep the drop count vertically centered at the right edge. */
+#clanAchievements .clan-weekly-stat-total{
+ flex-direction:row;align-items:center;justify-content:space-between;gap:12px;
+}
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-hover{
+ flex:1 1 auto;min-width:0;
+}
+#clanAchievements .clan-weekly-stat-total .clan-weekly-drop-count{
+ flex:0 0 auto;width:auto;max-width:45%;margin:0 0 0 auto;
+ padding:7px 10px;text-align:right;white-space:normal;
+}
+#clanAchievements .clan-weekly-stat-total .clan-weekly-deposit-prompt{display:none!important}
+@media(max-width:460px){
+ #clanAchievements .clan-weekly-stat-total{align-items:center;gap:7px}
+ #clanAchievements .clan-weekly-stat-total .clan-weekly-drop-count{max-width:48%;padding:5px 6px}
+}
