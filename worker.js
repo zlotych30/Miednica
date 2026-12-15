@@ -435,9 +435,6 @@ export default {
         let weeklyBestEntryCount = 0;
         if (weeklyBest) {
           const playerKey = String(weeklyBest.player_name || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
-          await env.DB.prepare(
-            "INSERT OR IGNORE INTO clan_weekly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?)"
-          ).bind(playerKey, weeklyBest.player_name, Date.now()).run();
           const entry = await env.DB.prepare("SELECT entry_count FROM clan_weekly_player_entries WHERE player_key = ?").bind(playerKey).first();
           weeklyBestEntryCount = Number(entry?.entry_count || 1);
         }
@@ -512,6 +509,18 @@ export default {
         if (!pairing) return Response.json({ error: "Plugin RuneLite nie jest sparowany z Mennica." }, { status: 401, headers: { "Cache-Control": "no-store" } });
 
         const now = Date.now();
+        const week = getWarsawWeekBounds(now);
+        const resetState = await env.DB.prepare("SELECT top_reset_at, all_reset_at FROM clan_weekly_reset_state WHERE id = 1").first();
+        const topStart = Math.max(week.start, Number(resetState?.top_reset_at || 0), Number(resetState?.all_reset_at || 0));
+        const previousTop = await env.DB.prepare(
+          "SELECT player_name FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC LIMIT 1"
+        ).bind(topStart, week.end).first();
+        if (previousTop) {
+          const previousPlayerKey = String(previousTop.player_name || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO clan_weekly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?)"
+          ).bind(previousPlayerKey, previousTop.player_name, now).run();
+        }
         const insertResult = await env.DB.prepare(
           "INSERT OR IGNORE INTO clan_achievements (event_key, category, player_name, item_name, value_gp, source_name, raw_message, source_timestamp, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
         ).bind(eventKey, category, playerName, itemName, valueGp, sourceName, rawMessage, sourceTimestamp, now).run();
@@ -523,9 +532,6 @@ export default {
 
         if (Number(insertResult.meta?.changes || 0) > 0
           && ["DROP", "RAID_DROP"].includes(achievement.category) && Number(achievement.value_gp) > 0) {
-          const week = getWarsawWeekBounds(now);
-          const resetState = await env.DB.prepare("SELECT top_reset_at, all_reset_at FROM clan_weekly_reset_state WHERE id = 1").first();
-          const topStart = Math.max(week.start, Number(resetState?.top_reset_at || 0), Number(resetState?.all_reset_at || 0));
           const currentTop = await env.DB.prepare(
             "SELECT id, player_name, value_gp FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC LIMIT 1"
           ).bind(topStart, week.end).first();
