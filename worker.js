@@ -82,6 +82,9 @@ export default {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_drop_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, achievement_id INTEGER NOT NULL UNIQUE, object_key TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_clan_drop_photos_created ON clan_drop_photos(created_at DESC)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_drop_photo_chunks (photo_id INTEGER NOT NULL, chunk_index INTEGER NOT NULL, chunk_data BLOB NOT NULL, PRIMARY KEY (photo_id, chunk_index))").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_reset_state (id INTEGER PRIMARY KEY CHECK(id = 1), top_reset_at INTEGER NOT NULL DEFAULT 0, all_reset_at INTEGER NOT NULL DEFAULT 0)").run();
+      await env.DB.prepare("INSERT OR IGNORE INTO clan_weekly_reset_state (id, top_reset_at, all_reset_at) VALUES (1, 0, 0)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_player_entries (player_key TEXT PRIMARY KEY, player_name TEXT NOT NULL, entry_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
     };
 
@@ -385,6 +388,26 @@ export default {
       }
     }
 
+    // Admin-only manual recovery controls for the two weekly panels.
+    if (url.pathname === "/api/admin/clan/weekly-reset" && request.method === "POST") {
+      try {
+        if (!(await isAdmin(request, env))) return Response.json({ error: "Wymagana sesja administratora." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+        await ensureClanAchievementTables();
+        const body = await request.json();
+        const mode = String(body.mode || "");
+        if (!["topweekly", "allweekly"].includes(mode)) return Response.json({ error: "Nieprawidlowa komenda resetu." }, { status: 400 });
+        const now = Date.now();
+        if (mode === "topweekly") {
+          await env.DB.prepare("UPDATE clan_weekly_reset_state SET top_reset_at = ? WHERE id = 1").bind(now).run();
+        } else {
+          await env.DB.prepare("UPDATE clan_weekly_reset_state SET top_reset_at = ?, all_reset_at = ? WHERE id = 1").bind(now, now).run();
+        }
+        return Response.json({ success: true, mode, resetAt: now }, { headers: { "Cache-Control": "no-store" } });
+      } catch (err) {
+        return Response.json({ error: "Nie udalo sie zresetowac tygodniowych statystyk." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
     // Clan achievements: public event list and last ten screenshots.
     if (url.pathname === "/api/clan/achievements" && request.method === "GET") {
       try {
@@ -396,21 +419,28 @@ export default {
           "SELECT p.id AS photo_id, p.created_at AS shared_at, a.id AS achievement_id, a.player_name, a.item_name, a.value_gp, a.source_name FROM clan_drop_photos p JOIN clan_achievements a ON a.id = p.achievement_id ORDER BY p.created_at DESC, p.id DESC LIMIT 10"
         ).all();
         const week = getWarsawWeekBounds();
+        const resetState = await env.DB.prepare(
+          "SELECT top_reset_at, all_reset_at FROM clan_weekly_reset_state WHERE id = 1"
+        ).first();
+        const topStart = Math.max(week.start, Number(resetState?.top_reset_at || 0), Number(resetState?.all_reset_at || 0));
+        const totalsStart = Math.max(week.start, Number(resetState?.all_reset_at || 0));
         const weeklyBest = await env.DB.prepare(
           "SELECT id, player_name, item_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC LIMIT 1"
-        ).bind(week.start, week.end).first();
+        ).bind(topStart, week.end).first();
         const weeklyDropStats = await env.DB.prepare(
-          "SELECT COALESCE(SUM(value_gp), 0) AS total_value_gp, COUNT(*) AS drop_count, COUNT(DISTINCT LOWER(REPLACE(TRIM(player_name), '_', ' '))) AS player_count FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ?"
-        ).bind(week.start, week.end).first();
+          "SELECT COALESCE(SUM(value_gp), 0) AS total_value_gp, COUNT(*) AS drop_count FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ?"
+        ).bind(totalsStart, week.end).first();
         const totalValueGp = Number(weeklyDropStats?.total_value_gp || 0);
         const dropCount = Number(weeklyDropStats?.drop_count || 0);
+        let weeklyBestEntryCount = 0;
+        if (weeklyBest) {
+          const playerKey = String(weeklyBest.player_name || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+          const entry = await env.DB.prepare("SELECT entry_count FROM clan_weekly_player_entries WHERE player_key = ?").bind(playerKey).first();
+          weeklyBestEntryCount = Number(entry?.entry_count || 0);
+        }
         return Response.json({
-          weeklyDropStats: {
-            totalValueGp,
-            dropCount,
-            playerCount: Number(weeklyDropStats?.player_count || 0),
-            averageValueGp: dropCount > 0 ? Math.round(totalValueGp / dropCount) : 0
-          },
+          weeklyDropStats: { totalValueGp, dropCount },
+          weeklyBestEntryCount,
           weeklyBestDrop: weeklyBest ? {
             achievementId: weeklyBest.id,
             playerName: weeklyBest.player_name,
@@ -487,6 +517,22 @@ export default {
           "SELECT id, category, player_name, item_name, value_gp, share_token_hash, share_owner_token_hash, share_token_used_at FROM clan_achievements WHERE event_key = ?"
         ).bind(eventKey).first();
         if (!achievement) throw new Error("Event insert failed.");
+
+        if (Number(insertResult.meta?.changes || 0) > 0
+          && ["DROP", "RAID_DROP"].includes(achievement.category) && Number(achievement.value_gp) > 0) {
+          const week = getWarsawWeekBounds(now);
+          const resetState = await env.DB.prepare("SELECT top_reset_at, all_reset_at FROM clan_weekly_reset_state WHERE id = 1").first();
+          const topStart = Math.max(week.start, Number(resetState?.top_reset_at || 0), Number(resetState?.all_reset_at || 0));
+          const currentTop = await env.DB.prepare(
+            "SELECT id, player_name, value_gp FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC LIMIT 1"
+          ).bind(topStart, week.end).first();
+          if (currentTop && Number(currentTop.id) === Number(achievement.id)) {
+            const playerKey = String(achievement.player_name || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+            await env.DB.prepare(
+              "INSERT INTO clan_weekly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(player_key) DO UPDATE SET player_name = excluded.player_name, entry_count = clan_weekly_player_entries.entry_count + 1, updated_at = excluded.updated_at"
+            ).bind(playerKey, achievement.player_name, now).run();
+          }
+        }
 
         let shareToken = null;
         const isOwner = localPlayerName && localPlayerName.toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim()
