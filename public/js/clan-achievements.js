@@ -590,19 +590,22 @@
     }
 
     function renderDropPagination(info, targetList, onPageChange, labelText) {
-        if (!info || info.pages <= 1) return;
+        if (!info) return;
         const nav = document.createElement('nav');
         nav.className = 'clan-drop-pagination';
         nav.setAttribute('aria-label', labelText);
         const label = document.createElement('span');
-        label.textContent = 'Wpisy ' + ((info.page - 1) * info.pageSize + 1) + '–' + Math.min(info.total, info.page * info.pageSize) + ' z ' + info.total;
+        label.textContent = 'Wpisy ' + (info.total ? ((info.page - 1) * info.pageSize + 1) + '–' + Math.min(info.total, info.page * info.pageSize) + ' z ' + info.total : '0 z 0');
         nav.append(label);
-        for (const [title, target] of [['‹', info.page - 1], ['›', info.page + 1]]) {
+        const first = Math.max(1, Math.min(info.page - 2, info.pages - 4));
+        const numbers = Array.from({length: Math.min(5, info.pages)}, (_, i) => [String(first + i), first + i]);
+        for (const [title, target] of [['‹', info.page - 1], ...numbers, ['›', info.page + 1]]) {
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = title;
-            button.setAttribute('aria-label', title === '‹' ? 'Poprzednia strona' : 'Następna strona');
-            button.disabled = target < 1 || target > info.pages;
+            button.setAttribute('aria-label', title === '‹' ? 'Poprzednia strona' : title === '›' ? 'Następna strona' : 'Strona ' + title);
+            if (target === info.page) button.setAttribute('aria-current', 'page');
+            button.disabled = target === info.page || target < 1 || target > info.pages;
             button.addEventListener('click', () => {
                 if (loading) return;
                 onPageChange(target);
