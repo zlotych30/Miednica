@@ -743,3 +743,13 @@
 #clanAchievements .clan-achievement-copy small{font-size:13px}
 #clanAchievements .clan-achievement-copy h4{font-size:16px}
 #clanAchievements .clan-achievement-copy h4.clan-weekly-drop-player{font-size:18px}
+
+/* Numbered pagination and consistent shared tooltip columns. */
+#clanAchievements .clan-drop-pagination{flex:0 0 auto;flex-wrap:wrap;gap:6px}
+#clanAchievements .clan-drop-pagination > span{flex:0 0 100%;text-align:center}
+#clanAchievements .clan-drop-pagination button[aria-current="page"]{background:var(--ca-hi);color:#fff3d4;opacity:1;border-color:#e4c477}
+#clanAchievements .clan-weekly-total-entry{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+#clanAchievements .clan-weekly-total-entry-item{text-align:center;justify-self:stretch}
+#clanAchievements .clan-weekly-total-entry-value{justify-self:end;min-width:0}
+#clanAchievements .clan-weekly-total-entry-date{grid-column:auto;text-align:right}
+@media(max-width:600px){#clanAchievements .clan-weekly-total-entry{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px}#clanAchievements .clan-weekly-total-entry-value{justify-self:start}}
