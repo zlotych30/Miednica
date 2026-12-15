@@ -5,7 +5,8 @@
  * Komunikacja z innymi widżetami wyłącznie przez opisane zdarzenia/API window.
  */
 (function(){
- const $=id=>document.getElementById(id),dock=$('mennicaRadioDock'),toggle=$('mennicaRadioToggle'),form=$('mennicaRadioAddForm');if(!dock||!form)return;
+ const dock=document.getElementById('mennicaRadioDock');if(!dock)return;
+ const $=id=>dock.querySelector('#'+id),toggle=$('mennicaRadioToggle'),form=$('mennicaRadioAddForm');if(!form)return;
  // One radio instance per dock: avoid duplicate polling, pairing channels and listeners.
  if(dock.dataset.radioInitialized==='true')return;
  dock.dataset.radioInitialized='true';
