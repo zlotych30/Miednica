@@ -15,3 +15,5 @@ radio-clock.js exposes pure expectedPosition(track, clockOffset, now). The coord
 radio-layout.js owns pure dock size clamping. The coordinator passes viewport dimensions explicitly. Original minimum and maximum bounds are retained, including legacy behavior on extremely small viewports. No CSS or pointer handling changes.
 
 radio-presence.js owns browser-tab presence bookkeeping with explicit storage and clock dependencies. The 45-second expiry and fallback behavior remain unchanged. Network reporting stays in radio.js.
+
+radio-chests.js owns chest panel toggles and balance normalization. The coordinator supplies scoped DOM lookup and retains draw requests, cooldowns and server-authoritative state. Existing limits (3 standard, 1 hard), labels and nested panel behavior are unchanged.

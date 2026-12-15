@@ -202,25 +202,9 @@
  const chestBalance=$('radioChestSkipBalance'),chestHardBalance=$('radioChestHardSkipBalance');
  let clueSkipBalance=0,clueStandardSkipBalance=0,clueHardSkipBalance=0;
 
- function paintChestBalance(value,hardValue=clueHardSkipBalance){clueStandardSkipBalance=Math.max(0,Math.min(3,Number(value)||0));clueHardSkipBalance=Math.max(0,Math.min(1,Number(hardValue)||0));clueSkipBalance=clueStandardSkipBalance+clueHardSkipBalance;if(chestBalance)chestBalance.textContent=String(clueStandardSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueHardSkipBalance);}
+ function paintChestBalance(value,hardValue=clueHardSkipBalance){const balance=OSRS_RADIO_CHESTS.normalizeBalance(value,hardValue);clueStandardSkipBalance=balance.standard;clueHardSkipBalance=balance.hard;clueSkipBalance=balance.total;if(chestBalance)chestBalance.textContent=String(clueStandardSkipBalance);if(chestHardBalance)chestHardBalance.textContent=String(clueHardSkipBalance);}
  async function refreshClueBalance(){try{const r=await fetch('/api/clue/balance',{cache:'no-store',credentials:'same-origin'}),d=await readApi(r);paintChestBalance(d.balance,d.hardBalance);$('radioChestOpen').disabled=false;$('radioChestHardOpen').disabled=false;return true;}catch(_){$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;return false;}}
- function bindChestPanel(toggleId,panelId){
-  const button=$(toggleId),panel=$(panelId);if(!button||!panel)return;
-  button.addEventListener('click',()=>{
-   const open=!panel.classList.contains('is-open');
-   panel.classList.toggle('is-open',open);panel.setAttribute('aria-hidden',String(!open));
-   button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Zamknij skrzynię':'Otwórz skrzynię');button.textContent=open?'−':'+';
-   if(toggleId==='radioChestToggle')$('radioChestHardAnchor')?.classList.toggle('is-available',open);
-   if(toggleId==='radioChestToggle'&&!open){
-    const hardPanel=$('radioChestHardPanel'),hardButton=$('radioChestHardToggle');
-    hardPanel?.classList.remove('is-open');hardPanel?.setAttribute('aria-hidden','true');
-    $('radioChestHardAnchor')?.classList.remove('is-available');
-    if(hardButton){hardButton.setAttribute('aria-expanded','false');hardButton.setAttribute('aria-label','Otwórz skrzynię hard clue');hardButton.textContent='+';}
-   }
-  });
- }
- bindChestPanel('radioChestToggle','radioChestPanel');
- bindChestPanel('radioChestHardToggle','radioChestHardPanel');
+ OSRS_RADIO_CHESTS.bindPanels($);
  function bindChestDraw(openId,resultId){
   const chestOpen=$(openId),chestResult=$(resultId);let lastDrawAt=0,drawInFlight=false;
   chestOpen?.addEventListener('click',async()=>{
