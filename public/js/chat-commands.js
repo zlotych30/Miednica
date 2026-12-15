@@ -36,6 +36,30 @@
       }
     },
     {
+      name: '/reset',
+      insertText: '/reset ',
+      usage: '/reset <topweekly|allweekly>',
+      description: 'Recznie resetuje Drop tygodnia lub wszystkie tygodniowe statystyki.',
+      adminOnly: true,
+      async execute({ args, notify }) {
+        const mode = String(args[0] || '').toLowerCase();
+        if (args.length !== 1 || !['topweekly', 'allweekly'].includes(mode)) {
+          throw new Error('Uzycie: /reset <topweekly|allweekly>.');
+        }
+        const response = await fetch('/api/admin/clan/weekly-reset', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie wykonac resetu.');
+        notify(mode === 'topweekly'
+          ? 'Zresetowano Drop tygodnia.'
+          : 'Zresetowano Drop tygodnia i laczna wartosc dropow.');
+      }
+    },
+    {
       name: '/kufer',
       insertText: '/kufer ',
       usage: '/kufer <kwota>',
