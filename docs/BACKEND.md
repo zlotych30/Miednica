@@ -76,3 +76,6 @@ src/routes/contest.mjs owns GET /api/trees and POST /api/vote. Preserves Discord
 
 ## Header announcements
 src/routes/header-announcements.mjs owns /api/header-announcements. Preserves three slots, normalization, length limits, authorization and SQL. Mock tests cover empty defaults and anonymous write denial. Authenticated writes remain unverified.
+
+## Admin and DJ sessions
+src/routes/sessions.mjs owns login/logout and admin DJ password configuration. Preserves existing first-password initialization, hashing, 12-hour expiry, secure cookies and session revocation. Tests cover invalid passwords, unauthorized changes and logout. Successful login and first-time setup remain unverified; no security policy changes in this extraction.
