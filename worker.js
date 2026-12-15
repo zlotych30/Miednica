@@ -106,6 +106,7 @@ export default {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_reset_state (id INTEGER PRIMARY KEY CHECK(id = 1), top_reset_at INTEGER NOT NULL DEFAULT 0, all_reset_at INTEGER NOT NULL DEFAULT 0)").run();
       await env.DB.prepare("INSERT OR IGNORE INTO clan_weekly_reset_state (id, top_reset_at, all_reset_at) VALUES (1, 0, 0)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_player_entries (player_key TEXT PRIMARY KEY, player_name TEXT NOT NULL, entry_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_monthly_player_entries (player_key TEXT PRIMARY KEY, player_name TEXT NOT NULL, entry_count INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_weekly_aggregate_record (id INTEGER PRIMARY KEY CHECK(id = 1), value_gp INTEGER NOT NULL DEFAULT 0, week_start INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
     };
@@ -503,6 +504,15 @@ export default {
           const entry = await env.DB.prepare("SELECT entry_count FROM clan_weekly_player_entries WHERE player_key = ?").bind(playerKey).first();
           weeklyBestEntryCount = Number(entry?.entry_count || 1);
         }
+        let monthlyTopEntryCount = 0;
+        if (monthlyTop) {
+          const monthlyPlayerKey = String(monthlyTop.player_key || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO clan_monthly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?)"
+          ).bind(monthlyPlayerKey, monthlyTop.player_name, Date.now()).run();
+          const monthlyEntry = await env.DB.prepare("SELECT entry_count FROM clan_monthly_player_entries WHERE player_key = ?").bind(monthlyPlayerKey).first();
+          monthlyTopEntryCount = Number(monthlyEntry?.entry_count || 1);
+        }
         return Response.json({
           weeklyDropStats: { totalValueGp, dropCount },
           weeklyAggregateRecord: {
@@ -514,6 +524,7 @@ export default {
             totalValueGp: Number(monthlyTop.total_value_gp || 0),
             dropCount: Number(monthlyTop.drop_count || 0)
           } : null,
+          monthlyTopEntryCount,
           monthlyDropDetails: (monthlyDropDetails.results || []).map(drop => ({
             playerName: drop.player_name,
             valueGp: Number(drop.value_gp || 0),
@@ -605,6 +616,16 @@ export default {
             "INSERT OR IGNORE INTO clan_weekly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?)"
           ).bind(previousPlayerKey, previousTop.player_name, now).run();
         }
+        const monthBounds = getWarsawMonthBounds(now);
+        const previousMonthlyTop = await env.DB.prepare(
+          "SELECT LOWER(REPLACE(player_name, '_', ' ')) AS player_key, MAX(player_name) AS player_name FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? GROUP BY LOWER(REPLACE(player_name, '_', ' ')) ORDER BY SUM(value_gp) DESC, player_key ASC LIMIT 1"
+        ).bind(monthBounds.start, monthBounds.end).first();
+        if (previousMonthlyTop) {
+          const previousMonthlyPlayerKey = String(previousMonthlyTop.player_key || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO clan_monthly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?)"
+          ).bind(previousMonthlyPlayerKey, previousMonthlyTop.player_name, now).run();
+        }
         const insertResult = await env.DB.prepare(
           "INSERT OR IGNORE INTO clan_achievements (event_key, category, player_name, item_name, value_gp, source_name, raw_message, source_timestamp, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
         ).bind(eventKey, category, playerName, itemName, valueGp, sourceName, rawMessage, sourceTimestamp, now).run();
@@ -624,6 +645,17 @@ export default {
             await env.DB.prepare(
               "INSERT INTO clan_weekly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(player_key) DO UPDATE SET player_name = excluded.player_name, entry_count = clan_weekly_player_entries.entry_count + 1, updated_at = excluded.updated_at"
             ).bind(playerKey, achievement.player_name, now).run();
+          }
+
+          const monthTopAfterInsert = await env.DB.prepare(
+            "SELECT LOWER(REPLACE(player_name, '_', ' ')) AS player_key, MAX(player_name) AS player_name FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? GROUP BY LOWER(REPLACE(player_name, '_', ' ')) ORDER BY SUM(value_gp) DESC, player_key ASC LIMIT 1"
+          ).bind(monthBounds.start, monthBounds.end).first();
+          const insertedPlayerKey = String(achievement.player_name || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+          const monthlyLeaderKey = String(monthTopAfterInsert?.player_key || "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+          if (monthlyLeaderKey && monthlyLeaderKey === insertedPlayerKey) {
+            await env.DB.prepare(
+              "INSERT INTO clan_monthly_player_entries (player_key, player_name, entry_count, updated_at) VALUES (?, ?, 1, ?) ON CONFLICT(player_key) DO UPDATE SET player_name = excluded.player_name, entry_count = clan_monthly_player_entries.entry_count + 1, updated_at = excluded.updated_at"
+            ).bind(insertedPlayerKey, achievement.player_name, now).run();
           }
         }
 
