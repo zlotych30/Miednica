@@ -1,5 +1,7 @@
 # Architektura serwisu Mennica
 
+> Aktualizacja 2026-12-15: dokument zachowuje historyczne opisy funkcji. Aktualne kontrakty i mapa plików: `AGENTS.md`, `docs/HTML-MAP.md`, `docs/BACKEND.md`, `docs/MODULES.md`, `docs/PERFORMANCE.md`. W razie rozbieżności sprawdź aktualny kod i te dokumenty.
+
 > Dokument roboczy dla osób rozwijających serwis, w tym kolejnych modeli AI. Aktualizuj go przy każdej zmianie podziału modułów, kontraktów DOM/API lub kolejności ładowania.
 
 ## 1. Cel architektury
@@ -23,7 +25,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `public/js/` — logika przeglądarkowa podzielona według obszarów.
 
 ### CSS
-- `css/site.css` — obecnie główny arkusz strony: layout, tło, nagłówek i elementy ogólne. To największy wspólny arkusz; docelowo powinien zawierać wyłącznie tokeny, reset i style powłoki strony.
+- `css/site.css` — mała wspólna powłoka strony; moduły CSS i kolejność kaskady opisano w `docs/CSS-EXTRACTIONS.md` oraz `docs/HTML-MAP.md`.
 - `css/chat.css` — wygląd Public Chat. Wszystkie selektory komponentu są ograniczone do `#osrsChat`; nie dodawaj reguł czatu poza tym korzeniem.
 - `css/radio.css` — wygląd Mennica Radio. Używaj prefiksów `.mennica-radio-*`, `.radio-*` i korzenia `#mennicaRadioDock`.
 - `css/radio-bans.css` — samodzielny wygląd strony moderacji zbanowanych utworów; nie współdzieli selektorów z dockiem radia.
@@ -44,8 +46,6 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/radio-bans.js` — niezależny panel aktywnych blokad: wyszukiwanie, odbanowywanie i historia moderacji; korzysta z chronionych endpointów Worker.
 - `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
 - `js/header-actors.js` — niezależna animacja XP postaci w nagłówku. Zachowuje zgodność z `window.cycleHeaderActor(side)`.
-- `js/clan-coffer.js` — interakcja Clan Coffera: wspólna kwota GP, 3-sekundowa animacja i panel administratora; korzysta z `/api/clan-coffer` i `/api/admin/status`.
-- `css/clan-coffer.css` — style skrzyni, szyldu, animacji i pola administratora ograniczone do `#clanCoffer`.
 - `js/clan-roster.js` — lista członków klanu i ticker.
 - `js/wom-activity.js` — aktywność Wise Old Man.
 - `js/wom-name-changes.js` — zmiany nicków Wise Old Man.
@@ -62,7 +62,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - Wygląd tablicy jest zdefiniowany w `css/discord-event-board.css`: półprzezroczysty panel, oszczędne złoto-pomarańczowe akcenty i lekkie karty wpisów, spójne z menu klanu, radiem i Public Chat. Autor jest oznaczany inicjałem zamiast avatara. Renderer zachowuje bezpieczne formatowanie Markdown, załączniki i podgląd obrazów. Kontrakt DOM (`#discordEventBoardList/Status/Refresh`, `.discord-event-board-inner`) oraz liczniki `#debStatCount` i `#debStatLatest` pozostają bez zmian.
 - Frontend tablicy jest osobnym kolejnym etapem; nie dodawaj logiki ogłoszeń do `radio.js` ani istniejących endpointów `radio/plugin/discord-*`.
 ### Backend i dane
-- `worker.js` — Cloudflare Worker: routing HTTP, autoryzacja, logika API i integracje serwerowe. Nie łącz kodu przeglądarki z backendem. Endpoint `/api/clan-coffer` przechowuje jedną wspólną kwotę GP w D1; GET jest publiczny, POST wymaga sesji administratora.
+- `worker.js` — punkt wejścia Cloudflare Worker; domeny API w `src/routes/`, autoryzacja w `src/auth.mjs`, storage w `src/storage/`. Szczegóły: `docs/BACKEND.md`.
 - `wrangler.jsonc` — konfiguracja Cloudflare Worker, statycznych assetów i D1.
 - `schema.sql`, `migration_*.sql` — schemat i migracje bazy D1. Migracje są zmianami danych/struktury, nie uruchamiaj ich automatycznie przy refaktorze kodu.
 - `clan-members.json` i `public/clan-members.json` — dane listy członków; przed zmianą ustal, który plik jest źródłem prawdy.
@@ -71,7 +71,6 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 
 Kolejność w `index.html` jest kontraktem zależności:
 1. `header-actors.js` — niezależny moduł nagłówka.
-1a. `clan-coffer.js` — interaktywny skarbiec; ładowany po markupie nagłówka, przed rdzeniem strony.
 2. `site.js` — tworzy `OSRS_CORE` i rejestruje inicjalizator; nie uruchamia modułów przed DOMContentLoaded.
 3. `background-effects.js`, `ge-widgets.js`, `wom-leaderboard.js`, `braziers.js` — korzystają z rdzenia i wystawiają moduły inicjalizowane przez rdzeń.
 4. `tabs.js` — tworzy `OSRS_TABS_REGISTRY`.
@@ -180,12 +179,12 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 
 - `js/site.js` został ograniczony do wspólnego rdzenia i inicjalizatora (ok. 400 linii); domeny UI są w osobnych plikach.
 - Każda zakładka ma własny plik JS; zmiany danych/renderowania jednej zakładki nie wymagają edycji pozostałych.
-- `site.css` nadal zawiera historyczne style czatu/radia; trzeba je stopniowo ograniczyć po testach kaskady.
+- Historyczne nadpisania czatu/radia wydzielono do osobnych arkuszy; ich konsolidacja wymaga testów kaskady.
 - Logika czatu została wydzielona do `js/chat.js`; rejestr komend znajduje się w `js/chat-commands.js`, a arkusz `chat.css` ma selektory ograniczone do `#osrsChat`.
 - Animacja postaci nagłówka została wydzielona do `js/header-actors.js`.
-- `css/site.css` jest dużym arkuszem powłoki i wielu komponentów. Docelowo wymaga dalszego podziału.
+- Podział głównego CSS zakończono; ścisła izolacja selektorów pozostaje zadaniem kontrolnym.
 - Część HTML używa inline handlerów, co utrudnia pełną enkapsulację JS.
-- `worker.js` zawiera routing i wiele domen API w jednym pliku.
+- Routing domen wydzielono do modułów; rzeczywiste integracje produkcyjne wymagają osobnej weryfikacji.
 - Istniejące pliki `chat.css` i `radio.css` są już wydzielone; nie należy ponownie tworzyć ich kopii ani przenosić ich reguł bez audytu kaskady.
 
 ## 11. Zasada nadrzędna
@@ -193,10 +192,9 @@ Nie wykonuj kilku powyższych etapów jednym dużym commitem.
 Najpierw rozpoznaj zależności, potem zmieniaj jedną granicę modułu, następnie uruchom walidację i testy regresji. Jeśli nie da się potwierdzić zachowania bez testu w przeglądarce lub na działającym backendzie, oznacz etap jako niezweryfikowany — nie deklaruj pełnej izolacji ani gotowości produkcyjnej.
 
 
-### Clan Coffer — drewniany drogowskaz
-- Znak w nagłówku jest wektorowym drogowskazem low-poly; strzalka wskazuje w lewo na skrzynie.
-- Deska ma teksture słojow, pekniecia, sek, gwozdzie i gleboko nacinane litery z trzema zestawami sladow pazurow.
-- Palik i tablica sa wyzsze od skrzyni; znak delikatnie kolysze sie na boki. Animacja respektuje `prefers-reduced-motion`.
+### Clan Coffer — wycofany
+
+Interfejs, komenda i endpoint zostały usunięte. Dane historyczne pozostają w D1; zobacz `docs/modules/clan-coffer.md`.
 
 ## 12. Hybrydowe dopasowanie responsywne
 
