@@ -5,8 +5,10 @@
 (() => {
   // MENU ZMIAN NICKU — pięć najnowszych zmian grupy Wise Old Man #14406.
   const panel = document.getElementById("clanNameChangesPanel");
-  const list = document.getElementById("clanNameChangesList");
-  if (!panel || !list) return;
+  if (!panel || panel.dataset.nameChangesInitialized === "true") return;
+  const list = panel.querySelector("#clanNameChangesList");
+  if (!list) return;
+  panel.dataset.nameChangesInitialized = "true";
   panel.classList.remove("is-collapsed");
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
