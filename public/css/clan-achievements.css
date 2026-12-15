@@ -665,3 +665,30 @@
   #clanAchievements .clan-drop-image-link{flex-basis:38%;min-width:92px}
   #clanAchievements .clan-drop-heading{gap:3px 6px}
 }
+
+
+/* DROPY / COLLECTION LOG: match the SCREENY heading typography and center the pair. */
+#clanAchievements .clan-achievements-table-heading{
+  justify-content:center;
+  gap:0;
+  text-align:center;
+}
+#clanAchievements .clan-achievements-table-tab{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:28px;
+  padding:2px 10px;
+  font-size:12px;
+  letter-spacing:2px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+#clanAchievements .clan-achievements-table-tab+.clan-achievements-table-tab:before{
+  display:inline-block;
+  margin-right:10px;
+  padding-right:0;
+  font-size:18px;
+  line-height:1;
+  vertical-align:middle;
+}
