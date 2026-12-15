@@ -64,3 +64,6 @@ src/routes/radio-moderation.mjs owns /api/radio/bans and /api/radio/admin. Exist
 
 ## GE prices
 src/routes/ge-prices.mjs owns GET /api/ge-prices. Preserves tracked item IDs, upstream headers, cache policy and errors. Injected upstream tests cover filtering and failure; live Wiki service not tested.
+
+## News
+src/routes/news.mjs owns public GET /api/news and /api/admin/news. Preserves ordering, image validation and size limits, admin authorization, SQL and response shape. Mock tests cover public read and anonymous admin denial; authenticated writes remain unverified.
