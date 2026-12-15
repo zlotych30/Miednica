@@ -6,8 +6,15 @@ export async function handleAchievements(request,env,url){
     if (url.pathname === "/api/clan/achievements" && request.method === "GET") {
       try {
         await ensureClanAchievementTables(env);
+        const requestedPage = Number(url.searchParams.get("dropPage") || 1);
+        const pageSize = 30;
+        const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM clan_achievements WHERE category <> 'COLLECTION_LOG'").first();
+        const total = Number(count?.count || 0);
+        const pages = Math.max(1, Math.ceil(total / pageSize));
+        const page = Math.min(pages, Math.max(1, Number.isSafeInteger(requestedPage) ? requestedPage : 1));
+        const dropEntries = await env.DB.prepare("SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements WHERE category <> 'COLLECTION_LOG' ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?").bind(pageSize, (page - 1) * pageSize).all();
         const achievements = await env.DB.prepare(
-          "SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements ORDER BY created_at DESC, id DESC"
+          "SELECT id, category, player_name, item_name, value_gp, source_name, raw_message, created_at FROM clan_achievements WHERE category = 'COLLECTION_LOG' ORDER BY created_at DESC, id DESC"
         ).all();
         const photos = await env.DB.prepare(
           "SELECT p.id AS photo_id, p.created_at AS shared_at, a.id AS achievement_id, a.category, a.player_name, a.item_name, a.value_gp, a.source_name FROM clan_drop_photos p JOIN clan_achievements a ON a.id = p.achievement_id ORDER BY p.created_at DESC, p.id DESC LIMIT 12"
@@ -27,7 +34,7 @@ export async function handleAchievements(request,env,url){
           "SELECT COALESCE(SUM(value_gp), 0) AS total_value_gp, COUNT(*) AS drop_count FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ?"
         ).bind(totalsStart, week.end).first();
         const weeklyDropDetails = await env.DB.prepare(
-          "SELECT player_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC"
+          "SELECT player_name, item_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC"
         ).bind(totalsStart, week.end).all();
         const totalValueGp = Number(weeklyDropStats?.total_value_gp || 0);
         const dropCount = Number(weeklyDropStats?.drop_count || 0);
@@ -64,7 +71,7 @@ export async function handleAchievements(request,env,url){
         ).first();
         const recordWeek = getWarsawWeekBounds(Number(weeklyAggregateRecord?.week_start || week.start));
         const weeklyAggregateRecordDetails = await env.DB.prepare(
-          "SELECT player_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC"
+          "SELECT player_name, item_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC"
         ).bind(Math.max(recordWeek.start, recordResetAt), recordWeek.end).all();
 
         const month = getWarsawMonthBounds();
@@ -74,7 +81,7 @@ export async function handleAchievements(request,env,url){
           "SELECT LOWER(REPLACE(player_name, '_', ' ')) AS player_key, MAX(player_name) AS player_name, COALESCE(SUM(value_gp), 0) AS total_value_gp, COUNT(*) AS drop_count FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? GROUP BY LOWER(REPLACE(player_name, '_', ' ')) ORDER BY total_value_gp DESC, player_key ASC LIMIT 1"
         ).bind(monthStart, month.end).first();
         const monthlyDropDetails = monthlyTop ? await env.DB.prepare(
-          "SELECT player_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? AND LOWER(REPLACE(player_name, '_', ' ')) = ? ORDER BY value_gp DESC, created_at DESC, id DESC"
+          "SELECT player_name, item_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? AND LOWER(REPLACE(player_name, '_', ' ')) = ? ORDER BY value_gp DESC, created_at DESC, id DESC"
         ).bind(monthStart, month.end, monthlyTop.player_key).all() : { results: [] };
         let weeklyBestEntryCount = 0;
         if (weeklyBest) {
@@ -98,6 +105,7 @@ export async function handleAchievements(request,env,url){
             weekStart: Number(weeklyAggregateRecord?.week_start || 0),
             details: (weeklyAggregateRecordDetails.results || []).map(drop => ({
               playerName: drop.player_name,
+            itemName: drop.item_name,
               valueGp: Number(drop.value_gp || 0),
               createdAt: drop.created_at
             }))
@@ -110,11 +118,13 @@ export async function handleAchievements(request,env,url){
           monthlyTopEntryCount,
           monthlyDropDetails: (monthlyDropDetails.results || []).map(drop => ({
             playerName: drop.player_name,
+            itemName: drop.item_name,
             valueGp: Number(drop.value_gp || 0),
             createdAt: drop.created_at
           })),
           weeklyDropDetails: (weeklyDropDetails.results || []).map(drop => ({
             playerName: drop.player_name,
+            itemName: drop.item_name,
             valueGp: Number(drop.value_gp || 0),
             createdAt: drop.created_at
           })),
@@ -126,7 +136,8 @@ export async function handleAchievements(request,env,url){
             valueGp: Number(weeklyBest.value_gp || 0),
             createdAt: weeklyBest.created_at
           } : null,
-          achievements: achievements.results || [],
+          achievements: [...(dropEntries.results || []), ...(achievements.results || [])],
+          dropPagination: { page, pages, total, pageSize },
           drops: (photos.results || []).map(photo => ({
             id: photo.photo_id,
             achievementId: photo.achievement_id,

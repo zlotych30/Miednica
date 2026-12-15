@@ -7,3 +7,6 @@ Discord: public/js/discord-event-board.js and discord-event-board.css. Root #dis
 Discord initialization marks the root only after all required children are present. Duplicate script execution must not register additional polling or click handlers; browser fixture covers this.
 
 Achievements initialization validates required DOM children before marking the root initialized. Legacy #clanWeeklyTab, #clanMonthlyTab and #clanWeeklyDropPeriod are absent in current index.html and must not be required. Weekly stats and record remain optional. Do not restore legacy controls merely to satisfy initialization.
+
+## Drop pagination and GP detail rows
+GET /api/clan/achievements?dropPage=N returns 30 non-Collection Log events ordered by created_at and id descending, plus dropPagination {page,pages,total,pageSize}. Collection Log remains independent and unpaginated. GP aggregates and their details remain independent of pagination. Detail rows expose itemName and reuse clan-drop-item-highlight. The client clamps to the returned page and scrolls the list to its top on navigation.

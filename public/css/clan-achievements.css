@@ -727,3 +727,12 @@
 
 /* Larger, equally sized achievement view tabs. */
 #clanAchievements .clan-achievements-table-tab{flex:1 1 0;min-width:0;min-height:34px;padding:5px 8px;font-size:13px;letter-spacing:1px}
+
+/* Shared GP detail rows and server-paginated drop list. */
+#clanAchievements .clan-weekly-total-tooltip{width:min(720px,calc(100vw - 32px))}
+#clanAchievements .clan-weekly-total-entry{grid-template-columns:minmax(80px,1fr) minmax(100px,1.4fr) auto auto}
+#clanAchievements .clan-weekly-total-entry-item{min-width:0;overflow-wrap:anywhere;font-size:13px}
+#clanAchievements .clan-drop-pagination{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;color:var(--ca-muted);font-size:12px}
+#clanAchievements .clan-drop-pagination button{min-width:36px;min-height:32px;background:var(--ca-panel);border:2px solid var(--ca-edge);color:var(--ca-orange);font:inherit;cursor:pointer}
+#clanAchievements .clan-drop-pagination button:disabled{opacity:.4;cursor:default}
+@media(max-width:600px){#clanAchievements .clan-weekly-total-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#clanAchievements .clan-weekly-total-entry-date{grid-column:auto;text-align:right}}
