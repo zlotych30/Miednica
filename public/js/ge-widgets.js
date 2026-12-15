@@ -24,12 +24,21 @@
                 if (!headerScope) return;
                 const itemIds = ['20997', '22486', '27277', '34717'];
                 try {
-                    const res = await OSRS_CORE.fetchWithTimeout('https://prices.runescape.wiki/api/v1/osrs/latest', {
-                        headers: { 'User-Agent': 'PortalOSRS-LivePrices' }
-                    }, 8000);
-                    if (!res.ok) throw new Error('GE API HTTP ' + res.status);
-                    const json = await res.json();
-                    const data = json.data || {};
+                    let data;
+                    try {
+                        const res = await OSRS_CORE.fetchWithTimeout('/api/ge-prices', {}, 8000);
+                        if (!res.ok) throw new Error('GE proxy HTTP ' + res.status);
+                        const json = await res.json();
+                        if (!json.data || !itemIds.every(id => json.data[id])) throw new Error('Incomplete GE proxy data');
+                        data = json.data;
+                    } catch (_) {
+                        const res = await OSRS_CORE.fetchWithTimeout('https://prices.runescape.wiki/api/v1/osrs/latest', {
+                            headers: { 'User-Agent': 'PortalOSRS-LivePrices' }
+                        }, 8000);
+                        if (!res.ok) throw new Error('GE API HTTP ' + res.status);
+                        const json = await res.json();
+                        data = json.data || {};
+                    }
 
                     itemIds.forEach(id => {
                         const entry = data[id];

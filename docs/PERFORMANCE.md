@@ -8,3 +8,6 @@ Initial source audit, not a measured benchmark. Preserve radio synchronization, 
 - WOM activity: refresh 60s, direct upstream then proxy fallback. Prevent overlapping refreshes while an earlier request is pending.
 - GE: one fetch on init; direct upstream currently returns full dataset. Evaluate existing filtered Worker endpoint separately, preserving fallback.
 - Baseline required: desktop/mobile network requests and bytes, main-thread time, frame rate, visual screenshots. Existing browser smoke tests use blocked external APIs and are not production benchmarks.
+
+## GE filtered endpoint
+Header widgets now prefer /api/ge-prices (four tracked items, existing 60-second cache) and retain direct Wiki fallback for errors or incomplete data. Formatting unchanged. A failed proxy may add up to eight seconds before fallback; production byte savings and latency not yet measured. Browser fixtures cover proxy and fallback.
