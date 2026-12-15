@@ -121,7 +121,7 @@
     function getWikiSearchName(itemName) {
         // Remove a leading stack quantity (e.g. "3 x ", "7x ", "12 × ")
         // for Wiki lookup only; the original drop label remains unchanged.
-        return String(itemName || '').trim().replace(/^\s*\d+\s*[x×]\s*/i, '').trim();
+        return String(itemName || '').trim().replace(/^\s*\d[\d,.\u00a0 ]*\s*[x×]\s*/i, '').trim();
     }
 
     async function findWikiItemImage(itemName, category = '') {
@@ -150,15 +150,15 @@
                 return page?.imageinfo?.[0]?.url || '';
             };
             const fileBase = title => normalizeWikiName(
-                String(title || '').replace(/^file\\s*:/i, '').replace(/\\.[a-z0-9]{2,5}$/i, '')
+                String(title || '').replace(/^file\s*:/i, '').replace(/\.[a-z0-9]{2,5}$/i, '')
             );
-            const excluded = isPet ? /concept|old|unused|historical|map/i : /\\b(body|chaps|concept|old|unused|historical|map)\\b/i;
+            const excluded = isPet ? /concept|old|unused|historical|map/i : /\b(body|chaps|concept|old|unused|historical|map)\b/i;
             const preferred = normalized + ' detail';
 
             try {
                 // First resolve the actual item page, then inspect files attached to that page.
                 const pageParams = new URLSearchParams({
-                    action: 'query', titles: name.replace(/\\s+/g, '_'),
+                    action: 'query', titles: name.replace(/\s+/g, '_'),
                     prop: 'images', imlimit: 'max', format: 'json', origin: '*'
                 });
                 const pageData = await api(pageParams);
@@ -174,7 +174,7 @@
                         const tokens = base.split(' ');
                         let score = base === preferred ? 1000 : base === normalized ? 900 : 0;
                         if (base.startsWith(preferred)) score += 250;
-                        if (!isPet && /\\b(detail|inventory|icon)\\b/.test(base)) score += 35;
+                        if (!isPet && /\b(detail|inventory|icon)\b/.test(base)) score += 35;
                         score -= Math.max(0, tokens.length - preferred.split(' ').length) * 12;
                         return { title, score };
                     }).sort((a, b) => b.score - a.score);
@@ -205,7 +205,7 @@
                     if (base.startsWith(preferred)) score += 250;
                     else if (base.includes(preferred)) score += 100;
                     else if (base.includes(normalized)) score += 35;
-                    if (!isPet && /\\b(detail|inventory|icon)\\b/.test(base)) score += 25;
+                    if (!isPet && /\b(detail|inventory|icon)\b/.test(base)) score += 25;
                     if (isPet && /chathead|pet|follower/i.test(base)) score += 35;
                     score -= Math.max(0, tokens.length - preferred.split(' ').length) * 18;
                     return { score, url: info.url };
