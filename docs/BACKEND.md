@@ -52,3 +52,6 @@ src/routes/radio-admin-status.mjs owns GET /api/admin/status, preserving adminis
 
 ## Radio listener heartbeat
 src/routes/radio-listeners.mjs owns POST /api/radio/listeners. Preserves 45-second expiry, actual listener count, capped plugin announcements, guarded announcement update and existing last-listener queue cleanup. Mock tests cover validation and zero-listener transition. GET /api/radio retains its existing fallback cleanup; live concurrency is unverified.
+
+## RuneLite event streams
+src/routes/radio-events.mjs owns Discord announcement webhook and anonymous plugin events/discord-events feeds. Preserves secret validation, unconditional notification insert, optional board forwarding, retention and cursors. Mock tests cover unauthorized and empty webhook and initial cursors. Live Discord delivery remains unverified.
