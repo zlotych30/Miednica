@@ -11,3 +11,6 @@ Split legacy effects into header-actors-override.css, wom-ducks.css and chat-fin
 
 ## Chat and radio legacy overrides
 Split site-legacy-tail.css into chat-classic-overrides.css, radio-legacy.css and chat-compact-overrides.css in original order. Concatenation equals previous source. No declarations changed. Existing chat.css and radio.css remain untouched; consolidation requires computed-style and visual tests.
+
+## Seasonal popup styles
+Extracted the contiguous final popup section of site.css into seasonal-popups.css, immediately after site.css in index.html. Exact concatenation verified; selectors, media queries, animations and order unchanged. Includes elf, popup stack, Twisted Bow overlay and newspaper styles.
