@@ -34,3 +34,6 @@ src/routes/drop-photos.mjs owns screenshot upload, image retrieval and admin ach
 
 ## Radio plugin telemetry
 src/routes/radio-telemetry.mjs owns track-progress POST, current-track GET and listener-events GET. Origin validation, track identity, progress payload, cursor semantics, SQL and response headers are unchanged. Tests mock D1; live plugin synchronization remains unverified.
+
+## Radio plugin pairing
+src/routes/radio-pairing.mjs owns pair/start, pair/confirm, pair/status and plugin/status. Preserves five-minute pairing expiry, 45-second listener window, token hashing, origin validation and SQL. Mock tests cover invalid requests and expired pairing; live pairing remains unverified.
