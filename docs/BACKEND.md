@@ -46,3 +46,6 @@ src/routes/radio-queue-skip.mjs owns POST /api/radio/queue-skip. Preserves activ
 
 ## Clue wallet
 src/routes/clue-wallet.mjs owns balance, draw and use endpoints. Existing cookie attributes, random draw, balance limits, SQL, refund logic and response contracts are moved unchanged. Ban-table initialization is injected. Tests mock D1; live spending and concurrency remain unverified.
+
+## Radio admin status
+src/routes/radio-admin-status.mjs owns GET /api/admin/status, preserving administrator and DJ session checks and no-store response. Anonymous response tested without D1.

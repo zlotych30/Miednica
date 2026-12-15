@@ -1,3 +1,4 @@
+import { handleRadioAdminStatus } from "./src/routes/radio-admin-status.mjs";
 import { handleClueWallet } from "./src/routes/clue-wallet.mjs";
 import { handleQueueSkip } from "./src/routes/radio-queue-skip.mjs";
 import { handleRadioSkip } from "./src/routes/radio-skip.mjs";
@@ -231,14 +232,8 @@ export default {
     const dropPhotosResponse = await handleDropPhotos(request,env,url);
     if (dropPhotosResponse) return dropPhotosResponse;
 
-    // Mennica Radio: status sesji administratora dla kontrolek moderacji
-    if (url.pathname === "/api/admin/status" && request.method === "GET") {
-      const admin = await isAdmin(request, env);
-      const dj = await isDJ(request, env);
-      return Response.json({ isAdmin: admin, isDJ: dj }, {
-        headers: { "Cache-Control": "no-store" }
-      });
-    }
+    const radioAdminStatusResponse = await handleRadioAdminStatus(request,env,url);
+    if (radioAdminStatusResponse) return radioAdminStatusResponse;
 
     // Mennica Radio: obecność słuchaczy (heartbeat); wpis wygasa po 45 sekundach.
     if (url.pathname === "/api/radio/listeners" && request.method === "POST") {
