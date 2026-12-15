@@ -43,3 +43,6 @@ src/routes/radio-skip.mjs owns plugin/skip-status, plugin/skip and browser skip.
 
 ## Queue SKIP
 src/routes/radio-queue-skip.mjs owns POST /api/radio/queue-skip. Preserves active listener validation, unanimous vote threshold, queued-only deletion and vote cleanup. Mock tests verify partial and unanimous votes without touching playback state. Live concurrency remains unverified.
+
+## Clue wallet
+src/routes/clue-wallet.mjs owns balance, draw and use endpoints. Existing cookie attributes, random draw, balance limits, SQL, refund logic and response contracts are moved unchanged. Ban-table initialization is injected. Tests mock D1; live spending and concurrency remain unverified.
