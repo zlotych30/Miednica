@@ -553,3 +553,41 @@
 @media(max-width:460px){
  #clanAchievements .clan-achievement-card{gap:7px;padding:7px}
 }
+
+
+/* OSRS Wiki item art: a restrained inset on the right of drop rows and screenshots. */
+#clanAchievements .clan-wiki-item-art{
+  display:flex;flex:0 0 76px;align-items:center;justify-content:center;
+  width:76px;height:76px;min-width:0;margin-left:auto;padding:5px;
+  box-sizing:border-box;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,rgba(190,145,67,.16),rgba(17,12,7,.94) 72%);
+  border:1px solid #80613a;
+  box-shadow:inset 0 0 0 1px rgba(231,195,123,.12),0 2px 7px rgba(0,0,0,.42);
+}
+#clanAchievements .clan-wiki-item-art img{
+  display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));
+}
+#clanAchievements .clan-wiki-item-art.is-pet{flex-basis:82px;width:82px;height:82px}
+#clanAchievements .clan-achievement-card{gap:12px}
+#clanAchievements .clan-achievement-card .clan-achievement-copy{flex:1 1 auto;min-width:0}
+#clanAchievements .clan-drop-card{flex-direction:row;align-items:center;gap:12px;min-height:112px}
+#clanAchievements .clan-drop-gallery-content{display:flex;flex:1 1 auto;align-items:center;gap:12px;min-width:0}
+#clanAchievements .clan-drop-image-link{flex:0 0 clamp(150px,34%,250px);width:auto;aspect-ratio:16/10}
+#clanAchievements .clan-drop-copy{flex:1 1 auto;min-width:0}
+#clanAchievements .clan-drop-card .clan-wiki-item-art{flex-basis:88px;width:88px;height:88px}
+#clanAchievements .clan-drop-card .clan-achievements-delete{flex:0 0 auto;align-self:center}
+@media(max-width:760px){
+  #clanAchievements .clan-drop-card{gap:8px;padding:8px}
+  #clanAchievements .clan-drop-gallery-content{gap:8px}
+  #clanAchievements .clan-drop-image-link{flex-basis:34%;min-width:112px}
+  #clanAchievements .clan-drop-card .clan-wiki-item-art{flex-basis:66px;width:66px;height:66px}
+  #clanAchievements .clan-achievement-card .clan-wiki-item-art{flex-basis:60px;width:60px;height:60px}
+}
+@media(max-width:460px){
+  #clanAchievements .clan-drop-card{flex-wrap:wrap}
+  #clanAchievements .clan-drop-gallery-content{flex:1 1 calc(100% - 76px)}
+  #clanAchievements .clan-drop-image-link{flex-basis:100px;min-width:100px}
+  #clanAchievements .clan-drop-card .clan-wiki-item-art{flex-basis:58px;width:58px;height:58px}
+  #clanAchievements .clan-drop-card .clan-achievements-delete{margin-left:auto}
+}
