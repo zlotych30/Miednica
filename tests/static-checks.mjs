@@ -26,3 +26,15 @@ for (const path of readdirSync('public/js').filter(n=>n.endsWith('.js')).map(n=>
 const worker=spawnSync(process.execPath,['--input-type=module','--check'],{input:readFileSync('worker.js','utf8'),encoding:'utf8'});
 assert.equal(worker.status,0,worker.stderr);
 console.log('Static checks passed; runtime and visual behavior are not tested.');
+
+// Radio helpers are classic scripts and must execute before the orchestrator.
+for (const name of readdirSync('public/js').filter(n=>/^radio-.*\.js$/.test(n)&&!['radio-bans.js'].includes(n))) {
+  before('/js/'+name,'/js/radio.js');
+}
+before('/js/chat-commands.js','/js/chat.js');
+assert.equal(new Set(scripts).size,scripts.length,'Duplicate script references');
+const styles=[...html.matchAll(/<link\b[^>]*\bhref=["'](\/css\/[^"']+)["']/g)].map(m=>m[1]);
+assert.equal(new Set(styles).size,styles.length,'Duplicate local stylesheet references');
+for(const retired of ['/js/clan-coffer.js','/css/clan-coffer.css','id="clanCoffer"']) {
+  assert.ok(!html.includes(retired),'Retired coffer must not be reintroduced: '+retired);
+}
