@@ -25,3 +25,5 @@ radio-pairing.js owns pending pair code, BroadcastChannel and confirmation lifec
 radio-auth.js binds the DJ password form using injected scoped DOM lookup, response decoder, feedback and refresh callback. The existing endpoint, validation and session-refresh behavior remain unchanged. The coordinator still owns role state and chat access; Worker remains authoritative.
 
 radio-playback.js isolates drift correction using explicit player, track identity, clock, thresholds and correction callback. The coordinator retains track loading, player lifecycle and timer ownership. Cooldown, thresholds and seek behavior are unchanged.
+
+radio-controls.js renders current-track skip controls from explicit state and scoped DOM lookup. Vote rules, earned skip visibility and hidden DJ control are preserved. Requests and playback remain in the coordinator.

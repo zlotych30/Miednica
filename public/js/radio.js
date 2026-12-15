@@ -255,14 +255,7 @@
   }
   if(Number.isFinite(Number(state.listenerCount)))paintListenerStatus(state.listenerCount);
   OSRS_RADIO_QUEUE.render($('radioQueueList'),{state,userEnabled,clueSkipBalance,isAdmin,voteQueueSong,useClueSkip,removeSong,banTrack});
-  const skipBtn=$('radioSkipBtn'),djSkipBtn=$('radioDjSkipBtn'),skipVotes=Number(state.skipVoteCount)||0,skipTotal=Number(state.listenerCount)||0,hasVoted=!!state.skipVotedByMe,hasClueSkip=clueSkipBalance>0;
-  skipBtn.hidden=false;skipBtn.disabled=!userEnabled||!t||skipTotal<1||hasVoted;
-  if(djSkipBtn){djSkipBtn.hidden=true;djSkipBtn.disabled=true;}
-  skipBtn.classList.toggle('is-voted',hasVoted);
-  skipBtn.setAttribute('aria-pressed',String(hasVoted));
-  skipBtn.title=hasVoted?'Twój głos został oddany':'Głosuj za pominięciem bieżącego utworu';
-  $('radioSkipVotes').textContent=skipVotes+'/'+skipTotal;
-  const earnedBtn=$('radioEarnedSkipBtn');if(earnedBtn){earnedBtn.hidden=!hasClueSkip;earnedBtn.disabled=!userEnabled||!t||!hasClueSkip;}
+  OSRS_RADIO_CONTROLS.renderSkip({$,state,userEnabled,t,clueSkipBalance});
   const artWrap=$('radioYoutubePlayer')?.parentElement;
   if(t){
    artWrap?.classList.remove('is-empty');
