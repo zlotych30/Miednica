@@ -12,6 +12,7 @@
     const list = root.querySelector('#clanAchievementsList');
     const gallery = root.querySelector('#clanDropGallery');
     const weeklyDrop = root.querySelector('#clanWeeklyDropContent');
+    const weeklyStats = root.querySelector('#clanWeeklyDropStats');
     const refreshButton = root.querySelector('#clanAchievementsRefresh');
     let isAdmin = false;
     let loading = false;
@@ -88,6 +89,32 @@
         label.className = 'clan-weekly-drop-caption';
         label.textContent = 'Najwyzsza wartosc dropu zarejestrowana w tym tygodniu';
         weeklyDrop.append(details, label);
+    }
+
+    function renderWeeklyStats(stats) {
+        if (!weeklyStats) return;
+        const data = stats || {};
+        const total = Number(data.totalValueGp) || 0;
+        const count = Number(data.dropCount) || 0;
+        const players = Number(data.playerCount) || 0;
+        const average = Number(data.averageValueGp) || 0;
+        const values = [
+            ['LACZNA WARTOSC', total.toLocaleString('en-US') + ' GP'],
+            ['LICZBA DROPOW', count.toLocaleString('pl-PL')],
+            ['LICZBA GRACZY', players.toLocaleString('pl-PL')],
+            ['SREDNIA WARTOSC', average.toLocaleString('en-US') + ' GP']
+        ];
+        weeklyStats.replaceChildren();
+        for (const [label, value] of values) {
+            const card = document.createElement('div');
+            card.className = 'clan-weekly-stat';
+            const title = document.createElement('span');
+            title.textContent = label;
+            const amount = document.createElement('strong');
+            amount.textContent = value;
+            card.append(title, amount);
+            weeklyStats.append(card);
+        }
     }
 
     function renderAchievements(items) {
@@ -176,6 +203,7 @@
             const data = await dataResponse.json();
             if (!dataResponse.ok) throw new Error(data.error || 'Nie udalo sie pobrac danych.');
             renderWeeklyDrop(data.weeklyBestDrop || null);
+            renderWeeklyStats(data.weeklyDropStats || null);
             renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
