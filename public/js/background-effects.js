@@ -35,6 +35,7 @@
                 }));
 
                 window.addEventListener('resize', () => {
+                    if (width === window.innerWidth && height === window.innerHeight) return;
                     width = canvas.width = window.innerWidth;
                     height = canvas.height = window.innerHeight;
                 });

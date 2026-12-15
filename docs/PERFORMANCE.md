@@ -17,3 +17,6 @@ Compare displayed time and width before writing. Retains 250 ms cadence and orig
 
 ## Current track metadata
 Avoid identical title writes and non-admin text replacement. Admin action buttons still rebuild as before to preserve handlers; role downgrade removes them. Fixture tests unchanged text identity and role transitions. No polling changes.
+
+## Snow canvas resize
+Skip canvas backing-store resets on resize events when viewport dimensions are unchanged. Actual dimension changes still resize normally; particles, frame cadence and drawing unchanged. Browser fixture observes width/height mutations. No measured CPU/GPU improvement claimed.
