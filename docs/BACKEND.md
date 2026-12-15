@@ -49,3 +49,6 @@ src/routes/clue-wallet.mjs owns balance, draw and use endpoints. Existing cookie
 
 ## Radio admin status
 src/routes/radio-admin-status.mjs owns GET /api/admin/status, preserving administrator and DJ session checks and no-store response. Anonymous response tested without D1.
+
+## Radio listener heartbeat
+src/routes/radio-listeners.mjs owns POST /api/radio/listeners. Preserves 45-second expiry, actual listener count, capped plugin announcements, guarded announcement update and existing last-listener queue cleanup. Mock tests cover validation and zero-listener transition. GET /api/radio retains its existing fallback cleanup; live concurrency is unverified.
