@@ -252,14 +252,7 @@
  bindChestDraw('radioChestHardOpen','radioChestHardResult');
  powerButton?.addEventListener('click',()=>setRadioEnabled(!userEnabled));
  const feedback=(m,err=false)=>{const e=$('radioFeedback');e.textContent=m;e.style.color=err?'#ff9b80':'#cbb78f';};
- async function readApi(r){
-  const raw=await r.text();
-  let data={};
-  if(raw.trim()){try{data=JSON.parse(raw);}catch(_){throw Error('Serwer zwrócił nieprawidłową odpowiedź (HTTP '+r.status+', '+(r.headers.get('content-type')||'brak Content-Type')+'). Sprawdź wdrożenie Workera i trasę /api/radio.');}}
-  if(!r.ok)throw Error(data.error||('Błąd serwera HTTP '+r.status+'. Sprawdź, czy Worker Mennica Radio jest wdrożony.'));
-  if(!raw.trim())throw Error('Serwer zwrócił pustą odpowiedź (HTTP '+r.status+'). Najpewniej endpoint /api/radio nie jest obsługiwany przez aktualnie wdrożonego Workera.');
-  return data;
- }
+ const readApi=OSRS_RADIO_API.readApi;
  const fmt=OSRS_RADIO_FORMAT.formatTime;
  function expectedPosition(){const t=state.state;if(!t?.video_id)return 0;if(t.paused&&t.paused_at)return Math.max(0,(Number(t.paused_at)-Number(t.started_at))/1000);return Math.max(0,(Date.now()+clockOffset-Number(t.started_at))/1000);}
   const DRIFT_MAX=1.5,DRIFT_COOLDOWN=4000;

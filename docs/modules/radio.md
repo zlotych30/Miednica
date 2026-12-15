@@ -7,3 +7,5 @@ Radio initialization is guarded on #mennicaRadioDock after the required form is 
 Radio child lookup helper now resolves IDs within #mennicaRadioDock. All 39 literal IDs (including root) verified against the aside markup. Floating art stays within the dock DOM even in the popover top layer. No playback or timing changes.
 
 Pure display formatting extracted to radio-format.js, loaded immediately before radio.js. OSRS_RADIO_FORMAT.formatTime preserves existing minute:second output including minutes above 59. No DOM/network dependencies.
+
+radio-api.js owns response decoding only (OSRS_RADIO_API.readApi). Existing status handling, JSON parsing and Polish errors are preserved verbatim. It does not issue requests. Load before radio.js.
