@@ -1,0 +1,14 @@
+# Mennica — instructions for AI agents and contributors
+
+## Branch policy
+The primary working branch is member-rank-news-ticker. main is updated only on explicit owner instruction. Architecture work takes place on refactor/modular-architecture until reviewed. Never force-push or deploy without explicit approval.
+
+## Read before editing
+Read public/ARCHITECTURE.md, docs/MODULES.md and docs/REGRESSION.md. Inspect actual source; documentation may lag. Identify the owning module, DOM root, CSS selectors, API consumers, timers and data ownership before editing.
+
+## Non-negotiable constraints
+Preserve existing behavior, appearance, responsive layout, API URLs/methods/payloads/statuses, authentication, RuneLite and Discord compatibility. Do not modify production D1 data, secrets, migrations or deployment settings during refactoring. Do not weaken authorization. Do not expose secrets in docs.
+Keep changes small and reversible; one module or boundary per commit. Do not combine formatting with behavior changes. Do not move CSS without checking cascade and stylesheet order. Do not rename DOM IDs or globals without checking every consumer. Prefer private state and root-scoped DOM/CSS; communicate through documented contracts. Shared theme and layout changes require cross-module checks.
+Do not remove apparently unused code until references and runtime usage are checked. Preserve external plugin contracts.
+## Verification
+Record baseline and post-change results using docs/REGRESSION.md. Run relevant automated checks and browser tests where available. Report unrun tests explicitly; do not claim success based only on static inspection. Do not merge or deploy unverified changes. Update module documentation with each contract change.
