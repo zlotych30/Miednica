@@ -8,9 +8,16 @@ export async function handleWeeklyReset(request,env,url){
         await ensureClanAchievementTables(env);
         const body = await request.json();
         const mode = String(body.mode || "");
-        if (!["topweekly", "allweekly", "weeklyrecord"].includes(mode)) return Response.json({ error: "Nieprawidlowa komenda resetu." }, { status: 400 });
+        if (!["topweekly", "allweekly", "weeklyrecord", "liczniki"].includes(mode)) return Response.json({ error: "Nieprawidlowa komenda resetu." }, { status: 400 });
         const now = Date.now();
-        if (mode === "weeklyrecord") {
+        if (mode === "liczniki") {
+          await env.DB.batch([
+            env.DB.prepare("UPDATE clan_weekly_reset_state SET top_reset_at = ?, all_reset_at = ? WHERE id = 1").bind(now, now),
+            env.DB.prepare("UPDATE clan_weekly_aggregate_record SET value_gp = 0, week_start = 0, updated_at = ? WHERE id = 1").bind(now),
+            env.DB.prepare("UPDATE clan_weekly_record_reset_state SET reset_at = ? WHERE id = 1").bind(now),
+            env.DB.prepare("UPDATE clan_monthly_gp_reset_state SET reset_at = ? WHERE id = 1").bind(now)
+          ]);
+        } else if (mode === "weeklyrecord") {
           await env.DB.prepare("UPDATE clan_weekly_aggregate_record SET value_gp = 0, week_start = 0, updated_at = ? WHERE id = 1").bind(now).run();
           await env.DB.prepare("UPDATE clan_weekly_record_reset_state SET reset_at = ? WHERE id = 1").bind(now).run();
         } else if (mode === "topweekly") {

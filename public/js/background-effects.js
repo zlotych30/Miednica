@@ -204,6 +204,10 @@
                     // Zloza rud na skalnych zboczach naglowka, poza glownym tlem bossow.
                     if (w >= 1180) {
                         const oreScale = Math.min(0.65, topH / 420);
+                        drawOreNode(c, w * 0.075, topH * 0.35, oreScale * 0.8, { bright: '#6b9cff', mid: '#3b5fa8', dark: '#101d3b' });
+                        drawOreNode(c, w * 0.17, topH * 0.69, oreScale * 0.85, { bright: '#66d96b', mid: '#3b8c3f', dark: '#113313' });
+                        drawOreNode(c, w * 0.925, topH * 0.35, oreScale * 0.8, { bright: '#ffe866', mid: '#e5b822', dark: '#5e4600' });
+                        drawOreNode(c, w * 0.83, topH * 0.69, oreScale * 0.85, { bright: '#b983ff', mid: '#8051b5', dark: '#38204d' });
                         drawOreNode(c, w * 0.035, topH * 0.49, oreScale, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
                         drawOreNode(c, w * 0.115, topH * 0.58, oreScale, { bright: '#ffe866', mid: '#e5b822', dark: '#5e4600' });
                         drawOreNode(c, w * 0.965, topH * 0.49, oreScale, { bright: '#66d96b', mid: '#3b8c3f', dark: '#113313' });

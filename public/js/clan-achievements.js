@@ -285,7 +285,7 @@
         details.append(player, itemName, value);
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter clan-monthly-entry-counter';
-        counter.textContent = 'To już ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
+        counter.textContent = 'To ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
         weeklyDrop.append(details, counter);
     }
 
@@ -393,7 +393,7 @@
         content.append(player, totalLabel, hover);
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter clan-monthly-entry-counter';
-        counter.textContent = 'To już ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do zarobasa miesiąca!';
+        counter.textContent = 'To ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do zarobasa miesiąca!';
         monthlyTop.append(content, counter);
     }
 
@@ -574,7 +574,7 @@
             }
             const sourceDate = document.createElement('small');
             sourceDate.className = 'clan-drop-source-date';
-            sourceDate.textContent = [item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ');
+            sourceDate.textContent = [item.category === 'PET_DROP' && /^clan chat$/i.test(String(item.sourceName || '').trim()) ? '' : item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ');
             copy.append(heading, meta, sourceDate);
             content.append(imageLink, copy);
             card.append(content);
