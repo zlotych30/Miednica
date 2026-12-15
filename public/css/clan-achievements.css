@@ -506,3 +506,16 @@
  #clanAchievements .clan-weekly-stat-total{align-items:center;gap:7px}
  #clanAchievements .clan-weekly-stat-total .clan-weekly-drop-count{max-width:48%;padding:5px 6px}
 }
+
+
+/* Match weekly total and record panels; tighten typography. */
+#clanAchievements .clan-weekly-summary-card .clan-ranking-card-heading{font-size:12px;}
+#clanAchievements .clan-weekly-stat-total{min-height:100px;height:100%;box-sizing:border-box;background:var(--ca-deep);border:1px solid var(--ca-edge);box-shadow:none;}
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-trigger,
+#clanAchievements .clan-weekly-stat-total .clan-coins-value,
+#clanAchievements .clan-weekly-stat-total .clan-coins-value strong,
+#clanAchievements .clan-weekly-stat-total .clan-coins-amount,
+#clanAchievements .clan-weekly-record-value,
+#clanAchievements .clan-weekly-record-value .clan-coins-value,
+#clanAchievements .clan-weekly-record-value .clan-coins-value strong,
+#clanAchievements .clan-weekly-record-value .clan-coins-amount{font-size:18px!important;}
