@@ -28,6 +28,7 @@
     let isAdmin = false;
     let loading = false;
     let dropPage = 1;
+    let collectionPage = 1;
 
     function setAchievementTableMode(mode) {
         const showCollectionLog = mode === 'collection';
@@ -588,11 +589,11 @@
         }
     }
 
-    function renderDropPagination(info) {
+    function renderDropPagination(info, targetList, onPageChange, labelText) {
         if (!info || info.pages <= 1) return;
         const nav = document.createElement('nav');
         nav.className = 'clan-drop-pagination';
-        nav.setAttribute('aria-label', 'Strony dropów');
+        nav.setAttribute('aria-label', labelText);
         const label = document.createElement('span');
         label.textContent = 'Wpisy ' + ((info.page - 1) * info.pageSize + 1) + '–' + Math.min(info.total, info.page * info.pageSize) + ' z ' + info.total;
         nav.append(label);
@@ -604,22 +605,22 @@
             button.disabled = target < 1 || target > info.pages;
             button.addEventListener('click', () => {
                 if (loading) return;
-                dropPage = target;
-                load(true);
+                onPageChange(target);
+                load(true, targetList);
             });
             nav.append(button);
         }
-        list.append(nav);
+        targetList.append(nav);
     }
 
-    async function load(scrollToTop = false) {
+    async function load(scrollToTop = false, scrollTarget = list) {
         if (loading) return;
         loading = true;
         refreshButton.disabled = true;
         try {
             const [statusResponse, dataResponse] = await Promise.all([
                 fetch('/api/admin/status', { cache: 'no-store' }),
-                fetch('/api/clan/achievements?dropPage=' + dropPage, { cache: 'no-store' })
+                fetch('/api/clan/achievements?dropPage=' + dropPage + '&collectionPage=' + collectionPage, { cache: 'no-store' })
             ]);
             if (statusResponse.ok) {
                 const status = await statusResponse.json();
@@ -635,9 +636,11 @@
             const achievements = Array.isArray(data.achievements) ? data.achievements : [];
             renderAchievements(achievements.filter(item => item.category !== 'COLLECTION_LOG'));
             if (data.dropPagination) dropPage = data.dropPagination.page;
-            renderDropPagination(data.dropPagination);
-            if (scrollToTop === true) list.scrollTop = 0;
+            renderDropPagination(data.dropPagination, list, page => { dropPage = page; }, 'Strony dropów');
             renderCollectionLog(achievements);
+            if (data.collectionPagination) collectionPage = data.collectionPagination.page;
+            renderDropPagination(data.collectionPagination, collectionLog, page => { collectionPage = page; }, 'Strony Collection Log');
+            if (scrollToTop === true) scrollTarget.scrollTop = 0;
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
             state(weeklyDrop, 'Nie udalo sie pobrac Dropu tygodnia.', true);
