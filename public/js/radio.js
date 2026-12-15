@@ -274,7 +274,7 @@
  OSRS_RADIO_AUTH.bindPasswordForm({$,readApi,feedback,refreshAdmin});
  window.addEventListener('resize',layoutDancers,{passive:true});
  paintRadioPower();reportListenerPresence();$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;refreshClueBalance().then(()=>refreshAdmin().then(refresh));setInterval(refresh,3000);setInterval(refreshAdmin,10000);setInterval(reportListenerPresence,15000);
- setInterval(()=>{if(!player||!state.state?.video_id)return;try{const dur=player.getDuration(),cur=player.getCurrentTime();$('radioTime').textContent=fmt(cur)+' / '+fmt(dur);$('radioProgress').style.width=(dur?Math.min(100,cur/dur*100):0)+'%';}catch(e){}},250);
+ setInterval(()=>OSRS_RADIO_PROGRESS.paint({player,track:state.state,$,fmt}),250);
  setInterval(()=>syncPlayback(),2000);
  setInterval(()=>{if(!player||!state.state?.video_id)return;try{const id=player.getVideoData&&player.getVideoData().video_id;if(id!==state.state.video_id)return;const duration=player.getDuration(),currentTime=player.getCurrentTime(),playing=player.getPlayerState()===YT.PlayerState.PLAYING;if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(currentTime)||currentTime<0)return;fetch('/api/radio/plugin/track-progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({videoId:id,startedAt:Number(state.state.started_at),duration,currentTime,playing}),cache:'no-store',keepalive:true}).catch(()=>{});}catch(_){}},1000);
 })();

@@ -29,3 +29,5 @@ radio-playback.js isolates drift correction using explicit player, track identit
 radio-controls.js renders current-track skip controls from explicit state and scoped DOM lookup. Vote rules, earned skip visibility and hidden DJ control are preserved. Requests and playback remain in the coordinator.
 
 radio-track.js renders current track metadata and administrator buttons using scoped DOM lookup and injected action callbacks. No network, player or authorization state is owned by this module.
+
+radio-progress.js paints elapsed time and progress from an injected player, track, scoped DOM lookup and formatter. The coordinator retains the original 250 ms timer and player lifecycle.
