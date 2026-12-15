@@ -102,6 +102,7 @@
         const tooltip = document.createElement('span');
         tooltip.className = 'clan-gz-player-tooltip';
         tooltip.textContent = 'Łącznie zebrane GZ: ' + Number(totals?.[normalizePlayerKey(name)] || 0).toLocaleString('pl-PL');
+        hover.title = tooltip.textContent;
         hover.append(player, tooltip);
         return hover;
     }
