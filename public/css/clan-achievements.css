@@ -359,18 +359,18 @@
 #clanAchievements .clan-achievement-card .clan-gz-player-hover{cursor:help}
 
 
-/* Drop item names glow like valuable OSRS loot; GP stays gold, numeric value green. */
+/* Drop item names use a steady OSRS gold tone without animated shine. */
 #clanAchievements .clan-weekly-drop-item-highlight,
 #clanAchievements .clan-drop-item-highlight{
- color:transparent!important;
- background:linear-gradient(105deg,#9b7028 0%,#f1d27a 20%,#fff5bd 34%,#c99735 49%,#fff0a0 62%,#9b7028 78%,#f7dc8a 100%);
- background-size:240% 100%;
- background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
- text-shadow:none!important;
- filter:drop-shadow(0 0 3px rgba(238,190,75,.38));
- animation:clanLootGleam 2.7s linear infinite;
+ color:#e4c477!important;
+ background:none!important;
+ background-image:none!important;
+ background-clip:border-box!important;-webkit-background-clip:border-box!important;
+ -webkit-text-fill-color:currentColor!important;
+ text-shadow:0 1px 1px #000!important;
+ filter:none!important;
+ animation:none!important;
 }
-@keyframes clanLootGleam{0%{background-position:100% 50%}100%{background-position:-140% 50%}}
 #clanAchievements .clan-drop-value-text,
 #clanAchievements .clan-coins-amount{color:var(--ca-green)!important;font-weight:900}
 #clanAchievements .clan-drop-gp-text,
