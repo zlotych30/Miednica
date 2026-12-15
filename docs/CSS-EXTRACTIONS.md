@@ -8,3 +8,6 @@ Extracted contiguous toast override block into toast.css; following rules remain
 
 ## Header actors, WOM ducks, final chat overrides
 Split legacy effects into header-actors-override.css, wom-ducks.css and chat-final-overrides.css in the original order. No rules removed or consolidated; concatenation equals the previous stylesheet. Earlier styles remain untouched.
+
+## Chat and radio legacy overrides
+Split site-legacy-tail.css into chat-classic-overrides.css, radio-legacy.css and chat-compact-overrides.css in original order. Concatenation equals previous source. No declarations changed. Existing chat.css and radio.css remain untouched; consolidation requires computed-style and visual tests.
