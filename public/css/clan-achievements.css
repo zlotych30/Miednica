@@ -620,3 +620,42 @@
     left:calc(100% + 6px);
   }
 }
+
+
+/* Screenshot cards: fixed three-line text layout, without embedded Wiki item art. */
+#clanAchievements .clan-drop-card{
+  display:flex;flex-direction:row;align-items:center;gap:12px;min-height:0;
+}
+#clanAchievements .clan-drop-gallery-content{
+  display:flex;flex:1 1 auto;align-items:center;gap:12px;min-width:0;
+}
+#clanAchievements .clan-drop-image-link{
+  flex:0 0 clamp(150px,34%,250px);width:auto;aspect-ratio:16/10;
+}
+#clanAchievements .clan-drop-copy{
+  display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;
+  justify-content:center;gap:5px;min-width:0;
+}
+#clanAchievements .clan-drop-heading{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;
+  width:100%;min-width:0;line-height:1.35;
+}
+#clanAchievements .clan-drop-meta{
+  display:block;width:auto;max-width:100%;line-height:1.35;
+}
+#clanAchievements .clan-drop-source-date{
+  display:block;margin:0;color:var(--ca-muted);font-size:11px;line-height:1.35;
+}
+#clanAchievements .clan-drop-card .clan-gallery-wiki-item-art,
+#clanAchievements .clan-drop-card .clan-wiki-item-art{display:none!important}
+@media(max-width:760px){
+  #clanAchievements .clan-drop-card{gap:8px;padding:8px}
+  #clanAchievements .clan-drop-gallery-content{gap:8px}
+  #clanAchievements .clan-drop-image-link{flex-basis:34%;min-width:112px}
+}
+@media(max-width:460px){
+  #clanAchievements .clan-drop-card{flex-wrap:nowrap}
+  #clanAchievements .clan-drop-gallery-content{flex:1 1 auto;min-width:0}
+  #clanAchievements .clan-drop-image-link{flex-basis:38%;min-width:92px}
+  #clanAchievements .clan-drop-heading{gap:3px 6px}
+}
