@@ -12,6 +12,8 @@
     const list = root.querySelector('#clanAchievementsList');
     const gallery = root.querySelector('#clanDropGallery');
     const collectionLog = root.querySelector('#clanCollectionLogList');
+    const dropsTab = root.querySelector('#clanDropsTab');
+    const collectionLogTab = root.querySelector('#clanCollectionLogTab');
     const weeklyDrop = root.querySelector('#clanWeeklyDropContent');
     const monthlyTop = root.querySelector('#clanMonthlyTopContent');
     const weeklyTab = root.querySelector('#clanWeeklyTab');
@@ -22,6 +24,19 @@
     const refreshButton = root.querySelector('#clanAchievementsRefresh');
     let isAdmin = false;
     let loading = false;
+
+    function setAchievementTableMode(mode) {
+        const showCollectionLog = mode === 'collection';
+        list.hidden = showCollectionLog;
+        collectionLog.hidden = !showCollectionLog;
+        dropsTab.classList.toggle('is-active', !showCollectionLog);
+        collectionLogTab.classList.toggle('is-active', showCollectionLog);
+        dropsTab.setAttribute('aria-pressed', String(!showCollectionLog));
+        collectionLogTab.setAttribute('aria-pressed', String(showCollectionLog));
+    }
+
+    dropsTab?.addEventListener('click', () => setAchievementTableMode('drops'));
+    collectionLogTab?.addEventListener('click', () => setAchievementTableMode('collection'));
 
     const categoryLabels = {
         DROP: 'RZADKI DROP',
