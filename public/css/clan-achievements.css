@@ -301,7 +301,7 @@
     left: 0;
     bottom: calc(100% + 6px);
     width: min(440px, calc(100vw - 48px));
-    max-height: 390px;
+    max-height: 350px;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 8px;
@@ -319,8 +319,8 @@
     grid-template-columns: minmax(70px, 1fr) auto minmax(105px, auto);
     align-items: center;
     gap: 9px;
-    min-height: 36px;
-    padding: 4px 6px;
+    min-height: 28px;
+    padding: 2px 6px;
     border-bottom: 1px solid rgba(170, 125, 68, .2);
 }
 #clanAchievements .clan-weekly-total-entry:last-child { border-bottom: 0; }
