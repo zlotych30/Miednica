@@ -7,7 +7,6 @@
     'use strict';
     const root = document.getElementById('clanAchievements');
     if (!root || root.dataset.initialized === 'true') return;
-    root.dataset.initialized = 'true';
 
     const list = root.querySelector('#clanAchievementsList');
     const gallery = root.querySelector('#clanDropGallery');
@@ -22,6 +21,10 @@
     const weeklyStats = root.querySelector('#clanWeeklyDropStats');
     const weeklyRecord = root.querySelector('#clanWeeklyRecord');
     const refreshButton = root.querySelector('#clanAchievementsRefresh');
+    // Only required elements: ranking tabs and period label are optional legacy markup.
+    if (!list || !gallery || !collectionLog || !dropsTab || !collectionLogTab ||
+        !weeklyDrop || !monthlyTop || !refreshButton) return;
+    root.dataset.initialized = 'true';
     let isAdmin = false;
     let loading = false;
 

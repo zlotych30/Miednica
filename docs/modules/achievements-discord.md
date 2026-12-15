@@ -5,3 +5,5 @@ Achievements: public/js/clan-achievements.js and clan-achievements.css. Root #cl
 Discord: public/js/discord-event-board.js and discord-event-board.css. Root #discordEventBoard, initialized guard, private loading/hasLoaded. GET /api/discord/events?limit=50, refresh every 30s when visible, manual refresh and visibility return. Header toggles collapsed state except refresh control. Render text with textContent, allow HTTPS links only. No chat or tab registry dependency.
 
 Discord initialization marks the root only after all required children are present. Duplicate script execution must not register additional polling or click handlers; browser fixture covers this.
+
+Achievements initialization validates required DOM children before marking the root initialized. Legacy #clanWeeklyTab, #clanMonthlyTab and #clanWeeklyDropPeriod are absent in current index.html and must not be required. Weekly stats and record remain optional. Do not restore legacy controls merely to satisfy initialization.
