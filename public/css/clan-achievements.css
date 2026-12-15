@@ -568,7 +568,6 @@
   display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));
 }
-#clanAchievements .clan-wiki-item-art.is-pet{flex-basis:82px;width:82px;height:82px}
 #clanAchievements .clan-achievement-card{gap:12px}
 #clanAchievements .clan-achievement-card .clan-achievement-copy{flex:1 1 auto;min-width:0}
 #clanAchievements .clan-drop-card{flex-direction:row;align-items:center;gap:12px;min-height:112px}
