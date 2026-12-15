@@ -1,3 +1,4 @@
+import { handleWom } from "./src/routes/wom.mjs";
 import { SESSION_COOKIE, DJ_SESSION_COOKIE, toHex, fromHex, hashPassword, sha256, cookieValue, isAdmin, sessionCookie, isDJ } from "./src/auth.mjs";
 import { getWarsawWeekBounds, getWarsawMonthBounds } from "./src/warsaw-calendar.mjs";
 // CLOUDFLARE WORKER — backend API i serwowanie assetów.
@@ -43,50 +44,8 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    // Publiczny podgląd pięciu ostatnich zmian nicku grupy Wise Old Man.
-    if (url.pathname === "/api/wom/name-changes" && request.method === "GET") {
-      try {
-        const upstream = await fetch("https://api.wiseoldman.net/v2/groups/14406/name-changes?limit=5", {
-          headers: { "Accept": "application/json" }
-        });
-        if (!upstream.ok) return Response.json({ error: "Wise Old Man chwilowo nie odpowiada." }, {
-          status: 502, headers: { "Cache-Control": "no-store" }
-        });
-        const changes = await upstream.json();
-        if (!Array.isArray(changes)) throw new Error("Nieprawidłowa odpowiedź Wise Old Man.");
-        return Response.json(changes.slice(0, 5), { headers: { "Cache-Control": "public, max-age=60, s-maxage=60" } });
-      } catch (err) {
-        return Response.json({ error: "Nie udało się pobrać zmian nicku Wise Old Man." }, {
-          status: 502, headers: { "Cache-Control": "no-store" }
-        });
-      }
-    }
-
-    // Publiczny podgląd pięciu ostatnich zdarzeń grupy Wise Old Man.
-    if (url.pathname === "/api/wom/activity" && request.method === "GET") {
-      try {
-        const upstream = await fetch("https://api.wiseoldman.net/v2/groups/14406/activity?limit=5", {
-          headers: { "Accept": "application/json" }
-        });
-        if (!upstream.ok) {
-          return Response.json({ error: "Wise Old Man chwilowo nie odpowiada." }, {
-            status: 502,
-            headers: { "Cache-Control": "no-store" }
-          });
-        }
-        const activity = await upstream.json();
-        if (!Array.isArray(activity)) throw new Error("Nieprawidłowa odpowiedź Wise Old Man.");
-        return Response.json(activity.slice(0, 5), {
-          headers: { "Cache-Control": "public, max-age=60, s-maxage=60" }
-        });
-      } catch (err) {
-        return Response.json({ error: "Nie udało się pobrać aktywności Wise Old Man." }, {
-          status: 502,
-          headers: { "Cache-Control": "no-store" }
-        });
-      }
-    }
-
+    const womResponse = await handleWom(request,url);
+    if (womResponse) return womResponse;
 
     // Konfiguracja pierwszego hasla i logowanie. Pierwsze haslo ustawia wlasciciel po wdrozeniu.
     if (url.pathname === "/api/admin/login" && request.method === "POST") {

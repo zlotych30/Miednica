@@ -7,3 +7,6 @@ src/warsaw-calendar.mjs exports getWarsawWeekBounds(now) and getWarsawMonthBound
 
 ## Authentication primitives
 src/auth.mjs owns cookie parsing and formatting, SHA-256, PBKDF2 password derivation, and server-side admin/DJ session checks. Existing SQL, cookie attributes, iteration count and role precedence are unchanged. Login and password routes remain in worker.js. Tests use synthetic credentials and mock D1 only.
+
+## Wise Old Man routes
+src/routes/wom.mjs owns GET /api/wom/activity and GET /api/wom/name-changes. Returns null for unmatched requests. Upstream URLs, response limit, error messages, status codes and cache headers are unchanged. Tests inject upstream fetch; no live service is contacted.
