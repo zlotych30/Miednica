@@ -11,3 +11,6 @@ Repository owner confirms coffer is intentionally disabled and may be removed ev
 Frontend retirement step: removed coffer section and CSS/JS links from index.html, and removed root from shell test. Source assets, chat command, API and database retained for now; no schema changes. The page no longer initializes the coffer or requests its amount on load.
 
 Retirement: removed /kufer and /api/clan-coffer together. Existing D1 table and data are retained; no DROP or DELETE migration. Unreferenced CSS/JS retained pending repository-wide reference audit.
+
+## Frontend retirement completed
+Removed unloaded legacy JS and CSS after checking all remaining public JS and HTML entrypoints for coffer references. Historical database data is untouched. External direct asset consumers were not audited. Backup retains the original files.
