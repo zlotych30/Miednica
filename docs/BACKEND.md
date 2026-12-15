@@ -10,3 +10,6 @@ src/auth.mjs owns cookie parsing and formatting, SHA-256, PBKDF2 password deriva
 
 ## Wise Old Man routes
 src/routes/wom.mjs owns GET /api/wom/activity and GET /api/wom/name-changes. Returns null for unmatched requests. Upstream URLs, response limit, error messages, status codes and cache headers are unchanged. Tests inject upstream fetch; no live service is contacted.
+
+## Chat routes
+src/routes/chat.mjs owns /api/chat GET, POST and DELETE. Uses shared isAdmin; preserves public history, 40-message limit, chronological output, admin-only writes, 140-character validation and three-second rate limit. SQL and response contracts moved unchanged. Tests mock D1 and verify unauthenticated writes are rejected.
