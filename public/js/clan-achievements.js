@@ -107,6 +107,76 @@
         container.append(wrap);
     }
 
+    const WIKI_API = 'https://oldschool.runescape.wiki/api.php';
+    const WIKI_ITEM_IMAGES = {
+        'twisted bow': 'https://oldschool.runescape.wiki/wiki/Special:FilePath/Twisted_bow_detail.png',
+        'heron': 'https://oldschool.runescape.wiki/wiki/Special:FilePath/Heron_chathead.png'
+    };
+    const wikiImageCache = new Map();
+
+    function normalizeWikiName(value) {
+        return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    async function findWikiItemImage(itemName, category = '') {
+        const name = String(itemName || '').trim();
+        if (!name) return '';
+        const normalized = normalizeWikiName(name);
+        const isPet = category === 'PET_DROP' || /pet|heron|beaver|bloodhound|chinchompa|rock golem|rift guardian|phoenix|tangleroot|rocky/i.test(name);
+        const known = WIKI_ITEM_IMAGES[normalized];
+        if (known) return known;
+        const cacheKey = (isPet ? 'pet:' : 'item:') + normalized;
+        if (wikiImageCache.has(cacheKey)) return wikiImageCache.get(cacheKey);
+        const lookup = (async () => {
+            try {
+                const params = new URLSearchParams({
+                    action: 'query', generator: 'search', gsrsearch: name,
+                    gsrnamespace: '6', gsrlimit: '10', prop: 'imageinfo',
+                    iiprop: 'url', iiurlwidth: '220', format: 'json', origin: '*'
+                });
+                const response = await fetch(WIKI_API + '?' + params.toString(), { mode: 'cors', credentials: 'omit' });
+                if (!response.ok) return '';
+                const data = await response.json();
+                const pages = Object.values(data?.query?.pages || {});
+                const target = normalizeWikiName(name);
+                const ranked = pages.map(page => {
+                    const title = normalizeWikiName(String(page.title || '').replace(/^file\s+/, '').replace(/\.[a-z0-9]{2,5}$/i, ''));
+                    const info = page.imageinfo?.[0];
+                    if (!info) return null;
+                    let score = title === target ? 100 : title.includes(target) ? 55 : target.includes(title) ? 15 : 0;
+                    if (isPet && /chathead|pet|follower/i.test(title)) score += 35;
+                    if (!isPet && /detail|inventory|icon/i.test(title)) score += 25;
+                    if (/map|concept|old|unused|historical/i.test(title)) score -= 35;
+                    return { score, url: info.thumburl || info.url };
+                }).filter(entry => entry && entry.url).sort((a, b) => b.score - a.score);
+                return ranked[0]?.score > 0 ? ranked[0].url : '';
+            } catch (_) {
+                return '';
+            }
+        })();
+        wikiImageCache.set(cacheKey, lookup);
+        return lookup;
+    }
+
+    function createWikiItemArt(itemName, category = '') {
+        if (!itemName) return null;
+        const frame = document.createElement('div');
+        frame.className = 'clan-wiki-item-art' + (category === 'PET_DROP' ? ' is-pet' : '');
+        frame.setAttribute('aria-hidden', 'true');
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => frame.remove(), { once: true });
+        frame.append(image);
+        findWikiItemImage(itemName, category).then(url => {
+            if (url && frame.isConnected) image.src = url;
+            else frame.remove();
+        });
+        return frame;
+    }
+
     function createPlayerLabel(name) {
         const player = document.createElement('span');
         player.className = 'clan-weekly-drop-player';
@@ -327,6 +397,8 @@
             meta.textContent = [knownSource, formatDate(item.created_at)].filter(Boolean).join(' | ');
             main.append(heading, summary, meta);
             card.append(main);
+            const art = createWikiItemArt(item.item_name, item.category);
+            if (art) card.append(art);
             const remove = makeDeleteButton(item.id);
             if (remove) card.append(remove);
             list.append(card);
@@ -342,6 +414,8 @@
         for (const item of items.slice(0, 10)) {
             const card = document.createElement('article');
             card.className = 'clan-drop-card';
+            const content = document.createElement('div');
+            content.className = 'clan-drop-gallery-content';
             const imageLink = document.createElement('a');
             imageLink.href = item.imageUrl;
             imageLink.target = '_blank';
@@ -386,7 +460,10 @@
             headingText.append(meta, sourceDate);
             headingRow.append(headingText);
             copy.append(headingRow);
-            card.append(imageLink, copy);
+            content.append(imageLink, copy);
+            card.append(content);
+            const art = createWikiItemArt(item.itemName, '');
+            if (art) card.append(art);
             const remove = makeDeleteButton(item.achievementId);
             if (remove) card.append(remove);
             gallery.append(card);
