@@ -82,3 +82,6 @@ src/routes/sessions.mjs owns login/logout and admin DJ password configuration. P
 
 ## Moderation storage
 src/storage/radio-moderation.mjs owns the three unchanged lazy D1 initialization statements. Worker retains a request-local callback for radio handlers. Removed unused imports and unused achievement initialization wrapper. No schema migration or live D1 operation performed.
+
+## Worker integration smoke tests
+ tests/worker-integration.test.mjs imports the actual Worker entrypoint and exercises routing, anonymous authorization, asset fallback and mock D1 reads. This is not a deployed Cloudflare or real D1 integration test.
