@@ -51,37 +51,6 @@
         return Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
     }
 
-    function getGzVariation(achievementId) {
-        const key = String(achievementId ?? '');
-        let hash = 2166136261;
-        for (let i = 0; i < key.length; i++) {
-            hash ^= key.charCodeAt(i);
-            hash = Math.imul(hash, 16777619);
-        }
-        // Stable per entry, but mixed across the full range so adjacent cards look less alike.
-        let seed = hash >>> 0;
-        seed ^= seed >>> 16;
-        seed = Math.imul(seed, 0x7feb352d);
-        seed ^= seed >>> 15;
-        seed = Math.imul(seed, 0x846ca68b);
-        seed ^= seed >>> 16;
-        seed >>>= 0;
-        const next = salt => {
-            let value = (seed ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0;
-            value ^= value >>> 16;
-            value = Math.imul(value, 0x21f0aaad);
-            value ^= value >>> 15;
-            return value >>> 0;
-        };
-        const width = 30 + (next(0) % 35);
-        return {
-            width,
-            height: Math.round(width * 0.67),
-            offsetY: (next(1) % 25) - 12,
-            offsetRight: next(2) % 15
-        };
-    }
-
     function state(target, message, error = false) {
         const p = document.createElement('p');
         p.className = 'clan-achievements-state' + (error ? ' is-error' : '');
@@ -138,117 +107,14 @@
         container.append(wrap);
     }
 
-    function normalizePlayerKey(value) {
-        return String(value || '').toLowerCase().replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-    }
-
-    function createPlayerHover(name, totals) {
-        const hover = document.createElement('span');
-        hover.className = 'clan-gz-player-hover';
+    function createPlayerLabel(name) {
         const player = document.createElement('span');
         player.className = 'clan-weekly-drop-player';
         player.textContent = name || 'Nieznany gracz';
-        const tooltip = document.createElement('span');
-        tooltip.className = 'clan-gz-player-tooltip';
-        tooltip.textContent = 'Łącznie zebrane GZ: ' + Number(totals?.[normalizePlayerKey(name)] || 0).toLocaleString('pl-PL');
-        hover.title = tooltip.textContent;
-        hover.append(player, tooltip);
-        return hover;
+        return player;
     }
 
-    function getGzBrowserId() {
-        const key = 'clanGzBrowserId';
-        try {
-            let id = window.localStorage.getItem(key);
-            if (!id) {
-                id = window.crypto?.randomUUID
-                    ? window.crypto.randomUUID()
-                    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-                        const r = Math.random() * 16 | 0;
-                        return (c === 'x' ? r : (r & 3 | 8)).toString(16);
-                    });
-                window.localStorage.setItem(key, id);
-            }
-            return id;
-        } catch (_) {
-            return null;
-        }
-    }
-
-    function getLocalGzVotes() {
-        try { return JSON.parse(window.localStorage.getItem('clanGzVotedDrops') || '[]'); }
-        catch (_) { return []; }
-    }
-
-    function rememberGzVote(achievementId) {
-        try {
-            const votes = new Set(getLocalGzVotes().map(String));
-            votes.add(String(achievementId));
-            window.localStorage.setItem('clanGzVotedDrops', JSON.stringify([...votes]));
-        } catch (_) {}
-    }
-
-    function createGzButton(achievementId, initialCount) {
-        const wrap = document.createElement('div');
-        wrap.className = 'clan-gz-control';
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'clan-gz-button';
-        button.setAttribute('aria-label', 'Daj GZ za ten drop');
-        button.title = 'Daj GZ!';
-        const image = document.createElement('img');
-        image.src = 'https://cdn.frankerfacez.com/emoticon/570791/1';
-        image.alt = 'Gz!';
-        const variation = getGzVariation(achievementId);
-        image.width = variation.width;
-        image.height = variation.height;
-        image.style.width = variation.width + 'px';
-        image.style.height = variation.height + 'px';
-        image.loading = 'eager';
-        wrap.style.setProperty('--gz-offset-y', variation.offsetY + 'px');
-        wrap.style.setProperty('--gz-offset-right', variation.offsetRight + 'px');
-        button.append(image);
-        const count = document.createElement('span');
-        count.className = 'clan-gz-count';
-        count.textContent = Number(initialCount || 0).toLocaleString('pl-PL');
-        const alreadyVoted = getLocalGzVotes().map(String).includes(String(achievementId));
-        if (alreadyVoted) {
-            button.disabled = true;
-            button.classList.add('is-given');
-            button.title = 'GZ juz oddane';
-        }
-        button.addEventListener('click', async () => {
-            if (button.disabled) return;
-            const voterId = getGzBrowserId();
-            if (!voterId) {
-                window.alert('Przegladarka blokuje pamiec lokalna. Wlacz ja, aby oddac GZ.');
-                return;
-            }
-            button.disabled = true;
-            try {
-                const response = await fetch('/api/clan/achievements/gz', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ achievementId, voterId }),
-                    cache: 'no-store'
-                });
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie dodac GZ.');
-                count.textContent = Number(result.gzCount || 0).toLocaleString('pl-PL');
-                rememberGzVote(achievementId);
-                button.classList.add('is-given');
-                button.title = 'GZ juz oddane';
-                await load();
-            } catch (error) {
-                button.disabled = false;
-                window.alert(error.message || 'Blad dodawania GZ.');
-            }
-        });
-        wrap.append(button, count);
-        return wrap;
-    }
-
-    function renderWeeklyDrop(item, entryCount, gzPlayerTotals) {
+    function renderWeeklyDrop(item, entryCount) {
         weeklyDrop.replaceChildren();
         if (!item || Number(item.valueGp) <= 0) {
             const emptyValue = document.createElement('span');
@@ -257,7 +123,7 @@
             weeklyDrop.append(emptyValue);
             return;
         }
-        const player = createPlayerHover(item.playerName, gzPlayerTotals);
+        const player = createPlayerLabel(item.playerName);
         const itemName = document.createElement('span');
         itemName.className = 'clan-weekly-drop-item clan-weekly-drop-item-highlight';
         itemName.textContent = item.itemName || 'Nieznany przedmiot';
@@ -366,7 +232,7 @@
             state(monthlyTop, 'W tym miesiacu nie zapisano jeszcze dropow z wartoscia GP.');
             return;
         }
-        const player = createPlayerHover(item.playerName, window.__clanGzPlayerTotals || {});
+        const player = createPlayerLabel(item.playerName);
         const hover = createDropHover(item.totalValueGp, details, 'Dropy gracza skladajace sie na zarobek miesiaca', 'Brak dropow tego gracza w tym miesiacu.');
         hover.classList.add('clan-monthly-total-hover');
         const totalLabel = document.createElement('span');
@@ -417,7 +283,7 @@
         link.addEventListener('blur', clear);
     }
 
-    function renderAchievements(items, gzVoteCounts, gzPlayerTotals) {
+    function renderAchievements(items) {
         list.replaceChildren();
         if (!items.length) {
             state(list, 'Brak zapisanych osiagniec.');
@@ -436,7 +302,7 @@
                 heading.textContent = categoryLabels[item.category] || 'WYDARZENIE KLANU';
             }
             const summary = document.createElement('p');
-            if (item.player_name && item.category !== 'DROP') summary.append(createPlayerHover(item.player_name, gzPlayerTotals));
+            if (item.player_name && item.category !== 'DROP') summary.append(createPlayerLabel(item.player_name));
             if (item.item_name) {
                 if (item.player_name && item.category !== 'DROP') summary.append(document.createTextNode(' - '));
                 const itemName = document.createElement('span');
@@ -467,7 +333,7 @@
         }
     }
 
-    function renderGallery(items, gzVoteCounts, gzPlayerTotals) {
+    function renderGallery(items) {
         gallery.replaceChildren();
         if (!items.length) {
             state(gallery, 'Nie udostepniono jeszcze zadnych screenshotow dropow.');
@@ -497,7 +363,7 @@
             heading.className = 'clan-drop-heading';
             const owner = document.createElement('span');
             owner.className = 'clan-drop-owner';
-            owner.append(createPlayerHover(item.playerName, gzPlayerTotals));
+            owner.append(createPlayerLabel(item.playerName));
             const title = document.createElement('span');
             title.className = 'clan-drop-item-highlight';
             title.textContent = item.itemName || 'Drop';
@@ -544,14 +410,11 @@
             }
             const data = await dataResponse.json();
             if (!dataResponse.ok) throw new Error(data.error || 'Nie udalo sie pobrac danych.');
-            const gzVoteCounts = data.gzVoteCounts || {};
-            const gzPlayerTotals = data.gzPlayerTotals || {};
-            window.__clanGzPlayerTotals = gzPlayerTotals;
-            renderWeeklyDrop(data.weeklyBestDrop || null, data.weeklyBestEntryCount || 0, gzPlayerTotals);
+            renderWeeklyDrop(data.weeklyBestDrop || null, data.weeklyBestEntryCount || 0);
             renderWeeklyStats(data.weeklyDropStats || null, data.weeklyDropDetails || [], data.weeklyAggregateRecord || null);
             renderMonthlyTop(data.monthlyTopDropper || null, data.monthlyDropDetails || [], data.monthlyTopEntryCount || 0);
-            renderAchievements(Array.isArray(data.achievements) ? data.achievements : [], gzVoteCounts, gzPlayerTotals);
-            renderGallery(Array.isArray(data.drops) ? data.drops : [], gzVoteCounts, gzPlayerTotals);
+            renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
+            renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
             state(weeklyDrop, 'Nie udalo sie pobrac Dropu tygodnia.', true);
             state(list, error.message || 'Nie udalo sie pobrac osiagniec.', true);
