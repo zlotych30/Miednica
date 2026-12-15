@@ -2752,3 +2752,12 @@
 /* Kaczki 1 i 3 maja jednoliniowe komunikaty; kaczka 2 zachowuje zawijanie. */
 #osrsWomHeading .osrs-wom-duck[data-duck-slot="1"] .osrs-wom-duck-speech,
 #osrsWomHeading .osrs-wom-duck[data-duck-slot="3"] .osrs-wom-duck-speech{white-space:nowrap;overflow-wrap:normal;}
+
+
+/* Remove the pale top-edge glare from the chat tab menu. */
+.osrs-chat-tabs{border-top-color:#5d4c35!important}
+.osrs-chat-tabs .osrs-tab.active{
+ background:linear-gradient(180deg,#796344 0%,#594c3b 100%)!important;
+ border-color:#2d2419!important;
+ border-bottom-color:#21190f!important;
+}
