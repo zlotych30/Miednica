@@ -24,3 +24,22 @@ test('static preview: ticker rules are applied', async ({page})=>{
   await expect(ticker).toHaveCSS('display','flex');
   await expect(ticker).toHaveCSS('overflow-x','hidden');
 });
+
+// Local fixture: no production API or third-party requests.
+test('roster renders both ticker copies without modifying other module roots', async ({page}) => {
+  await page.route('**/*', route => {
+    const u = new URL(route.request().url());
+    if (u.origin !== 'http://127.0.0.1:4173' || u.pathname.startsWith('/api/')) return route.abort();
+    if (u.pathname === '/clan-members.json') return route.fulfill({json:[{name:'Fixture Owner',rank:'Owner'},{name:'Fixture Captain',rank:'Captain'},{name:'Ignored',rank:'Unknown'}]});
+    return route.continue();
+  });
+  await page.goto('/', {waitUntil:'domcontentloaded'});
+  const group=page.locator('#clan-roster-group .ticker-member');
+  const copy=page.locator('#clan-roster-copy .ticker-member');
+  await expect(group).toHaveCount(2);
+  await expect(copy).toHaveCount(2);
+  expect(await group.allTextContents()).toEqual(await copy.allTextContents());
+  expect((await group.allTextContents()).sort()).toEqual(['Fixture Captain','Fixture Owner']);
+  await expect(page.locator('#osrsChat')).toHaveCount(1);
+  await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
+});
