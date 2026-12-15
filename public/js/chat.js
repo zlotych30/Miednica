@@ -19,6 +19,10 @@
         // =========================================================================
         const OSRS_AUTH_CHAT = Object.freeze((() => {
             const CHAT_NICK = '30zl';
+            // Resolve children only inside this module; never touch another widget.
+            function chatElement(id) {
+                return document.getElementById('osrsChat')?.querySelector('#' + id) ?? null;
+            }
             let isChatUnlocked = false;
             const chatMessagesData = [];
             let chatRefreshTimer = null;
@@ -29,14 +33,14 @@
             let commandSuggestionIndex = -1;
 
             function hideCommandSuggestions() {
-                const list = document.getElementById('chatCommandSuggestions');
+                const list = chatElement('chatCommandSuggestions');
                 if (list) { list.hidden = true; list.replaceChildren(); }
                 commandSuggestionIndex = -1;
             }
 
             function refreshCommandSuggestions() {
-                const input = document.getElementById('chatInput');
-                const list = document.getElementById('chatCommandSuggestions');
+                const input = chatElement('chatInput');
+                const list = chatElement('chatCommandSuggestions');
                 if (!input || !list || !window.OSRS_CHAT_COMMANDS) return;
                 const value = input.value.trimStart();
                 if (!value.startsWith('/') || value.includes(' ')) { hideCommandSuggestions(); return; }
@@ -67,7 +71,7 @@
             }
 
             function initChatCommands() {
-                const input = document.getElementById('chatInput');
+                const input = chatElement('chatInput');
                 if (!input || input.dataset.commandsInitialized === 'true') return;
                 input.dataset.commandsInitialized = 'true';
                 input.addEventListener('input', () => {
@@ -77,7 +81,7 @@
                     refreshCommandSuggestions();
                 });
                 input.addEventListener('keydown', event => {
-                    const list = document.getElementById('chatCommandSuggestions');
+                    const list = chatElement('chatCommandSuggestions');
                     if (!list || list.hidden) return;
                     const options = [...list.querySelectorAll('.chat-command-option')];
                     if (!options.length) return;
@@ -98,7 +102,7 @@
 
             async function runChatCommand(content) {
                 if (!content.startsWith('/')) return false;
-                const input = document.getElementById('chatInput');
+                const input = chatElement('chatInput');
                 hideCommandSuggestions();
                 if (input) {
                     input.value = '';
@@ -117,10 +121,10 @@
             }
 
             function renderAuth() {
-                const chatInput = document.getElementById('chatInput');
-                const chatSendBtn = document.getElementById('chatSendBtn');
-                const chatUserLabel = document.getElementById('chatUserLabel');
-                const chatLogoutBtn = document.getElementById('chatLogoutBtn');
+                const chatInput = chatElement('chatInput');
+                const chatSendBtn = chatElement('chatSendBtn');
+                const chatUserLabel = chatElement('chatUserLabel');
+                const chatLogoutBtn = chatElement('chatLogoutBtn');
                 if (!chatInput || !chatSendBtn || !chatUserLabel) return;
                 if (chatLogoutBtn) chatLogoutBtn.hidden = !(isChatUnlocked || isDJChatUnlocked);
                 hideCommandSuggestions();
@@ -198,7 +202,7 @@
             }
 
             function updateChatClock() {
-                const clock = document.getElementById('chatClock');
+                const clock = chatElement('chatClock');
                 if (!clock) return;
                 clock.textContent = new Intl.DateTimeFormat('pl-PL', {
                     hour: '2-digit',
@@ -207,7 +211,7 @@
             }
 
             function renderChatMessages() {
-                const box = document.getElementById('chatMessages');
+                const box = chatElement('chatMessages');
                 if (!box) return;
                 box.innerHTML = chatMessagesData.map(m => `
                     <div class="chat-line">
@@ -219,7 +223,7 @@
                     button.addEventListener('click', () => deleteChatMessage(button.dataset.chatDelete));
                 });
                 box.scrollTop = box.scrollHeight;
-                const clearBtn = document.getElementById('chatClearBtn');
+                const clearBtn = chatElement('chatClearBtn');
                 if (clearBtn) clearBtn.hidden = !isChatUnlocked;
             }
 
@@ -238,7 +242,7 @@
                     chatMessagesData.splice(0, chatMessagesData.length, ...messages);
                     renderChatMessages();
                 } catch (error) {
-                    const box = document.getElementById('chatMessages');
+                    const box = chatElement('chatMessages');
                     if (box && !chatMessagesData.length) {
                         box.innerHTML = '<div class="chat-line">Nie udało się połączyć z czatem. Spróbuj ponownie później.</div>';
                     }
@@ -286,7 +290,7 @@
             async function sendChatMessage(event) {
                 event.preventDefault();
 
-                const input = document.getElementById('chatInput');
+                const input = chatElement('chatInput');
                 if (!input) return;
                 const content = input.value.trim();
                 if (!content) return;
@@ -346,8 +350,8 @@
 
             function toggleChat() {
                 const chat = document.getElementById('osrsChat');
-                const toggleText = document.getElementById('chatToggleText');
-                const toggleButton = document.getElementById('chatToggleButton');
+                const toggleText = chatElement('chatToggleText');
+                const toggleButton = chatElement('chatToggleButton');
                 if (!chat || !toggleText) return;
                 chat.classList.toggle('minimized');
                 const isMinimized = chat.classList.contains('minimized');
@@ -357,15 +361,15 @@
                     toggleButton.setAttribute('aria-label', isMinimized ? 'Rozwiń czat' : 'Zwiń czat');
                 }
                 if (!isMinimized) {
-                    const box = document.getElementById('chatMessages');
+                    const box = chatElement('chatMessages');
                     if (box) box.scrollTop = box.scrollHeight;
                 }
             }
 
             function initChatResize() {
                 const chat = document.getElementById('osrsChat');
-                const handle = document.getElementById('chatResizeHandle');
-                const body = document.getElementById('chatMessages');
+                const handle = chatElement('chatResizeHandle');
+                const body = chatElement('chatMessages');
                 if (!chat || !handle || !body || handle.dataset.bound === '1') return;
                 handle.dataset.bound = '1';
 
