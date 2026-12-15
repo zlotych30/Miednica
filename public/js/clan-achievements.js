@@ -445,16 +445,17 @@
             const main = document.createElement('div');
             main.className = 'clan-achievement-copy';
             const heading = document.createElement('h4');
-            if (item.category === 'DROP' && item.player_name) {
+            const playerHeading = ['DROP', 'RAID_DROP', 'PET_DROP'].includes(item.category) && item.player_name;
+            if (playerHeading) {
                 heading.className = 'clan-weekly-drop-player';
                 heading.textContent = item.player_name;
             } else {
                 heading.textContent = categoryLabels[item.category] || 'WYDARZENIE KLANU';
             }
             const summary = document.createElement('p');
-            if (item.player_name && item.category !== 'DROP') summary.append(createPlayerLabel(item.player_name));
+            if (item.player_name && !playerHeading) summary.append(createPlayerLabel(item.player_name));
             if (item.item_name) {
-                if (item.player_name && item.category !== 'DROP') summary.append(document.createTextNode(' - '));
+                if (item.player_name && !playerHeading) summary.append(document.createTextNode(' - '));
                 const itemName = document.createElement('span');
                 itemName.className = 'clan-drop-item-highlight';
                 itemName.textContent = item.item_name;
@@ -473,7 +474,7 @@
             if (!item.player_name && !item.item_name && !(Number(item.value_gp) > 0)) summary.textContent = item.raw_message || 'Wydarzenie klanu';
             const meta = document.createElement('small');
             const sourceName = String(item.source_name || '').trim();
-            const knownSource = sourceName && !/^unknown source$/i.test(sourceName) ? sourceName : '';
+            const knownSource = sourceName && !/^unknown source$/i.test(sourceName) && !(item.category === 'PET_DROP' && /^clan chat$/i.test(sourceName)) ? sourceName : '';
             meta.textContent = [knownSource, formatDate(item.created_at)].filter(Boolean).join(' | ');
             main.append(heading, summary, meta);
             card.append(main);

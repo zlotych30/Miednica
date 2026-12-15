@@ -201,6 +201,15 @@
                     const sPillar = midX[4] + 38;
                     poly(c, [[sPillar - 6, topH * 0.32], [sPillar, topH * 0.10], [sPillar + 6, topH * 0.32]], 'rgba(203, 227, 247, 0.90)');
 
+                    // Zloza rud na skalnych zboczach naglowka, poza glownym tlem bossow.
+                    if (w >= 1180) {
+                        const oreScale = Math.min(0.65, topH / 420);
+                        drawOreNode(c, w * 0.035, topH * 0.49, oreScale, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
+                        drawOreNode(c, w * 0.115, topH * 0.58, oreScale, { bright: '#ffe866', mid: '#e5b822', dark: '#5e4600' });
+                        drawOreNode(c, w * 0.965, topH * 0.49, oreScale, { bright: '#66d96b', mid: '#3b8c3f', dark: '#113313' });
+                        drawOreNode(c, w * 0.885, topH * 0.58, oreScale, { bright: '#6b9cff', mid: '#3b5fa8', dark: '#101d3b' });
+                    }
+
                     // Plynne mgly lacznikowe na granicach biomow GWD
                     [0.19, 0.39, 0.61, 0.81].forEach(bx => {
                         glow(w * bx, topH * 0.52, w * 0.085, topH * 0.48, 'rgba(28, 23, 18, 0.36)');
@@ -380,16 +389,6 @@
 
                     // 2. Pelnoekranowe 5 biomow raidow i bossow swiata (Chambers of Xeric, Zul-Andra, ToB, Ungael, ToA)
                     drawBossBiomes(octx, width, height);
-
-                    // 3. Zloza rud OSRS wkomponowane w boczne klify
-                    if (width >= 1180) {
-                        const leftW = Math.min(430, width * 0.25);
-                        const rightX = width - leftW;
-                        drawOreNode(octx, leftW * 0.22, height * 0.56, 0.95, { bright: '#52ecff', mid: '#2eb5c9', dark: '#0c3b42' });
-                        drawOreNode(octx, leftW * 0.46, height * 0.72, 0.88, { bright: '#ffe866', mid: '#e5b822', dark: '#5e4600' });
-                        drawOreNode(octx, rightX + leftW * 0.78, height * 0.56, 0.95, { bright: '#66d96b', mid: '#3b8c3f', dark: '#113313' });
-                        drawOreNode(octx, rightX + leftW * 0.54, height * 0.72, 0.88, { bright: '#6b9cff', mid: '#3b5fa8', dark: '#101d3b' });
-                    }
 
                     // 4. Miekka, radialna winieta
                     const vig = octx.createRadialGradient(width * 0.5, height * 0.5, width * 0.24, width * 0.5, height * 0.5, width * 0.80);
