@@ -577,3 +577,39 @@
  #clanAchievements .clan-weekly-record-line{gap:6px}
  #clanAchievements .clan-weekly-record-week{padding:6px 7px;font-size:11px}
 }
+
+/* Align the dark inset panels across both dashboard rows. */
+#clanAchievements #clanWeeklyDrop{
+  margin:0 0 10px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#clanAchievements .clan-ranking-panels,
+#clanAchievements .clan-weekly-summary-panels{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  width:100%;
+  align-items:stretch;
+}
+#clanAchievements .clan-ranking-card,
+#clanAchievements .clan-weekly-summary-card{
+  min-width:0;
+  padding:10px;
+  box-sizing:border-box;
+}
+#clanAchievements .clan-ranking-card .clan-weekly-drop-content,
+#clanAchievements .clan-weekly-stat-total,
+#clanAchievements .clan-weekly-record-trigger{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+@media(max-width:760px){
+  #clanAchievements .clan-ranking-panels,
+  #clanAchievements .clan-weekly-summary-panels{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
