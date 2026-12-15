@@ -17,6 +17,30 @@ async function hashPassword(password, saltHex) {
   return toHex(bits);
 }
 async function sha256(value) { return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))); }
+function getWarsawWeekBounds(now = Date.now()) {
+  const dateFormatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit"
+  });
+  const dateParts = Object.fromEntries(dateFormatter.formatToParts(new Date(now))
+    .filter(part => part.type !== "literal").map(part => [part.type, Number(part.value)]));
+  const currentDate = new Date(Date.UTC(dateParts.year, dateParts.month - 1, dateParts.day));
+  const weekday = currentDate.getUTCDay();
+  const daysSinceMonday = (weekday + 6) % 7;
+  const monday = new Date(currentDate.getTime() - daysSinceMonday * 86400000);
+  const nextMonday = new Date(monday.getTime() + 7 * 86400000);
+  const localMidnightToUtc = date => {
+    const wallClockUtc = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date(wallClockUtc))
+      .filter(part => part.type !== "literal").map(part => [part.type, Number(part.value)]));
+    const observedWallClock = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    return wallClockUtc - (observedWallClock - wallClockUtc);
+  };
+  return { start: localMidnightToUtc(monday), end: localMidnightToUtc(nextMonday) };
+}
+
 function cookieValue(request, name) {
   const raw = request.headers.get("Cookie") || "";
   for (const part of raw.split(";")) { const i = part.indexOf("="); if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim()); }
@@ -371,7 +395,18 @@ export default {
         const photos = await env.DB.prepare(
           "SELECT p.id AS photo_id, p.created_at AS shared_at, a.id AS achievement_id, a.player_name, a.item_name, a.value_gp, a.source_name FROM clan_drop_photos p JOIN clan_achievements a ON a.id = p.achievement_id ORDER BY p.created_at DESC, p.id DESC LIMIT 10"
         ).all();
+        const week = getWarsawWeekBounds();
+        const weeklyBest = await env.DB.prepare(
+          "SELECT id, player_name, item_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC LIMIT 1"
+        ).bind(week.start, week.end).first();
         return Response.json({
+          weeklyBestDrop: weeklyBest ? {
+            achievementId: weeklyBest.id,
+            playerName: weeklyBest.player_name,
+            itemName: weeklyBest.item_name,
+            valueGp: Number(weeklyBest.value_gp || 0),
+            createdAt: weeklyBest.created_at
+          } : null,
           achievements: achievements.results || [],
           drops: (photos.results || []).map(photo => ({
             id: photo.photo_id,
