@@ -1,3 +1,4 @@
+import { ensureRadioBanTables as ensureRadioModerationStorage } from "./src/storage/radio-moderation.mjs";
 import { handleSessions } from "./src/routes/sessions.mjs";
 import { handleHeaderAnnouncements } from "./src/routes/header-announcements.mjs";
 import { handleContest } from "./src/routes/contest.mjs";
@@ -17,13 +18,11 @@ import { handleRadioTelemetry } from "./src/routes/radio-telemetry.mjs";
 import { handleDropPhotos } from "./src/routes/drop-photos.mjs";
 import { handleAchievements } from "./src/routes/achievements.mjs";
 import { handleWeeklyReset } from "./src/routes/weekly-reset.mjs";
-import { ensureClanAchievementTables as ensureAchievementStorage } from "./src/storage/achievements.mjs";
 import { handleDiscordWebhook } from "./src/routes/discord-webhook.mjs";
 import { handleDiscordFeed } from "./src/routes/discord-feed.mjs";
 import { handleChat } from "./src/routes/chat.mjs";
 import { handleWom } from "./src/routes/wom.mjs";
-import { SESSION_COOKIE, DJ_SESSION_COOKIE, toHex, fromHex, hashPassword, sha256, cookieValue, isAdmin, sessionCookie, isDJ } from "./src/auth.mjs";
-import { getWarsawWeekBounds, getWarsawMonthBounds } from "./src/warsaw-calendar.mjs";
+import { isDJ } from "./src/auth.mjs";
 // CLOUDFLARE WORKER — backend API i serwowanie assetów.
 // Granice domen: routing, autoryzacja admin/DJ, chat, radio, WOM i pozostałe API.
 // Walidacja uprawnień musi pozostać po stronie serwera; UI nie jest zabezpieczeniem.
@@ -34,15 +33,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Mennica Radio moderation storage. Tables are created lazily and persist
-    // independently of the listener queue lifecycle; no manual D1 migration.
-    const ensureRadioBanTables = async () => {
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_banned_tracks (video_id TEXT PRIMARY KEY, title TEXT NOT NULL, thumbnail_url TEXT, banned_by_role TEXT NOT NULL, banned_at INTEGER NOT NULL)").run();
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_ban_history (id INTEGER PRIMARY KEY AUTOINCREMENT, video_id TEXT NOT NULL, title TEXT NOT NULL, action TEXT NOT NULL CHECK(action IN ('ban','unban')), actor_role TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
-      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_ban_history_created ON radio_ban_history(created_at DESC)").run();
-    };
-
-    const ensureClanAchievementTables = () => ensureAchievementStorage(env);
+    const ensureRadioBanTables = () => ensureRadioModerationStorage(env);
 
     // The moderation page is a static asset, so Wrangler routes this one path
     // through the Worker first. Unauthenticated visitors are redirected away.

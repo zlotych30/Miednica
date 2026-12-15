@@ -79,3 +79,6 @@ src/routes/header-announcements.mjs owns /api/header-announcements. Preserves th
 
 ## Admin and DJ sessions
 src/routes/sessions.mjs owns login/logout and admin DJ password configuration. Preserves existing first-password initialization, hashing, 12-hour expiry, secure cookies and session revocation. Tests cover invalid passwords, unauthorized changes and logout. Successful login and first-time setup remain unverified; no security policy changes in this extraction.
+
+## Moderation storage
+src/storage/radio-moderation.mjs owns the three unchanged lazy D1 initialization statements. Worker retains a request-local callback for radio handlers. Removed unused imports and unused achievement initialization wrapper. No schema migration or live D1 operation performed.
