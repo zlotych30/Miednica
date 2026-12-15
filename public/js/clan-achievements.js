@@ -461,7 +461,6 @@
             meta.textContent = [knownSource, formatDate(item.created_at)].filter(Boolean).join(' | ');
             main.append(heading, summary, meta);
             card.append(main);
-            if (['DROP', 'RAID_DROP', 'PET_DROP'].includes(item.category)) card.append(createGzButton(item.id, gzVoteCounts[String(item.id)] || 0));
             const remove = makeDeleteButton(item.id);
             if (remove) card.append(remove);
             list.append(card);
@@ -519,9 +518,7 @@
             sourceDate.className = 'clan-drop-source-date';
             sourceDate.textContent = [item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ');
             headingText.append(meta, sourceDate);
-            const gz = createGzButton(item.achievementId, gzVoteCounts[String(item.achievementId)] || 0);
-            gz.classList.add('clan-gallery-gz');
-            headingRow.append(headingText, gz);
+            headingRow.append(headingText);
             copy.append(headingRow);
             card.append(imageLink, copy);
             const remove = makeDeleteButton(item.achievementId);
