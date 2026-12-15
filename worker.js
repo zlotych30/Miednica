@@ -490,6 +490,10 @@ export default {
         weeklyAggregateRecord = await env.DB.prepare(
           "SELECT value_gp, week_start FROM clan_weekly_aggregate_record WHERE id = 1"
         ).first();
+        const recordWeek = getWarsawWeekBounds(Number(weeklyAggregateRecord?.week_start || week.start));
+        const weeklyAggregateRecordDetails = await env.DB.prepare(
+          "SELECT player_name, value_gp, created_at FROM clan_achievements WHERE category IN ('DROP', 'RAID_DROP') AND value_gp > 0 AND created_at >= ? AND created_at < ? ORDER BY value_gp DESC, created_at DESC, id DESC"
+        ).bind(recordWeek.start, recordWeek.end).all();
 
         const month = getWarsawMonthBounds();
         const monthlyTop = await env.DB.prepare(
@@ -517,7 +521,12 @@ export default {
           weeklyDropStats: { totalValueGp, dropCount },
           weeklyAggregateRecord: {
             totalValueGp: Number(weeklyAggregateRecord?.value_gp || 0),
-            weekStart: Number(weeklyAggregateRecord?.week_start || 0)
+            weekStart: Number(weeklyAggregateRecord?.week_start || 0),
+            details: (weeklyAggregateRecordDetails.results || []).map(drop => ({
+              playerName: drop.player_name,
+              valueGp: Number(drop.value_gp || 0),
+              createdAt: drop.created_at
+            }))
           },
           monthlyTopDropper: monthlyTop ? {
             playerName: monthlyTop.player_name,
