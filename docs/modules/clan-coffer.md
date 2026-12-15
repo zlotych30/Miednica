@@ -4,3 +4,6 @@ Owner: public/js/clan-coffer.js and public/css/clan-coffer.css. Root #clanCoffer
 
 ## Open UI verification issue
 Browser run 49632556456: desktop trigger not visible; mobile pointer intercepted by GE row, header and tbowOverlay. The fixture test now exercises the handler programmatically, not real pointer accessibility. This is not a fix for the layout issue. Reproduce against baseline and live layout before changing CSS; keep manual pointer verification open.
+
+## Retirement decision (2026-12-15)
+Repository owner confirms coffer is intentionally disabled and may be removed eventually. Desktop invisibility is expected; mobile interception is not a reason to restore it. Remove coffer from active UI regression requirements. Plan retirement separately: inventory markup, scripts, CSS, /kufer command, API and database dependencies; preserve stored data and do not drop tables without explicit approval. WOM fallback test remains active.
