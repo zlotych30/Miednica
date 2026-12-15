@@ -457,13 +457,16 @@
             const sourceDate = document.createElement('small');
             sourceDate.className = 'clan-drop-source-date';
             sourceDate.textContent = [item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ');
+            const art = createWikiItemArt(item.itemName, '');
+            if (art) {
+                art.classList.add('clan-gallery-wiki-item-art');
+                meta.append(art);
+            }
             headingText.append(meta, sourceDate);
             headingRow.append(headingText);
             copy.append(headingRow);
             content.append(imageLink, copy);
             card.append(content);
-            const art = createWikiItemArt(item.itemName, '');
-            if (art) card.append(art);
             const remove = makeDeleteButton(item.achievementId);
             if (remove) card.append(remove);
             gallery.append(card);
