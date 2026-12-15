@@ -593,7 +593,7 @@ export default {
         const valueGp = Number(body.valueGp || 0);
         const sourceTimestamp = Number(body.sourceTimestamp || 0);
         if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !/^[a-f0-9]{64}$/.test(eventKey)
-          || !["DROP", "RAID_DROP", "PET_DROP"].includes(category)
+          || !["DROP", "RAID_DROP", "PET_DROP", "COLLECTION_LOG"].includes(category)
           || !playerName || playerName.length > 40 || !rawMessage || rawMessage.length > 1000
           || itemName.length > 160 || sourceName.length > 160
           || !Number.isSafeInteger(valueGp) || valueGp < 0 || valueGp > 9000000000000
@@ -606,9 +606,11 @@ export default {
           ? normalizedMessage.includes("received a drop")
           : category === "RAID_DROP"
             ? normalizedMessage.includes("received special loot from a raid:")
-            : (normalizedMessage.includes("has a funny feeling like")
-              || normalizedMessage.includes("backpack:")
-              || normalizedMessage.includes("something special:"));
+            : category === "COLLECTION_LOG"
+              ? normalizedMessage.includes("received a new collection log item:")
+              : (normalizedMessage.includes("has a funny feeling like")
+                || normalizedMessage.includes("backpack:")
+                || normalizedMessage.includes("something special:"));
         if (!categoryPhraseValid || !normalizedMessage.startsWith(normalizedPlayer(playerName))
           || await sha256(sourceTimestamp + "|" + rawMessage) !== eventKey) {
           return Response.json({ error: "Zdarzenie nie pasuje do oczekiwanego komunikatu systemowego." }, { status: 400, headers: { "Cache-Control": "no-store" } });
