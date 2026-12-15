@@ -10,6 +10,8 @@ test('empty achievement history retains response contract',async()=>{
  const data=await r.json();
  assert.deepEqual(data.weeklyDropStats,{totalValueGp:0,dropCount:0});
  assert.deepEqual(data.achievements,[]);
+ assert.deepEqual(data.dropPagination,{page:1,pages:1,total:0,pageSize:30});
+ assert.deepEqual(data.collectionPagination,{page:1,pages:1,total:0,pageSize:30});
  assert.deepEqual(data.drops,[]);
  assert.equal(data.monthlyTopDropper,null);
 });
