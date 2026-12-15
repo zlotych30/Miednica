@@ -11,6 +11,7 @@
 
     const list = root.querySelector('#clanAchievementsList');
     const gallery = root.querySelector('#clanDropGallery');
+    const weeklyDrop = root.querySelector('#clanWeeklyDropContent');
     const refreshButton = root.querySelector('#clanAchievementsRefresh');
     let isAdmin = false;
     let loading = false;
@@ -63,6 +64,30 @@
             }
         });
         return button;
+    }
+
+    function renderWeeklyDrop(item) {
+        weeklyDrop.replaceChildren();
+        if (!item || Number(item.valueGp) <= 0) {
+            state(weeklyDrop, 'W tym tygodniu nie zapisano jeszcze dropu z wartoscia GP.');
+            return;
+        }
+        const player = document.createElement('strong');
+        player.className = 'clan-weekly-drop-player';
+        player.textContent = item.playerName || 'Nieznany gracz';
+        const itemName = document.createElement('span');
+        itemName.className = 'clan-weekly-drop-item';
+        itemName.textContent = item.itemName || 'Nieznany przedmiot';
+        const value = document.createElement('strong');
+        value.className = 'clan-weekly-drop-value';
+        value.textContent = Number(item.valueGp).toLocaleString('en-US') + ' GP';
+        const details = document.createElement('div');
+        details.className = 'clan-weekly-drop-details';
+        details.append(player, itemName, value);
+        const label = document.createElement('p');
+        label.className = 'clan-weekly-drop-caption';
+        label.textContent = 'Najwyzsza wartosc dropu zarejestrowana w tym tygodniu';
+        weeklyDrop.append(details, label);
     }
 
     function renderAchievements(items) {
@@ -150,9 +175,11 @@
             }
             const data = await dataResponse.json();
             if (!dataResponse.ok) throw new Error(data.error || 'Nie udalo sie pobrac danych.');
+            renderWeeklyDrop(data.weeklyBestDrop || null);
             renderAchievements(Array.isArray(data.achievements) ? data.achievements : []);
             renderGallery(Array.isArray(data.drops) ? data.drops : []);
         } catch (error) {
+            state(weeklyDrop, 'Nie udalo sie pobrac Dropu tygodnia.', true);
             state(list, error.message || 'Nie udalo sie pobrac osiagniec.', true);
             state(gallery, 'Galeria jest chwilowo niedostepna.', true);
         } finally {
