@@ -9,3 +9,5 @@ Radio child lookup helper now resolves IDs within #mennicaRadioDock. All 39 lite
 Pure display formatting extracted to radio-format.js, loaded immediately before radio.js. OSRS_RADIO_FORMAT.formatTime preserves existing minute:second output including minutes above 59. No DOM/network dependencies.
 
 radio-api.js owns response decoding only (OSRS_RADIO_API.readApi). Existing status handling, JSON parsing and Polish errors are preserved verbatim. It does not issue requests. Load before radio.js.
+
+radio-clock.js exposes pure expectedPosition(track, clockOffset, now). The coordinator supplies the current clock and track. Paused and running position calculations retain the original arithmetic; drift thresholds and polling are unchanged.
