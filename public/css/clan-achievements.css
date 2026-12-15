@@ -590,3 +590,20 @@
   #clanAchievements .clan-drop-card .clan-wiki-item-art{flex-basis:58px;width:58px;height:58px}
   #clanAchievements .clan-drop-card .clan-achievements-delete{margin-left:auto}
 }
+
+
+/* Screenshot gallery item art: compact, non-layouting icon beside the GP value. */
+#clanAchievements .clan-drop-meta{position:relative}
+#clanAchievements .clan-drop-meta .clan-gallery-wiki-item-art{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  display:flex;flex:0 0 38px;align-items:center;justify-content:center;
+  width:38px;height:38px;min-width:38px;margin:0;padding:3px;
+  box-sizing:border-box;overflow:hidden;pointer-events:none;
+  background:var(--ca-deep)!important;
+  background-image:none!important;
+  border:1px solid var(--ca-edge);
+  box-shadow:none;
+}
+#clanAchievements .clan-drop-meta .clan-gallery-wiki-item-art img{
+  display:block;width:100%;height:100%;object-fit:contain;filter:none;
+}
