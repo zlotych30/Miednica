@@ -1,7 +1,7 @@
 # Mennica — instructions for AI agents and contributors
 
 ## Branch policy
-The primary working branch is member-rank-news-ticker. main is updated only on explicit owner instruction. Architecture work takes place on refactor/modular-architecture until reviewed. Never force-push or deploy without explicit approval.
+The primary working branch is member-rank-news-ticker. main is updated only on explicit owner instruction. Architecture work is staged on refactor/modular-architecture and may be fast-forwarded to member-rank-news-ticker after successful static and browser checks. The owner has authorized these working-branch updates without repeated approval; ask only for decisions that materially change behavior, data or scope. Never force-push or deploy without explicit approval.
 
 ## Read before editing
 Read public/ARCHITECTURE.md, docs/MODULES.md and docs/REGRESSION.md. Inspect actual source; documentation may lag. Identify the owning module, DOM root, CSS selectors, API consumers, timers and data ownership before editing.
