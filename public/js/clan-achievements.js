@@ -99,7 +99,7 @@
         player.className = 'clan-weekly-drop-player';
         player.textContent = item.playerName || 'Nieznany gracz';
         const itemName = document.createElement('span');
-        itemName.className = 'clan-weekly-drop-item';
+        itemName.className = 'clan-weekly-drop-item clan-weekly-drop-item-highlight';
         itemName.textContent = item.itemName || 'Nieznany przedmiot';
         const value = document.createElement('span');
         value.className = 'clan-weekly-drop-value';
@@ -174,13 +174,23 @@
             weeklyRecord.replaceChildren();
             const recordCard = document.createElement('div');
             recordCard.className = 'clan-weekly-record-card';
+            const recordHover = createDropHover(
+                Number(record?.totalValueGp || 0),
+                record?.details || [],
+                'Dropy skladajace sie na historyczny rekord tygodniowy',
+                'Brak zapisanych dropow dla rekordu.'
+            );
+            recordHover.classList.add('clan-weekly-record-hover');
+            const trigger = recordHover.querySelector('.clan-weekly-total-trigger');
             const label = document.createElement('span');
             label.className = 'clan-weekly-record-label';
             label.textContent = 'Nasz tygodniowy rekord';
-            const value = document.createElement('div');
+            const value = document.createElement('span');
             value.className = 'clan-weekly-record-value';
             appendCoinsValue(value, Number(record?.totalValueGp || 0));
-            recordCard.append(label, value);
+            trigger.replaceChildren(label, value);
+            trigger.classList.add('clan-weekly-record-trigger');
+            recordCard.append(recordHover);
             weeklyRecord.append(recordCard);
         }
     }
