@@ -5,3 +5,6 @@ Split site.css into three contiguous files in original order: site.css, clan-ros
 
 ## Toast appearance
 Extracted contiguous toast override block into toast.css; following rules remain in site-legacy-effects.css. Original CSS text and link cascade order preserved. Earlier toast rules remain untouched. No selector or declaration changes.
+
+## Header actors, WOM ducks, final chat overrides
+Split legacy effects into header-actors-override.css, wom-ducks.css and chat-final-overrides.css in the original order. No rules removed or consolidated; concatenation equals the previous stylesheet. Earlier styles remain untouched.
