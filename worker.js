@@ -439,18 +439,17 @@ export default {
       }
     }
 
-    // One GZ per drop and RuneScape nickname. IP is stored only as a salted hash
-    // for abuse diagnostics; it is not a unique key, so shared networks are allowed.
+    // One GZ per drop and browser profile. The client ID is kept in localStorage
+    // and hashed server-side; closing/reopening the tab does not reset the vote.
     if (url.pathname === "/api/clan/achievements/gz" && request.method === "POST") {
       try {
         await ensureClanAchievementTables();
         const body = await request.json();
         const achievementId = Number(body.achievementId);
-        const voterName = String(body.voterName || "").trim();
-        const voterKey = voterName.toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
+        const voterId = String(body.voterId || "").trim();
         if (!Number.isSafeInteger(achievementId) || achievementId <= 0
-          || !/^[A-Za-z0-9 _]{1,12}$/.test(voterName) || !voterKey) {
-          return Response.json({ error: "Podaj prawidlowy nick RuneScape (1-12 znakow)." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+          || !/^[a-f0-9-]{36}$/i.test(voterId)) {
+          return Response.json({ error: "Nieprawidlowy identyfikator przegladarki." }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
         const achievement = await env.DB.prepare("SELECT id, category FROM clan_achievements WHERE id = ?").bind(achievementId).first();
         if (!achievement || !["DROP", "RAID_DROP", "PET_DROP"].includes(achievement.category)) {
@@ -464,8 +463,9 @@ export default {
         }
         const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
         const ipHash = ip ? await sha256(String(saltRow?.salt || "") + "|" + ip) : null;
+        const voterKey = "browser:" + await sha256(voterId);
         const now = Date.now();
-        const inserted = await env.DB.prepare("INSERT OR IGNORE INTO clan_drop_gz_votes (achievement_id, voter_key, voter_name, ip_hash, created_at) VALUES (?, ?, ?, ?, ?)").bind(achievementId, voterKey, voterName, ipHash, now).run();
+        const inserted = await env.DB.prepare("INSERT OR IGNORE INTO clan_drop_gz_votes (achievement_id, voter_key, voter_name, ip_hash, created_at) VALUES (?, ?, ?, ?, ?)").bind(achievementId, voterKey, "Browser", ipHash, now).run();
         const count = await env.DB.prepare("SELECT COUNT(*) AS gz_count FROM clan_drop_gz_votes WHERE achievement_id = ?").bind(achievementId).first();
         return Response.json({ success: true, duplicate: Number(inserted.meta?.changes || 0) === 0, gzCount: Number(count?.gz_count || 0) }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
