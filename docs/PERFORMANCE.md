@@ -11,3 +11,6 @@ Initial source audit, not a measured benchmark. Preserve radio synchronization, 
 
 ## GE filtered endpoint
 Header widgets now prefer /api/ge-prices (four tracked items, existing 60-second cache) and retain direct Wiki fallback for errors or incomplete data. Formatting unchanged. A failed proxy may add up to eight seconds before fallback; production byte savings and latency not yet measured. Browser fixtures cover proxy and fallback.
+
+## Radio progress DOM writes
+Compare displayed time and width before writing. Retains 250 ms cadence and original formulas; no playback, polling or telemetry changes. MutationObserver fixture checks identical values do not mutate DOM and changed values still render. CPU savings not yet measured.
