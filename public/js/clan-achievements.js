@@ -654,6 +654,6 @@
     }
 
     setRankingTab();
-    refreshButton.addEventListener('click', load);
+    refreshButton.addEventListener('click', () => load());
     load();
 })();
