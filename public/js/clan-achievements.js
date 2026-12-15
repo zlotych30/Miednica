@@ -133,32 +133,87 @@
         if (known) return known;
         const cacheKey = (isPet ? 'pet:' : 'item:') + normalized;
         if (wikiImageCache.has(cacheKey)) return wikiImageCache.get(cacheKey);
+
         const lookup = (async () => {
+            const api = async params => {
+                const response = await fetch(WIKI_API + '?' + params.toString(), { mode: 'cors', credentials: 'omit' });
+                if (!response.ok) throw new Error('Wiki API request failed');
+                return response.json();
+            };
+            const getFileUrl = async fileTitle => {
+                const params = new URLSearchParams({
+                    action: 'query', titles: fileTitle, prop: 'imageinfo',
+                    iiprop: 'url', format: 'json', origin: '*'
+                });
+                const data = await api(params);
+                const page = Object.values(data?.query?.pages || {})[0];
+                return page?.imageinfo?.[0]?.url || '';
+            };
+            const fileBase = title => normalizeWikiName(
+                String(title || '').replace(/^file\\s*:/i, '').replace(/\\.[a-z0-9]{2,5}$/i, '')
+            );
+            const excluded = isPet ? /concept|old|unused|historical|map/i : /\\b(body|chaps|concept|old|unused|historical|map)\\b/i;
+            const preferred = normalized + ' detail';
+
             try {
+                // First resolve the actual item page, then inspect files attached to that page.
+                const pageParams = new URLSearchParams({
+                    action: 'query', titles: name.replace(/\\s+/g, '_'),
+                    prop: 'images', imlimit: 'max', format: 'json', origin: '*'
+                });
+                const pageData = await api(pageParams);
+                const pages = Object.values(pageData?.query?.pages || {});
+                const page = pages.find(entry => entry && !entry.missing);
+                if (page) {
+                    const files = (page.images || []).map(entry => entry.title).filter(Boolean);
+                    const eligible = files.filter(title => !excluded.test(fileBase(title)));
+                    const exactDetail = eligible.find(title => fileBase(title) === preferred);
+                    const exactItem = eligible.find(title => fileBase(title) === normalized);
+                    const candidates = eligible.map(title => {
+                        const base = fileBase(title);
+                        const tokens = base.split(' ');
+                        let score = base === preferred ? 1000 : base === normalized ? 900 : 0;
+                        if (base.startsWith(preferred)) score += 250;
+                        if (!isPet && /\\b(detail|inventory|icon)\\b/.test(base)) score += 35;
+                        score -= Math.max(0, tokens.length - preferred.split(' ').length) * 12;
+                        return { title, score };
+                    }).sort((a, b) => b.score - a.score);
+                    const chosen = exactDetail || exactItem || candidates[0]?.title;
+                    if (chosen) {
+                        const url = await getFileUrl(chosen);
+                        if (url) return url;
+                    }
+                }
+            } catch (_) {
+                // Continue with the file-search fallback if page lookup is unavailable.
+            }
+
+            try {
+                // Fallback: search files, but penalize unrelated variants and avoid ambiguous ties.
                 const params = new URLSearchParams({
                     action: 'query', generator: 'search', gsrsearch: name,
-                    gsrnamespace: '6', gsrlimit: '10', prop: 'imageinfo',
-                    iiprop: 'url', iiurlwidth: '220', format: 'json', origin: '*'
+                    gsrnamespace: '6', gsrlimit: '30', prop: 'imageinfo',
+                    iiprop: 'url', format: 'json', origin: '*'
                 });
-                const response = await fetch(WIKI_API + '?' + params.toString(), { mode: 'cors', credentials: 'omit' });
-                if (!response.ok) return '';
-                const data = await response.json();
-                const pages = Object.values(data?.query?.pages || {});
-                const target = normalizeWikiName(name);
-                const ranked = pages.map(page => {
-                    const title = normalizeWikiName(String(page.title || '').replace(/^file\s+/, '').replace(/\.[a-z0-9]{2,5}$/i, ''));
+                const data = await api(params);
+                const ranked = Object.values(data?.query?.pages || {}).map(page => {
+                    const base = fileBase(page.title);
                     const info = page.imageinfo?.[0];
-                    if (!info) return null;
-                    let score = title === target ? 100 : title.includes(target) ? 55 : target.includes(title) ? 15 : 0;
-                    if (isPet && /chathead|pet|follower/i.test(title)) score += 35;
-                    if (!isPet && /detail|inventory|icon/i.test(title)) score += 25;
-                    if (/map|concept|old|unused|historical/i.test(title)) score -= 35;
-                    return { score, url: info.thumburl || info.url };
-                }).filter(entry => entry && entry.url).sort((a, b) => b.score - a.score);
-                return ranked[0]?.score > 0 ? ranked[0].url : '';
-            } catch (_) {
-                return '';
-            }
+                    if (!info?.url || excluded.test(base)) return null;
+                    const tokens = base.split(' ');
+                    let score = base === preferred ? 1000 : base === normalized ? 900 : 0;
+                    if (base.startsWith(preferred)) score += 250;
+                    else if (base.includes(preferred)) score += 100;
+                    else if (base.includes(normalized)) score += 35;
+                    if (!isPet && /\\b(detail|inventory|icon)\\b/.test(base)) score += 25;
+                    if (isPet && /chathead|pet|follower/i.test(base)) score += 35;
+                    score -= Math.max(0, tokens.length - preferred.split(' ').length) * 18;
+                    return { score, url: info.url };
+                }).filter(Boolean).sort((a, b) => b.score - a.score);
+                if (ranked.length && ranked[0].score > 0 &&
+                    (ranked.length === 1 || ranked[0].score > ranked[1].score)) return ranked[0].url;
+            } catch (_) {}
+            return '';
         })();
         wikiImageCache.set(cacheKey, lookup);
         return lookup;
@@ -433,22 +488,19 @@
             image.loading = 'lazy';
             imageLink.append(image);
             attachGalleryImagePreview(imageLink, image);
+
             const copy = document.createElement('div');
             copy.className = 'clan-drop-copy';
-            const headingRow = document.createElement('div');
-            headingRow.className = 'clan-drop-heading-row';
-            const headingText = document.createElement('div');
-            headingText.className = 'clan-drop-heading-text';
             const heading = document.createElement('div');
             heading.className = 'clan-drop-heading';
             const owner = document.createElement('span');
             owner.className = 'clan-drop-owner';
-            owner.append(createPlayerLabel(item.playerName));
+            owner.textContent = item.playerName || 'Nieznany gracz';
             const title = document.createElement('span');
             title.className = 'clan-drop-item-highlight';
             title.textContent = item.itemName || 'Drop';
             heading.append(owner, title);
-            headingText.append(heading);
+
             const meta = document.createElement('div');
             meta.className = 'clan-drop-meta';
             if (Number(item.valueGp) > 0) {
@@ -463,14 +515,7 @@
             const sourceDate = document.createElement('small');
             sourceDate.className = 'clan-drop-source-date';
             sourceDate.textContent = [item.sourceName, formatDate(item.sharedAt)].filter(Boolean).join(' | ');
-            const art = createWikiItemArt(item.itemName, '');
-            if (art) {
-                art.classList.add('clan-gallery-wiki-item-art');
-                meta.append(art);
-            }
-            headingText.append(meta, sourceDate);
-            headingRow.append(headingText);
-            copy.append(headingRow);
+            copy.append(heading, meta, sourceDate);
             content.append(imageLink, copy);
             card.append(content);
             const remove = makeDeleteButton(item.achievementId);
