@@ -361,7 +361,10 @@
         // =========================================================================
         // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK
         // =========================================================================
+        let osrsModulesInitialized = false;
         function initAllOsrsModules() {
+            if (osrsModulesInitialized) return;
+            osrsModulesInitialized = true;
             const chats = document.querySelectorAll('.osrs-chat-wrapper');
             if (chats.length > 1) {
                 for (let i = 1; i < chats.length; i++) {
