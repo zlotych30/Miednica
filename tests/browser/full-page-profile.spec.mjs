@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
- test.setTimeout(900000);
+ test.setTimeout(1080000);
  const results=[];
- for(const group of ['all','dirty-snow','prefiltered-dirty-snow','prefiltered-header','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
+ for(const group of ['all','dirty-snow','prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
   const samples=[];
   for(let i=0;i<3;i++){
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
@@ -17,10 +17,12 @@ test('profile full page without selected canvas modules',async({browser},info)=>
       if(['no-world','no-canvas'].includes(group))markers.push('function initWorldBg() {');
       if(['no-snow','no-canvas','prefiltered-no-snow'].includes(group))markers.push('function initSnow() {');
      }
-     if(markers.length || (u.pathname==='/js/background-effects.js' && ['no-world-paint','no-header-paint','prefiltered-no-world-paint'].includes(group))){
+     if(markers.length || (u.pathname==='/js/background-effects.js' && ['no-world-paint','no-header-paint','prefiltered-no-world-paint','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy'].includes(group))){
       const response=await r.fetch();let body=await response.text();
       for(const marker of markers){if(!body.includes(marker))throw new Error('Initializer marker changed: '+marker);body=body.replace(marker,marker+' return;');}
       if(u.pathname==='/js/background-effects.js'){
+      const diagnosticMarkers = group==='prefiltered-no-world-bosses' ? ['drawGreatOlm(ctx, x0, baseY, scale, t);','drawZulrah(ctx, x1, baseY, scale * 1.04, t);','drawVerzik(ctx, x2, baseY, scale * 1.02, t);','drawVorkath(ctx, x3, baseY, scale * 1.03, t);','drawWardens(ctx, x4, baseY, scale, t);'] : group==='prefiltered-no-world-embers' ? ['for (let i = 0; i < embers.length; i++) {'] : group==='prefiltered-no-world-copy' ? ['ctx.drawImage(staticLayer, 0, 0, width, height);'] : [];
+      for(const marker of diagnosticMarkers){if(!body.includes(marker))throw new Error('Diagnostic marker changed: '+marker);body=body.replace(marker,group==='prefiltered-no-world-embers'?'for (let i = 0; i < 0; i++) {':group==='prefiltered-no-world-copy'?'if (!staticWorldPainted) '+marker:'');}
       const paintMarker=['no-world-paint','prefiltered-no-world-paint'].includes(group)?'if (width >= 900 || !staticWorldPainted) {':group==='no-header-paint'?'if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {':null;
       if(paintMarker){if(!body.includes(paintMarker))throw new Error('Paint marker changed: '+paintMarker);body=body.replace(paintMarker,'if (false) {');}
       }
@@ -28,7 +30,7 @@ test('profile full page without selected canvas modules',async({browser},info)=>
      }
      return r.continue();
     });
-    if(['prefiltered-dirty-snow','prefiltered-header','combined-experiments','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
+    if(['prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','combined-experiments','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
     if(['dirty-world','combined-experiments'].includes(group))await page.addInitScript(()=>{window.__OSRS_WORLD_DIRTY_EXPERIMENT__=true;});
     if(['cached-braziers','prefiltered-cached-braziers'].includes(group))await page.addInitScript(()=>{window.__OSRS_BRAZIER_GRADIENT_EXPERIMENT__=true;});
     if(['dirty-snow','prefiltered-dirty-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_SNOW_DIRTY_EXPERIMENT__=true;});
