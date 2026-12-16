@@ -12,3 +12,13 @@
 #discordCalendar .dc-detail[hidden]{display:none}
 @media(max-width:1400px){#discordCalendar{width:230px}}
 @media(max-width:1000px){#discordCalendar{width:100%;max-width:260px;align-self:center}}
+
+/* Desktop: center the calendar in the space beside the logo, independently of the invite. */
+@media (min-width: 1500px) {
+  .header-corner #discordCalendar {
+    position: absolute;
+    top: clamp(110px, 7.5vw, 145px);
+    right: clamp(20px, 4vw, 90px);
+    max-width: none;
+  }
+}
