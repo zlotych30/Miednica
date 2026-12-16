@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
  test.setTimeout(600000);
  const results=[];
- for(const group of ['all','prefiltered-header','static-world','combined-layers','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
+ for(const group of ['all','prefiltered-header','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
   const samples=[];
   for(let i=0;i<3;i++){
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
@@ -28,8 +28,7 @@ test('profile full page without selected canvas modules',async({browser},info)=>
      }
      return r.continue();
     });
-    if(['prefiltered-header','combined-layers'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
-    if(['static-world','combined-layers'].includes(group))await page.addInitScript(()=>{window.__OSRS_WORLD_LAYER_EXPERIMENT__=true;});
+    if(group==='prefiltered-header')await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
     await page.goto('/',{waitUntil:'load'});
     await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
     if(['no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform'].includes(group)){
