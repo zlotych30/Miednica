@@ -368,7 +368,7 @@
                     headerStaticLayer = hoff;
                     headerFilterBuffer = null;
                     headerFilterCtx = null;
-                    headerCanvas.style.removeProperty('filter');
+                    if (headerCanvas.style.filter === 'none') headerCanvas.style.removeProperty('filter');
                     if (window.__OSRS_HEADER_FILTER_EXPERIMENT__ === true && headerW >= 1120) {
                         const filtered = document.createElement('canvas');
                         filtered.width = hoff.width;
