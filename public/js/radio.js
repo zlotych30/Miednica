@@ -260,13 +260,13 @@
   const videoId=track.video_id,startedAt=Number(track.started_at),key=videoId+':'+startedAt;
   if(advanceKey!==key){advanceKey=key;advanceRetryAt=0;advanceConfirmed=false;}
   if(advanceInFlight||advanceConfirmed||Date.now()<advanceRetryAt)return;
-  advanceInFlight=true;advanceRetryAt=Date.now()+4000;
+  advanceInFlight=true;advanceRetryAt=Date.now()+1000;
   try{
    const r=await fetch('/api/radio/advance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({videoId,startedAt}),signal:AbortSignal.timeout(10000)});
    const d=await r.json();
    if((r.ok&&d.success)||(r.status===409&&d.stale)){if(advanceKey===key)advanceConfirmed=true;}
    else throw Error(d.error||'Nie udało się przełączyć utworu.');
-  }catch(e){feedback('Radio ponowi przełączenie: '+e.message,true);}
+  }catch(e){console.warn('Radio advance retry:',e.message);}
   finally{advanceInFlight=false;await refresh();}
  }
  window.onYouTubeIframeAPIReady=function(){player=new YT.Player('radioYoutubePlayer',{width:'200',height:'113',videoId:'',playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:()=>{player.setVolume(Number($('radioVolume').value));if(userEnabled&&state.state?.video_id){const loadedId=player.getVideoData&&player.getVideoData().video_id;if(loadedId!==state.state.video_id)startTrack(state.state);}else{ $('radioYoutubePlayer')?.parentElement?.classList.add('is-empty');try{player.stopVideo();player.clearVideo();}catch(_){}}},onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){if(pendingSeek&&player&&player.getVideoData&&player.getVideoData().video_id===pendingSeek.videoId){pendingSeek=null;setTimeout(()=>syncPlayback(true),400);}else if(!pendingSeek)setTimeout(()=>syncPlayback(true),400);}if(e.data===YT.PlayerState.ENDED)autoAdvance();},onError:()=>feedback('Nie można odtworzyć tego filmu. Spróbuj innego linku.',true)}});};
@@ -289,7 +289,7 @@
  OSRS_RADIO_AUTH.bindPasswordForm({$,readApi,feedback,refreshAdmin});
  window.addEventListener('resize',layoutDancers,{passive:true});
  paintRadioPower();reportListenerPresence();$('radioChestOpen').disabled=true;$('radioChestHardOpen').disabled=true;refreshClueBalance().then(()=>refreshAdmin().then(refresh));setInterval(refresh,3000);setInterval(refreshAdmin,10000);setInterval(reportListenerPresence,15000);
- setInterval(()=>OSRS_RADIO_PROGRESS.paint({player,track:state.state,$,fmt}),250);
- setInterval(()=>{autoAdvance();syncPlayback();},2000);
+ setInterval(()=>{OSRS_RADIO_PROGRESS.paint({player,track:state.state,$,fmt});autoAdvance();},250);
+ setInterval(()=>syncPlayback(),2000);
  setInterval(()=>OSRS_RADIO_TELEMETRY.report({player,track:state.state,playingState:()=>YT.PlayerState.PLAYING,send:fetch}),1000);
 })();
