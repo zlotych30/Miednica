@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test';
 test('header background is generated once and refreshed on geometry changes',async({page})=>{
  await page.goto('/radio-banned.html');
  await page.evaluate(()=>{
+  // Preserve the original compositor contract independently of the desktop default.
+  window.__OSRS_HEADER_FILTER_EXPERIMENT__=false;
   document.body.innerHTML='<div id="fixture" style="width:1440px;height:360px"><canvas id="headerBiomesCanvas"></canvas></div><canvas id="worldBgCanvas"></canvas>';
   window.headerEncodes=0;window.headerCopies=0;window.headerClears=0;
   const encode=HTMLCanvasElement.prototype.toDataURL;
