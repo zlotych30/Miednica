@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
- test.setTimeout(240000);
+ test.setTimeout(360000);
  const results=[];
- for(const group of ['all','no-braziers','no-world','no-world-paint','no-header-paint','no-snow','no-canvas']){
+ for(const group of ['all','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-transform','no-snow','no-canvas']){
   const samples=[];
   for(let i=0;i<3;i++){
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
@@ -30,6 +30,14 @@ test('profile full page without selected canvas modules',async({browser},info)=>
     });
     await page.goto('/',{waitUntil:'load'});
     await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
+    if(['no-header-filter','no-header-blur','no-header-transform'].includes(group)){
+     await page.locator('#headerBiomesCanvas').evaluate((canvas,mode)=>{
+      const style=getComputedStyle(canvas);
+      if(mode==='no-header-filter')canvas.style.setProperty('filter','none','important');
+      if(mode==='no-header-blur')canvas.style.setProperty('filter',style.filter.replace(/blur\([^)]*\)/g,'').trim()||'none','important');
+      if(mode==='no-header-transform')canvas.style.setProperty('transform','none','important');
+     },group);
+    }
     await page.waitForTimeout(500);
     samples.push(await page.evaluate(async()=>{
      let frames=0;const start=performance.now();
