@@ -40,20 +40,10 @@
                     height = canvas.height = window.innerHeight;
                 });
 
-                const dirtySnow = window.__OSRS_SNOW_DIRTY_EXPERIMENT__ === true;
                 let tick = 0;
                 function animate() {
                     tick += 0.012;
-                    if (dirtySnow) {
-                        // Clear every previous flake before drawing any new one.
-                        for (const f of flakes) {
-                            const left = Math.floor(f.x - f.r - 2);
-                            const top = Math.floor(f.y - f.r - 2);
-                            ctx.clearRect(left, top, Math.ceil(f.x + f.r + 2) - left, Math.ceil(f.y + f.r + 2) - top);
-                        }
-                    } else {
-                        ctx.clearRect(0, 0, width, height);
-                    }
+                    ctx.clearRect(0, 0, width, height);
 
                     for (let i = 0; i < flakes.length; i++) {
                         const f = flakes[i];
@@ -1005,15 +995,7 @@
                     // The world layer starts with a fully opaque sky covering every pixel.
                     // Its full-size copy replaces the previous frame without a separate clear.
                     if (staticLayer) {
-                        if (window.__OSRS_WORLD_DIRTY_EXPERIMENT__ === true && staticWorldPainted && width >= 900 && staticLayer.width === width * dpr && staticLayer.height === height * dpr) {
-                            // Embers never rise above 34% of the viewport. Bosses may
-                            // extend higher on short viewports, so reserve 400 CSS px.
-                            const top = Math.max(0, Math.floor(Math.min(height * 0.33, height * 0.91 - 400) * dpr));
-                            const rows = staticLayer.height - top;
-                            ctx.drawImage(staticLayer, 0, top, staticLayer.width, rows, 0, top / dpr, width, rows / dpr);
-                        } else {
-                            ctx.drawImage(staticLayer, 0, 0, width, height);
-                        }
+                        ctx.drawImage(staticLayer, 0, 0, width, height);
                     } else {
                         ctx.clearRect(0, 0, width, height);
                     }
