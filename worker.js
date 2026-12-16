@@ -19,6 +19,7 @@ import { handleDropPhotos } from "./src/routes/drop-photos.mjs";
 import { handleAchievements } from "./src/routes/achievements.mjs";
 import { handleWeeklyReset } from "./src/routes/weekly-reset.mjs";
 import { handleDiscordWebhook } from "./src/routes/discord-webhook.mjs";
+import { handleDiscordCalendar } from "./src/routes/discord-calendar.mjs";
 import { handleDiscordFeed } from "./src/routes/discord-feed.mjs";
 import { handleChat } from "./src/routes/chat.mjs";
 import { handleWom } from "./src/routes/wom.mjs";
@@ -78,6 +79,8 @@ export default {
     const discordWebhookResponse = await handleDiscordWebhook(request,env,url);
     if (discordWebhookResponse) return discordWebhookResponse;
 
+    const calendarResponse = await handleDiscordCalendar(request,env,url);
+    if (calendarResponse) return calendarResponse;
     const discordFeedResponse = await handleDiscordFeed(request,env,url);
     if (discordFeedResponse) return discordFeedResponse;
 
