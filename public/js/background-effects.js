@@ -456,6 +456,11 @@
                     octx.fillRect(0, 0, width, height);
 
                     staticLayer = off;
+                    if (window.__OSRS_WORLD_LAYER_EXPERIMENT__ === true) {
+                        canvas.style.backgroundImage = 'url("' + off.toDataURL('image/png') + '")';
+                        canvas.style.backgroundSize = '100% 100%';
+                        canvas.style.backgroundRepeat = 'no-repeat';
+                    }
                     rebuildHeaderStaticScene();
                 }
 
@@ -989,7 +994,10 @@
                     ctx.scale(dpr, dpr);
                     // The world layer starts with a fully opaque sky covering every pixel.
                     // Its full-size copy replaces the previous frame without a separate clear.
-                    if (staticLayer) {
+                    if (window.__OSRS_WORLD_LAYER_EXPERIMENT__ === true) {
+                        // Static opaque scenery is already the element background.
+                        ctx.clearRect(0, 0, width, height);
+                    } else if (staticLayer) {
                         ctx.drawImage(staticLayer, 0, 0, width, height);
                     } else {
                         ctx.clearRect(0, 0, width, height);
