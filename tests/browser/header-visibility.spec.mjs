@@ -5,8 +5,8 @@ test('offscreen header stops drawing and resumes when visible',async({page})=>{
   document.body.innerHTML='<div style="width:1440px;height:360px"><canvas id="headerBiomesCanvas"></canvas></div><canvas id="worldBgCanvas"></canvas>';
   window.headerDraws=0;
   window.IntersectionObserver=class{constructor(cb){window.visibilityCallback=cb;}observe(){}};
-  const original=CanvasRenderingContext2D.prototype.drawImage;
-  CanvasRenderingContext2D.prototype.drawImage=function(...args){if(this.canvas.id==='headerBiomesCanvas')window.headerDraws++;return original.apply(this,args);};
+  const original=CanvasRenderingContext2D.prototype.clearRect;
+  CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.id==='headerBiomesCanvas')window.headerDraws++;return original.apply(this,args);};
  });
  await page.addScriptTag({url:'/js/background-effects.js'});
  await page.evaluate(()=>OSRS_WORLD_POLY_BG.init());
