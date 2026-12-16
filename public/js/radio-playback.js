@@ -5,7 +5,7 @@ const OSRS_RADIO_PLAYBACK = Object.freeze({
   try{
    if(player.getVideoData()?.video_id!==track.video_id||currentVideo!==track.video_id||currentStarted!==Number(track.started_at))return false;
    const ps=player.getPlayerState(),duration=player.getDuration(),position=player.getCurrentTime();
-   return Number.isFinite(duration)&&duration>0&&Number.isFinite(position)&&position>=duration-0.25&&(ps===endedState||ps===playingState);
+   return Number.isFinite(duration)&&duration>0&&Number.isFinite(position)&&(ps===endedState&&position>=duration-0.25||ps===playingState&&position>=duration);
   }catch(_){return false;}
  },
  sync({player,userEnabled,track,currentVideo,currentStarted,lastDriftCorrectionAt,cooldown,maxDrift,force,expectedPosition,now,playingState,onCorrection}){
