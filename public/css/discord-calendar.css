@@ -1,0 +1,14 @@
+#discordCalendar{box-sizing:border-box;width:260px;max-width:100%;padding:8px;background:#211b15;border:2px solid #78603c;color:#e5c28a;font:600 12px var(--font-ui,Arial,sans-serif);text-align:center;align-self:flex-end}
+#discordCalendar .dc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+#discordCalendar .dc-month{text-transform:uppercase;font:800 13px var(--font-rpg,Georgia,serif)}
+#discordCalendar button{background:#30271c;color:inherit;border:1px solid #665136;min-height:25px;cursor:pointer;font:inherit}
+#discordCalendar .dc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#discordCalendar button:disabled{cursor:default}
+#discordCalendar .dc-today{border-color:#e5b967;color:#ffe1a0}
+#discordCalendar .dc-event{background:#36482a;color:#c5f49a;border-color:#78974a}
+#discordCalendar .dc-status{margin-top:5px;font-size:10px}
+#discordCalendar .dc-detail{text-align:left;overflow-wrap:anywhere;max-height:120px;overflow:auto;margin-top:6px;padding:5px;border-top:1px solid #78603c}
+#discordCalendar .dc-detail a{color:#ffbd69;display:block;font-weight:bold}
+#discordCalendar .dc-detail[hidden]{display:none}
+@media(max-width:1400px){#discordCalendar{width:230px}}
+@media(max-width:1000px){#discordCalendar{width:100%;max-width:260px;align-self:center}}
