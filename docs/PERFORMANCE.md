@@ -59,3 +59,10 @@ Reuse the three constant header boss radial gradients (Graardor, Kree'Arra, Zily
 
 ## Opaque world copy
 The static world bitmap begins with a fully opaque sky fill. Skip the redundant full-world clear before copying that bitmap; retain clear fallback when no static bitmap exists. Header clear remains unchanged because header transparency is not established. Browser test checks every alpha byte of the fixture bitmap and counts world clear/copy calls. Actual GPU savings and visual equivalence across viewport sizes remain to be verified.
+
+
+## Integration validation — 2026-12-16
+
+GitHub Actions run 49901916653: 82 functional tests passed in each of unbundled and bundled modes. Full-page screenshot comparison of default versus fallback header compositor: desktop mean RGB error 0.583/255, 0.8205% pixels above 8; mobile 0.0363/255, 0.1141% above 8. Dimensions matched. This is not a comparison against the original production branch. External requests are blocked in this fixture.
+
+Unbundled versus bundled: desktop load 645.1 vs 447.6 ms, mobile 623.4 vs 421.8 ms, local resources 98 vs 52. FPS 25.33 vs 26.16 desktop and 53.46 vs 50.84 mobile; runner variation limits conclusions. Earlier request-sharing run 49896318584 reduced catalog/proxy/CSV endpoint calls from 111 to 90 under blocked external requests. CSV endpoint count remained 26. Bundling is tested but not deployed. Production and working branch remain unchanged pending integration review.
