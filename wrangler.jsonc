@@ -3,9 +3,11 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./public",
+    "directory": "./dist/public",
     "binding": "ASSETS",
-    "run_worker_first": ["/radio-banned.html"]
+    "run_worker_first": [
+      "/radio-banned.html"
+    ]
   },
   "vars": {
     "DISCORD_EVENTS_CHANNEL_ID": "937443397852090418",
@@ -19,7 +21,14 @@
     }
   ],
   "secrets": {
-    "required": ["DISCORD_WEBHOOK_SECRET", "DISCORD_EVENTS_WEBHOOK_SECRET", "DISCORD_BOT_TOKEN"]
+    "required": [
+      "DISCORD_WEBHOOK_SECRET",
+      "DISCORD_EVENTS_WEBHOOK_SECRET",
+      "DISCORD_BOT_TOKEN"
+    ]
   },
-  "previews": {}
+  "previews": {},
+  "build": {
+    "command": "node -e \"require('node:fs').rmSync('dist/public',{recursive:true,force:true})\" && node scripts/build-frontend.mjs"
+  }
 }
