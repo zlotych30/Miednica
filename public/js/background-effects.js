@@ -338,6 +338,11 @@
                 let headerH = 0;
                 let headerStaticLayer = null;
                 let headerVisible = true;
+                // Experimental compositor, enabled explicitly by the performance harness.
+                let headerFilterBuffer = null;
+                let headerFilterCtx = null;
+                let headerFilterValue = '';
+
                 if (headerCanvas && typeof IntersectionObserver === 'function') {
                     const observer = new IntersectionObserver(entries => {
                         headerVisible = entries[0].isIntersecting;
@@ -361,6 +366,34 @@
 
                     drawGodWarsHeaderBiomes(hoctx, headerW, headerH);
                     headerStaticLayer = hoff;
+                    headerFilterBuffer = null;
+                    headerFilterCtx = null;
+                    if (window.__OSRS_HEADER_FILTER_EXPERIMENT__ === true) {
+                        const filtered = document.createElement('canvas');
+                        filtered.width = hoff.width;
+                        filtered.height = hoff.height;
+                        const fc = filtered.getContext('2d');
+                        const filter = 'blur(' + (1.4 * dpr) + 'px) brightness(0.76) saturate(0.88)';
+                        if (fc && typeof fc.filter === 'string') {
+                            fc.filter = filter;
+                            if (fc.filter !== 'none') {
+                                fc.drawImage(hoff, 0, 0);
+                                headerFilterValue = filter;
+                                headerFilterBuffer = document.createElement('canvas');
+                                headerFilterBuffer.width = hoff.width;
+                                headerFilterBuffer.height = Math.min(hoff.height, Math.ceil((Math.max(headerH * 0.22 + 40, 114) + 20) * dpr));
+                                headerFilterCtx = headerFilterBuffer.getContext('2d');
+                                if (headerFilterCtx) {
+                                    headerCanvas.style.filter = 'none';
+                                    headerCanvas.style.backgroundImage = 'url("' + filtered.toDataURL('image/png') + '")';
+                                    headerCanvas.style.backgroundSize = '100% 100%';
+                                    headerCanvas.style.backgroundRepeat = 'no-repeat';
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
                     // Keep the static bitmap as a CSS background on the same filtered element.
                     // This preserves the shared filter, transform and stacking of both layers.
                     headerCanvas.style.backgroundImage = 'url("' + hoff.toDataURL('image/png') + '")';
@@ -902,12 +935,19 @@
 
                     // 1. Renderowanie 5 biomow i 5 bossow God Wars Dungeon w samym <header>
                     if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {
+                        const displayCtx = headerCtx;
+                        if (headerFilterCtx) {
+                            headerFilterCtx.setTransform(1, 0, 0, 1, 0, 0);
+                            headerFilterCtx.clearRect(0, 0, headerFilterBuffer.width, headerFilterBuffer.height);
+                            headerFilterCtx.drawImage(headerStaticLayer, 0, 0);
+                            headerCtx = headerFilterCtx;
+                        }
                         headerCtx.save();
                         headerCtx.scale(dpr, dpr);
                         // All five animated bosses fit above this conservative lower bound.
                         // Include maximum hover, glow radius and antialiasing margin.
                         const animatedBottom = Math.min(headerH, Math.ceil(Math.max(headerH * 0.22 + 40, 74 + 40) + 4));
-                        headerCtx.clearRect(0, 0, headerW, animatedBottom);
+                        if (!headerFilterCtx) headerCtx.clearRect(0, 0, headerW, animatedBottom);
 
                         if (headerW >= 1120) {
                             drawGeneralGraardor(headerCtx, headerW * 0.055, headerH * 0.19, 0.50, t);
@@ -917,6 +957,18 @@
                             drawCommanderZilyana(headerCtx, headerW * 0.945, headerH * 0.21, 0.50, t);
                         }
                         headerCtx.restore();
+                        if (headerFilterCtx) {
+                            headerCtx = displayCtx;
+                            const paintHeight = Math.min(headerFilterBuffer.height, Math.ceil((animatedBottom + 6) * dpr));
+                            headerCtx.clearRect(0, 0, headerCanvas.width, paintHeight);
+                            headerCtx.save();
+                            headerCtx.beginPath();
+                            headerCtx.rect(0, 0, headerCanvas.width, paintHeight);
+                            headerCtx.clip();
+                            headerCtx.filter = headerFilterValue;
+                            headerCtx.drawImage(headerFilterBuffer, 0, 0);
+                            headerCtx.restore();
+                        }
                         staticHeaderPainted = true;
                     }
 
