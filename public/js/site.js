@@ -15,6 +15,7 @@
             let cachedSheetGidMap = null;
             let pendingSheetGidCatalog = null;
             const sheetCsvCache = new Map();
+            const pendingSheetCsv = new Map();
 
             function deepCloneRows(rows) {
                 if (!Array.isArray(rows)) return [];
@@ -212,6 +213,15 @@
                     return deepCloneRows(sheetCsvCache.get(cacheKey));
                 }
 
+                // Explicit refreshes keep their original independent request semantics.
+                if (forceRefresh) return loadGoogleSheetCsv(sheetName, gidOverride, cacheKey);
+                if (!pendingSheetCsv.has(cacheKey)) {
+                    pendingSheetCsv.set(cacheKey, loadGoogleSheetCsv(sheetName, gidOverride, cacheKey).finally(() => pendingSheetCsv.delete(cacheKey)));
+                }
+                return deepCloneRows(await pendingSheetCsv.get(cacheKey));
+            }
+
+            async function loadGoogleSheetCsv(sheetName, gidOverride, cacheKey) {
                 const directUrl = gidOverride !== null
                     ? `https://docs.google.com/spreadsheets/d/${MAIN_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(gidOverride)}`
                     : `https://docs.google.com/spreadsheets/d/${MAIN_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
