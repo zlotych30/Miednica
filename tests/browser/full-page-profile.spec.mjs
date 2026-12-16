@@ -42,7 +42,11 @@ test('profile full page without selected canvas modules',async({browser},info)=>
       if(mode==='no-header-transform')canvas.style.setProperty('transform','none','important');
      },group);
     }
-    if(group==='prefiltered-header')await expect(page.locator('#headerBiomesCanvas')).toHaveCSS('filter','none');
+    if(group==='prefiltered-header'){
+     const wide=await page.locator('#headerBiomesCanvas').evaluate(c=>c.parentElement.clientWidth>=1120);
+     if(wide)await expect(page.locator('#headerBiomesCanvas')).toHaveCSS('filter','none');
+     else await expect(page.locator('#headerBiomesCanvas')).not.toHaveCSS('filter','none');
+    }
     await page.waitForTimeout(500);
     samples.push(await page.evaluate(async()=>{
      let frames=0;const start=performance.now();
