@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test';
 test('all header boss gradients are reused until resize',async({page})=>{
  await page.goto('/radio-banned.html');
  await page.evaluate(()=>{
+  // This test asserts the original compositor's internal contract.
+  window.__OSRS_HEADER_FILTER_EXPERIMENT__=false;
   document.body.innerHTML='<div id="fixture" style="width:1440px;height:360px"><canvas id="headerBiomesCanvas"></canvas></div><canvas id="worldBgCanvas"></canvas>';
   window.bossGlows=0;
   const original=CanvasRenderingContext2D.prototype.createRadialGradient;
