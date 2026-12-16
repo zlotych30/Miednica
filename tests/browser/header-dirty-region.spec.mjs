@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test';
 test('animated header never paints outside its clear region',async({page})=>{
  await page.goto('/radio-banned.html');
  await page.evaluate(()=>{
+  // This test asserts the original compositor's internal contract.
+  window.__OSRS_HEADER_FILTER_EXPERIMENT__=false;
   document.body.innerHTML='<div id="fixture" style="width:1440px;height:360px"><canvas id="headerBiomesCanvas"></canvas></div><canvas id="worldBgCanvas"></canvas>';
   window.frames=[];window.requestAnimationFrame=cb=>{window.frames.push(cb);return window.frames.length};
   window.IntersectionObserver=class{constructor(){}observe(){}};
