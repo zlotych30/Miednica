@@ -30,3 +30,10 @@
   #discordCalendar .dc-grid button { min-height: 32px; }
   #discordCalendar .dc-status { font-size: 12px; }
 }
+
+#discordCalendar .dc-detail { max-height: 220px; line-height: 1.5; }
+#discordCalendar .dc-event-detail { display: grid; gap: 4px; }
+#discordCalendar .dc-event-detail + .dc-event-detail { border-top: 1px solid #78603c; margin-top: 8px; padding-top: 8px; }
+#discordCalendar .dc-event-detail > a { font-size: 1.1em; margin-bottom: 4px; }
+#discordCalendar .dc-description { border-top: 1px solid #78603c; margin-top: 4px; padding-top: 6px; white-space: pre-wrap; }
+#discordCalendar .dc-description > strong { display: block; color: #ffbd69; margin-bottom: 3px; }
