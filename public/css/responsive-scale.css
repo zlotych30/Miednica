@@ -242,8 +242,8 @@ html[data-mennica-layout-profile="1080p"] .container {
    Add declarations inside these scoped rules when a component needs correction.
    Empty rules intentionally preserve the current cascade and reference appearance.
    Do not override widget-owned inline drag/resize dimensions. */
-html[data-mennica-layout-profile="1080p"] header { /* Header spacing */ }
-html[data-mennica-layout-profile="1080p"] .title-wrapper { /* Logo layout */ }
+html[data-mennica-layout-profile="1080p"] header { min-height: 695.3125px; box-sizing: border-box; }
+html[data-mennica-layout-profile="1080p"] .title-wrapper { min-height: 236px; }
 html[data-mennica-layout-profile="1080p"] .osrs-header-scene.left-scene { /* Left boss */ }
 html[data-mennica-layout-profile="1080p"] .osrs-header-scene.right-scene { /* Right boss */ }
 html[data-mennica-layout-profile="1080p"] .osrs-header-scene.left-scene-dragon { /* Inner left boss */ }
