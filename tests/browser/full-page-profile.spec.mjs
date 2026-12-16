@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
- test.setTimeout(600000);
+ test.setTimeout(720000);
  const results=[];
- for(const group of ['all','prefiltered-header','dirty-world','combined-experiments','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
+ for(const group of ['all','prefiltered-header','dirty-world','combined-experiments','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
   const samples=[];
   for(let i=0;i<3;i++){
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
@@ -12,23 +12,23 @@ test('profile full page without selected canvas modules',async({browser},info)=>
      const u=new URL(r.request().url());
      if(u.hostname!=='127.0.0.1'||u.pathname.startsWith('/api/'))return r.abort();
      const markers=[];
-     if(u.pathname==='/js/braziers.js'&&['no-braziers','no-canvas'].includes(group))markers.push('function init() {');
+     if(u.pathname==='/js/braziers.js'&&['no-braziers','no-canvas','prefiltered-no-braziers'].includes(group))markers.push('function init() {');
      if(u.pathname==='/js/background-effects.js'){
       if(['no-world','no-canvas'].includes(group))markers.push('function initWorldBg() {');
-      if(['no-snow','no-canvas'].includes(group))markers.push('function initSnow() {');
+      if(['no-snow','no-canvas','prefiltered-no-snow'].includes(group))markers.push('function initSnow() {');
      }
-     if(markers.length || (u.pathname==='/js/background-effects.js' && ['no-world-paint','no-header-paint'].includes(group))){
+     if(markers.length || (u.pathname==='/js/background-effects.js' && ['no-world-paint','no-header-paint','prefiltered-no-world-paint'].includes(group))){
       const response=await r.fetch();let body=await response.text();
       for(const marker of markers){if(!body.includes(marker))throw new Error('Initializer marker changed: '+marker);body=body.replace(marker,marker+' return;');}
       if(u.pathname==='/js/background-effects.js'){
-      const paintMarker=group==='no-world-paint'?'if (width >= 900 || !staticWorldPainted) {':group==='no-header-paint'?'if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {':null;
+      const paintMarker=['no-world-paint','prefiltered-no-world-paint'].includes(group)?'if (width >= 900 || !staticWorldPainted) {':group==='no-header-paint'?'if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {':null;
       if(paintMarker){if(!body.includes(paintMarker))throw new Error('Paint marker changed: '+paintMarker);body=body.replace(paintMarker,'if (false) {');}
       }
       return r.fulfill({response,body});
      }
      return r.continue();
     });
-    if(['prefiltered-header','combined-experiments'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
+    if(['prefiltered-header','combined-experiments','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-no-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
     if(['dirty-world','combined-experiments'].includes(group))await page.addInitScript(()=>{window.__OSRS_WORLD_DIRTY_EXPERIMENT__=true;});
     await page.goto('/',{waitUntil:'load'});
     await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
