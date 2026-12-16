@@ -87,8 +87,6 @@
                 // Cache only the motionless stand; invalidate on theme change.
                 let standLayer = null;
                 let standTheme = null;
-                const particleGradients = new Map();
-                const particleSprites = new Map();
                 function drawOrnateStand(ctx, theme) {
                     const shaftTop = bowlBottomY - 6;
                     const shaftBottom = H - 10;
@@ -312,48 +310,6 @@
                         if (radius <= 0.5 || alpha <= 0.01) continue;
 
                         const rgb = p.life < 0.34 ? theme.core : (p.life < 0.7 ? theme.mid : theme.outer);
-                        if (window.__OSRS_BRAZIER_SPRITE_EXPERIMENT__ === true) {
-                            const key = themeIndex * 3 + (p.life < 0.34 ? 0 : p.life < 0.7 ? 1 : 2);
-                            let sprite = particleSprites.get(key);
-                            if (!sprite) {
-                                sprite = document.createElement('canvas');
-                                sprite.width = sprite.height = 128;
-                                const sc = sprite.getContext('2d');
-                                const g = sc.createRadialGradient(64, 64, 0, 64, 64, 63);
-                                g.addColorStop(0, `rgba(${rgb.join(',')},1)`);
-                                g.addColorStop(0.55, `rgba(${theme.mid.join(',')},0.55)`);
-                                g.addColorStop(1, `rgba(${theme.outer.join(',')},0)`);
-                                sc.fillStyle = g;
-                                sc.fillRect(0, 0, 128, 128);
-                                particleSprites.set(key, sprite);
-                            }
-                            ctx.globalAlpha = alpha;
-                            const extent = radius * 64 / 63;
-                            ctx.drawImage(sprite, p.x - extent, p.y - extent, extent * 2, extent * 2);
-                            ctx.globalAlpha = 1;
-                            continue;
-                        }
-                        if (window.__OSRS_BRAZIER_GRADIENT_EXPERIMENT__ === true) {
-                            const key = themeIndex * 3 + (p.life < 0.34 ? 0 : p.life < 0.7 ? 1 : 2);
-                            let gradient = particleGradients.get(key);
-                            if (!gradient) {
-                                gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-                                gradient.addColorStop(0, `rgba(${rgb.join(',')},1)`);
-                                gradient.addColorStop(0.55, `rgba(${theme.mid.join(',')},0.55)`);
-                                gradient.addColorStop(1, `rgba(${theme.outer.join(',')},0)`);
-                                particleGradients.set(key, gradient);
-                            }
-                            ctx.save();
-                            ctx.translate(p.x, p.y);
-                            ctx.scale(radius, radius);
-                            ctx.globalAlpha = alpha;
-                            ctx.fillStyle = gradient;
-                            ctx.beginPath();
-                            ctx.arc(0, 0, 1, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.restore();
-                            continue;
-                        }
                         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
                         g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`);
                         g.addColorStop(0.55, `rgba(${theme.mid[0]}, ${theme.mid[1]}, ${theme.mid[2]}, ${alpha * 0.55})`);
