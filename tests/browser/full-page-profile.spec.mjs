@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
  test.setTimeout(1080000);
  const results=[];
- const groups=['all','dirty-snow','prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','sprite-braziers','prefiltered-sprite-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas'];
+ const groups=['default','all','dirty-snow','prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','sprite-braziers','prefiltered-sprite-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas'];
  const samplesByGroup=new Map(groups.map(group=>[group,[]]));
  // Interleave variants across rounds to reduce bias from changing runner load.
  for(let i=0;i<3;i++){
@@ -35,7 +35,7 @@ test('profile full page without selected canvas modules',async({browser},info)=>
      return r.continue();
     });
     if(['prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','combined-experiments','prefiltered-cached-braziers','prefiltered-sprite-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
-    else await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=false;});
+    else if(group!=='default')await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=false;});
     if(['dirty-world','combined-experiments'].includes(group))await page.addInitScript(()=>{window.__OSRS_WORLD_DIRTY_EXPERIMENT__=true;});
     if(['cached-braziers','prefiltered-cached-braziers'].includes(group))await page.addInitScript(()=>{window.__OSRS_BRAZIER_GRADIENT_EXPERIMENT__=true;});
     if(['sprite-braziers','prefiltered-sprite-braziers'].includes(group))await page.addInitScript(()=>{window.__OSRS_BRAZIER_SPRITE_EXPERIMENT__=true;});
@@ -61,7 +61,7 @@ test('profile full page without selected canvas modules',async({browser},info)=>
       }
      },group);
     }
-    if(group==='prefiltered-header'){
+    if(group==='prefiltered-header'||group==='default'){
      const wide=await page.locator('#headerBiomesCanvas').evaluate(c=>c.parentElement.clientWidth>=1120);
      if(wide)await expect(page.locator('#headerBiomesCanvas')).toHaveCSS('filter','none');
      else await expect(page.locator('#headerBiomesCanvas')).not.toHaveCSS('filter','none');
@@ -70,7 +70,9 @@ test('profile full page without selected canvas modules',async({browser},info)=>
     samples.push(await page.evaluate(async()=>{
      let frames=0;const start=performance.now();
      await new Promise(resolve=>{function tick(){frames++;if(performance.now()-start>=1500)resolve();else requestAnimationFrame(tick);}requestAnimationFrame(tick);});
-     return {fps:frames*1000/(performance.now()-start),loadMs:performance.getEntriesByType('navigation')[0].loadEventEnd};
+     const nav=performance.getEntriesByType('navigation')[0];
+     const canvas=document.querySelector('#headerBiomesCanvas');
+     return {fps:frames*1000/(performance.now()-start),loadMs:nav.loadEventEnd,headerWidth:canvas.parentElement.clientWidth,headerFilter:getComputedStyle(canvas).filter,domContentLoadedMs:nav.domContentLoadedEventEnd,resourceCount:performance.getEntriesByType('resource').length};
     }));
    }finally{await page.close();}
   }
