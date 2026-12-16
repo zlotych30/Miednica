@@ -904,7 +904,10 @@
                     if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {
                         headerCtx.save();
                         headerCtx.scale(dpr, dpr);
-                        headerCtx.clearRect(0, 0, headerW, headerH);
+                        // All five animated bosses fit above this conservative lower bound.
+                        // Include maximum hover, glow radius and antialiasing margin.
+                        const animatedBottom = Math.min(headerH, Math.ceil(Math.max(headerH * 0.22 + 40, 74 + 40) + 4));
+                        headerCtx.clearRect(0, 0, headerW, animatedBottom);
 
                         if (headerW >= 1120) {
                             drawGeneralGraardor(headerCtx, headerW * 0.055, headerH * 0.19, 0.50, t);
