@@ -8,7 +8,8 @@
     "run_worker_first": ["/radio-banned.html"]
   },
   "vars": {
-    "DISCORD_EVENTS_CHANNEL_ID": "937443397852090418"
+    "DISCORD_EVENTS_CHANNEL_ID": "937443397852090418",
+    "DISCORD_GUILD_ID": "411148241443487754"
   },
   "d1_databases": [
     {
@@ -18,7 +19,7 @@
     }
   ],
   "secrets": {
-    "required": ["DISCORD_WEBHOOK_SECRET", "DISCORD_EVENTS_WEBHOOK_SECRET"]
+    "required": ["DISCORD_WEBHOOK_SECRET", "DISCORD_EVENTS_WEBHOOK_SECRET", "DISCORD_BOT_TOKEN"]
   },
   "previews": {}
 }
