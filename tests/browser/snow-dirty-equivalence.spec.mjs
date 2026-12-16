@@ -19,6 +19,8 @@ test('dirty snow preserves every pixel through motion and resizing',async({page}
   const hashes=[];
   for(const [width,height] of [[1440,900],[390,844],[1280,720]]){
    await page.setViewportSize({width,height});
+   await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+   await expect.poll(()=>page.evaluate(()=>{const c=document.querySelector('#snowCanvas');return [c.width,c.height,innerWidth,innerHeight]})).toEqual([width,height,width,height]);
    hashes.push(...await page.evaluate(async()=>{
     const canvas=document.querySelector('#snowCanvas'),ctx=canvas.getContext('2d'),out=[];
     for(let i=0;i<180;i++){
