@@ -126,7 +126,7 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
         if (!state?.video_id || state.video_id !== expectedVideoId || Number(state.started_at) !== expectedStartedAt) {
           return Response.json({ success: false, stale: true }, { status: 409 });
         }
-        if (Date.now() - expectedStartedAt < 20000) return Response.json({ error: "Utwor nie mogl sie jeszcze zakonczyc." }, { status: 409 });
+        // Short tracks can end immediately; the track identity and conditional update prevent stale advances.
         const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
         const now = Date.now();
         const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, expectedVideoId, expectedStartedAt).run();
