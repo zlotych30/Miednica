@@ -899,8 +899,9 @@
                     if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {
                         headerCtx.save();
                         headerCtx.scale(dpr, dpr);
-                        headerCtx.clearRect(0, 0, headerW, headerH);
+                        headerCtx.globalCompositeOperation = 'copy';
                         headerCtx.drawImage(headerStaticLayer, 0, 0, headerW, headerH);
+                        headerCtx.globalCompositeOperation = 'source-over';
 
                         if (headerW >= 1120) {
                             drawGeneralGraardor(headerCtx, headerW * 0.055, headerH * 0.19, 0.50, t);
