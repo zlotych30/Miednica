@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {writeFileSync} from 'node:fs';
+test('profile full page without selected canvas modules',async({browser},info)=>{
+ test.setTimeout(180000);
+ const results=[];
+ for(const group of ['all','no-braziers','no-world','no-snow','no-canvas']){
+  const samples=[];
+  for(let i=0;i<3;i++){
+   const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
+   try{
+    await page.route('**/*',async r=>{
+     const u=new URL(r.request().url());
+     if(u.hostname!=='127.0.0.1'||u.pathname.startsWith('/api/'))return r.abort();
+     const markers=[];
+     if(u.pathname==='/js/braziers.js'&&['no-braziers','no-canvas'].includes(group))markers.push('function init() {');
+     if(u.pathname==='/js/background-effects.js'){
+      if(['no-world','no-canvas'].includes(group))markers.push('function initWorldBg() {');
+      if(['no-snow','no-canvas'].includes(group))markers.push('function initSnow() {');
+     }
+     if(markers.length){
+      const response=await r.fetch();let body=await response.text();
+      for(const marker of markers){if(!body.includes(marker))throw new Error('Initializer marker changed: '+marker);body=body.replace(marker,marker+' return;');}
+      return r.fulfill({response,body});
+     }
+     return r.continue();
+    });
+    await page.goto('/',{waitUntil:'load'});
+    await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
+    await page.waitForTimeout(500);
+    samples.push(await page.evaluate(async()=>{
+     let frames=0;const start=performance.now();
+     await new Promise(resolve=>{function tick(){frames++;if(performance.now()-start>=1500)resolve();else requestAnimationFrame(tick);}requestAnimationFrame(tick);});
+     return {fps:frames*1000/(performance.now()-start),loadMs:performance.getEntriesByType('navigation')[0].loadEventEnd};
+    }));
+   }finally{await page.close();}
+  }
+  const median=k=>samples.map(x=>x[k]).sort((a,b)=>a-b)[1];
+  results.push({group,fps:median('fps'),loadMs:median('loadMs'),samples});
+ }
+ console.log('FULL_PAGE_PROFILE '+info.project.name+' '+JSON.stringify(results));
+ writeFileSync(info.outputPath('full-page-profile.json'),JSON.stringify(results,null,2));
+});
