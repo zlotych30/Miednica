@@ -222,9 +222,18 @@ html[data-mennica-scale="desktop-reference"] .container {
 
 /* Preserve reference sidebar spacing under fractional CSS zoom.
    Chromium rounds individual tab borders and line boxes at fractional zoom. */
-html[data-mennica-scale="desktop-reference"] .osrs-side-stones {
+html[data-mennica-layout-profile="1080p"] .osrs-side-stones {
     min-height: 735px;
 }
-html[data-mennica-scale="desktop-reference"] .osrs-workspace {
+html[data-mennica-layout-profile="1080p"] .osrs-workspace {
     min-height: 853.625px;
+}
+
+/* 1440p is the reference composition. Keep profile-specific adjustments
+   below scoped to their own profile; never override the reference globally. */
+html[data-mennica-layout-profile="1080p"] {
+    --mennica-profile-workspace-width: 1420px;
+}
+html[data-mennica-layout-profile="1080p"] .container {
+    max-width: var(--mennica-profile-workspace-width);
 }
