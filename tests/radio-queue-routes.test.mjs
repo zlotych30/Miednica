@@ -23,3 +23,12 @@ test('empty queue response retains wallet and vote fields',async()=>{
  assert.equal(typeof serverNow,'number');
  assert.deepEqual(body,{state:null,queue:[],listenerCount:0,skipVoteCount:0,skipVotedByMe:false,clueSkipBalance:0,clueStandardSkipBalance:0,clueHardSkipBalance:0});
 });
+
+test('advance accepts short completed tracks without a 20 second minimum',async()=>{
+ const url=new URL('https://example.test/api/radio/advance');
+ const startedAt=Date.now()-1000;
+ const env={DB:{prepare(q){return {bind(){return this},first:async()=>q.includes('radio_state')?{current_queue_id:1,video_id:'abcdefghijk',started_at:startedAt}:{id:2,video_id:'lmnopqrstuv'},run:async()=>({meta:{changes:1}})}},batch:async()=>[]}};
+ const r=await handleRadioQueue(new Request(url,{method:'POST',body:JSON.stringify({videoId:'abcdefghijk',startedAt})}),env,url,async()=>{});
+ assert.equal(r.status,200);
+ assert.equal((await r.json()).success,true);
+});
