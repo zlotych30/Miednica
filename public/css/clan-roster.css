@@ -24,3 +24,17 @@
         #clan-roster-ticker .ticker-track { animation-name: none; will-change: auto; }
     }
 }
+
+/* Firefox: replace the moving viewport mask with stationary edge fades.
+   The fades use the same background gradient as the roster bar. */
+@supports (-moz-appearance: none) {
+    #clan-roster-ticker .ticker-window { mask-image: none; position: relative; }
+    #clan-roster-ticker .ticker-window::before,
+    #clan-roster-ticker .ticker-window::after {
+        content: ""; position: absolute; top: 0; bottom: 0; width: 2%;
+        pointer-events: none; z-index: 1;
+        background: linear-gradient(180deg,#30261a,#17120d);
+    }
+    #clan-roster-ticker .ticker-window::before { left: 0; mask-image: linear-gradient(90deg,#000,transparent); }
+    #clan-roster-ticker .ticker-window::after { right: 0; mask-image: linear-gradient(270deg,#000,transparent); }
+}
