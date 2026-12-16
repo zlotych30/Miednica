@@ -378,6 +378,9 @@
                             fc.filter = filter;
                             if (fc.filter !== 'none') {
                                 fc.drawImage(hoff, 0, 0);
+                                // The CSS background must not be composited twice under the filtered animated patch.
+                                const patchHeight = Math.min(hoff.height, Math.ceil((Math.min(headerH, Math.ceil(Math.max(headerH * 0.22 + 40, 114) + 4)) + 6) * dpr));
+                                fc.clearRect(0, 0, hoff.width, patchHeight);
                                 headerFilterValue = filter;
                                 headerFilterBuffer = document.createElement('canvas');
                                 headerFilterBuffer.width = hoff.width;
