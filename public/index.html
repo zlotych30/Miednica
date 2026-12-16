@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="/css/osrs-skin.css">
     <link rel="stylesheet" href="/css/wom-activity.css">
     <link rel="stylesheet" href="/css/discord-event-board.css">
+    <link rel="stylesheet" href="/css/discord-calendar.css">
     <link rel="stylesheet" href="/css/responsive-scale.css">
     <link rel="stylesheet" href="/css/clan-achievements.css">
 </head>
@@ -301,6 +302,10 @@
         <div id="duckEditActions" class="duck-edit-actions" hidden aria-live="polite">
           <span>Tryb edycji odblokowany. Polozenie kaczek jest stale i wspolne dla wszystkich.</span>
         </div>
+            <section id="discordCalendar" aria-label="Kalendarz wydarzeń Discord">
+                <div class="dc-nav"><button type="button" data-dc-step="-1" aria-label="Poprzedni miesiąc">‹</button><span class="dc-month"></span><button type="button" data-dc-step="1" aria-label="Następny miesiąc">›</button></div>
+                <div class="dc-grid"></div><div class="dc-status" aria-live="polite"></div><div class="dc-detail" hidden></div>
+            </section>
         </div><!-- /header-corner -->
 
         <!-- KOMPAKTOWE PODIUM TOP 3 WEEKLY EXPERIENCE (WISE OLD MAN GRUPA 14406) -->
@@ -1338,6 +1343,7 @@
 <script src="/js/radio.js"></script>
 
     <script src="/js/discord-event-board.js"></script>
+    <script src="/js/discord-calendar.js"></script>
     <script src="/js/clan-achievements.js"></script>
     <script src="/js/responsive-scale.js"></script>
 </body>
