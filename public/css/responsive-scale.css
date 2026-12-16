@@ -219,3 +219,12 @@ html[data-mennica-scale="scroll"] {
 html[data-mennica-scale="desktop-reference"] .container {
     max-width: 1420px;
 }
+
+/* Preserve reference sidebar spacing under fractional CSS zoom.
+   Chromium rounds individual tab borders and line boxes at fractional zoom. */
+html[data-mennica-scale="desktop-reference"] .osrs-side-stones {
+    min-height: 735px;
+}
+html[data-mennica-scale="desktop-reference"] .osrs-workspace {
+    min-height: 853.625px;
+}
