@@ -14,7 +14,7 @@ function bundle(pattern,ext,folder,tag){
   if(ext==='css'&&parts.some(s=>/@(?:import|charset)\b/i.test(s)))return run;
   // Classic script directive prologues must remain per-file; only combine
   // scripts with matching strictness and no document.currentScript dependency.
-  if(ext==='js'&&(parts.some(s=>/document\s*\.\s*currentScript|document\s*\.\s*write\s*\(/.test(s))||parts.some(s=>/['"]use strict['"]/.test(s))))return run;
+  if(ext==='js'&&(parts.some(s=>/document\s*\.\s*currentScript|document\s*\.\s*write\s*\(/.test(s))||parts.some(s=>/^\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/[^\n]*\n\s*)*['"]use strict['"]/.test(s))))return run;
   const name='bundle-'+(++count)+'.'+ext;
   writeFileSync(output+'/'+folder+'/'+name,parts.join(ext==='js'?'\n;\n':'\n'));
   return tag('/'+folder+'/'+name);
