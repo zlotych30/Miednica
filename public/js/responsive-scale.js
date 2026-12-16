@@ -31,7 +31,7 @@
         const zoomRatio = currentDpr / initialDpr;
 
         return {
-            width: Math.max(1, window.innerWidth * zoomRatio),
+            width: Math.max(1, Math.min(window.innerWidth, window.screen.width || window.innerWidth) * zoomRatio),
             height: Math.max(1, window.innerHeight * zoomRatio)
         };
     }
