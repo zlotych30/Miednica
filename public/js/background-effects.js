@@ -361,6 +361,11 @@
 
                     drawGodWarsHeaderBiomes(hoctx, headerW, headerH);
                     headerStaticLayer = hoff;
+                    // Keep the static bitmap as a CSS background on the same filtered element.
+                    // This preserves the shared filter, transform and stacking of both layers.
+                    headerCanvas.style.backgroundImage = 'url("' + hoff.toDataURL('image/png') + '")';
+                    headerCanvas.style.backgroundSize = '100% 100%';
+                    headerCanvas.style.backgroundRepeat = 'no-repeat';
                 }
 
                 function rebuildStaticScene() {
@@ -899,9 +904,7 @@
                     if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {
                         headerCtx.save();
                         headerCtx.scale(dpr, dpr);
-                        headerCtx.globalCompositeOperation = 'copy';
-                        headerCtx.drawImage(headerStaticLayer, 0, 0, headerW, headerH);
-                        headerCtx.globalCompositeOperation = 'source-over';
+                        headerCtx.clearRect(0, 0, headerW, headerH);
 
                         if (headerW >= 1120) {
                             drawGeneralGraardor(headerCtx, headerW * 0.055, headerH * 0.19, 0.50, t);
