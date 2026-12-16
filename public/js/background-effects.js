@@ -40,10 +40,20 @@
                     height = canvas.height = window.innerHeight;
                 });
 
+                const dirtySnow = window.__OSRS_SNOW_DIRTY_EXPERIMENT__ === true;
                 let tick = 0;
                 function animate() {
                     tick += 0.012;
-                    ctx.clearRect(0, 0, width, height);
+                    if (dirtySnow) {
+                        // Clear every previous flake before drawing any new one.
+                        for (const f of flakes) {
+                            const left = Math.floor(f.x - f.r - 2);
+                            const top = Math.floor(f.y - f.r - 2);
+                            ctx.clearRect(left, top, Math.ceil(f.x + f.r + 2) - left, Math.ceil(f.y + f.r + 2) - top);
+                        }
+                    } else {
+                        ctx.clearRect(0, 0, width, height);
+                    }
 
                     for (let i = 0; i < flakes.length; i++) {
                         const f = flakes[i];
