@@ -18,6 +18,7 @@
     const COMPACT_LAYOUT = Object.freeze({ width: 1280, height: 720 });
     const MIN_SCALE = 0.55;
     const DESKTOP_REFERENCE_WIDTH = 2560;
+    const DESKTOP_REFERENCE_ZOOM = 1.2;
     const DESKTOP_MIN_WIDTH = 1920;
     const root = document.documentElement;
     const initialDpr = Math.max(1, window.devicePixelRatio || 1);
@@ -49,7 +50,7 @@
 
         const viewport = getEffectiveViewport();
         const desktopReference = viewport.width >= DESKTOP_MIN_WIDTH;
-        const fitScale = desktopReference ? viewport.width / DESKTOP_REFERENCE_WIDTH : calculateFit(viewport);
+        const fitScale = desktopReference ? DESKTOP_REFERENCE_ZOOM * viewport.width / DESKTOP_REFERENCE_WIDTH : calculateFit(viewport);
         const scale = Math.max(MIN_SCALE, fitScale);
         const mode = desktopReference ? 'desktop-reference' : fitScale >= 0.9999
             ? 'natural'
