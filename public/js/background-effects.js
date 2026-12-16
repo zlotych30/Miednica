@@ -480,13 +480,14 @@
                     c.translate(x, y);
                     c.scale(sc, sc);
 
-                    const glow = c.createRadialGradient(0, -68, 8, 0, -68, 125);
-                    glow.addColorStop(0, `rgba(255, 52, 20, ${0.32 * flame})`);
-                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    const glow = constantBossGlow(c, 'kril', -68, 125, 'rgba(255, 52, 20, 0.32)');
+                    c.save();
+                    c.globalAlpha *= flame;
                     c.fillStyle = glow;
                     c.beginPath();
                     c.arc(0, -68, 125, 0, Math.PI * 2);
                     c.fill();
+                    c.restore();
 
                     poly(c, [[-58, 6], [58, 6], [70, 14], [-70, 14]], 'rgba(0,0,0,0.68)');
                     // Nogi demona i kopyta
@@ -524,13 +525,14 @@
                     c.translate(x, y + hover);
                     c.scale(sc, sc);
 
-                    const glow = c.createRadialGradient(0, -68, 8, 0, -68, 130);
-                    glow.addColorStop(0, `rgba(176, 82, 255, ${0.32 * pulse})`);
-                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    const glow = constantBossGlow(c, 'nex', -68, 130, 'rgba(176, 82, 255, 0.32)');
+                    c.save();
+                    c.globalAlpha *= pulse;
                     c.fillStyle = glow;
                     c.beginPath();
                     c.arc(0, -68, 130, 0, Math.PI * 2);
                     c.fill();
+                    c.restore();
 
                     // Antyczne purpurowe skrzydla Zarosa
                     poly(c, [[-24, -92], [-96, -136 + wing], [-78, -76 + wing * 0.5], [-30, -64]], '#4d1f7a', '#160726', 1.4);
@@ -638,9 +640,10 @@
                     const pulse = .72 + Math.sin(t*3.1)*.18;
                     const wing = Math.sin(t*2.2)*9;
                     c.save(); c.translate(x,y); c.scale(sc,sc);
-                    const aura=c.createRadialGradient(0,-86,8,0,-86,145);
-                    aura.addColorStop(0,`rgba(225,35,83,${.30*pulse})`); aura.addColorStop(1,'rgba(0,0,0,0)');
+                    const aura=constantBossGlow(c, 'verzik', -86, 145, 'rgba(225,35,83,.30)');
+                    c.save(); c.globalAlpha *= pulse;
                     c.fillStyle=aura; c.beginPath(); c.arc(0,-86,145,0,Math.PI*2); c.fill();
+                    c.restore();
                     poly(c,[[-70,8],[-35,3],[0,9],[38,3],[72,8],[54,18],[-54,18]],'rgba(0,0,0,.62)');
                     // pajecze konczyny
                     poly(c,[[-34,-70],[-62,-48],[-112,-20],[-106,-12],[-55,-35],[-20,-42]],'#4b1729','#160710',2);
@@ -754,9 +757,10 @@
                 function drawGreatOlm(c, x, y, sc, t) {
                     const sway=Math.sin(t*1.25)*3, pulse=.72+Math.sin(t*2.8)*.22;
                     c.save(); c.translate(x,y); c.scale(sc,sc);
-                    const glow=c.createRadialGradient(0,-80,8,0,-80,155);
-                    glow.addColorStop(0,`rgba(62,255,166,${.27*pulse})`); glow.addColorStop(1,'rgba(0,0,0,0)');
+                    const glow=constantBossGlow(c, 'olm', -80, 155, 'rgba(62,255,166,.27)');
+                    c.save(); c.globalAlpha *= pulse;
                     c.fillStyle=glow; c.beginPath(); c.arc(0,-80,155,0,Math.PI*2); c.fill();
+                    c.restore();
                     poly(c,[[-94,9],[-55,0],[50,0],[94,9],[70,20],[-70,20]],'rgba(0,0,0,.68)');
                     // rozlozyste smocze lapy i pazury
                     poly(c,[[-60,-56],[-35,-53],[-50,3],[-77,8]],'#aebdb6','#17251e',1.6);
@@ -791,13 +795,14 @@
                     c.scale(sc, sc);
 
                     // Toksyczna aura bagna i plusk wody
-                    const glow = c.createRadialGradient(0, -68, 8, 0, -68, 125);
-                    glow.addColorStop(0, `rgba(0, 235, 145, ${0.26 * venom})`);
-                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    const glow = constantBossGlow(c, 'zulrah', -68, 125, 'rgba(0, 235, 145, 0.26)');
+                    c.save();
+                    c.globalAlpha *= venom;
                     c.fillStyle = glow;
                     c.beginPath();
                     c.arc(0, -68, 125, 0, Math.PI * 2);
                     c.fill();
+                    c.restore();
 
                     // Kregi na wodzie u podstawy weza
                     c.strokeStyle = 'rgba(72, 235, 178, 0.42)';
