@@ -84,7 +84,10 @@
                     phase: i * 1.1 + seedOffset
                 }));
 
-                function drawOrnateStand(theme) {
+                // Cache only the motionless stand; invalidate on theme change.
+                let standLayer = null;
+                let standTheme = null;
+                function drawOrnateStand(ctx, theme) {
                     const shaftTop = bowlBottomY - 6;
                     const shaftBottom = H - 10;
                     const shaftW = 36;
@@ -265,7 +268,21 @@
                     ctx.fill();
 
                     // 2. Monumentalny kuty stojak i misa
-                    drawOrnateStand(theme);
+                    if (!standLayer || standTheme !== theme) {
+                        if (!standLayer) {
+                            standLayer = document.createElement('canvas');
+                            standLayer.width = W;
+                            standLayer.height = H;
+                        }
+                        const standCtx = standLayer.getContext('2d');
+                        if (standCtx) {
+                            standCtx.clearRect(0, 0, W, H);
+                            drawOrnateStand(standCtx, theme);
+                            standTheme = theme;
+                        }
+                    }
+                    if (standTheme === theme) ctx.drawImage(standLayer, 0, 0);
+                    else drawOrnateStand(ctx, theme);
 
                     // 3. Dostojny, wysoki ogien igrzysk (powolny, gesty, epicki)
                     ctx.save();

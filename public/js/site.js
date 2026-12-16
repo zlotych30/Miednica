@@ -13,7 +13,9 @@
         const OSRS_CORE = (() => {
             const MAIN_SHEET_ID = '1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA';
             let cachedSheetGidMap = null;
+            let pendingSheetGidCatalog = null;
             const sheetCsvCache = new Map();
+            const pendingSheetCsv = new Map();
 
             function deepCloneRows(rows) {
                 if (!Array.isArray(rows)) return [];
@@ -163,6 +165,12 @@
 
             async function getSheetGidCatalog() {
                 if (cachedSheetGidMap) return cachedSheetGidMap.map(item => ({ ...item }));
+                if (!pendingSheetGidCatalog) pendingSheetGidCatalog = loadSheetGidCatalog().finally(() => { pendingSheetGidCatalog = null; });
+                const catalog = await pendingSheetGidCatalog;
+                return catalog.map(item => ({ ...item }));
+            }
+
+            async function loadSheetGidCatalog() {
                 const htmlUrl = `https://docs.google.com/spreadsheets/d/${MAIN_SHEET_ID}/htmlview`;
                 const endpoints = [
                     htmlUrl,
@@ -205,6 +213,15 @@
                     return deepCloneRows(sheetCsvCache.get(cacheKey));
                 }
 
+                // Explicit refreshes keep their original independent request semantics.
+                if (forceRefresh) return loadGoogleSheetCsv(sheetName, gidOverride, cacheKey);
+                if (!pendingSheetCsv.has(cacheKey)) {
+                    pendingSheetCsv.set(cacheKey, loadGoogleSheetCsv(sheetName, gidOverride, cacheKey).finally(() => pendingSheetCsv.delete(cacheKey)));
+                }
+                return deepCloneRows(await pendingSheetCsv.get(cacheKey));
+            }
+
+            async function loadGoogleSheetCsv(sheetName, gidOverride, cacheKey) {
                 const directUrl = gidOverride !== null
                     ? `https://docs.google.com/spreadsheets/d/${MAIN_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${encodeURIComponent(gidOverride)}`
                     : `https://docs.google.com/spreadsheets/d/${MAIN_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
@@ -361,7 +378,10 @@
         // =========================================================================
         // IZOLOWANA INICJALIZACJA WSZYSTKICH MODULOW I ZAKLADEK
         // =========================================================================
+        let osrsModulesInitialized = false;
         function initAllOsrsModules() {
+            if (osrsModulesInitialized) return;
+            osrsModulesInitialized = true;
             const chats = document.querySelectorAll('.osrs-chat-wrapper');
             if (chats.length > 1) {
                 for (let i = 1; i < chats.length; i++) {
