@@ -10,3 +10,6 @@ Achievements initialization validates required DOM children before marking the r
 
 ## Drop pagination and GP detail rows
 GET /api/clan/achievements?dropPage=N returns 30 non-Collection Log events ordered by created_at and id descending, plus dropPagination {page,pages,total,pageSize}. Collection Log remains independent and unpaginated. GP aggregates and their details remain independent of pagination. Detail rows expose itemName and reuse clan-drop-item-highlight. The client clamps to the returned page and scrolls the list to its top on navigation.
+
+## Scheduled events calendar
+Independent #discordCalendar module, js/discord-calendar.js and css/discord-calendar.css. GET /api/discord/calendar uses DISCORD_GUILD_ID and secret DISCORD_BOT_TOKEN, read-only Discord REST, 60s per-isolate cache. Only scheduled/active external events (no channel ID) are exposed to avoid publishing private channel events. Public fields: name, description, start/end, location, interested count and event URL. Warsaw time, refresh every 60s while visible. Existing message feed unchanged. Live API and responsive browser tests pending.
