@@ -13,6 +13,7 @@ test('cached brazier gradients preserve flame appearance across themes',async({p
    const radial=CanvasRenderingContext2D.prototype.createRadialGradient;
    CanvasRenderingContext2D.prototype.createRadialGradient=function(...args){if(this.canvas.id.startsWith('osrsBrazier'))window.gradientCount++;return radial.apply(this,args)};
   },experimental);
+  await page.addScriptTag({content:'const OSRS_CORE = { showToast() {} };'});
   await page.addScriptTag({url:'/js/braziers.js'});
   results.push(await page.evaluate(()=>{
    OSRS_BRAZIERS.init();
