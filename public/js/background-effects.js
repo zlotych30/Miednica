@@ -898,9 +898,16 @@
                     // 1. Renderowanie 5 biomow i 5 bossow God Wars Dungeon w samym <header>
                     if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {
                         headerCtx.save();
-                        headerCtx.scale(dpr, dpr);
+                        // Copy the cached bitmap directly in device pixels when geometry matches.
+                        // Preserve the original sampling for fractional backing-store dimensions.
                         headerCtx.globalCompositeOperation = 'copy';
-                        headerCtx.drawImage(headerStaticLayer, 0, 0, headerW, headerH);
+                        if (headerStaticLayer.width === headerW * dpr && headerStaticLayer.height === headerH * dpr) {
+                            headerCtx.drawImage(headerStaticLayer, 0, 0);
+                            headerCtx.scale(dpr, dpr);
+                        } else {
+                            headerCtx.scale(dpr, dpr);
+                            headerCtx.drawImage(headerStaticLayer, 0, 0, headerW, headerH);
+                        }
                         headerCtx.globalCompositeOperation = 'source-over';
 
                         if (headerW >= 1120) {
