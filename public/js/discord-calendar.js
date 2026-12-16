@@ -14,10 +14,32 @@
     for (const e of events.filter(e => dayKey(new Date(e.start)) === key)) {
       const link = document.createElement("a");
       link.href = e.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = e.name;
-      const info = document.createElement("div");
-      info.textContent = new Date(e.start).toLocaleString("pl-PL",{timeZone:zone}) + (e.location ? " • "+e.location : "") + (e.interested == null ? "" : " • Zainteresowani: "+e.interested);
-      const desc = document.createElement("div"); desc.textContent = e.description;
-      detail.append(link,info,desc);
+      const item = document.createElement("div");
+      item.className = "dc-event-detail";
+      item.append(link);
+      const addRow = (label, value) => {
+        const row = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        row.append(strong, document.createTextNode(String(value)));
+        item.append(row);
+      };
+      const start = new Date(e.start);
+      addRow("Data", start.toLocaleDateString("pl-PL",{timeZone:zone,day:"2-digit",month:"2-digit",year:"numeric"}));
+      addRow("Godzina", start.toLocaleTimeString("pl-PL",{timeZone:zone,hour:"2-digit",minute:"2-digit"}));
+      if(e.location) addRow("Lokalizacja",e.location);
+      if(e.interested != null) addRow("Zainteresowani",e.interested);
+      if(e.description) {
+        const desc = document.createElement("div");
+        desc.className = "dc-description";
+        const label = document.createElement("strong");
+        label.textContent = "Opis wydarzenia";
+        const body = document.createElement("div");
+        body.textContent = e.description;
+        desc.append(label,body);
+        item.append(desc);
+      }
+      detail.append(item);
     }
     detail.hidden = !detail.childElementCount;
   }
@@ -32,7 +54,7 @@
       const b=document.createElement("button"); b.type="button"; b.textContent=d;
       if(key===dayKey(new Date())) b.classList.add("dc-today");
       const matches=events.filter(e=>dayKey(new Date(e.start))===key);
-      if(matches.length){b.classList.add("dc-event"); b.title=matches.map(e=>e.name).join("\n"); b.setAttribute("aria-label",key+": "+b.title); b.addEventListener("mouseenter",()=>show(key)); b.addEventListener("focus",()=>show(key)); b.addEventListener("click",()=>show(key));}
+      if(matches.length){b.classList.add("dc-event"); b.title=matches.map(e=>e.name).join("\n"); b.setAttribute("aria-label",key+": "+b.title); b.addEventListener("mouseenter",()=>show(key)); b.addEventListener("mouseleave",()=>{selected=null;detail.hidden=true;}); b.addEventListener("blur",()=>{selected=null;detail.hidden=true;}); b.addEventListener("focus",()=>show(key)); b.addEventListener("click",()=>show(key));}
       else b.disabled=true;
       grid.append(b);
     }
