@@ -237,3 +237,19 @@ html[data-mennica-layout-profile="1080p"] {
 html[data-mennica-layout-profile="1080p"] .container {
     max-width: var(--mennica-profile-workspace-width);
 }
+
+/* FULL HD COMPONENT PROFILE — independent adjustment points.
+   Add declarations inside these scoped rules when a component needs correction.
+   Empty rules intentionally preserve the current cascade and reference appearance.
+   Do not override widget-owned inline drag/resize dimensions. */
+html[data-mennica-layout-profile="1080p"] header { /* Header spacing */ }
+html[data-mennica-layout-profile="1080p"] .title-wrapper { /* Logo layout */ }
+html[data-mennica-layout-profile="1080p"] .osrs-header-scene.left-scene { /* Left boss */ }
+html[data-mennica-layout-profile="1080p"] .osrs-header-scene.right-scene { /* Right boss */ }
+html[data-mennica-layout-profile="1080p"] .osrs-header-scene.left-scene-dragon { /* Inner left boss */ }
+html[data-mennica-layout-profile="1080p"] .osrs-header-scene.right-scene-rune { /* Inner right boss */ }
+html[data-mennica-layout-profile="1080p"] .clan-activity-panel { /* Clan activity */ }
+html[data-mennica-layout-profile="1080p"] .clan-name-changes-panel { /* Name changes */ }
+html[data-mennica-layout-profile="1080p"] .header-corner { /* Header corner */ }
+html[data-mennica-layout-profile="1080p"] #osrsChat { /* Chat placement */ }
+html[data-mennica-layout-profile="1080p"] #mennicaRadioDock { /* Radio placement */ }
