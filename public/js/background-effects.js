@@ -994,7 +994,15 @@
                     // The world layer starts with a fully opaque sky covering every pixel.
                     // Its full-size copy replaces the previous frame without a separate clear.
                     if (staticLayer) {
-                        ctx.drawImage(staticLayer, 0, 0, width, height);
+                        if (window.__OSRS_WORLD_DIRTY_EXPERIMENT__ === true && staticWorldPainted && width >= 900 && staticLayer.width === width * dpr && staticLayer.height === height * dpr) {
+                            // Embers never rise above 34% of the viewport. Bosses may
+                            // extend higher on short viewports, so reserve 400 CSS px.
+                            const top = Math.max(0, Math.floor(Math.min(height * 0.33, height * 0.91 - 400) * dpr));
+                            const rows = staticLayer.height - top;
+                            ctx.drawImage(staticLayer, 0, top, staticLayer.width, rows, 0, top / dpr, width, rows / dpr);
+                        } else {
+                            ctx.drawImage(staticLayer, 0, 0, width, height);
+                        }
                     } else {
                         ctx.clearRect(0, 0, width, height);
                     }
