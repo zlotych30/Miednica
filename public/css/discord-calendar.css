@@ -48,3 +48,11 @@
 #discordCalendar .dc-status { color: #c7b18a; }
 #discordCalendar .dc-detail { background: transparent; color: #ead9bd; }
 #discordCalendar .dc-event-detail strong { color: #ffcf8a; }
+
+#discordCalendar .dc-detail { max-height: none; overflow: visible; font-size: 11px; line-height: 1.35; padding: 4px; }
+#discordCalendar .dc-event-detail { gap: 2px; }
+#discordCalendar .dc-description { margin-top: 3px; padding-top: 4px; }
+#discordCalendar .dc-grid .dc-event { animation: dc-event-pulse 2.8s ease-in-out infinite; }
+@keyframes dc-event-pulse { 0%,100% { background-color: rgba(88,135,53,.28); } 50% { background-color: rgba(88,135,53,.53); } }
+#discordCalendar .dc-grid .dc-event:hover, #discordCalendar .dc-grid .dc-event:focus-visible { animation: none; background-color: rgba(88,135,53,.53); }
+@media (prefers-reduced-motion: reduce) { #discordCalendar .dc-grid .dc-event { animation: none; } }
