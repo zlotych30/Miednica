@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
- test.setTimeout(180000);
+ test.setTimeout(240000);
  const results=[];
- for(const group of ['all','no-braziers','no-world','no-snow','no-canvas']){
+ for(const group of ['all','no-braziers','no-world','no-world-paint','no-header-paint','no-snow','no-canvas']){
   const samples=[];
   for(let i=0;i<3;i++){
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
@@ -17,9 +17,13 @@ test('profile full page without selected canvas modules',async({browser},info)=>
       if(['no-world','no-canvas'].includes(group))markers.push('function initWorldBg() {');
       if(['no-snow','no-canvas'].includes(group))markers.push('function initSnow() {');
      }
-     if(markers.length){
+     if(markers.length || (u.pathname==='/js/background-effects.js' && ['no-world-paint','no-header-paint'].includes(group))){
       const response=await r.fetch();let body=await response.text();
       for(const marker of markers){if(!body.includes(marker))throw new Error('Initializer marker changed: '+marker);body=body.replace(marker,marker+' return;');}
+      if(u.pathname==='/js/background-effects.js'){
+      const paintMarker=group==='no-world-paint'?'if (width >= 900 || !staticWorldPainted) {':group==='no-header-paint'?'if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {':null;
+      if(paintMarker){if(!body.includes(paintMarker))throw new Error('Paint marker changed: '+paintMarker);body=body.replace(paintMarker,'if (false) {');}
+      }
       return r.fulfill({response,body});
      }
      return r.continue();
