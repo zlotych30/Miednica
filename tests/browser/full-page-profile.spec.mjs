@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
  test.setTimeout(480000);
  const results=[];
- for(const group of ['all','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
+ for(const group of ['all','prefiltered-header','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
   const samples=[];
   for(let i=0;i<3;i++){
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
@@ -28,6 +28,7 @@ test('profile full page without selected canvas modules',async({browser},info)=>
      }
      return r.continue();
     });
+    if(group==='prefiltered-header')await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
     await page.goto('/',{waitUntil:'load'});
     await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
     if(['no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform'].includes(group)){
@@ -41,6 +42,7 @@ test('profile full page without selected canvas modules',async({browser},info)=>
       if(mode==='no-header-transform')canvas.style.setProperty('transform','none','important');
      },group);
     }
+    if(group==='prefiltered-header')await expect(page.locator('#headerBiomesCanvas')).toHaveCSS('filter','none');
     await page.waitForTimeout(500);
     samples.push(await page.evaluate(async()=>{
      let frames=0;const start=performance.now();
