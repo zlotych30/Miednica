@@ -35,6 +35,7 @@ test('profile full page without selected canvas modules',async({browser},info)=>
      return r.continue();
     });
     if(['prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','combined-experiments','prefiltered-cached-braziers','prefiltered-sprite-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
+    else await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=false;});
     if(['dirty-world','combined-experiments'].includes(group))await page.addInitScript(()=>{window.__OSRS_WORLD_DIRTY_EXPERIMENT__=true;});
     if(['cached-braziers','prefiltered-cached-braziers'].includes(group))await page.addInitScript(()=>{window.__OSRS_BRAZIER_GRADIENT_EXPERIMENT__=true;});
     if(['sprite-braziers','prefiltered-sprite-braziers'].includes(group))await page.addInitScript(()=>{window.__OSRS_BRAZIER_SPRITE_EXPERIMENT__=true;});
