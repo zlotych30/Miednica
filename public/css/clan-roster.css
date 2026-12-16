@@ -12,3 +12,15 @@
 
 
         
+/* Firefox: keep the moving roster on a transform layer where supported.
+   Preserve the existing duration, hover pause and reduced-motion behavior. */
+@supports (-moz-appearance: none) {
+    #clan-roster-ticker .ticker-track { will-change: transform; animation-name: clanRosterScrollFirefox; }
+    @keyframes clanRosterScrollFirefox {
+        from { transform: translate3d(0, 0, 0); }
+        to { transform: translate3d(-50%, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #clan-roster-ticker .ticker-track { animation-name: none; will-change: auto; }
+    }
+}
