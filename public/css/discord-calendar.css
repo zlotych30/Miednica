@@ -22,3 +22,11 @@
     max-width: none;
   }
 }
+
+@media (min-width: 1500px) {
+  .header-corner #discordCalendar { width: 310px; padding: 10px; font-size: 14px; }
+  #discordCalendar .dc-month { font-size: 16px; }
+  #discordCalendar .dc-grid { gap: 4px; }
+  #discordCalendar .dc-grid button { min-height: 32px; }
+  #discordCalendar .dc-status { font-size: 12px; }
+}
