@@ -337,6 +337,13 @@
                 let headerW = 0;
                 let headerH = 0;
                 let headerStaticLayer = null;
+                let headerVisible = true;
+                if (headerCanvas && typeof IntersectionObserver === 'function') {
+                    const observer = new IntersectionObserver(entries => {
+                        headerVisible = entries[0].isIntersecting;
+                    });
+                    observer.observe(headerCanvas);
+                }
 
                 function rebuildHeaderStaticScene() {
                     if (!headerCanvas || !headerCtx) return;
@@ -410,15 +417,25 @@
                 // =========================================================
 
                 // BOSS GWD 1: GENERAL GRAARDOR (Bandos Stronghold)
+                // Constant boss gradients are valid until the canvas geometry changes.
+                const bossGlowCache = new Map();
+                function constantBossGlow(c, key, y, radius, color) {
+                    if (!bossGlowCache.has(key)) {
+                        const gradient = c.createRadialGradient(0, y, 8, 0, y, radius);
+                        gradient.addColorStop(0, color);
+                        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        bossGlowCache.set(key, gradient);
+                    }
+                    return bossGlowCache.get(key);
+                }
+
                 function drawGeneralGraardor(c, x, y, sc, t) {
                     const stomp = Math.sin(t * 2.0) * 2.5;
                     c.save();
                     c.translate(x, y);
                     c.scale(sc, sc);
 
-                    const glow = c.createRadialGradient(0, -64, 8, 0, -64, 120);
-                    glow.addColorStop(0, 'rgba(205, 148, 72, 0.28)');
-                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    const glow = constantBossGlow(c, 'graardor', -64, 120, 'rgba(205, 148, 72, 0.28)');
                     c.fillStyle = glow;
                     c.beginPath();
                     c.arc(0, -64, 120, 0, Math.PI * 2);
@@ -549,9 +566,7 @@
                     c.translate(x, y + hover);
                     c.scale(sc, sc);
 
-                    const glow = c.createRadialGradient(0, -70, 8, 0, -70, 130);
-                    glow.addColorStop(0, 'rgba(235, 220, 185, 0.25)');
-                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    const glow = constantBossGlow(c, 'kree', -70, 130, 'rgba(235, 220, 185, 0.25)');
                     c.fillStyle = glow;
                     c.beginPath();
                     c.arc(0, -70, 130, 0, Math.PI * 2);
@@ -589,9 +604,7 @@
                     c.translate(x, y + hover);
                     c.scale(sc, sc);
 
-                    const glow = c.createRadialGradient(0, -66, 8, 0, -66, 120);
-                    glow.addColorStop(0, 'rgba(72, 178, 255, 0.28)');
-                    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    const glow = constantBossGlow(c, 'zilyana', -66, 120, 'rgba(72, 178, 255, 0.28)');
                     c.fillStyle = glow;
                     c.beginPath();
                     c.arc(0, -66, 120, 0, Math.PI * 2);
@@ -850,10 +863,22 @@
                     phase: Math.random() * Math.PI * 2
                 }));
 
+                let staticWorldPainted = false;
+                let staticHeaderPainted = false;
                 function resize() {
-                    dpr = Math.min(window.devicePixelRatio || 1, 2);
-                    width = window.innerWidth;
-                    height = window.innerHeight;
+                    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+                    const nextWidth = window.innerWidth;
+                    const nextHeight = window.innerHeight;
+                    const parent = headerCanvas?.parentElement;
+                    const nextHeaderW = parent ? parent.clientWidth : nextWidth;
+                    const nextHeaderH = parent ? parent.clientHeight : 360;
+                    if (staticLayer && nextDpr === dpr && nextWidth === width && nextHeight === height && (!headerCtx || (nextHeaderW === headerW && nextHeaderH === headerH))) return;
+                    bossGlowCache.clear();
+                    staticWorldPainted = false;
+                    staticHeaderPainted = false;
+                    dpr = nextDpr;
+                    width = nextWidth;
+                    height = nextHeight;
                     canvas.width = Math.floor(width * dpr);
                     canvas.height = Math.floor(height * dpr);
                     rebuildStaticScene();
@@ -866,7 +891,7 @@
                     const t = nowMs * 0.001;
 
                     // 1. Renderowanie 5 biomow i 5 bossow God Wars Dungeon w samym <header>
-                    if (headerCtx && headerStaticLayer) {
+                    if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {
                         headerCtx.save();
                         headerCtx.scale(dpr, dpr);
                         headerCtx.clearRect(0, 0, headerW, headerH);
@@ -880,15 +905,19 @@
                             drawCommanderZilyana(headerCtx, headerW * 0.945, headerH * 0.21, 0.50, t);
                         }
                         headerCtx.restore();
+                        staticHeaderPainted = true;
                     }
 
                     // 2. Renderowanie glownego tla strony (5 biomow + 5 bossow: Olm, Zulrah, Verzik, Vorkath, Wardens)
+                    if (width >= 900 || !staticWorldPainted) {
                     ctx.save();
                     ctx.scale(dpr, dpr);
-                    ctx.clearRect(0, 0, width, height);
-
+                    // The world layer starts with a fully opaque sky covering every pixel.
+                    // Its full-size copy replaces the previous frame without a separate clear.
                     if (staticLayer) {
                         ctx.drawImage(staticLayer, 0, 0, width, height);
+                    } else {
+                        ctx.clearRect(0, 0, width, height);
                     }
 
                     if (width >= 900) {
@@ -916,6 +945,8 @@
                         }
                     }
                     ctx.restore();
+                    staticWorldPainted = true;
+                    }
                     requestAnimationFrame(renderFrame);
                 }
 
