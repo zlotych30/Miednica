@@ -11,7 +11,7 @@
   function show(key) {
     selected = key;
     detail.replaceChildren();
-    for (const e of events.filter(e => dayKey(new Date(e.start)) <= key && dayKey(new Date(e.end || e.start)) >= key)) {
+    for (const e of events.filter(e => dayKey(new Date(e.start)) === key)) {
       const link = document.createElement("a");
       link.href = e.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = e.name;
       const info = document.createElement("div");
@@ -31,7 +31,7 @@
       const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
       const b=document.createElement("button"); b.type="button"; b.textContent=d;
       if(key===dayKey(new Date())) b.classList.add("dc-today");
-      const matches=events.filter(e=>dayKey(new Date(e.start))<=key && dayKey(new Date(e.end||e.start))>=key);
+      const matches=events.filter(e=>dayKey(new Date(e.start))===key);
       if(matches.length){b.classList.add("dc-event"); b.title=matches.map(e=>e.name).join("\n"); b.setAttribute("aria-label",key+": "+b.title); b.addEventListener("mouseenter",()=>show(key)); b.addEventListener("focus",()=>show(key)); b.addEventListener("click",()=>show(key));}
       else b.disabled=true;
       grid.append(b);
