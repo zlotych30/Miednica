@@ -8,7 +8,17 @@
   let [year,month] = today.split("-").map(Number); month--;
   let events = [], loading = false, failed = false, selected = null;
   const grid = root.querySelector(".dc-grid"), heading = root.querySelector(".dc-month"), detail = root.querySelector(".dc-detail");
+  let hideTimer;
+  function cancelHide(){clearTimeout(hideTimer);}
+  function hide(){cancelHide();selected=null;detail.hidden=true;}
+  function scheduleHide(){cancelHide();hideTimer=setTimeout(()=>{if(!detail.matches(":hover") && !detail.contains(document.activeElement))hide();},500);}
+  detail.addEventListener("mouseenter",cancelHide);
+  detail.addEventListener("mouseleave",scheduleHide);
+  detail.addEventListener("focusin",cancelHide);
+  detail.addEventListener("focusout",scheduleHide);
+  root.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
   function show(key) {
+    cancelHide();
     selected = key;
     detail.replaceChildren();
     for (const e of events.filter(e => dayKey(new Date(e.start)) === key)) {
@@ -54,14 +64,14 @@
       const b=document.createElement("button"); b.type="button"; b.textContent=d;
       if(key===dayKey(new Date())) b.classList.add("dc-today");
       const matches=events.filter(e=>dayKey(new Date(e.start))===key);
-      if(matches.length){b.classList.add("dc-event"); b.title=matches.map(e=>e.name).join("\n"); b.setAttribute("aria-label",key+": "+b.title); b.addEventListener("mouseenter",()=>show(key)); b.addEventListener("mouseleave",()=>{selected=null;detail.hidden=true;}); b.addEventListener("blur",()=>{selected=null;detail.hidden=true;}); b.addEventListener("focus",()=>show(key)); b.addEventListener("click",()=>show(key));}
+      if(matches.length){b.classList.add("dc-event"); b.title=matches.map(e=>e.name).join("\n"); b.setAttribute("aria-label",key+": "+b.title); b.addEventListener("mouseenter",()=>show(key)); b.addEventListener("mouseleave",scheduleHide); b.addEventListener("blur",scheduleHide); b.addEventListener("focus",()=>show(key)); b.addEventListener("click",()=>show(key));}
       else b.disabled=true;
       grid.append(b);
     }
     root.querySelector(".dc-status").textContent=failed?"Nie udało się pobrać wydarzeń":events.length?"Wydarzenia Discord":"Brak zaplanowanych wydarzeń";
-    if(selected) show(selected);
+    if(selected && detail.hidden) show(selected);
   }
-  for(const b of root.querySelectorAll("[data-dc-step]")) b.addEventListener("click",()=>{const date=new Date(year,month+Number(b.dataset.dcStep),1);year=date.getFullYear();month=date.getMonth();selected=null;detail.hidden=true;render();});
+  for(const b of root.querySelectorAll("[data-dc-step]")) b.addEventListener("click",()=>{const date=new Date(year,month+Number(b.dataset.dcStep),1);year=date.getFullYear();month=date.getMonth();hide();render();});
   async function load(){if(loading)return;loading=true;try{const r=await fetch("/api/discord/calendar");if(!r.ok)throw Error();const data=await r.json();events=Array.isArray(data.events)?data.events:[];failed=false;}catch{failed=true;}finally{loading=false;render();}}
   render();load();setInterval(()=>{if(!document.hidden)load();},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
