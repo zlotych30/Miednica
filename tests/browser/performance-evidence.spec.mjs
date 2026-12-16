@@ -6,6 +6,9 @@ test('capture local frontend performance evidence',async({page},testInfo)=>{
   if(!['127.0.0.1','localhost'].includes(u.hostname)||u.pathname.startsWith('/api/'))return route.abort();
   return route.continue();
  });
+ test.setTimeout(90000);
+ const samples=[];
+ for(let i=0;i<5;i++){
  await page.goto('/',{waitUntil:'load'});
  await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
  const metrics=await page.evaluate(async()=>{
@@ -20,8 +23,12 @@ test('capture local frontend performance evidence',async({page},testInfo)=>{
   const navigation=performance.getEntriesByType('navigation')[0];
   return {viewport:{width:innerWidth,height:innerHeight},sampleMs:elapsed,frames,estimatedFps:frames*1000/elapsed,localResourceCount:resources.length,localTransferBytes:resources.reduce((a,r)=>a+r.transferSize,0),domElements:document.querySelectorAll('*').length,domContentLoadedMs:navigation?.domContentLoadedEventEnd,loadMs:navigation?.loadEventEnd};
  });
- console.log('PERFORMANCE_EVIDENCE '+testInfo.project.name+' '+JSON.stringify(metrics));
- writeFileSync(testInfo.outputPath('performance.json'),JSON.stringify(metrics,null,2));
- await page.screenshot({path:testInfo.outputPath('performance-viewport.png')});
+ samples.push(metrics);
  expect(metrics.frames).toBeGreaterThan(0);
+ }
+ const median=key=>samples.map(s=>s[key]).sort((a,b)=>a-b)[2];
+ const summary={samples:samples.length,estimatedFps:median('estimatedFps'),loadMs:median('loadMs'),localTransferBytes:median('localTransferBytes'),localResourceCount:median('localResourceCount'),domElements:median('domElements'),viewport:samples[0].viewport};
+ console.log('PERFORMANCE_EVIDENCE '+testInfo.project.name+' '+JSON.stringify(summary));
+ writeFileSync(testInfo.outputPath('performance.json'),JSON.stringify({summary,samples},null,2));
+ await page.screenshot({path:testInfo.outputPath('performance-viewport.png')});
 });
