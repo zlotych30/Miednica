@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
  test.setTimeout(900000);
  const results=[];
- for(const group of ['all','prefiltered-header','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
+ for(const group of ['all','dirty-snow','prefiltered-dirty-snow','prefiltered-header','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
   const samples=[];
   for(let i=0;i<3;i++){
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
@@ -28,9 +28,10 @@ test('profile full page without selected canvas modules',async({browser},info)=>
      }
      return r.continue();
     });
-    if(['prefiltered-header','combined-experiments','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
+    if(['prefiltered-dirty-snow','prefiltered-header','combined-experiments','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_HEADER_FILTER_EXPERIMENT__=true;});
     if(['dirty-world','combined-experiments'].includes(group))await page.addInitScript(()=>{window.__OSRS_WORLD_DIRTY_EXPERIMENT__=true;});
     if(['cached-braziers','prefiltered-cached-braziers'].includes(group))await page.addInitScript(()=>{window.__OSRS_BRAZIER_GRADIENT_EXPERIMENT__=true;});
+    if(['dirty-snow','prefiltered-dirty-snow'].includes(group))await page.addInitScript(()=>{window.__OSRS_SNOW_DIRTY_EXPERIMENT__=true;});
     await page.goto('/',{waitUntil:'load'});
     await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
     if(['no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform'].includes(group)){
