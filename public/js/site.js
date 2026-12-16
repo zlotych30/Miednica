@@ -13,6 +13,7 @@
         const OSRS_CORE = (() => {
             const MAIN_SHEET_ID = '1SlxbHJokMGsPGqIHcY4SXvzouuYdbZ8TYHYCbFRTWXA';
             let cachedSheetGidMap = null;
+            let pendingSheetGidCatalog = null;
             const sheetCsvCache = new Map();
 
             function deepCloneRows(rows) {
@@ -163,6 +164,12 @@
 
             async function getSheetGidCatalog() {
                 if (cachedSheetGidMap) return cachedSheetGidMap.map(item => ({ ...item }));
+                if (!pendingSheetGidCatalog) pendingSheetGidCatalog = loadSheetGidCatalog().finally(() => { pendingSheetGidCatalog = null; });
+                const catalog = await pendingSheetGidCatalog;
+                return catalog.map(item => ({ ...item }));
+            }
+
+            async function loadSheetGidCatalog() {
                 const htmlUrl = `https://docs.google.com/spreadsheets/d/${MAIN_SHEET_ID}/htmlview`;
                 const endpoints = [
                     htmlUrl,
