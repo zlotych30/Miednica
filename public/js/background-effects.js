@@ -384,6 +384,15 @@
                                 headerFilterBuffer.height = Math.min(hoff.height, Math.ceil((Math.max(headerH * 0.22 + 40, 114) + 20) * dpr));
                                 headerFilterCtx = headerFilterBuffer.getContext('2d');
                                 if (headerFilterCtx) {
+                                    // The animated crop replaces this region, including its alpha.
+                                    // Leaving the filtered static background underneath would
+                                    // composite translucent biome pixels twice.
+                                    const animatedBottom = Math.min(headerH, Math.ceil(Math.max(headerH * 0.22 + 40, 74 + 40) + 4));
+                                    const paintHeight = Math.min(headerFilterBuffer.height, Math.ceil((animatedBottom + 6) * dpr));
+                                    if (headerW >= 1120) {
+                                        fc.filter = 'none';
+                                        fc.clearRect(0, 0, filtered.width, paintHeight);
+                                    }
                                     headerCanvas.style.filter = 'none';
                                     headerCanvas.style.backgroundImage = 'url("' + filtered.toDataURL('image/png') + '")';
                                     headerCanvas.style.backgroundSize = '100% 100%';
@@ -961,6 +970,7 @@
                             headerCtx = displayCtx;
                             const paintHeight = Math.min(headerFilterBuffer.height, Math.ceil((animatedBottom + 6) * dpr));
                             headerCtx.clearRect(0, 0, headerCanvas.width, paintHeight);
+                            if (headerW >= 1120) {
                             headerCtx.save();
                             headerCtx.beginPath();
                             headerCtx.rect(0, 0, headerCanvas.width, paintHeight);
@@ -968,6 +978,7 @@
                             headerCtx.filter = headerFilterValue;
                             headerCtx.drawImage(headerFilterBuffer, 0, 0);
                             headerCtx.restore();
+                            }
                         }
                         staticHeaderPainted = true;
                     }
