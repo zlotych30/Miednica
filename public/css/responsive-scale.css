@@ -213,3 +213,9 @@ html[data-mennica-scale="scroll"] {
     header > .clan-activity-panel { top: 8px !important; }
     header > .clan-name-changes-panel { top: 210px !important; }
 }
+
+/* Desktop reference: viewport units are not normalized by root CSS zoom.
+   Keep the reference workspace width independent of physical viewport width. */
+html[data-mennica-scale="desktop-reference"] .container {
+    max-width: 1420px;
+}
