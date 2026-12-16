@@ -3,9 +3,13 @@ import {writeFileSync} from 'node:fs';
 test('profile full page without selected canvas modules',async({browser},info)=>{
  test.setTimeout(1080000);
  const results=[];
- for(const group of ['all','dirty-snow','prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas']){
-  const samples=[];
-  for(let i=0;i<3;i++){
+ const groups=['all','dirty-snow','prefiltered-dirty-snow','prefiltered-header','prefiltered-no-world-bosses','prefiltered-no-world-embers','prefiltered-no-world-copy','dirty-world','combined-experiments','cached-braziers','prefiltered-cached-braziers','prefiltered-no-world-paint','prefiltered-no-braziers','prefiltered-brazier-no-filter','prefiltered-brazier-no-shadow','prefiltered-brazier-no-blend','prefiltered-no-snow','no-braziers','no-world','no-world-paint','no-header-paint','no-header-filter','no-header-blur','no-header-brightness','no-header-saturation','no-header-color','no-header-transform','no-snow','no-canvas'];
+ const samplesByGroup=new Map(groups.map(group=>[group,[]]));
+ // Interleave variants across rounds to reduce bias from changing runner load.
+ for(let i=0;i<3;i++){
+  const order=i===1?[...groups].reverse():i===2?[...groups.slice(14),...groups.slice(0,14)]:groups;
+  for(const group of order){
+   const samples=samplesByGroup.get(group);
    const page=await browser.newPage({...info.project.use,baseURL:'http://127.0.0.1:4173'});
    try{
     await page.route('**/*',async r=>{
@@ -68,6 +72,9 @@ test('profile full page without selected canvas modules',async({browser},info)=>
     }));
    }finally{await page.close();}
   }
+ }
+ for(const group of groups){
+  const samples=samplesByGroup.get(group);
   const median=k=>samples.map(x=>x[k]).sort((a,b)=>a-b)[1];
   results.push({group,fps:median('fps'),loadMs:median('loadMs'),samples});
  }
