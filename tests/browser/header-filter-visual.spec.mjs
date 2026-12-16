@@ -21,7 +21,8 @@ test('measure visual differences in prefiltered header',async({browser},info)=>{
     },{width,height,experimental});
     await page.addScriptTag({url:'/js/background-effects.js'});
     await page.evaluate(()=>OSRS_WORLD_POLY_BG.init());
-    if(experimental)await expect(page.locator('#headerBiomesCanvas')).toHaveCSS('filter','none');
+    if(experimental && width>=1120)await expect(page.locator('#headerBiomesCanvas')).toHaveCSS('filter','none');
+    if(width<1120)await expect(page.locator('#headerBiomesCanvas')).not.toHaveCSS('filter','none');
     const frames=[];
     for(const time of [1000,2370,5110]){
      await page.evaluate(time=>window.frames.splice(0).forEach(cb=>cb(time)),time);
