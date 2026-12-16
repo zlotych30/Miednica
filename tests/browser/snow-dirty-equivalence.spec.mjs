@@ -3,8 +3,8 @@ test('dirty snow preserves every pixel through motion and resizing',async({page}
  test.setTimeout(180000);
  const results=[];
  for(const experimental of [false,true]){
-  await page.goto('/radio-banned.html');
   await page.setViewportSize({width:1440,height:900});
+  await page.goto('/radio-banned.html');
   await page.evaluate(experimental=>{
    document.body.innerHTML='<canvas id="snowCanvas"></canvas>';
    let seed=123456;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -18,8 +18,11 @@ test('dirty snow preserves every pixel through motion and resizing',async({page}
   await page.evaluate(()=>OSRS_SNOW.init());
   const hashes=[];
   for(const [width,height] of [[1440,900],[390,844],[1280,720]]){
-   await page.setViewportSize({width,height});
-   await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+   await page.evaluate(({width,height})=>{
+    Object.defineProperty(window,'innerWidth',{configurable:true,value:width});
+    Object.defineProperty(window,'innerHeight',{configurable:true,value:height});
+    window.dispatchEvent(new Event('resize'));
+   },{width,height});
    await expect.poll(()=>page.evaluate(()=>{const c=document.querySelector('#snowCanvas');return [c.width,c.height,innerWidth,innerHeight]})).toEqual([width,height,width,height]);
    hashes.push(...await page.evaluate(async()=>{
     const canvas=document.querySelector('#snowCanvas'),ctx=canvas.getContext('2d'),out=[];
