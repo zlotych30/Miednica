@@ -57,12 +57,14 @@
                 ? 'scroll'
                 : 'scaled';
         const scaleValue = scale.toFixed(4);
-        const state = mode + ':' + scaleValue;
+        const profile = viewport.width >= DESKTOP_REFERENCE_WIDTH ? '1440p' : desktopReference ? '1080p' : 'compact';
+        const state = mode + ':' + scaleValue + ':' + profile;
 
         if (state === lastAppliedState) return;
 
         root.style.zoom = scaleValue;
         root.style.setProperty('--mennica-page-scale', scaleValue);
+        root.dataset.mennicaLayoutProfile = profile;
         root.dataset.mennicaScale = mode;
         root.dataset.mennicaScaleMode = mode;
         lastAppliedState = state;
