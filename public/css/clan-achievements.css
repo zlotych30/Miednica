@@ -753,3 +753,25 @@
 #clanAchievements .clan-weekly-total-entry-value{justify-self:end;min-width:0}
 #clanAchievements .clan-weekly-total-entry-date{grid-column:auto;text-align:right}
 @media(max-width:600px){#clanAchievements .clan-weekly-total-entry{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px}#clanAchievements .clan-weekly-total-entry-value{justify-self:start}}
+
+/* Full HD screenshot gallery: respond to actual panel width, not screen width.
+   Keep QHD reference and the drops/collection-log column unchanged. */
+html[data-mennica-layout-profile="1080p"] #clanAchievements .clan-drop-gallery {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    min-width: 0;
+    max-width: 100%;
+}
+html[data-mennica-layout-profile="1080p"] #clanAchievements .clan-drop-card,
+html[data-mennica-layout-profile="1080p"] #clanAchievements .clan-drop-gallery-content {
+    min-width: 0;
+    max-width: 100%;
+}
+html[data-mennica-layout-profile="1080p"] #clanAchievements .clan-drop-image-link {
+    flex: 0 1 34%;
+    min-width: 0;
+    max-width: 100%;
+}
+html[data-mennica-layout-profile="1080p"] #clanAchievements .clan-drop-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
