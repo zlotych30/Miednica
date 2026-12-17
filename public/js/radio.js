@@ -246,7 +246,7 @@
   const t=state.state&&state.state.video_id?state.state:null;
   OSRS_RADIO_TRACK.render({$,t,isAdmin,removeCurrentSong,banTrack});
   if(Number.isFinite(Number(state.listenerCount)))paintListenerStatus(state.listenerCount);
-  OSRS_RADIO_QUEUE.render($('radioQueueList'),{state,userEnabled,clueSkipBalance,isAdmin,voteQueueSong,useClueSkip,removeSong,banTrack});
+  OSRS_RADIO_QUEUE.render($('radioQueueList'),{state,userEnabled,clueSkipBalance,isAdmin,voteQueueSong,useClueSkip,removeSong,banTrack,reorderSongs});
   OSRS_RADIO_CONTROLS.renderSkip({$,state,userEnabled,t,clueSkipBalance});
   const artWrap=$('radioYoutubePlayer')?.parentElement;
   if(t){
@@ -260,6 +260,15 @@
   }
  }
  async function refresh(){if(refreshInFlight)return;refreshInFlight=true;try{const t0=Date.now(),r=await fetch('/api/radio?clientId='+encodeURIComponent(listenerClientId),{cache:'no-store',credentials:'same-origin'}),t1=Date.now(),d=await readApi(r);if(Number.isFinite(Number(d.serverNow))){const rtt=t1-t0,off=Number(d.serverNow)-(t0+t1)/2;if(rtt<=bestRtt*1.2||t1-bestRttAt>60000){if(rtt<bestRtt||t1-bestRttAt>60000)bestRtt=rtt;bestRttAt=t1;clockOffset=off;}}applyPairedNick(d.pairedNick);render(d);}catch(e){feedback(e.message,true);}finally{refreshInFlight=false;}}
+ let reorderInFlight=false;
+ async function reorderSongs(before,order){
+  if(reorderInFlight)return;
+  if(!isAdmin||before.join()===order.join()){render(state);return;}
+  reorderInFlight=true;const list=$('radioQueueList');list.dataset.reordering='true';
+  try{const r=await fetch('/api/radio/reorder',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({before,order})});await readApi(r);feedback('Zapisano kolejność utworów.');}
+  catch(e){feedback(e.message,true);}
+  finally{delete list.dataset.reordering;reorderInFlight=false;render(state);await refresh();}
+ }
  async function removeSong(id){if(!confirm('Usunąć ten utwór z kolejki?'))return;try{const r=await fetch('/api/radio/admin',{method:'DELETE',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}),d=await readApi(r);feedback('Usunięto utwór z kolejki.');await refresh();}catch(e){feedback(e.message,true);}}
  async function banTrack(videoId,title){if(!isAdmin||!videoId)return;const label=String(title||'ten utwór');if(!confirm('Czy na pewno zbanować "'+label+'"? Utwór zostanie usunięty z radia i nie będzie można go ponownie dodać, dopóki go nie odbanujesz.'))return;try{const r=await fetch('/api/radio/admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ban-track',videoId})});await readApi(r);feedback('Utwór został zbanowany.');await refresh();}catch(e){feedback(e.message,true);await refresh();}}
  async function removeCurrentSong(){if(!isAdmin||!state.state?.video_id)return;if(!confirm('Usunąć aktualnie odtwarzany utwór i przejść do następnego?'))return;try{const r=await fetch('/api/radio/admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'remove-current'})});await readApi(r);feedback('Aktualny utwór usunięty.');await refresh();}catch(e){feedback(e.message,true);await refresh();}}
