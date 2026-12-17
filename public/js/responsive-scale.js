@@ -51,19 +51,23 @@
         const viewport = getEffectiveViewport();
         const desktopReference = viewport.width >= DESKTOP_MIN_WIDTH;
         const fitScale = desktopReference ? DESKTOP_REFERENCE_ZOOM * viewport.width / DESKTOP_REFERENCE_WIDTH : calculateFit(viewport);
-        const scale = Math.max(MIN_SCALE, fitScale);
+        // Wide desktop uses native layout dimensions instead of magnifying the render tree.
+        const wideDesktop = viewport.width >= DESKTOP_REFERENCE_WIDTH ||
+            (window.screen.width >= 2500 && viewport.width >= 2400);
+        const scale = wideDesktop ? 1 : Math.max(MIN_SCALE, fitScale);
         const mode = desktopReference ? 'desktop-reference' : fitScale >= 0.9999
             ? 'natural'
             : fitScale < MIN_SCALE
                 ? 'scroll'
                 : 'scaled';
         const scaleValue = scale.toFixed(4);
-        const profile = viewport.width >= DESKTOP_REFERENCE_WIDTH ? '1440p' : desktopReference ? '1080p' : 'compact';
+        const profile = wideDesktop ? '1440p' : desktopReference ? '1080p' : 'compact';
         const state = mode + ':' + scaleValue + ':' + profile;
 
         if (state === lastAppliedState) return;
 
-        root.style.zoom = scaleValue;
+        if (wideDesktop) root.style.removeProperty('zoom');
+        else root.style.zoom = scaleValue;
         root.style.setProperty('--mennica-page-scale', scaleValue);
         root.dataset.mennicaLayoutProfile = profile;
         root.dataset.mennicaScale = mode;
