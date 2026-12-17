@@ -13,6 +13,7 @@ import { handleRadioAdminStatus } from "./src/routes/radio-admin-status.mjs";
 import { handleClueWallet } from "./src/routes/clue-wallet.mjs";
 import { handleQueueSkip } from "./src/routes/radio-queue-skip.mjs";
 import { handleRadioSkip } from "./src/routes/radio-skip.mjs";
+import { handlePartyFinder } from "./src/routes/party-finder.mjs";
 import { handleRadioPairing } from "./src/routes/radio-pairing.mjs";
 import { handleRadioTelemetry } from "./src/routes/radio-telemetry.mjs";
 import { handleDropPhotos } from "./src/routes/drop-photos.mjs";
@@ -87,6 +88,8 @@ export default {
     const radioTelemetryResponse = await handleRadioTelemetry(request,env,url);
     if (radioTelemetryResponse) return radioTelemetryResponse;
 
+    const partyFinderResponse = await handlePartyFinder(request,env,url);
+    if (partyFinderResponse) return partyFinderResponse;
     const radioPairingResponse = await handleRadioPairing(request,env,url);
     if (radioPairingResponse) return radioPairingResponse;
 
