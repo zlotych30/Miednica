@@ -81,7 +81,7 @@ export async function handleClueWallet(request,env,url,ensureRadioBanTables){
           await ensureRadioBanTables();
           state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) return Response.json({ error: "Nie ma aktualnie odtwarzanego utworu." }, { status: 409 });
-          next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
+          next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY COALESCE(queue_position, id) ASC, id ASC LIMIT 1").first();
         }
         const spentColumn = await spendSkip();
         if (!spentColumn) return Response.json({ error: "Nie masz dostępnego skipa." }, { status: 403 });
