@@ -56,23 +56,28 @@
     {
       name: '/reset',
       insertText: '/reset ',
-      usage: '/reset <topweekly|allweekly|weeklyrecord|liczniki>',
-      description: 'Recznie resetuje Drop tygodnia, tygodniowe statystyki lub Nasz tygodniowy rekord.',
+      usage: '/reset <topweekly|allweekly|weeklyrecord|liczniki|all>',
+      description: 'Resetuje statystyki; all usuwa tez wszystkie dropy, zdjecia i Collection Log.',
       adminOnly: true,
       async execute({ args, notify }) {
         const mode = String(args[0] || '').toLowerCase();
-        if (args.length !== 1 || !['topweekly', 'allweekly', 'weeklyrecord', 'liczniki'].includes(mode)) {
-          throw new Error('Uzycie: /reset <topweekly|allweekly|weeklyrecord|liczniki>.');
+        if (args.length !== 1 || !['topweekly', 'allweekly', 'weeklyrecord', 'liczniki', 'all'].includes(mode)) {
+          throw new Error('Uzycie: /reset <topweekly|allweekly|weeklyrecord|liczniki|all>.');
+        }
+        if (mode === 'all' && !window.confirm('UWAGA: /reset all trwale usunie wszystkie dropy, pety, zdjecia i Collection Log oraz wyzeruje liczniki. Kontynuowac?')) {
+          notify('Anulowano reset.');
+          return;
         }
         const response = await fetch('/api/admin/clan/weekly-reset', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode })
+          body: JSON.stringify({ mode, confirm: mode === 'all' })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie wykonac resetu.');
-        notify(mode === 'liczniki' ? 'Zresetowano liczniki GP na stronie.' : mode === 'topweekly'
+        window.dispatchEvent(new CustomEvent('mennica:clan-reset', { detail: { mode } }));
+        notify(mode === 'all' ? 'Usunieto wszystkie dropy, pety, zdjecia i Collection Log. Zresetowano liczniki.' : mode === 'liczniki' ? 'Zresetowano liczniki GP na stronie.' : mode === 'topweekly'
           ? 'Zresetowano Drop tygodnia.'
           : mode === 'allweekly'
             ? 'Zresetowano Drop tygodnia i laczna wartosc dropow.'
