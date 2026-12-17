@@ -1,7 +1,7 @@
 /* CLAN ROSTER — cyclic viewport-sized window of the full shuffled roster.
- * Retains the 900-second cycle, rank icons, names, edge fades and hover pause.
- * Only a bounded window of entries exists as moving DOM nodes.
- * Firefox uses native transform animations between infrequent roster rotations.
+ * Retains rank icons, names, edge fades and hover pause.
+ * Chrome retains its existing 900-second cycle; Firefox moves independent
+ * viewport-sized tiles at a constant visual speed using the document timeline.
  */
 (async function(){
  'use strict';
@@ -32,9 +32,12 @@
   const measure=document.createElement("canvas").getContext("2d");
   let widths=[],cycleWidth=0,speed=0,index=0,offset=0,poolSize=0;
   let visible=true,hover=root.matches(":hover"),frame=null,last=null,resizePending=false;
-  const nativeMotion=/Firefox\//.test(navigator.userAgent)&&typeof track.animate==="function";
-  let animation=null,segmentStart=0,segmentDistance=0,segmentDuration=0;
-  if(nativeMotion)root.dataset.tickerRenderer="native";
+  const nativeMotion=/Firefox\//.test(navigator.userAgent)&&typeof track.animate==="function"&&!!document.timeline;
+  // Three independent tiles allow a finished tile to be recycled well outside
+  // the clip without stopping or rewriting the transforms of visible tiles.
+  const NATIVE_VISUAL_SPEED=90, NATIVE_GUARD=24;
+  let nativeTiles=[],nativeTail=0,nativeNextIndex=0,nativeDistance=0,nativeStart=null;
+  if(nativeMotion)root.dataset.tickerRenderer="native-tiles";
   root.classList.add("ticker-virtual");
   copy.replaceChildren();
   function createItem(){
@@ -64,7 +67,12 @@
     // Canvas-less fallback: measure one item at a time; never create a giant animated layer.
     widths=members.map((_,i)=>{bind(probe,i,false);return Math.max(1,probe.offsetWidth);});
    }
-   cycleWidth=widths.reduce((sum,w)=>sum+w,0);speed=cycleWidth/900000;
+   cycleWidth=widths.reduce((sum,w)=>sum+w,0);
+   // Normalize for the site's CSS zoom, but not devicePixelRatio: these are
+   // visual CSS pixels, not physical monitor pixels.
+   const visualScale=viewport.getBoundingClientRect().width/Math.max(1,viewport.clientWidth)||1;
+   speed=nativeMotion?NATIVE_VISUAL_SPEED/(1000*visualScale):cycleWidth/900000;
+   return Math.max(1,probe.offsetHeight);
   }
   function draw(){
    track.style.transform="translate3d("+(-offset).toFixed(3)+"px,0,0)";
@@ -72,7 +80,7 @@
   function stop(){
    if(frame!==null)cancelAnimationFrame(frame);
    frame=null;last=null;
-   if(animation&&animation.playState!=="finished")animation.pause();
+   if(nativeMotion)pauseNative();
    root.classList.remove("ticker-running");
   }
   function advance(distance){
@@ -84,42 +92,93 @@
     group.append(item);
    }
   }
-  function cancelSegment(){
-   if(!animation)return;
-   const elapsed=Number(animation.currentTime)||0;
-   const distance=segmentDistance*Math.max(0,Math.min(1,elapsed/segmentDuration));
-   animation.onfinish=null;animation.cancel();animation=null;
-   offset=segmentStart;
-   advance(distance);
-   draw();
+  function clock(){return Number(document.timeline.currentTime??performance.now());}
+  function travelAt(stamp){return nativeDistance+(nativeStart===null?0:Math.max(0,stamp-nativeStart)*speed);}
+  function transformAt(x){return "translate3d("+x+"px,0,0)";}
+  function cancelTile(tile){
+   if(tile.animation){tile.animation.onfinish=null;tile.animation.cancel();tile.animation=null;}
   }
-  function startSegment(){
-   if(!active()||animation||!speed)return;
-   // Animate approximately one viewport of travel, then recycle the hidden rows.
-   // Native transform animation does not require JavaScript on every frame.
-   segmentStart=offset;
-   segmentDistance=Math.max(1,viewport.clientWidth);
-   segmentDuration=segmentDistance/speed;
-   const current=track.animate([
-    {transform:"translate3d("+(-segmentStart)+"px,0,0)"},
-    {transform:"translate3d("+(-(segmentStart+segmentDistance))+"px,0,0)"}
-   ],{duration:segmentDuration,easing:"linear",fill:"forwards"});
-   animation=current;
-   current.onfinish=()=>{
-    if(animation!==current)return;
-    cancelSegment();
-    sync();
+  function fillTile(tile){
+   cancelTile(tile);
+   tile.left=nativeTail;tile.width=0;
+   const fragment=document.createDocumentFragment();
+   // Every tile is at least one viewport wide, with no gaps or split names.
+   // Cached widths are used for geometry; no layout reads during recycling.
+   while(tile.width<tile.target){
+    const i=nativeNextIndex,item=createItem();
+    bind(item,i,true);fragment.append(item);
+    tile.width+=widths[i];nativeNextIndex=(i+1)%members.length;
+   }
+   tile.element.style.width=tile.width+"px";
+   tile.element.replaceChildren(fragment);
+   nativeTail+=tile.width;
+  }
+  function recycleExpired(stamp){
+   const distance=travelAt(stamp),recycled=new Set();
+   // A delayed finish callback must not cause overlaps, or reset the clock.
+   // Process expired tiles in sequence, even if several completed together.
+   for(;;){
+    const first=nativeTiles.reduce((a,b)=>a.left<b.left?a:b);
+    if(first.left+first.width+NATIVE_GUARD>distance+.5)break;
+    fillTile(first);recycled.add(first);
+   }
+   return recycled;
+  }
+  function animateTile(tile,stamp){
+   const x=tile.left-travelAt(stamp);
+   const end=-tile.width-NATIVE_GUARD;
+   const duration=Math.max(1,(x-end)/speed);
+   tile.element.style.transform=transformAt(x);
+   const animation=tile.element.animate([
+    {transform:transformAt(x)}, {transform:transformAt(end)}
+   ],{duration,easing:"linear",fill:"forwards"});
+   tile.animation=animation;
+   // All tiles share the same absolute clock, including after a late callback.
+   animation.startTime=stamp;
+   animation.onfinish=()=>{
+    if(tile.animation!==animation||nativeStart===null)return;
+    const now=clock();
+    const recycled=recycleExpired(now);
+    // Timer precision can put the callback just short of the end. The guard
+    // ensures this tile is already fully clipped even in that case.
+    if(!recycled.has(tile)){fillTile(tile);recycled.add(tile);}
+    for(const next of recycled)animateTile(next,now);
    };
+  }
+  function pauseNative(){
+   if(nativeStart===null)return;
+   nativeDistance=travelAt(clock());nativeStart=null;
+   for(const tile of nativeTiles){
+    cancelTile(tile);
+    tile.element.style.transform=transformAt(tile.left-nativeDistance);
+   }
+  }
+  function startNative(){
+   if(nativeStart!==null||!nativeTiles.length||!speed)return;
+   const stamp=clock();nativeStart=stamp;
+   recycleExpired(stamp);
+   for(const tile of nativeTiles)animateTile(tile,stamp);
+  }
+  function buildNative(height){
+   root.classList.add("ticker-native-tiles");
+   group.style.height=height+"px";
+   nativeTail=-offset;nativeNextIndex=index;
+   const target=Math.max(1,viewport.clientWidth+NATIVE_GUARD*2);
+   for(let i=0;i<3;i++){
+    const element=document.createElement("div");element.className="ticker-tile";
+    const tile={element,target,left:0,width:0,animation:null};
+    fillTile(tile);
+    element.style.transform=transformAt(tile.left);
+    group.append(element);nativeTiles.push(tile);
+   }
+   poolSize=group.querySelectorAll(".ticker-member").length;
+   sync();
   }
   function active(){return visible&&!hover&&!document.hidden&&!motion.matches&&poolSize>0;}
   function sync(){
    if(!active()){stop();return;}
    root.classList.add("ticker-running");
-   if(nativeMotion){
-    if(animation){if(animation.playState==="paused")animation.play();}
-    else startSegment();
-    return;
-   }
+   if(nativeMotion){startNative();return;}
    if(frame===null)frame=requestAnimationFrame(tick);
   }
   function tick(now){
@@ -133,7 +192,13 @@
   }
   function rebuild(){
    stop();
-   cancelSegment();
+   // Preserve the actual roster position across zoom/resize/motion changes.
+   if(nativeMotion&&cycleWidth){
+    offset+=nativeDistance%cycleWidth;
+    while(offset>=widths[index]){offset-=widths[index];index=(index+1)%members.length;}
+   }
+   nativeDistance=0;nativeTiles=[];nativeTail=0;nativeStart=null;
+   root.classList.remove("ticker-native-tiles");group.style.removeProperty("height");
    const fraction=widths[index]?offset/widths[index]:0;
    root.classList.toggle("ticker-manual",motion.matches);
    group.replaceChildren();
@@ -145,11 +210,12 @@
     group.append(fragment);return;
    }
    viewport.scrollLeft=0;
-   measureWidths();
+   const height=measureWidths();
    offset=Math.min(widths[index]-.01,Math.max(0,fraction*widths[index]));
+   if(nativeMotion){group.replaceChildren();track.style.transform="none";buildNative(height);return;}
    const min=Math.min(...widths),max=Math.max(...widths);
    // Enough items even when all consecutive entries are the shortest names.
-   poolSize=Math.max(2,Math.ceil(((nativeMotion?2:1)*viewport.clientWidth+2*max)/min)+1);
+   poolSize=Math.max(2,Math.ceil((viewport.clientWidth+2*max)/min)+1);
    const fragment=document.createDocumentFragment();
    for(let i=0;i<poolSize;i++){const item=createItem();bind(item,(index+i)%members.length,true);fragment.append(item);}
    group.replaceChildren(fragment);draw();sync();

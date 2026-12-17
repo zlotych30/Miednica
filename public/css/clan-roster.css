@@ -55,3 +55,11 @@
  #clan-roster-ticker { isolation:isolate; contain:layout paint; }
  #clan-roster-ticker .ticker-member img { filter:none; }
 }
+
+/* Firefox: the fixed clip contains three independently composited strips.
+   The track itself never moves or receives a transform animation. */
+#clan-roster-ticker.ticker-native-tiles .ticker-track{width:100%;transform:none;will-change:auto}
+#clan-roster-ticker.ticker-native-tiles.ticker-running .ticker-track{will-change:auto}
+#clan-roster-ticker.ticker-native-tiles #clan-roster-group{position:relative;width:100%;min-width:0}
+#clan-roster-ticker.ticker-native-tiles .ticker-tile{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;width:max-content;transform-origin:0 50%}
+#clan-roster-ticker.ticker-native-tiles.ticker-running .ticker-tile{will-change:transform}
