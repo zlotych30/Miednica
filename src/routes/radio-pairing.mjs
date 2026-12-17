@@ -1,6 +1,27 @@
 import { sha256 } from "../auth.mjs";
 import { gameNick, ensurePairedNickTables, storePairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
 export async function handleRadioPairing(request,env,url){
+    // Revocation uses the secret token, never a browser-supplied nickname.
+    if (url.pathname === "/api/radio/plugin/pair/revoke" && request.method === "POST") {
+      try {
+        const {token} = await request.json();
+        if (typeof token !== "string" || !/^[A-Za-z0-9_-]{40,60}$/.test(token))
+          return Response.json({error:"Invalid pairing token."},{status:400,headers:{"Cache-Control":"no-store"}});
+        await ensurePairedNickTables(env);
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pair_requests (code_hash TEXT PRIMARY KEY, token_hash TEXT NOT NULL, confirmed_client_id TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
+        const hash=await sha256(token);
+        await env.DB.batch([
+          env.DB.prepare("INSERT OR IGNORE INTO radio_plugin_revocations (token_hash, revoked_at) VALUES (?,?)").bind(hash,Date.now()),
+          env.DB.prepare("DELETE FROM radio_plugin_pair_requests WHERE token_hash=?").bind(hash),
+          env.DB.prepare("DELETE FROM radio_plugin_pairings WHERE token_hash=?").bind(hash),
+          env.DB.prepare("DELETE FROM radio_plugin_nicks WHERE token_hash=?").bind(hash)
+        ]);
+        return Response.json({success:true},{headers:{"Cache-Control":"no-store"}});
+      } catch (_) {
+        return Response.json({error:"Could not revoke pairing."},{status:500,headers:{"Cache-Control":"no-store"}});
+      }
+    }
+
     // Pair RuneLite with the active browser listener session.
     if (url.pathname === "/api/radio/plugin/pair/start" && request.method === "POST") {
       try {
@@ -13,10 +34,12 @@ export async function handleRadioPairing(request,env,url){
         }
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pair_requests (code_hash TEXT PRIMARY KEY, token_hash TEXT NOT NULL, confirmed_client_id TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
-        if(nick){await ensurePairedNickTables(env);await storePairedNick(env,tokenHash,nick);}
+        await ensurePairedNickTables(env);
         const now = Date.now();
         await env.DB.prepare("DELETE FROM radio_plugin_pair_requests WHERE expires_at <= ?").bind(now).run();
-        await env.DB.prepare("INSERT INTO radio_plugin_pair_requests (code_hash, token_hash, confirmed_client_id, expires_at, created_at) VALUES (?, ?, NULL, ?, ?)").bind(await sha256(code), tokenHash, now + 300000, now).run();
+        const inserted=await env.DB.prepare("INSERT INTO radio_plugin_pair_requests (code_hash, token_hash, confirmed_client_id, expires_at, created_at) SELECT ?, ?, NULL, ?, ? WHERE NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=?)").bind(await sha256(code), tokenHash, now + 300000, now,tokenHash).run();
+        if(!inserted.meta?.changes) return Response.json({error:"Pairing revoked."},{status:410,headers:{"Cache-Control":"no-store"}});
+        if(nick)await storePairedNick(env,tokenHash,nick);
         return Response.json({ success: true, expiresAt: now + 300000 }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         return Response.json({ error: "Could not start RuneLite pairing." }, { status: 500, headers: { "Cache-Control": "no-store" } });
@@ -46,8 +69,14 @@ export async function handleRadioPairing(request,env,url){
         if (!pairing) {
           return Response.json({ error: "Pairing code expired. Start the connection again in RuneLite." }, { status: 410, headers: { "Cache-Control": "no-store" } });
         }
-        await env.DB.prepare("INSERT INTO radio_plugin_pairings (token_hash, client_id, created_at) VALUES (?, ?, ?) ON CONFLICT(token_hash) DO UPDATE SET client_id = excluded.client_id, created_at = excluded.created_at").bind(pairing.token_hash, clientId, now).run();
-        await env.DB.prepare("UPDATE radio_plugin_pair_requests SET confirmed_client_id = ? WHERE code_hash = ? AND expires_at > ?").bind(clientId, codeHash, now).run();
+        await ensurePairedNickTables(env);
+        const confirmed=await env.DB.batch([
+          env.DB.prepare("UPDATE radio_plugin_pair_requests SET confirmed_client_id=? WHERE code_hash=? AND expires_at>? AND confirmed_client_id IS NULL AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash)").bind(clientId,codeHash,now),
+          env.DB.prepare("INSERT INTO radio_plugin_pairings (token_hash,client_id,created_at) SELECT token_hash,confirmed_client_id,? FROM radio_plugin_pair_requests WHERE code_hash=? AND expires_at>? AND confirmed_client_id=? AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash) ON CONFLICT(token_hash) DO NOTHING").bind(now,codeHash,now,clientId),
+          env.DB.prepare("DELETE FROM radio_plugin_nicks WHERE token_hash IN (SELECT token_hash FROM radio_plugin_pairings WHERE client_id=? AND token_hash<>?) AND EXISTS (SELECT 1 FROM radio_plugin_pairings WHERE client_id=? AND token_hash=? AND created_at=?)").bind(clientId,pairing.token_hash,clientId,pairing.token_hash,now),
+          env.DB.prepare("DELETE FROM radio_plugin_pairings WHERE client_id=? AND token_hash<>? AND EXISTS (SELECT 1 FROM radio_plugin_pairings WHERE client_id=? AND token_hash=? AND created_at=?)").bind(clientId,pairing.token_hash,clientId,pairing.token_hash,now)
+        ]);
+        if(!confirmed[0].meta?.changes) return Response.json({error:"Pairing already confirmed or expired."},{status:410,headers:{"Cache-Control":"no-store"}});
         return Response.json({ success: true }, { headers: { "Cache-Control": "no-store", "Set-Cookie": pairedNickCookie(clientId) } });
       } catch (err) {
         return Response.json({ error: "Could not confirm RuneLite pairing." }, { status: 500, headers: { "Cache-Control": "no-store" } });

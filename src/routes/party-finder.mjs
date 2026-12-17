@@ -12,7 +12,7 @@ export async function handlePartyFinder(request,env,url) {
     const now = Date.now();
     const world = Number(body.world);
     const validWorld = Number.isInteger(world) && world>=301 && world<=999;
-    if (validWorld && body.action === "list") await env.DB.prepare("UPDATE party_finder SET expires=?, members=json_set(members,'$[0].world',?) WHERE owner=? AND expires>?").bind(now+30000,world,owner,now).run();
+    if (body.action === "list") await env.DB.prepare("UPDATE party_finder SET expires=?, members=json_set(members,'$[0].world',?) WHERE owner=? AND expires>?").bind(now+30000,validWorld?world:null,owner,now).run();
     await env.DB.prepare("DELETE FROM party_finder WHERE expires<=?").bind(now).run();
     const action = String(body.action || "list");
     const id = String(body.id || "");

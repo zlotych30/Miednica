@@ -7,6 +7,7 @@ export function gameNick(value){
 export async function ensurePairedNickTables(env){
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_nicks (token_hash TEXT PRIMARY KEY, nick TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_revocations (token_hash TEXT PRIMARY KEY, revoked_at INTEGER NOT NULL)").run();
 }
 export async function pairedNick(env,request,clientId){
   // The HttpOnly browser cookie takes precedence over a user-supplied ID.
@@ -21,5 +22,5 @@ export function pairedNickCookie(id){
   return "__Host-mennica_radio_client="+id+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=31536000";
 }
 export async function storePairedNick(env,hash,nick){
-  await env.DB.prepare("INSERT INTO radio_plugin_nicks (token_hash,nick) VALUES (?,?) ON CONFLICT(token_hash) DO UPDATE SET nick=excluded.nick WHERE nick<>excluded.nick").bind(hash,nick).run();
+  await env.DB.prepare("INSERT INTO radio_plugin_nicks (token_hash,nick) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=?) ON CONFLICT(token_hash) DO UPDATE SET nick=excluded.nick WHERE nick<>excluded.nick").bind(hash,nick,hash).run();
 }
