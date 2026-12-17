@@ -86,8 +86,7 @@ export async function handleDropPhotos(request,env,url){
               allowed_mentions: { parse: [] },
               embeds: [{
                 title,
-                // Discord ANSI palette: green amount, yellow GP; reset before closing fence.
-                description: value > 0 ? "```ansi\n\x1b[1;32m" + value.toLocaleString("en-US") + "\x1b[0m \x1b[1;33mGP\x1b[0m\n```" : undefined,
+                description: value > 0 ? value.toLocaleString("en-US") + " GP" : undefined,
                 url: "https://miednica.site/",
                 timestamp: new Date(now).toISOString(),
                 image: { url: "attachment://" + filename }
