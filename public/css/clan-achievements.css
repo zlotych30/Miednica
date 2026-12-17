@@ -885,3 +885,19 @@ html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .
 @media (max-width: 760px) {
  #clanAchievements .clan-drop-card .clan-drop-source-date { white-space: normal; }
 }
+
+/* Match the monthly tooltip nickname color; isolate the weekly total. */
+#clanAchievements .clan-weekly-stat-total .clan-weekly-total-entry-player { color: #f0d7a4 !important; }
+/* Center screenshot text independently of the bottom date, for every category. */
+#clanAchievements .clan-drop-gallery .clan-drop-copy,
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-gallery .clan-drop-copy {
+ display: grid; grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr) auto;
+ align-self: stretch; align-items: center; justify-items: center; text-align: center; gap: 3px; container-type: inline-size;
+}
+#clanAchievements .clan-drop-gallery .clan-drop-heading { grid-row: 2; justify-content: center; text-align: center; }
+#clanAchievements .clan-drop-gallery .clan-drop-meta { grid-row: 3; justify-content: center; text-align: center; }
+#clanAchievements .clan-drop-gallery .clan-drop-meta:empty { display: none; }
+#clanAchievements .clan-drop-gallery .clan-drop-card .clan-drop-source-date,
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-gallery .clan-drop-card .clan-drop-source-date {
+ grid-row: 5; margin: 0; align-self: end; font-size: min(12px, 6cqi); white-space: nowrap; overflow-wrap: normal; text-align: center;
+}
