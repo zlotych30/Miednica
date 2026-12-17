@@ -31,7 +31,7 @@
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const measure=document.createElement("canvas").getContext("2d");
   let widths=[],cycleWidth=0,speed=0,index=0,offset=0,poolSize=0;
-  let visible=true,hover=root.matches(":hover"),frame=null,last=null,resizePending=false;
+  let hover=root.matches(":hover"),frame=null,last=null,resizePending=false;
   const nativeMotion=/Firefox\//.test(navigator.userAgent)&&typeof track.animate==="function"&&!!document.timeline;
   // Three independent tiles allow a finished tile to be recycled well outside
   // the clip without stopping or rewriting the transforms of visible tiles.
@@ -174,7 +174,7 @@
    poolSize=group.querySelectorAll(".ticker-member").length;
    sync();
   }
-  function active(){return visible&&!hover&&!document.hidden&&!motion.matches&&poolSize>0;}
+  function active(){return !hover&&!document.hidden&&!motion.matches&&poolSize>0;}
   function sync(){
    if(!active()){stop();return;}
    root.classList.add("ticker-running");
@@ -228,9 +228,8 @@
   root.addEventListener("mouseenter",()=>{hover=true;sync();});
   root.addEventListener("mouseleave",()=>{hover=false;sync();});
   document.addEventListener("visibilitychange",sync);
-  if(typeof IntersectionObserver==="function"){
-   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(root);
-  }
+  // Keep the roster moving while scrolled out of view. Returning to the top
+  // must not restart its compositor clock. Hidden browser tabs still pause.
   if(typeof ResizeObserver==="function"){
    let previousWidth=viewport.clientWidth;
    new ResizeObserver(()=>{const w=viewport.clientWidth;if(w!==previousWidth){previousWidth=w;scheduleRebuild();}}).observe(viewport);
