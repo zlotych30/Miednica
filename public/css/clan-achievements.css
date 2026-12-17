@@ -836,3 +836,21 @@ html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-image-
     width: 100%; max-width: 100%; min-width: 0; height: auto; aspect-ratio: 16/10;
 }
 html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-copy { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+
+/* Desktop screenshot cards: use the interior height for the thumbnail and
+   balance the three text lines against it, without changing gallery rows. */
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card { padding: 6px; }
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-gallery-content {
+    grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
+    align-self: stretch; align-items: center; gap: 9px;
+}
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-image-link {
+    width: 100%; max-width: 100%; height: auto; aspect-ratio: 16/10;
+}
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-image-link img { object-fit: contain; }
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-copy { gap: 8px; justify-content: center; }
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-owner,
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-heading .clan-drop-item-highlight,
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-meta,
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-meta strong { font-size: 17px; }
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-source-date { font-size: 13px; }
