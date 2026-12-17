@@ -23,6 +23,13 @@ const OSRS_RADIO_QUEUE = Object.freeze({
      const finish=ev=>{if(ev.pointerId!==e.pointerId)return;grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',finish);grip.removeEventListener('pointercancel',finish);grip.removeEventListener('lostpointercapture',finish);row.classList.remove('is-dragging');delete list.dataset.reordering;const order=ids();if(ev.type==='pointerup'&&before.join()!==order.join())reorderSongs(before,order);else reorderSongs(before,before);};
      grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',finish);grip.addEventListener('pointercancel',finish);grip.addEventListener('lostpointercapture',finish);
     });number.replaceChildren(grip);
+    const arrows=document.createElement('div');arrows.className='mennica-radio-queue-arrows';
+    for(const delta of [-1,1]){
+     const button=document.createElement('button');button.type='button';button.textContent=delta<0?'▲':'▼';button.title=delta<0?'Przesuń utwór w górę':'Przesuń utwór w dół';button.setAttribute('aria-label',button.title+': '+q.title);button.disabled=delta<0?i===0:i===state.queue.length-1;
+     button.addEventListener('click',()=>{if(list.dataset.reordering==='true')return;const before=ids(),order=[...before],from=order.indexOf(Number(q.id)),to=from+delta;if(from<0||to<0||to>=order.length)return;[order[from],order[to]]=[order[to],order[from]];reorderSongs(before,order);});
+     arrows.append(button);
+    }
+    actions.prepend(arrows);
 
     const remove=document.createElement('button');remove.type='button';remove.className='mennica-radio-queue-admin-remove';remove.textContent='Usuń';remove.title='Usuń utwór z kolejki';remove.addEventListener('click',()=>removeSong(q.id));actions.append(remove);
     const ban=document.createElement('button');ban.type='button';ban.className='mennica-radio-queue-admin-ban';ban.textContent='Ban';ban.title='Zablokuj ten film i usuń go z kolejki';ban.addEventListener('click',()=>banTrack(q.videoId,q.title));actions.append(ban);
