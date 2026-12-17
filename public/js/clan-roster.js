@@ -1,6 +1,7 @@
 /* CLAN ROSTER — cyclic viewport-sized window of the full shuffled roster.
  * Retains the 900-second cycle, rank icons, names, edge fades and hover pause.
- * Only the visible items and a small overscan exist as moving DOM nodes.
+ * Only a bounded window of entries exists as moving DOM nodes.
+ * Firefox uses native transform animations between infrequent roster rotations.
  */
 (async function(){
  'use strict';
@@ -31,6 +32,9 @@
   const measure=document.createElement("canvas").getContext("2d");
   let widths=[],cycleWidth=0,speed=0,index=0,offset=0,poolSize=0;
   let visible=true,hover=root.matches(":hover"),frame=null,last=null,resizePending=false;
+  const nativeMotion=/Firefox\//.test(navigator.userAgent)&&typeof track.animate==="function";
+  let animation=null,segmentStart=0,segmentDistance=0,segmentDuration=0;
+  if(nativeMotion)root.dataset.tickerRenderer="native";
   root.classList.add("ticker-virtual");
   copy.replaceChildren();
   function createItem(){
@@ -67,30 +71,69 @@
   }
   function stop(){
    if(frame!==null)cancelAnimationFrame(frame);
-   frame=null;last=null;root.classList.remove("ticker-running");
+   frame=null;last=null;
+   if(animation&&animation.playState!=="finished")animation.pause();
+   root.classList.remove("ticker-running");
+  }
+  function advance(distance){
+   offset+=distance;
+   while(offset>=widths[index]){
+    offset-=widths[index];index=(index+1)%members.length;
+    const item=group.firstElementChild;
+    bind(item,(index+poolSize-1)%members.length,true);
+    group.append(item);
+   }
+  }
+  function cancelSegment(){
+   if(!animation)return;
+   const elapsed=Number(animation.currentTime)||0;
+   const distance=segmentDistance*Math.max(0,Math.min(1,elapsed/segmentDuration));
+   animation.onfinish=null;animation.cancel();animation=null;
+   offset=segmentStart;
+   advance(distance);
+   draw();
+  }
+  function startSegment(){
+   if(!active()||animation||!speed)return;
+   // Animate approximately one viewport of travel, then recycle the hidden rows.
+   // Native transform animation does not require JavaScript on every frame.
+   segmentStart=offset;
+   segmentDistance=Math.max(1,viewport.clientWidth);
+   segmentDuration=segmentDistance/speed;
+   const current=track.animate([
+    {transform:"translate3d("+(-segmentStart)+"px,0,0)"},
+    {transform:"translate3d("+(-(segmentStart+segmentDistance))+"px,0,0)"}
+   ],{duration:segmentDuration,easing:"linear",fill:"forwards"});
+   animation=current;
+   current.onfinish=()=>{
+    if(animation!==current)return;
+    cancelSegment();
+    sync();
+   };
   }
   function active(){return visible&&!hover&&!document.hidden&&!motion.matches&&poolSize>0;}
   function sync(){
    if(!active()){stop();return;}
-   if(frame===null){root.classList.add("ticker-running");frame=requestAnimationFrame(tick);}
+   root.classList.add("ticker-running");
+   if(nativeMotion){
+    if(animation){if(animation.playState==="paused")animation.play();}
+    else startSegment();
+    return;
+   }
+   if(frame===null)frame=requestAnimationFrame(tick);
   }
   function tick(now){
    frame=null;
    if(!active()){stop();return;}
    if(last!==null){
-    offset+=(Math.max(0,now-last)*speed)%cycleWidth;
-    while(offset>=widths[index]){
-     offset-=widths[index];index=(index+1)%members.length;
-     const item=group.firstElementChild;
-     bind(item,(index+poolSize-1)%members.length,true);
-     group.append(item);
-    }
+    advance((Math.max(0,now-last)*speed)%cycleWidth);
     draw();
    }
    last=now;frame=requestAnimationFrame(tick);
   }
   function rebuild(){
    stop();
+   cancelSegment();
    const fraction=widths[index]?offset/widths[index]:0;
    root.classList.toggle("ticker-manual",motion.matches);
    group.replaceChildren();
@@ -106,7 +149,7 @@
    offset=Math.min(widths[index]-.01,Math.max(0,fraction*widths[index]));
    const min=Math.min(...widths),max=Math.max(...widths);
    // Enough items even when all consecutive entries are the shortest names.
-   poolSize=Math.max(2,Math.ceil((viewport.clientWidth+2*max)/min)+1);
+   poolSize=Math.max(2,Math.ceil(((nativeMotion?2:1)*viewport.clientWidth+2*max)/min)+1);
    const fragment=document.createDocumentFragment();
    for(let i=0;i<poolSize;i++){const item=createItem();bind(item,(index+i)%members.length,true);fragment.append(item);}
    group.replaceChildren(fragment);draw();sync();
