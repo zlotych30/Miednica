@@ -252,7 +252,7 @@
                     ctx.fill();
                 }
 
-                return function render(t) {
+                return function render(t, step = 1) {
                     const theme = THEMES[themeIndex];
                     ctx.clearRect(0, 0, W, H);
 
@@ -290,7 +290,7 @@
 
                     for (let i = 0; i < particles.length; i++) {
                         const p = particles[i];
-                        p.life += p.decay;
+                        p.life += p.decay * step;
                         if (p.life >= 1) {
                             p.life = 0;
                             p.x = cx + (Math.random() - 0.5) * 106;
@@ -302,8 +302,8 @@
 
                         const sway = Math.sin(t * 2.6 + p.wobble + p.life * 3.5) * 0.65;
                         const pullToCenter = (cx - p.x) * 0.015;
-                        p.x += p.vx + sway + pullToCenter;
-                        p.y += p.vy;
+                        p.x += (p.vx + sway + pullToCenter) * step;
+                        p.y += p.vy * step;
 
                         const radius = p.size * (1 - p.life * 0.64);
                         const alpha = Math.sin(p.life * Math.PI) * 0.74;
@@ -345,7 +345,7 @@
                     // Iskry unoszace sie powoli nad pochodnia
                     for (let i = 0; i < sparks.length; i++) {
                         const s = sparks[i];
-                        s.life += s.decay;
+                        s.life += s.decay * step;
                         if (s.life >= 1) {
                             s.life = 0;
                             s.x = cx + (Math.random() - 0.5) * 96;
@@ -353,8 +353,8 @@
                             s.vx = (Math.random() - 0.5) * 0.75;
                             s.vy = -(1.05 + Math.random() * 1.4);
                         }
-                        s.x += s.vx + Math.sin(t * 2.8 + s.phase) * 0.55;
-                        s.y += s.vy;
+                        s.x += (s.vx + Math.sin(t * 2.8 + s.phase) * 0.55) * step;
+                        s.y += s.vy * step;
 
                         ctx.globalAlpha = (1 - s.life) * 0.95;
                         ctx.fillStyle = theme.spark;
@@ -377,13 +377,42 @@
                 const renderRight = createBrazierInstance(rightCanvas, 2.7);
                 if (!renderLeft || !renderRight) return;
 
-                function loop(nowMs) {
-                    const t = nowMs * 0.001;
-                    renderLeft(t);
-                    renderRight(t);
-                    requestAnimationFrame(loop);
+                // Each brazier stops independently when outside the viewport.
+                const states = [
+                    { canvas:leftCanvas, render:renderLeft, visible:true, last:null },
+                    { canvas:rightCanvas, render:renderRight, visible:true, last:null }
+                ];
+                let frame = null;
+                function sync() {
+                    if (document.hidden || !states.some(s => s.visible)) {
+                        if (frame !== null) cancelAnimationFrame(frame);
+                        frame = null;
+                        states.forEach(s => { s.last = null; });
+                    } else if (frame === null) frame = requestAnimationFrame(loop);
                 }
-                requestAnimationFrame(loop);
+                function loop(nowMs) {
+                    frame = null;
+                    const t = nowMs * 0.001;
+                    for (const s of states) {
+                        if (!s.visible || document.hidden) { s.last = null; continue; }
+                        const step = s.last === null ? 1 : Math.min(6, Math.max(0, (nowMs - s.last) * 0.06));
+                        s.last = nowMs;
+                        s.render(t, step);
+                    }
+                    sync();
+                }
+                if (typeof IntersectionObserver === 'function') {
+                    const observer = new IntersectionObserver(entries => {
+                        for (const entry of entries) {
+                            const state = states.find(s => s.canvas === entry.target);
+                            if (state) { state.visible = entry.isIntersecting; if (!state.visible) state.last = null; }
+                        }
+                        sync();
+                    });
+                    states.forEach(s => observer.observe(s.canvas));
+                }
+                document.addEventListener('visibilitychange', sync);
+                sync();
             }
 
             return { init, cycleTheme };

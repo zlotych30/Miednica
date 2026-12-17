@@ -40,15 +40,21 @@
                     height = canvas.height = window.innerHeight;
                 });
 
+                // Preserve the original 60-Hz movement rate even on slower browsers.
+                for (const f of flakes) f.color = `rgba(240, 246, 255, ${f.alpha})`;
                 let tick = 0;
-                function animate() {
-                    tick += 0.012;
+                let lastSnowFrame = null;
+                document.addEventListener('visibilitychange', () => { lastSnowFrame = null; });
+                function animate(nowMs) {
+                    const step = lastSnowFrame === null ? 1 : Math.min(6, Math.max(0, (nowMs - lastSnowFrame) * 0.06));
+                    lastSnowFrame = nowMs;
+                    tick += 0.012 * step;
                     ctx.clearRect(0, 0, width, height);
 
                     for (let i = 0; i < flakes.length; i++) {
                         const f = flakes[i];
-                        f.y += f.vy;
-                        f.x += f.vx + Math.sin(tick + f.driftOffset) * 0.22;
+                        f.y += f.vy * step;
+                        f.x += (f.vx + Math.sin(tick + f.driftOffset) * 0.22) * step;
 
                         if (f.y > height + 6) {
                             f.y = -6;
@@ -59,7 +65,7 @@
 
                         ctx.beginPath();
                         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(240, 246, 255, ${f.alpha})`;
+                        ctx.fillStyle = f.color;
                         ctx.fill();
                     }
 
@@ -944,7 +950,11 @@
                 window.addEventListener('resize', resize);
                 resize();
 
+                let lastWorldFrame = null;
+                document.addEventListener('visibilitychange', () => { lastWorldFrame = null; });
                 function renderFrame(nowMs) {
+                    const step = lastWorldFrame === null ? 1 : Math.min(6, Math.max(0, (nowMs - lastWorldFrame) * 0.06));
+                    lastWorldFrame = nowMs;
                     const t = nowMs * 0.001;
 
                     // 1. Renderowanie 5 biomow i 5 bossow God Wars Dungeon w samym <header>
@@ -1014,7 +1024,7 @@
 
                         for (let i = 0; i < embers.length; i++) {
                             const e = embers[i];
-                            e.y -= e.vy;
+                            e.y -= e.vy * step;
                             if (e.y < 0.34) {
                                 e.y = 0.95;
                                 e.rx = Math.random();

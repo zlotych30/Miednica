@@ -38,3 +38,15 @@
     #clan-roster-ticker .ticker-window::before { left: 0; mask-image: linear-gradient(90deg,#000,transparent); }
     #clan-roster-ticker .ticker-window::after { right: 0; mask-image: linear-gradient(270deg,#000,transparent); }
 }
+
+/* Virtual roster: isolate the bounded moving strip from the animated canvases.
+   Retain the old CSS animation as a fallback for cached legacy JS. */
+#clan-roster-ticker.ticker-virtual .ticker-window{contain:layout paint;isolation:isolate;position:relative}
+#clan-roster-ticker.ticker-virtual .ticker-track{animation:none;will-change:auto}
+#clan-roster-ticker.ticker-virtual.ticker-running .ticker-track{will-change:transform}
+#clan-roster-ticker.ticker-virtual .ticker-member{box-sizing:border-box;flex:0 0 auto}
+#clan-roster-ticker.ticker-virtual .ticker-member img{flex:none}
+#clan-roster-ticker.ticker-virtual #clan-roster-copy{display:none}
+#clan-roster-ticker.ticker-manual .ticker-window{overflow-x:auto;overflow-y:hidden;mask-image:none}
+#clan-roster-ticker.ticker-manual .ticker-window::before,#clan-roster-ticker.ticker-manual .ticker-window::after{display:none}
+#clan-roster-ticker.ticker-manual .ticker-track{overflow:visible;transform:none!important}
