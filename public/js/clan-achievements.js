@@ -420,13 +420,13 @@
             const enlarged = document.createElement('img');
             enlarged.src = image.currentSrc || image.src;
             enlarged.alt = image.alt || '';
-            const width = Math.min(rect.width * 3, window.innerWidth - 32);
+            const width = Math.min(rect.width * 6, window.innerWidth - 32, (window.innerHeight - 32) * image.naturalWidth / image.naturalHeight);
             enlarged.style.width = width + 'px';
             enlarged.style.maxWidth = (window.innerWidth - 32) + 'px';
             enlarged.style.maxHeight = (window.innerHeight - 32) + 'px';
             floating.appendChild(enlarged);
             document.body.appendChild(floating);
-            const height = Math.min(rect.height * 3, window.innerHeight - 32);
+            const height = width * image.naturalHeight / image.naturalWidth;
             let left = rect.left;
             let top = rect.top;
             if (left + width > window.innerWidth - 12) left = Math.max(12, window.innerWidth - width - 12);
