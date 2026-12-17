@@ -27,6 +27,7 @@
     root.dataset.initialized = 'true';
     let isAdmin = false;
     let loading = false;
+    let reloadAfterReset = false;
     let dropPage = 1;
     let collectionPage = 1;
 
@@ -656,9 +657,21 @@
         } finally {
             loading = false;
             refreshButton.disabled = false;
+            if (reloadAfterReset) {
+                reloadAfterReset = false;
+                void load();
+            }
         }
     }
 
+    window.addEventListener('mennica:clan-reset', event => {
+        if (event.detail?.mode === 'all') {
+            dropPage = 1;
+            collectionPage = 1;
+        }
+        if (loading) reloadAfterReset = true;
+        else void load();
+    });
     setRankingTab();
     refreshButton.addEventListener('click', () => load());
     load();
