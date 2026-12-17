@@ -44,7 +44,7 @@ export async function handleRadioModeration(request,env,url,ensureRadioBanTables
 
             // Banning the current track advances playback in the same D1 batch.
             if (current?.video_id === videoId) {
-              const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
+              const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY COALESCE(queue_position, id) ASC, id ASC LIMIT 1").first();
               const nextVideoId = next?.video_id || null, nextStartedAt = next ? now : null;
               const results = await env.DB.batch([
                 env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, nextVideoId, nextStartedAt, now, current.video_id, current.started_at),
@@ -91,7 +91,7 @@ export async function handleRadioModeration(request,env,url,ensureRadioBanTables
           if (action !== "skip" && action !== "remove-current") return Response.json({ error: "Nieznana operacja radia." }, { status: 400 });
           const state = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
           if (!state?.video_id) return Response.json({ success: true, message: "Radio jest puste." });
-          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY COALESCE(queue_position, id) ASC, id ASC LIMIT 1").first();
           const now = Date.now();
           const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, state.video_id, state.started_at).run();
           if (Number(changed.meta?.changes || 0) === 0) return Response.json({ error: "Utwór zdążył się zmienić. Odśwież radio." }, { status: 409 });
