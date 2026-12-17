@@ -56,3 +56,13 @@
 @keyframes dc-event-pulse { 0%,100% { background-color: rgba(88,135,53,.28); } 50% { background-color: rgba(88,135,53,.53); } }
 #discordCalendar .dc-grid .dc-event:hover, #discordCalendar .dc-grid .dc-event:focus-visible { animation: none; background-color: rgba(88,135,53,.53); }
 @media (prefers-reduced-motion: reduce) { #discordCalendar .dc-grid .dc-event { animation: none; } }
+
+/* The manual popover lives in the browser top layer, outside header clipping. */
+#discordCalendar .dc-detail[popover] {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+  border: 1px solid rgba(240,160,68,.35); border-radius: 4px;
+  background: rgba(25,18,12,.96); color: #ead9bd;
+  box-shadow: 0 3px 12px rgba(0,0,0,.55);
+  font: 600 11px/1.35 var(--font-ui,Arial,sans-serif);
+  padding: 8px; overflow-y: auto; overscroll-behavior: contain;
+}

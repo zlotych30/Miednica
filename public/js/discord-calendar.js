@@ -9,8 +9,37 @@
   let events = [], loading = false, failed = false, selected = null;
   const grid = root.querySelector(".dc-grid"), heading = root.querySelector(".dc-month"), detail = root.querySelector(".dc-detail");
   let hideTimer;
+  const topLayer = typeof detail.showPopover === "function";
+  if (topLayer) detail.setAttribute("popover", "manual");
+  // Anchor to the calendar, not the clipped header; account for page CSS zoom.
+  function positionDetail() {
+    if (!topLayer || detail.hidden || !detail.matches(":popover-open")) return;
+    const anchor = root.getBoundingClientRect();
+    const zoom = root.offsetWidth ? anchor.width / root.offsetWidth : 1;
+    if (!zoom) return;
+    const gap = 6, edge = 8;
+    const width = Math.min(anchor.width, window.innerWidth - 2 * edge);
+    detail.style.width = width / zoom + "px";
+    detail.style.maxHeight = "none";
+    detail.style.left = "0px";
+    detail.style.top = "0px";
+    const origin = detail.getBoundingClientRect();
+    const scale = origin.width / (width / zoom) || zoom;
+    const below = Math.max(0, window.innerHeight - edge - anchor.bottom - gap);
+    const above = Math.max(0, anchor.top - gap - edge);
+    const useAbove = origin.height > below && above > below;
+    const available = useAbove ? above : below;
+    detail.style.maxHeight = Math.max(0, available) / scale + "px";
+    const height = detail.getBoundingClientRect().height;
+    const left = Math.max(edge, Math.min(anchor.left, window.innerWidth - edge - origin.width));
+    const top = useAbove ? Math.max(edge, anchor.top - gap - height) : anchor.bottom + gap;
+    detail.style.left = (left - origin.left) / scale + "px";
+    detail.style.top = (top - origin.top) / scale + "px";
+  }
+  window.addEventListener("resize", positionDetail);
+  window.addEventListener("scroll", positionDetail, {passive:true,capture:true});
   function cancelHide(){clearTimeout(hideTimer);}
-  function hide(){cancelHide();selected=null;detail.hidden=true;}
+  function hide(){cancelHide();selected=null;if(topLayer && detail.matches(":popover-open"))detail.hidePopover();detail.hidden=true;}
   function scheduleHide(){cancelHide();hideTimer=setTimeout(()=>{if(!detail.matches(":hover") && !detail.contains(document.activeElement))hide();},500);}
   detail.addEventListener("mouseenter",cancelHide);
   detail.addEventListener("mouseleave",scheduleHide);
@@ -52,6 +81,10 @@
       detail.append(item);
     }
     detail.hidden = !detail.childElementCount;
+    if (topLayer && !detail.hidden) {
+      if (!detail.matches(":popover-open")) detail.showPopover();
+      positionDetail();
+    } else if (topLayer && detail.matches(":popover-open")) detail.hidePopover();
   }
   function render() {
     heading.textContent = new Date(year,month,1).toLocaleDateString("pl-PL",{month:"long",year:"numeric"});
