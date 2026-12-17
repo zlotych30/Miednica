@@ -6,10 +6,8 @@ export async function handlePartyFinder(request,env,url) {
   try {
     const body = await request.json();
     const token = String(body.token || "");
-    if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return reply({error:"Pair plugin first"},401);
+    if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return reply({error:"Invalid party finder session"},401);
     const owner = await sha256(token);
-    const paired = await env.DB.prepare("SELECT token_hash FROM radio_plugin_pairings WHERE token_hash=?").bind(owner).first();
-    if (!paired) return reply({error:"Pair plugin first"},401);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS party_finder (id TEXT PRIMARY KEY, owner TEXT NOT NULL, activity TEXT NOT NULL, capacity INTEGER NOT NULL, expires INTEGER NOT NULL, members TEXT NOT NULL)").run();
     const now = Date.now();
     await env.DB.prepare("DELETE FROM party_finder WHERE expires<=?").bind(now).run();
