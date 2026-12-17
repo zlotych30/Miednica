@@ -914,3 +914,11 @@ html[data-mennica-layout-profile="1440p"] #clanAchievements .clan-drop-gallery .
 html[data-mennica-layout-profile="1440p"] #clanAchievements .clan-drop-gallery .clan-drop-card .clan-drop-meta,
 html[data-mennica-layout-profile="1440p"] #clanAchievements .clan-drop-gallery .clan-drop-card .clan-drop-meta strong { font-size: min(18px, 8.5cqi); }
 html[data-mennica-layout-profile="1440p"] #clanAchievements .clan-drop-gallery .clan-drop-card .clan-drop-source-date { font-size: min(14px, 6cqi); }
+
+/* Weekly record: only the amount and its interactive popup accept pointer input.
+   The week badge and empty card area must not open the popup. */
+#clanAchievements .clan-weekly-record-hover { pointer-events:none; }
+#clanAchievements .clan-weekly-record-trigger { cursor:default; }
+#clanAchievements .clan-weekly-record-value { pointer-events:none; }
+#clanAchievements .clan-weekly-record-value .clan-coins-value { pointer-events:auto; cursor:help; }
+#clanAchievements .clan-weekly-record-hover .clan-weekly-total-tooltip { pointer-events:auto; }
