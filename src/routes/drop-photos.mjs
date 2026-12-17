@@ -25,7 +25,7 @@ export async function handleDropPhotos(request,env,url){
         if (!pairing) return Response.json({ error: "Plugin RuneLite nie jest sparowany." }, { status: 401, headers: { "Cache-Control": "no-store" } });
         const shareHash = await sha256(shareToken);
         const achievement = await env.DB.prepare(
-          "SELECT id, share_token_hash, share_owner_token_hash, share_token_used_at FROM clan_achievements WHERE id = ?"
+          "SELECT id, category, player_name, item_name, value_gp, share_token_hash, share_owner_token_hash, share_token_used_at FROM clan_achievements WHERE id = ?"
         ).bind(achievementId).first();
         if (!achievement || achievement.share_token_hash !== shareHash
           || achievement.share_owner_token_hash !== tokenHash || achievement.share_token_used_at) {
@@ -73,6 +73,39 @@ export async function handleDropPhotos(request,env,url){
             cleanup.push(env.DB.prepare("DELETE FROM clan_drop_photos WHERE id = ?").bind(oldPhoto.id));
           }
           await env.DB.batch(cleanup);
+        }
+        // Discord delivery is best effort, after durable website storage.
+        // Never roll back the website photo or consume another share on failure.
+        if (env.DISCORD_BOT_TOKEN) {
+          try {
+            const filename = "mennica-" + insertedPhotoId + ".png";
+            const form = new FormData();
+            const value = Number(achievement.value_gp || 0);
+            const title = [achievement.player_name, achievement.item_name].filter(Boolean).join(" — ").slice(0, 256) || "Screenshot Mennicy";
+            form.append("payload_json", JSON.stringify({
+              allowed_mentions: { parse: [] },
+              embeds: [{
+                title,
+                description: value > 0 ? value.toLocaleString("en-US") + " GP" : undefined,
+                url: "https://miednica.site/",
+                timestamp: new Date(now).toISOString(),
+                image: { url: "attachment://" + filename }
+              }],
+              attachments: [{ id: 0, filename }],
+              nonce: "mennica-" + insertedPhotoId,
+              enforce_nonce: true
+            }));
+            form.append("files[0]", new Blob([bytes], { type: "image/png" }), filename);
+            const response = await fetch("https://discord.com/api/v10/channels/1582910998380024050/messages", {
+              method: "POST",
+              headers: { Authorization: "Bot " + env.DISCORD_BOT_TOKEN },
+              body: form,
+              signal: AbortSignal.timeout(8000)
+            });
+            if (!response.ok) console.warn("Mennica Discord screenshot delivery failed:", response.status);
+          } catch (_) {
+            console.warn("Mennica Discord screenshot delivery unavailable");
+          }
         }
         return Response.json({ success: true, photoId: insertedPhotoId, retained: true }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
