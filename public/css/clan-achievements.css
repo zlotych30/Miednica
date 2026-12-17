@@ -870,3 +870,18 @@ html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-copy {
  html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-meta strong { font-size: min(15px, 8.5cqi); }
  html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-source-date { font-size: min(11px, 6cqi); }
 }
+
+/* Shared screenshot footer for normal drops, raid drops and pets. */
+#clanAchievements .clan-drop-gallery-content { align-self: stretch; }
+#clanAchievements .clan-drop-copy { align-self: stretch; justify-content: flex-start; }
+#clanAchievements .clan-drop-card .clan-drop-source-date {
+    margin-top: auto; font-size: 13px; line-height: 1.35;
+    white-space: nowrap; max-width: 100%;
+}
+html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-source-date { font-size: 13px; margin-top: auto; }
+@container (max-width: 175px) {
+ html[data-mennica-scale="desktop-reference"] #clanAchievements .clan-drop-card .clan-drop-source-date { font-size: min(13px, 6.5cqi); }
+}
+@media (max-width: 760px) {
+ #clanAchievements .clan-drop-card .clan-drop-source-date { white-space: normal; }
+}
