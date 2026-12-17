@@ -1,4 +1,5 @@
 import { sha256 } from "../auth.mjs";
+import { gameNick, ensurePairedNickTables, storePairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
 export async function handleRadioPairing(request,env,url){
     // Pair RuneLite with the active browser listener session.
     if (url.pathname === "/api/radio/plugin/pair/start" && request.method === "POST") {
@@ -6,11 +7,13 @@ export async function handleRadioPairing(request,env,url){
         const body = await request.json();
         const code = String(body.code || "");
         const tokenHash = String(body.tokenHash || "");
+        const nick = gameNick(body.nick);
         if (!/^[A-Za-z0-9_-]{40,60}$/.test(code) || !/^[a-f0-9]{64}$/.test(tokenHash)) {
           return Response.json({ error: "Invalid pairing request." }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pair_requests (code_hash TEXT PRIMARY KEY, token_hash TEXT NOT NULL, confirmed_client_id TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        if(nick){await ensurePairedNickTables(env);await storePairedNick(env,tokenHash,nick);}
         const now = Date.now();
         await env.DB.prepare("DELETE FROM radio_plugin_pair_requests WHERE expires_at <= ?").bind(now).run();
         await env.DB.prepare("INSERT INTO radio_plugin_pair_requests (code_hash, token_hash, confirmed_client_id, expires_at, created_at) VALUES (?, ?, NULL, ?, ?)").bind(await sha256(code), tokenHash, now + 300000, now).run();
@@ -45,7 +48,7 @@ export async function handleRadioPairing(request,env,url){
         }
         await env.DB.prepare("INSERT INTO radio_plugin_pairings (token_hash, client_id, created_at) VALUES (?, ?, ?) ON CONFLICT(token_hash) DO UPDATE SET client_id = excluded.client_id, created_at = excluded.created_at").bind(pairing.token_hash, clientId, now).run();
         await env.DB.prepare("UPDATE radio_plugin_pair_requests SET confirmed_client_id = ? WHERE code_hash = ? AND expires_at > ?").bind(clientId, codeHash, now).run();
-        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store", "Set-Cookie": pairedNickCookie(clientId) } });
       } catch (err) {
         return Response.json({ error: "Could not confirm RuneLite pairing." }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }
@@ -78,8 +81,11 @@ export async function handleRadioPairing(request,env,url){
           return Response.json({ paired: false, active: false }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pairings (token_hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
-        const pairing = await env.DB.prepare("SELECT client_id FROM radio_plugin_pairings WHERE token_hash = ?").bind(await sha256(token)).first();
+        const tokenHash=await sha256(token);
+        const pairing = await env.DB.prepare("SELECT client_id FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
         if (!pairing) return Response.json({ paired: false, active: false }, { headers: { "Cache-Control": "no-store" } });
+        const nick=gameNick(body.nick);
+        if(nick){await ensurePairedNickTables(env);await storePairedNick(env,tokenHash,nick);}
         const now = Date.now();
         await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
         const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(pairing.client_id, now - 45000).first();

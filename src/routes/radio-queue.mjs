@@ -1,4 +1,5 @@
 import { cookieValue, sha256 } from "../auth.mjs";
+import { pairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
 export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetchUpstream=fetch){
     // Mennica Radio: wspolna kolejka YouTube i zsynchronizowany stan utworu
     if (url.pathname === "/api/radio") {
@@ -17,6 +18,8 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
             clueStandardSkipBalance = Number(wallet?.balance || 0); clueHardSkipBalance = Number(wallet?.hard_balance || 0); clueSkipBalance = clueStandardSkipBalance + clueHardSkipBalance;
           }
           const clientId = String(url.searchParams.get("clientId") || "");
+          const identity=await pairedNick(env,request,clientId);
+          const responseHeaders={"Cache-Control":"no-store",...(identity.nick?{"Set-Cookie":pairedNickCookie(identity.id)}:{})};
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_queue_skip_votes (client_id TEXT NOT NULL, queue_id INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, queue_id))").run();
           await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_queue_skip_votes_queue ON radio_queue_skip_votes(queue_id)").run();
           const { results: queue } = await env.DB.prepare(
@@ -39,8 +42,8 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           }
           await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1").bind(listenerCount > 0 ? 1 : 0).run();
           if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
-            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, serverNow: now }, {
-              headers: { "Cache-Control": "no-store" }
+            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, pairedNick:identity.nick, serverNow: now }, {
+              headers: responseHeaders
             });
           }
           let skipVotes = null, ownVote = null;
@@ -52,8 +55,8 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_skip_votes (client_id TEXT NOT NULL, video_id TEXT NOT NULL, started_at INTEGER NOT NULL, voted_at INTEGER NOT NULL, PRIMARY KEY (client_id, video_id, started_at))").run();
             await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_radio_skip_votes_track ON radio_skip_votes(video_id, started_at)").run();
           }
-          return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), skipVoteCount: Number(skipVotes?.count || 0), skipVotedByMe: !!ownVote, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, serverNow: now }, {
-            headers: { "Cache-Control": "no-store" }
+          return Response.json({ state: state || null, queue, listenerCount: Number(listeners?.count || 0), skipVoteCount: Number(skipVotes?.count || 0), skipVotedByMe: !!ownVote, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, pairedNick:identity.nick, serverNow: now }, {
+            headers: responseHeaders
           });
         } catch (err) {
           return Response.json({ error: "Nie udalo sie pobrac radia: " + err.message }, { status: 500 });
@@ -64,8 +67,9 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
         try {
           const body = await request.json();
           const rawUrl = String(body.url || "").trim();
-          const requestedBy = String(body.requestedBy || "").trim().replace(/[<>]/g, "").replace(/\s+/g, " ").slice(0, 20);
-          if (requestedBy.length < 2) return Response.json({ error: "Podaj nick (od 2 do 20 znakow), aby dodac utwor." }, { status: 400 });
+          const identity=await pairedNick(env,request,body.clientId);
+          const requestedBy = identity.nick || String(body.requestedBy || "").trim().replace(/[<>]/g, "").replace(/\s+/g, " ").slice(0, 20);
+          if (!identity.nick && requestedBy.length < 2) return Response.json({ error: "Podaj nick (od 2 do 20 znakow), aby dodac utwor." }, { status: 400 });
           let videoId = "";
           try {
             const parsed = new URL(rawUrl);
