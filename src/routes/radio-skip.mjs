@@ -69,7 +69,7 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables){
         const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
         let skipped = false;
         if (listeners > 0 && votes >= listeners) {
-          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY COALESCE(queue_position, id) ASC, id ASC LIMIT 1").first();
           const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, videoId, startedAt).run();
           if (Number(changed.meta?.changes || 0) > 0) {
             await env.DB.batch([
@@ -109,7 +109,7 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables){
         const listeners = Number(counts?.listeners || 0), votes = Number(counts?.votes || 0);
         let skipped = false;
         if (listeners > 0 && votes >= listeners) {
-          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY id ASC LIMIT 1").first();
+          const next = await env.DB.prepare("SELECT id, video_id FROM radio_queue WHERE status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = radio_queue.video_id) ORDER BY COALESCE(queue_position, id) ASC, id ASC LIMIT 1").first();
           const changed = await env.DB.prepare("UPDATE radio_state SET current_queue_id = ?, video_id = ?, started_at = ?, updated_at = ? WHERE id = 1 AND video_id = ? AND started_at = ?").bind(next?.id || null, next?.video_id || null, next ? now : null, now, videoId, startedAt).run();
           if (Number(changed.meta?.changes || 0) > 0) {
             await env.DB.batch([
