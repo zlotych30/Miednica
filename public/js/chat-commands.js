@@ -1,6 +1,6 @@
 /* ==========================================================================
  * CHAT COMMANDS — registry of slash commands.
- * Public: /pomoc. Administrator-only: /ogloszenia and /reset.
+ * Public: /pomoc. Administrator-only: /ogloszenia, /kufer and /reset.
  * Permissions are checked in the UI for discoverability and again by Worker
  * for writes. Do not add a command here without implementing its action.
  * ========================================================================== */
@@ -32,6 +32,25 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie ustawic dialogu.');
         notify('Zapisano dialog kaczki ' + slotNumber + ': ' + result.text);
+      }
+    },
+    {
+      name: '/kufer',
+      insertText: '/kufer ',
+      usage: '/kufer <wartosc>',
+      description: 'Ustaw wartosc kufra klanowego na tablicy ogloszen w grze.',
+      adminOnly: true,
+      async execute({ args, notify }) {
+        const value = args.join(' ').trim();
+        if (!value || value.length > 40 || /[<>\x00-\x1f\x7f]/.test(value)) throw new Error('Uzycie: /kufer <wartosc> (1-40 znakow).');
+        const response = await fetch('/api/clan-coffer', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success !== true) throw new Error(result.error || 'Nie udalo sie zapisac kufra.');
+        notify('Kufer klanowy: ' + result.value);
       }
     },
     {
