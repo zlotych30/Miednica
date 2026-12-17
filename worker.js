@@ -1,3 +1,4 @@
+import { handleBoss } from "./src/routes/boss-week.mjs";
 import { ensureRadioBanTables as ensureRadioModerationStorage } from "./src/storage/radio-moderation.mjs";
 import { handleSessions } from "./src/routes/sessions.mjs";
 import { handleHeaderAnnouncements } from "./src/routes/header-announcements.mjs";
@@ -35,6 +36,8 @@ import { isDJ } from "./src/auth.mjs";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const bossResponse = await handleBoss(request,env,url);
+    if (bossResponse) return bossResponse;
 
     const ensureRadioBanTables = () => ensureRadioModerationStorage(env);
 

@@ -35,6 +35,8 @@
     <link rel="stylesheet" href="/css/discord-calendar.css">
     <link rel="stylesheet" href="/css/responsive-scale.css">
     <link rel="stylesheet" href="/css/clan-achievements.css">
+    <link rel="stylesheet" href="/css/boss-week.css">
+    <script defer src="/js/boss-week.js"></script>
 </head>
 <body>
 <div id="clan-roster-ticker" aria-label="Lista członków klanu">
@@ -375,14 +377,15 @@
             </div>
         </div>
 
-        <!-- SEPARATOR ODDZIELAJACY LEADERBOARD OD CEN GRAND EXCHANGE -->
-        <div class="osrs-header-divider" role="separator" aria-label="Grand Exchange Live">
+        <!-- Boss tygodnia • GE retained as an inert template for rollback. -->
+        <div class="osrs-header-divider" role="separator" aria-label="Boss tygodnia">
             <span class="osrs-header-divider-line"></span>
-            <span class="osrs-header-divider-badge">Grand Exchange Live</span>
+            <span class="osrs-header-divider-badge" id="bwTitle">Boss tygodnia</span>
             <span class="osrs-header-divider-line"></span>
         </div>
 
-        <!-- RZAD 4 OKIENEK EKWIPUNKU OSRS - GRAND EXCHANGE LIVE -->
+        <div id="mennicaBoss" aria-label="Wspólny cel klanowy"><div class="bw-note">Pobieranie wyników…</div></div>
+        <template id="bwLegacyGe">
         <div class="osrs-ge-row">
             <a href="https://prices.runescape.wiki/osrs/item/20997" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Twisted bow (ID: 20997)">
                 <div class="osrs-inv-topbar osrs-text">
@@ -496,6 +499,7 @@
                 </div>
             </a>
         </div>
+        </template>
     </header>
 
     <div class="container">

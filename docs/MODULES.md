@@ -30,3 +30,6 @@ This is a preliminary source inventory, not a fully verified dependency graph. S
 
 ## Next inventory steps
 Record exact DOM IDs, public globals, event payloads, localStorage keys, endpoints, database table ownership and initialization/cleanup per module. Mark unknowns until verified. Move documentation outside public only after confirming references and deployment behavior.
+
+## Boss tygodnia
+`#mennicaBoss`, `public/js/boss-week.js`, `public/css/boss-week.css` replace the GE row. `/admin/boss-tygodnia` and `/api/boss-week` are owned by `src/routes/boss-week.mjs`. See docs/BOSS-WEEK.md.

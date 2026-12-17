@@ -1,0 +1,101 @@
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ const names=['Scurrius','Zulrah','Vorkath'];
+ const zone='Europe/Warsaw';
+ const date=t=>new Date(t).toLocaleString('sv-SE',{timeZone:zone}).slice(0,16).replace(' ','T');
+ function parse(value){
+   const t=Date.parse(value+'Z');
+   if(!Number.isFinite(t))return null;
+   const options=[t-3600000,t-7200000].filter(x=>date(x)===value);
+   return options.length===1?options[0]:null;
+ }
+ const status={planned:'Zaplanowany',paused:'Wstrzymany',active:'Aktywny',ended:'Zakończony'};
+ let data,round,busy=false;
+ const api='/api/boss-week/admin';
+ const message=t=>$('message').textContent=t;
+ const row=(id,fields)=>{
+   const tr=$(id).insertRow();
+   for(const v of fields)tr.insertCell().textContent=v??'';
+ };
+ names.forEach((name,i)=>{
+   const line=document.createElement('label');line.className='bw-flex';
+   line.innerHTML='<input type="checkbox" checked id="use'+i+'"><img alt="" src="/boss-week/'+name+'.png">'+name+'<input type="number" min="1" max="10000000" id="goal'+i+'" value="'+[1000,500,400][i]+'">';
+   $('bosses').append(line);
+ });
+ $('start').value=date(Date.now());$('end').value=date(Date.now()+604800000);
+ async function request(url,opts){
+   const r=await fetch(url,opts);const body=await r.json();
+   if(!r.ok)throw Error(body.error||'Błąd serwera');
+   return body;
+ }
+ async function load(id){
+   data=await request(api+(id?'?id='+encodeURIComponent(id):''));
+   round=data.round;
+   $('members').value=data.members.join('\n');
+   $('sync').textContent=data.sync?'Potwierdzono '+date(data.sync).replace('T',' ')+' · '+data.members.length+' osób'+(Date.now()-data.sync>=86400000?' · Wygasło':''):'Brak potwierdzonego składu';
+   $('rounds').replaceChildren(...data.rounds.map(c=>new Option(c.title+' · '+date(c.start).slice(0,10),c.id,false,c.id===round?.id)));
+   $('info').textContent=round?[status[round.phase],round.hidden?'Ukryty':'Widoczny',date(round.start).replace('T',' '),date(round.end).replace('T',' ')].join(' · '):'Utwórz pierwsze wyzwanie.';
+   $('controls').hidden=$('scores').hidden=!round;
+   $('goals').replaceChildren();
+   if(!round)return;
+   const ended=round.phase==='ended';
+   for(const id of ['pause','finish','extend','adjust','reset'])$(id).hidden=ended;
+   $('pause').textContent=round.paused?'Wznów':'Wstrzymaj';
+   $('visibility').textContent=round.hidden?'Pokaż':'Ukryj';
+   $('boss').replaceChildren(...Object.keys(round.goals).map(n=>new Option(n,n)));
+   for(const [boss,goal] of Object.entries(round.goals)){
+     const sum=round.scores.filter(x=>x.boss===boss).reduce((s,x)=>s+x.kc,0);
+     const line=document.createElement('div');line.className='bw-flex';
+     line.textContent=boss+' • '+sum+' / '+goal+' KC';
+     if(!ended){
+       const btn=document.createElement('button');btn.textContent='Zmień cel';
+       btn.onclick=()=>{const v=prompt('Nowy cel KC dla '+boss,goal);if(v)save('goal',{boss,goal:Number(v)})};
+       line.append(btn);
+     }
+     $('goals').append(line);
+   }
+   $('ranking').replaceChildren();$('history').replaceChildren();
+   round.scores.forEach(x=>row('ranking',[x.player,x.boss,x.kc]));
+   data.history.forEach(x=>row('history',[date(x.ts).replace('T',' '),x.player,x.boss,x.delta||'',x.reason]));
+ }
+ async function save(action,extra={}){
+   if(busy||!data)return;
+   busy=true;
+   try{
+     const r=await request(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id:round?.id,rev:data.rev,...extra})});
+     await load(r.id);message('Zapisano zmiany.');
+   }catch(e){message(e.message)}finally{busy=false}
+ }
+ $('rounds').onchange=$('refresh').onclick=()=>load($('rounds').value).catch(e=>message(e.message));
+ $('create').onsubmit=e=>{
+   e.preventDefault();
+   const goals={};names.forEach((n,i)=>{if($('use'+i).checked)goals[n]=Number($('goal'+i).value)});
+   const start=parse($('start').value),end=parse($('end').value);
+   if(!start||!end)return message('Wybierz jednoznaczną godzinę w Warszawie.');
+   save('create',{title:$('title').value,goals,start,end});
+ };
+ $('adjust').onsubmit=e=>{
+   e.preventDefault();
+   if(confirm('Zapisać korektę wyniku?'))save('adjust',{boss:$('boss').value,player:$('player').value,reason:$('reason').value,delta:Number($('delta').value)});
+ };
+ $('import').onclick=async()=>{
+   try{const rows=await request('/clan-members.json');$('members').value=rows.map(x=>x.name).join('\n');message('Lista wczytana. Sprawdź nicki przed potwierdzeniem.')}
+   catch(e){message(e.message)}
+ };
+ $('roster').onclick=()=>{
+   const list=$('members').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+   if(confirm('Czy lista '+list.length+' postaci odpowiada składowi Mennicy w grze?'))save('roster',{names:list});
+ };
+ for(const action of ['visibility','pause','finish','reset'])$(action).onclick=()=>{
+   if(action==='finish'&&!confirm('Zamknąć konkurs i zablokować wynik?'))return;
+   if(action==='reset'&&!confirm('Zarchiwizować wynik i rozpocząć nową rundę od zera?'))return;
+   save(action);
+ };
+ $('extend').onclick=()=>{const v=prompt('Nowy koniec w Warszawie (RRRR-MM-DDTGG:MM)',date(round.end));if(v)save('extend',{end:parse(v)})};
+ $('csv').onclick=()=>{
+   const csv=['Gracz;Boss;KC',...round.scores.map(x=>[x.player.replace(/^-/,"'-"),x.boss,x.kc].join(';'))].join('\r\n');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='mennica-kc.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
+ load().catch(e=>message(e.message));
+})();

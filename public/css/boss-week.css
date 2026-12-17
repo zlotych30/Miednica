@@ -1,0 +1,31 @@
+#mennicaBoss,.bw-admin{--edge:#110d09;--hi:#6e604f;--gold:#ffac42;--ink:#efe2c7;color:var(--ink);font:15px var(--font-ui,Arial,sans-serif);text-shadow:1px 1px #000}
+#mennicaBoss{position:relative;z-index:3;display:flex;width:100%;max-width:1120px;gap:12px;min-height:76px}
+#mennicaBoss *, .bw-admin *{box-sizing:border-box}
+#mennicaBoss .bw-card,.bw-admin section,.bw-detail{background:radial-gradient(circle,#0002 1px,transparent 1.5px) 0 0/5px 5px,#3e3529;border:3px solid #110d09;box-shadow:inset 2px 2px #6e604f,inset -2px -2px #17120d,0 6px 14px #0008;color:#efe2c7}
+#mennicaBoss .bw-card{display:flex;align-items:center;text-align:left;gap:12px;flex:1;min-width:0;padding:7px 18px;position:relative;cursor:pointer;font:inherit;text-shadow:inherit}
+#mennicaBoss .bw-card:before,.bw-admin section:before{content:"";position:absolute;inset:4px;pointer-events:none;background:radial-gradient(circle,#766858 1px,#51463a 2px,#110d09 3px,transparent 4px) left top/8px 8px no-repeat,radial-gradient(circle,#766858 1px,#51463a 2px,#110d09 3px,transparent 4px) right top/8px 8px no-repeat,radial-gradient(circle,#766858 1px,#51463a 2px,#110d09 3px,transparent 4px) left bottom/8px 8px no-repeat,radial-gradient(circle,#766858 1px,#51463a 2px,#110d09 3px,transparent 4px) right bottom/8px 8px no-repeat}
+#mennicaBoss .bw-card:is(:hover,:focus-visible){outline:1px solid #bd955d;outline-offset:-4px}
+#mennicaBoss img,.bw-admin img{width:78px;height:56px;object-fit:contain;filter:drop-shadow(2px 3px 1px #151008)}
+#mennicaBoss .bw-copy{display:grid;flex:1;gap:5px;min-width:0}
+#mennicaBoss .bw-top,.bw-detail p,.bw-admin .bw-flex{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#mennicaBoss strong,.bw-detail strong,.bw-admin h1,.bw-admin h2,.bw-admin a{color:#ffac42;font-family:var(--font-rpg,Georgia,serif)}
+#mennicaBoss .bw-top{font-size:13px;font-variant-numeric:tabular-nums}
+#mennicaBoss strong{font-size:17px}
+#mennicaBoss .bw-track{height:20px;position:relative;display:grid;place-items:center;background:#1d1812;border:2px solid #110d09;box-shadow:0 0 0 1px #6e604f;overflow:hidden}
+#mennicaBoss .bw-track i{position:absolute;inset:0;background:linear-gradient(#fff4,transparent 24%,#0003 80%,#0006),var(--tone);transform-origin:left;transition:transform .45s}
+#mennicaBoss .bw-track b{position:relative;font-size:12px;color:#fff4d8;text-shadow:1px 1px 2px #000}
+#mennicaBoss .bw-note{margin:auto;padding:14px;text-align:center;background:#211b14;color:#e3cda9;width:100%}
+.bw-detail{position:fixed;inset:auto;margin:0;padding:16px;width:min(380px,94vw);max-height:70vh;overflow:auto;z-index:10000;font:14px Arial,sans-serif;text-align:left}
+.bw-detail p{margin:8px 0}.bw-detail h3{margin:12px 0 6px;color:#d7b47c;font: bold 14px Georgia}
+.bw-detail button{float:right;background:#201a13;color:#ffbd61;border:1px solid #917957;cursor:pointer;font-size:18px}
+body.bw-admin{background:#1b1611;max-width:1120px;margin:32px auto;padding:0 16px;line-height:1.55}
+.bw-admin section{position:relative;padding:20px;margin:14px 0}.bw-admin h2{margin:0 0 12px;font-size:20px}.bw-admin .bw-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bw-admin :is(button,input,textarea,select){padding:9px;background:#201b15;border:1px solid #77664e;color:#efe2c7;font:inherit;max-width:100%;accent-color:#c58731}
+.bw-admin :is(button,select){cursor:pointer}.bw-admin button{color:#ffd089;background:#54422c;box-shadow:inset 1px 1px #927950;margin:4px 2px}.bw-admin button:hover{background:#705332}
+.bw-admin label{display:block;margin:8px 0}.bw-admin textarea{width:100%}.bw-admin input[type=number]{width:106px}.bw-admin output{display:block;position:sticky;top:0;background:#211a12;color:#ffd082;z-index:3}
+.bw-admin table{width:100%;border-collapse:collapse}.bw-admin td,.bw-admin th{text-align:left;padding:6px;border-bottom:1px solid #68583e;overflow-wrap:anywhere}.bw-admin .scroll{overflow:auto;max-height:380px}
+html[data-mennica-layout-profile="1440p"] #mennicaBoss{max-width:1344px;gap:15px;min-height:90px}
+html[data-mennica-layout-profile="1440p"] #mennicaBoss img{height:68px;width:95px}
+@media(max-width:980px){#mennicaBoss .bw-card{padding:9px 12px;gap:7px}#mennicaBoss img{width:52px}#mennicaBoss .bw-top{font-size:12px}}
+@media(max-width:760px){#mennicaBoss{flex-direction:column;max-width:440px}.bw-admin .bw-grid{display:block}.bw-admin section{padding:15px}}
+@media(prefers-reduced-motion:reduce){#mennicaBoss .bw-track i{transition:none}}
