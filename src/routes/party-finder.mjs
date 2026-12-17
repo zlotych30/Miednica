@@ -22,11 +22,11 @@ export async function handlePartyFinder(request,env,url) {
       const activity = String(body.activity || "").trim();
       const capacity = Number(body.capacity);
       if (!activity || activity.length>60 || /[<>\x00-\x1f]/.test(activity) || !Number.isInteger(capacity) || capacity<2 || capacity>100) return reply({error:"Invalid party"},400);
-      const result = await env.DB.prepare("INSERT INTO party_finder SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM party_finder WHERE owner=?)").bind(crypto.randomUUID(),owner,activity,capacity,now+30000,JSON.stringify([{key:owner,name,world:validWorld?world:null}]),owner).run();
-      if (!result.meta.changes) return reply({error:"Already organizing a party"},409);
+      const result = await env.DB.prepare("INSERT INTO party_finder SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM party_finder AS existing, json_each(existing.members) AS member WHERE existing.expires>? AND (json_extract(member.value,'$.key')=? OR lower(replace(json_extract(member.value,'$.name'),'_',' '))=lower(replace(?,'_',' '))))").bind(crypto.randomUUID(),owner,activity,capacity,now+30000,JSON.stringify([{key:owner,name,world:validWorld?world:null}]),now,owner,name).run();
+      if (!result.meta.changes) return reply({error:"Already in a party"},409);
     } else if (action === "join") {
-      const result = await env.DB.prepare("UPDATE party_finder SET members=json_insert(members,'$[#]',json(?)) WHERE id=? AND expires>? AND json_array_length(members)<capacity AND NOT EXISTS (SELECT 1 FROM json_each(members) WHERE json_extract(value,'$.key')=?)").bind(JSON.stringify({key:owner,name}),id,now,owner).run();
-      if (!result.meta.changes) return reply({error:"Party full, missing or already joined"},409);
+      const result = await env.DB.prepare("UPDATE party_finder SET members=json_insert(members,'$[#]',json(?)) WHERE id=? AND expires>? AND json_array_length(members)<capacity AND NOT EXISTS (SELECT 1 FROM party_finder AS existing, json_each(existing.members) AS member WHERE existing.expires>? AND (json_extract(member.value,'$.key')=? OR lower(replace(json_extract(member.value,'$.name'),'_',' '))=lower(replace(?,'_',' '))))").bind(JSON.stringify({key:owner,name}),id,now,now,owner,name).run();
+      if (!result.meta.changes) return reply({error:"Party full, missing or already in a party"},409);
     } else if (action === "leave") {
       await env.DB.prepare("UPDATE party_finder SET members=(SELECT json_group_array(json(value)) FROM json_each(members) WHERE json_extract(value,'$.key')<>?) WHERE id=? AND owner<>?").bind(owner,id,owner).run();
     } else if (action === "cancel") {
