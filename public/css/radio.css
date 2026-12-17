@@ -537,7 +537,7 @@
  align-self:stretch;
 }
 .mennica-radio-dock:not(.collapsed) .mennica-radio-queue{
- flex:1 0 auto;min-height:clamp(120px,24cqh,420px);max-height:none;
+ flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
 }
 .mennica-radio-dock:not(.collapsed) .mennica-radio-queue-row{
  min-height:clamp(38px,5cqh,64px);padding-block:clamp(4px,.8cqh,10px);
@@ -934,3 +934,7 @@ body > .radio-art-floating .radio-art-position-reset{
 .mennica-radio-queue-arrows button{display:grid;place-items:center;min-width:22px;min-height:17px;padding:0 3px;border:1px solid var(--o-edge,#69563a);background:var(--o-deep,#211b14);color:var(--o-orange,#d6b56c);font-size:10px;line-height:1;cursor:pointer}
 .mennica-radio-queue-arrows button:hover:not(:disabled){background:#514331}
 .mennica-radio-queue-arrows button:disabled{opacity:.3;cursor:default}
+
+/* Keep the player and forms fixed; only the queue consumes remaining height.
+   Main scrolling remains a fallback when the radio is resized below the controls' minimum height. */
+.mennica-radio-dock:not(.collapsed) .mennica-radio-main > :not(.mennica-radio-queue):not(.mennica-radio-track){flex-shrink:0}
