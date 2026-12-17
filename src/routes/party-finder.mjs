@@ -10,6 +10,9 @@ export async function handlePartyFinder(request,env,url) {
     const owner = await sha256(token);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS party_finder (id TEXT PRIMARY KEY, owner TEXT NOT NULL, activity TEXT NOT NULL, capacity INTEGER NOT NULL, expires INTEGER NOT NULL, members TEXT NOT NULL)").run();
     const now = Date.now();
+    const world = Number(body.world);
+    const validWorld = Number.isInteger(world) && world>=301 && world<=999;
+    if (validWorld && body.action === "list") await env.DB.prepare("UPDATE party_finder SET expires=?, members=json_set(members,'$[0].world',?) WHERE owner=? AND expires>?").bind(now+30000,world,owner,now).run();
     await env.DB.prepare("DELETE FROM party_finder WHERE expires<=?").bind(now).run();
     const action = String(body.action || "list");
     const id = String(body.id || "");
@@ -19,7 +22,7 @@ export async function handlePartyFinder(request,env,url) {
       const activity = String(body.activity || "").trim();
       const capacity = Number(body.capacity);
       if (!activity || activity.length>60 || /[<>\x00-\x1f]/.test(activity) || !Number.isInteger(capacity) || capacity<2 || capacity>100) return reply({error:"Invalid party"},400);
-      const result = await env.DB.prepare("INSERT INTO party_finder SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM party_finder WHERE owner=?)").bind(crypto.randomUUID(),owner,activity,capacity,now+3600000,JSON.stringify([{key:owner,name}]),owner).run();
+      const result = await env.DB.prepare("INSERT INTO party_finder SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM party_finder WHERE owner=?)").bind(crypto.randomUUID(),owner,activity,capacity,now+30000,JSON.stringify([{key:owner,name,world:validWorld?world:null}]),owner).run();
       if (!result.meta.changes) return reply({error:"Already organizing a party"},409);
     } else if (action === "join") {
       const result = await env.DB.prepare("UPDATE party_finder SET members=json_insert(members,'$[#]',json(?)) WHERE id=? AND expires>? AND json_array_length(members)<capacity AND NOT EXISTS (SELECT 1 FROM json_each(members) WHERE json_extract(value,'$.key')=?)").bind(JSON.stringify({key:owner,name}),id,now,owner).run();
@@ -27,9 +30,9 @@ export async function handlePartyFinder(request,env,url) {
     } else if (action === "leave") {
       await env.DB.prepare("UPDATE party_finder SET members=(SELECT json_group_array(json(value)) FROM json_each(members) WHERE json_extract(value,'$.key')<>?) WHERE id=? AND owner<>?").bind(owner,id,owner).run();
     } else if (action === "cancel") {
-      await env.DB.prepare("DELETE FROM party_finder WHERE id=? AND owner=?").bind(id,owner).run();
+      await env.DB.prepare("DELETE FROM party_finder WHERE (id=? OR ?='') AND owner=?").bind(id,id,owner).run();
     } else if (action !== "list") return reply({error:"Unknown action"},400);
     const rows = await env.DB.prepare("SELECT * FROM party_finder WHERE expires>? ORDER BY expires DESC LIMIT 100").bind(now).all();
-    return reply({parties:rows.results.map(row=>{const members=JSON.parse(row.members);return {id:row.id,activity:row.activity,capacity:row.capacity,organizer:members[0]?.name,members:members.map(m=>m.name),owned:row.owner===owner,joined:members.some(m=>m.key===owner),expires:row.expires};})});
+    return reply({parties:rows.results.map(row=>{const members=JSON.parse(row.members);return {id:row.id,activity:row.activity,capacity:row.capacity,organizer:members[0]?.name,world:members[0]?.world??null,members:members.map(m=>m.name),owned:row.owner===owner,joined:members.some(m=>m.key===owner),expires:row.expires};})});
   } catch (error) { console.error("Party finder request failed",error); return reply({error:"Party finder unavailable"},500); }
 }
