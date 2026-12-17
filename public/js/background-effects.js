@@ -93,6 +93,8 @@
                 let height = 0;
                 let dpr = 1;
                 let staticLayer = null;
+                const firefox = /Firefox\//.test(navigator.userAgent);
+                let headerRawPatch = null;
 
                 // Deterministyczny generator pseudo-losowy dla powtarzalnych faset
                 function seeded(seed) {
@@ -374,6 +376,7 @@
                     headerStaticLayer = hoff;
                     headerFilterBuffer = null;
                     headerFilterCtx = null;
+                    headerRawPatch = null;
                     if (headerCanvas.style.filter === 'none') headerCanvas.style.removeProperty('filter');
                     // Enable the validated desktop compositor by default; retain an explicit rollback switch.
                     if (window.__OSRS_HEADER_FILTER_EXPERIMENT__ !== false && headerW >= 1120) {
@@ -395,6 +398,12 @@
                                 headerFilterBuffer.height = Math.min(hoff.height, Math.ceil((Math.max(headerH * 0.22 + 40, 114) + 20) * dpr));
                                 headerFilterCtx = headerFilterBuffer.getContext('2d');
                                 if (headerFilterCtx) {
+                                    if (firefox) {
+                                        headerRawPatch = document.createElement('canvas');
+                                        headerRawPatch.width = headerFilterBuffer.width;
+                                        headerRawPatch.height = headerFilterBuffer.height;
+                                        headerRawPatch.getContext('2d').drawImage(hoff, 0, 0);
+                                    }
                                     // The animated crop replaces this region, including its alpha.
                                     // Leaving the filtered static background underneath would
                                     // composite translucent biome pixels twice.
@@ -963,7 +972,7 @@
                         if (headerFilterCtx) {
                             headerFilterCtx.setTransform(1, 0, 0, 1, 0, 0);
                             headerFilterCtx.clearRect(0, 0, headerFilterBuffer.width, headerFilterBuffer.height);
-                            headerFilterCtx.drawImage(headerStaticLayer, 0, 0);
+                            headerFilterCtx.drawImage(headerRawPatch || headerStaticLayer, 0, 0);
                             headerCtx = headerFilterCtx;
                         }
                         headerCtx.save();
@@ -1005,7 +1014,12 @@
                     // The world layer starts with a fully opaque sky covering every pixel.
                     // Its full-size copy replaces the previous frame without a separate clear.
                     if (staticLayer) {
-                        ctx.drawImage(staticLayer, 0, 0, width, height);
+                        if (firefox && staticWorldPainted && width >= 900) {
+                            // Only the lower region contains moving bosses and embers.
+                            const top = Math.max(0, Math.floor(Math.min(height * .30, height * .91 - 420) * dpr));
+                            const rows = staticLayer.height - top;
+                            ctx.drawImage(staticLayer, 0, top, staticLayer.width, rows, 0, top / dpr, width, rows / dpr);
+                        } else ctx.drawImage(staticLayer, 0, 0, width, height);
                     } else {
                         ctx.clearRect(0, 0, width, height);
                     }

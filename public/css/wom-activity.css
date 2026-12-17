@@ -190,3 +190,9 @@
  .clan-name-changes-list{padding:3px 7px 6px}
 }
 @media(max-width:420px){.clan-name-changes-panel{width:min(205px,calc(100vw - 16px))}}
+
+/* Firefox: avoid repeatedly blurring the moving scene behind these small panels.
+   Slightly denser translucent fill preserves contrast without changing geometry. */
+@supports (-moz-appearance: none) {
+ .clan-activity-panel,.clan-name-changes-panel { backdrop-filter:none; background:rgba(25,18,12,.54); }
+}

@@ -87,6 +87,21 @@
                 // Cache only the motionless stand; invalidate on theme change.
                 let standLayer = null;
                 let standTheme = null;
+                const firefox = /Firefox\//.test(navigator.userAgent);
+                const flameCache = new Map();
+                function flameSprite(theme, rgb) {
+                    const key = THEMES.indexOf(theme) + ':' + rgb.join(',');
+                    if (flameCache.has(key)) return flameCache.get(key);
+                    const sprite = document.createElement('canvas');
+                    sprite.width = sprite.height = 96;
+                    const c = sprite.getContext('2d');
+                    const g = c.createRadialGradient(48,48,0,48,48,48);
+                    g.addColorStop(0, `rgba(${rgb.join(',')},1)`);
+                    g.addColorStop(.55, `rgba(${theme.mid.join(',')},.55)`);
+                    g.addColorStop(1, `rgba(${theme.outer.join(',')},0)`);
+                    c.fillStyle = g; c.fillRect(0,0,96,96);
+                    flameCache.set(key,sprite); return sprite;
+                }
                 function drawOrnateStand(ctx, theme) {
                     const shaftTop = bowlBottomY - 6;
                     const shaftBottom = H - 10;
@@ -310,6 +325,12 @@
                         if (radius <= 0.5 || alpha <= 0.01) continue;
 
                         const rgb = p.life < 0.34 ? theme.core : (p.life < 0.7 ? theme.mid : theme.outer);
+                        if (firefox) {
+                            ctx.globalAlpha = alpha;
+                            ctx.drawImage(flameSprite(theme, rgb), p.x-radius, p.y-radius, radius*2, radius*2);
+                            ctx.globalAlpha = 1;
+                            continue;
+                        }
                         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
                         g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`);
                         g.addColorStop(0.55, `rgba(${theme.mid[0]}, ${theme.mid[1]}, ${theme.mid[2]}, ${alpha * 0.55})`);

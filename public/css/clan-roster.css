@@ -50,3 +50,8 @@
 #clan-roster-ticker.ticker-manual .ticker-window{overflow-x:auto;overflow-y:hidden;mask-image:none}
 #clan-roster-ticker.ticker-manual .ticker-window::before,#clan-roster-ticker.ticker-manual .ticker-window::after{display:none}
 #clan-roster-ticker.ticker-manual .ticker-track{overflow:visible;transform:none!important}
+
+@supports (-moz-appearance: none) {
+ #clan-roster-ticker { isolation:isolate; contain:layout paint; }
+ #clan-roster-ticker .ticker-member img { filter:none; }
+}
