@@ -1,6 +1,6 @@
 /* CLAN ROSTER — cyclic viewport-sized window of the full shuffled roster.
  * Retains rank icons, names, edge fades and hover pause.
- * Chrome retains its existing 900-second cycle; Firefox moves independent
+ * Chrome retains its existing 1800-second cycle; Firefox moves independent
  * viewport-sized tiles at a constant visual speed using the document timeline.
  */
 (async function(){
@@ -35,7 +35,7 @@
   const nativeMotion=/Firefox\//.test(navigator.userAgent)&&typeof track.animate==="function"&&!!document.timeline;
   // Three independent tiles allow a finished tile to be recycled well outside
   // the clip without stopping or rewriting the transforms of visible tiles.
-  const NATIVE_VISUAL_SPEED=90, NATIVE_GUARD=24;
+  const NATIVE_VISUAL_SPEED=45, NATIVE_GUARD=24;
   let nativeTiles=[],nativeTail=0,nativeNextIndex=0,nativeDistance=0,nativeStart=null;
   if(nativeMotion)root.dataset.tickerRenderer="native-tiles";
   root.classList.add("ticker-virtual");
@@ -71,7 +71,7 @@
    // Normalize for the site's CSS zoom, but not devicePixelRatio: these are
    // visual CSS pixels, not physical monitor pixels.
    const visualScale=viewport.getBoundingClientRect().width/Math.max(1,viewport.clientWidth)||1;
-   speed=nativeMotion?NATIVE_VISUAL_SPEED/(1000*visualScale):cycleWidth/900000;
+   speed=nativeMotion?NATIVE_VISUAL_SPEED/(1000*visualScale):cycleWidth/1800000;
    return Math.max(1,probe.offsetHeight);
   }
   function draw(){

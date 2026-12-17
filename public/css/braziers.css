@@ -9,15 +9,9 @@
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            cursor: pointer;
+            pointer-events: none;
             user-select: none;
             filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.95));
-            transition: transform 0.25s ease, filter 0.25s ease;
-        }
-
-        .osrs-brazier-wrap:hover {
-            transform: scale(1.04);
-            filter: drop-shadow(0 0 26px rgba(255, 175, 40, 0.6));
         }
 
         .osrs-brazier-canvas {
