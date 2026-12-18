@@ -5,32 +5,84 @@
  const names={active:'',paused:'Wstrzymany',planned:'Zaplanowany',ended:'Zakończony'};
  const fmt=n=>n.toLocaleString('pl-PL');
  const box=document.createElement('aside');
- box.className='bw-detail';box.hidden=true;document.body.append(box);
+ box.className='bw-detail';box.id='bwBossDetail';box.hidden=true;document.body.append(box);
  let round,opened,pinned=false,hideTimer,timer,loading=false;
- function hide(){clearTimeout(hideTimer);box.hidden=true;opened=null;pinned=false}
+ function hide(){clearTimeout(hideTimer);box.hidden=true;root.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');opened=null;pinned=false}
  function leave(){if(!pinned)hideTimer=setTimeout(hide,180)}
  box.onmouseenter=()=>clearTimeout(hideTimer);box.onmouseleave=leave;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
  document.addEventListener('pointerdown',e=>{if(!box.contains(e.target)&&!root.contains(e.target))hide()});
  window.addEventListener('resize',hide);
  function detail(boss,card){
-   clearTimeout(hideTimer);opened=boss;box.replaceChildren();
-   const add=(tag,str)=>{const el=document.createElement(tag);el.textContent=str;box.append(el);return el};
-   add('button','×').onclick=hide;
-   add('strong',boss+' • '+round.title);
-   const rows=round.scores.filter(x=>x.boss===boss),total=rows.reduce((s,x)=>s+x.kc,0);
-   add('p',fmt(total)+' / '+fmt(round.goals[boss])+' KC · '+rows.length+' graczy');
-   add('p','Do celu '+fmt(Math.max(0,round.goals[boss]-total))+' KC');
-   add('p',(round.phase==='planned'?'Start ':'Koniec ')+new Date(round.phase==='planned'?round.start:round.end).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'}));
-   if(rows.length)add('h3','Największy wkład');
-   rows.slice(0,5).forEach((x,i)=>add('p',(i+1)+'. '+x.player+' • '+fmt(x.kc)+' KC'));
-   const recent=round.recent.filter(x=>x.boss===boss).slice(0,3);
-   if(recent.length)add('h3','Ostatnie zabójstwa');
-   recent.forEach(x=>add('p',x.player+' +1 KC • '+new Date(x.ts).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw'})));
+   clearTimeout(hideTimer);
+   root.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
+   opened=boss;
+   const scroll=box.scrollTop;
+   box.replaceChildren();
+   const rows=round.scores.filter(x=>x.boss===boss);
+   const total=rows.reduce((sum,row)=>sum+row.kc,0), goal=round.goals[boss];
+   const percent=Math.min(100,Math.floor(total/goal*100));
+   const date=(time,options)=>new Date(time).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',...options});
+   const node=(tag,className,value)=>{
+     const el=document.createElement(tag);
+     if(className)el.className=className;
+     if(value!==undefined)el.textContent=value;
+     return el;
+   };
+   const head=node('header','bw-detail-head'), image=node('img'), title=node('div');
+   image.src='/boss-week/'+boss+'.png';
+   image.alt='';
+   const heading=node('h2','',boss);
+   heading.id='bwDetailTitle';
+   title.append(heading,node('div','bw-muted',round.title));
+   const close=node('button','bw-detail-close','×');
+   close.type='button';
+   close.setAttribute('aria-label','Zamknij podgląd bossa');
+   close.onclick=()=>{hide();card.focus()};
+   head.append(image,title,close);
+   box.setAttribute('aria-labelledby',heading.id);
+   box.style.setProperty('--tone',colors[boss]);
+
+   const score=node('div','bw-detail-score');
+   score.append(node('strong','',fmt(total)),node('span','bw-muted','/ '+fmt(goal)+' KC'));
+   const meter=node('progress','bw-detail-meter');
+   meter.max=goal;
+   meter.value=Math.min(total,goal);
+   meter.setAttribute('aria-label','Postęp celu KC');
+   const summary=node('div','bw-detail-meta');
+   summary.append(node('span','',total>=goal?'Cel osiągnięty':percent+'% · pozostało '+fmt(goal-total)+' KC'),
+     node('span','bw-muted','Gracze: '+fmt(rows.length)));
+   const planned=round.phase==='planned';
+   const timing=node('div','bw-detail-timing');
+   timing.append(node('span','bw-phase',names[round.phase]||'Aktywny'),
+     node('span','bw-muted',(planned?'Start ':'Koniec ')+date(planned?round.start:round.end,{dateStyle:'medium',timeStyle:'short'})));
+   box.append(head,score,meter,summary,timing);
+
+   function list(heading,items,renderRow){
+     if(!items.length)return;
+     const list=node('ul','bw-detail-list');
+     items.forEach((item,index)=>{
+       const line=node('li');
+       line.append(...renderRow(item,index));
+       list.append(line);
+     });
+     box.append(node('h3','',heading),list);
+   }
+   list('Największy wkład',rows.slice(0,5),(row,index)=>[
+     node('span','bw-place',String(index+1)),node('span','bw-player',row.player),node('b','',''+fmt(row.kc)+' KC')
+   ]);
+   list('Ostatnie zabójstwa',round.recent.filter(x=>x.boss===boss).slice(0,3),row=>[
+     node('span','bw-place','+1'),node('span','bw-player',row.player),node('time','bw-muted',date(row.ts,{timeStyle:'short'}))
+   ]);
+   if(!rows.length)box.append(node('p','bw-detail-empty','Brak zaliczonych zabójstw.'));
+   card.setAttribute('aria-expanded','true');
    box.hidden=false;
+   box.scrollTop=scroll;
    const r=card.getBoundingClientRect();
-   box.style.left=Math.max(4,Math.min(innerWidth-box.offsetWidth-5,r.left))+'px';
-   box.style.top=Math.max(5,Math.min(innerHeight-box.offsetHeight-5,r.bottom+4))+'px';
+   const below=innerHeight-r.bottom-14, above=r.top-14;
+   box.style.maxHeight=Math.max(0,Math.max(below,above))+'px';
+   box.style.left=Math.max(7,Math.min(innerWidth-box.offsetWidth-7,r.left))+'px';
+   box.style.top=(box.offsetHeight<=below||below>=above?r.bottom+6:r.top-box.offsetHeight-6)+'px';
  }
  function render(next){
    if(!round||round.id!==next?.id||!next){hide();root.replaceChildren()}
@@ -42,6 +94,8 @@
      let card=root.querySelector('[data-name="'+boss+'"]');
      if(!card){
        card=document.createElement('button');card.type='button';card.className='bw-card';card.dataset.name=boss;
+       card.setAttribute('aria-controls',box.id);
+       card.setAttribute('aria-expanded','false');
        card.innerHTML='<img alt=""><span class="bw-copy"><span class="bw-top"><strong></strong><span></span></span><span class="bw-track"><i></i><b></b></span></span>';
        card.querySelector('img').src='/boss-week/'+boss+'.png';
        card.querySelector('strong').textContent=boss;

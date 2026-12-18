@@ -2,6 +2,7 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const names=['Scurrius','Zulrah','Vorkath'];
+ const fmt=n=>n.toLocaleString('pl-PL');
  const zone='Europe/Warsaw';
  const date=t=>new Date(t).toLocaleString('sv-SE',{timeZone:zone}).slice(0,16).replace(' ','T');
  function parse(value){
@@ -19,8 +20,8 @@
    for(const v of fields)tr.insertCell().textContent=v??'';
  };
  names.forEach((name,i)=>{
-   const line=document.createElement('label');line.className='bw-flex';
-   line.innerHTML='<input type="checkbox" checked id="use'+i+'"><img alt="" src="/boss-week/'+name+'.png">'+name+'<input type="number" min="1" max="10000000" id="goal'+i+'" value="'+[1000,500,400][i]+'">';
+   const line=document.createElement('label');line.className='bw-boss-option';
+   line.innerHTML='<input type="checkbox" checked id="use'+i+'"><img alt="" src="/boss-week/'+name+'.png"><span>'+name+'</span><input aria-label="Cel KC dla '+name+'" type="number" min="1" max="10000000" id="goal'+i+'" value="'+[1000,500,400][i]+'">';
    $('bosses').append(line);
  });
  $('start').value=date(Date.now());$('end').value=date(Date.now()+604800000);
@@ -33,7 +34,16 @@
    data=await request(api+(id?'?id='+encodeURIComponent(id):''));
    round=data.round;
    $('rounds').replaceChildren(...data.rounds.map(c=>new Option(c.title+' · '+date(c.start).slice(0,10),c.id,false,c.id===round?.id)));
-   $('info').textContent=round?[status[round.phase],round.hidden?'Ukryty':'Widoczny',date(round.start).replace('T',' '),date(round.end).replace('T',' ')].join(' · '):'Utwórz pierwsze wyzwanie.';
+   const info=$('info');
+   info.replaceChildren();
+   if(round){
+     for(const [text,kind] of [[status[round.phase],round.phase],[round.hidden?'Ukryty':'Widoczny',''],['Start: '+date(round.start).replace('T',' '),''],['Koniec: '+date(round.end).replace('T',' '),'']]){
+       const item=document.createElement('span');
+       item.textContent=text;
+       if(kind)item.dataset.phase=kind;
+       info.append(item);
+     }
+   }else info.textContent='Utwórz pierwsze wyzwanie.';
    $('controls').hidden=$('scores').hidden=!round;
    $('goals').replaceChildren();
    if(!round)return;
@@ -54,7 +64,7 @@
      $('goals').append(line);
    }
    $('ranking').replaceChildren();$('history').replaceChildren();
-   round.scores.forEach(x=>row('ranking',[x.player,x.boss,x.kc]));
+   round.scores.forEach(x=>row('ranking',[x.player,x.boss,fmt(x.kc)]));
    data.history.forEach(x=>row('history',[date(x.ts).replace('T',' '),x.player,x.boss,x.delta||'',x.reason]));
  }
  async function save(action,extra={}){
