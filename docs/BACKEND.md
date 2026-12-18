@@ -85,3 +85,7 @@ src/storage/radio-moderation.mjs owns the three unchanged lazy D1 initialization
 
 ## Worker integration smoke tests
  tests/worker-integration.test.mjs imports the actual Worker entrypoint and exercises routing, anonymous authorization, asset fallback and mock D1 reads. This is not a deployed Cloudflare or real D1 integration test.
+
+
+## Clan roster (display only)
+GET /api/clan/roster returns the last accepted name/rank snapshot; missing snapshot returns 404 so the client can use the existing static asset. POST /api/clan/roster accepts only a current, not-revoked, administrator-approved pairing bearer. Explicit admin consent in the existing pairing confirmation grants the exact token; regular pairing remains unchanged. No game authentication claims, no new administrative roles. D1 snapshot is written atomically, guarded by size/owner/duplicate validation and a 20% maximum decrease. See docs/modules/clan-roster.md for complete contract and rollback/release notes.
