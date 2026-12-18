@@ -378,8 +378,11 @@
                     headerFilterCtx = null;
                     headerRawPatch = null;
                     if (headerCanvas.style.filter === 'none') headerCanvas.style.removeProperty('filter');
-                    // Enable the validated desktop compositor by default; retain an explicit rollback switch.
-                    if (window.__OSRS_HEADER_FILTER_EXPERIMENT__ !== false && headerW >= 1120) {
+                    // Firefox: use the existing CSS compositor path rather than applying
+                    // CanvasRenderingContext2D.filter to a copied bitmap on every frame.
+                    // Keep the original shared CSS filter and canvas geometry unchanged.
+                    // Chromium retains the existing cropped Canvas compositor.
+                    if (!firefox && window.__OSRS_HEADER_FILTER_EXPERIMENT__ !== false && headerW >= 1120) {
                         const filtered = document.createElement('canvas');
                         filtered.width = hoff.width;
                         filtered.height = hoff.height;
