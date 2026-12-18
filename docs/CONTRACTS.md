@@ -41,8 +41,8 @@ Static literal-reference scan; dynamic references, HTTP methods, payloads and ru
 
 ## public/js/clan-roster.js
 
-- API literals: none matched
-- Global identifiers: none matched
+- API source: window.OSRS_CLAN_RANKS.ready (one shared GET /api/clan/roster, with static JSON fallback)
+- Global identifiers: OSRS_CLAN_RANKS
 - Literal DOM IDs: `clan-roster-copy`, `clan-roster-group`
 
 ## public/js/site.js

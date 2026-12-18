@@ -10,7 +10,7 @@ This is a preliminary source inventory, not a fully verified dependency graph. S
 | Chat | js/chat.js, js/chat-commands.js, css/chat.css | /api/chat, OSRS_CORE, OSRS_TABS.news; #osrsChat |
 | Achievements | js/clan-achievements.js, css/clan-achievements.css | /api/clan/achievements*, /api/clan/drops/*, admin deletion |
 | Coffer | js/clan-coffer.js, css/clan-coffer.css | /api/clan-coffer, /api/admin/status; #clanCoffer |
-| Roster | js/clan-roster.js, clan-members.json | ticker styles currently in site.css; duplicate root JSON requires investigation |
+| Roster / shared ranks | js/clan-ranks.js, css/clan-ranks.css, js/clan-roster.js, css/clan-roster.css | GET/POST /api/clan/roster; static public/clan-members.json fallback; admin-approved RuneLite pairing for writes |
 | Discord events | js/discord-event-board.js, css/discord-event-board.css | /api/discord/events and webhook; separate from radio Discord |
 | WOM | js/wom-leaderboard.js, js/wom-activity.js, js/wom-name-changes.js, css/wom-activity.css | WOM integrations; /api/wom/activity, /api/wom/name-changes |
 | GE | js/ge-widgets.js | OSRS_CORE; external prices |

@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('track metadata and administrator actions remain isolated',async({page})=>{
  await page.goto('http://127.0.0.1:4173/radio-banned.html');
+ await page.addScriptTag({url:'/js/clan-ranks.js'});
  await page.addScriptTag({url:'/js/radio-track.js'});
  expect(await page.evaluate(()=>{
  const root=document.createElement('div'),calls=[];

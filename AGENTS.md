@@ -17,3 +17,6 @@ For HTML edits, read docs/HTML-MAP.md and preserve DOM IDs, nesting, stylesheet 
 
 ## Visual design standard
 Before designing or changing any UI, read docs/DESIGN-SYSTEM.md and the owning component's actual CSS. Reuse Mennica's existing palette, typography, textures, rivets, bevels, spacing, scrollbars and interaction patterns. Keep component styles isolated and preserve the 1080p/1440p profiles. Update the design system when the owner approves a new visual convention. Do not introduce an unrelated theme.
+
+## Wspólny system rang klanowych
+Przed dodaniem pola nicku gracza przeczytaj docs/modules/clan-roster.md i aktualną sekcję nicków w docs/DESIGN-SYSTEM.md. Używaj window.OSRS_CLAN_RANKS, a nie osobnych map ikon ani fetchowania per nick. Nie rozpoznawaj nicków w dowolnym tekście wiadomości. Nigdy nie używaj publicznej prezentacji rang jako mechanizmu autoryzacji. Plugin raportuje wyłącznie pełny skład i rangi raz po logowaniu; nie dodawaj światów, statusu online ani aktywności. Nie ingeruj w zgłoszenie Plugin Hub bez osobnej zgody.

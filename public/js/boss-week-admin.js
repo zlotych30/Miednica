@@ -15,9 +15,9 @@
  let data,round,busy=false;
  const api='/api/boss-week/admin';
  const message=t=>$('message').textContent=t;
- const row=(id,fields)=>{
+ const row=(id,fields,playerIndex)=>{
    const tr=$(id).insertRow();
-   for(const v of fields)tr.insertCell().textContent=v??'';
+   fields.forEach((v,i)=>{const cell=tr.insertCell();if(i===playerIndex)window.OSRS_CLAN_RANKS.set(cell,v);else cell.textContent=v??'';});
  };
  names.forEach((name,i)=>{
    const line=document.createElement('label');line.className='bw-boss-option';
@@ -81,8 +81,8 @@
      $('goals').append(line);
    }
    $('ranking').replaceChildren();$('history').replaceChildren();
-   round.scores.forEach(x=>row('ranking',[x.player,x.boss,fmt(x.kc)]));
-   data.history.forEach(x=>row('history',[date(x.ts).replace('T',' '),x.player,x.boss,x.delta||'',x.reason]));
+   round.scores.forEach(x=>row('ranking',[x.player,x.boss,fmt(x.kc)],0));
+   data.history.forEach(x=>row('history',[date(x.ts).replace('T',' '),x.player,x.boss,x.delta||'',x.reason],1));
  }
  async function save(action,extra={}){
    if(busy||!data)return;

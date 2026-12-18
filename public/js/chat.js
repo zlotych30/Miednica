@@ -130,7 +130,7 @@
                 hideCommandSuggestions();
 
                 if (isChatUnlocked) {
-                    chatUserLabel.textContent = `${CHAT_NICK}:`;
+                    window.OSRS_CLAN_RANKS.set(chatUserLabel,CHAT_NICK,CHAT_NICK+':');
                     chatInput.type = 'text';
                     chatInput.disabled = false;
                     chatInput.placeholder = 'Napisz wiadomosc (np. wave:Super!)...';
@@ -215,7 +215,7 @@
                 if (!box) return;
                 box.innerHTML = chatMessagesData.map(m => `
                     <div class="chat-line">
-                        <span class="chat-user">${OSRS_CORE.escapeHtml(OSRS_CORE.stripPolishDiacritics(m.username || 'Guest'))}:</span> ${formatOsrsText(m.content || '')}
+                        <span class="chat-user">${window.OSRS_CLAN_RANKS.html(m.username || 'Guest', OSRS_CORE.stripPolishDiacritics(m.username || 'Guest'))}:</span> ${formatOsrsText(m.content || '')}
                         ${isChatUnlocked ? `<button type="button" class="chat-delete-btn" data-chat-delete="${Number(m.id)}" title="Usuń wiadomość" aria-label="Usuń wiadomość">X</button>` : ''}
                     </div>
                 `).join('');

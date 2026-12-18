@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('radio queue preserves controls and action callbacks',async({page})=>{
  await page.goto('http://127.0.0.1:4173/radio-banned.html');
+ await page.addScriptTag({url:'/js/clan-ranks.js'});
  await page.addScriptTag({url:'/js/radio-queue.js'});
  expect(await page.evaluate(()=>{
  const list=document.createElement('div'),calls=[];

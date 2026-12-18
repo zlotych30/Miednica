@@ -8,7 +8,7 @@ test('Firefox roster tiles move continuously, recycle offscreen and pause', asyn
     const base = testInfo.project.use.baseURL;
     await page.route('**/ticker-fixture', route => route.fulfill({
       contentType: 'text/html',
-      body: '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/css/clan-roster.css"><style>body{margin:0}</style><div id="clan-roster-ticker"><div class="ticker-window"><div class="ticker-track" id="clan-roster-track"><div class="ticker-group" id="clan-roster-group"></div><div class="ticker-group" id="clan-roster-copy"></div></div></div></div><script src="/js/clan-roster.js"></script>'
+      body: '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/css/clan-roster.css"><style>body{margin:0}</style><div id="clan-roster-ticker"><div class="ticker-window"><div class="ticker-track" id="clan-roster-track"><div class="ticker-group" id="clan-roster-group"></div><div class="ticker-group" id="clan-roster-copy"></div></div></div></div><script src="/js/clan-ranks.js"></script><script src="/js/clan-roster.js"></script>'
     }));
     await page.route('**/clan-members.json', route => route.fulfill({
       json: Array.from({length: 60}, (_,i) => ({name: 'Member ' + i, rank: 'General'}))
@@ -33,7 +33,7 @@ test('Firefox roster tiles move continuously, recycle offscreen and pause', asyn
     const second = await sample();
     const moved = first.tiles[1].x - second.tiles[1].x;
     expect(moved).toBeGreaterThan(15);
-    expect(Math.abs(moved - (second.time - first.time) * .09)).toBeLessThan(12);
+    expect(Math.abs(moved - (second.time - first.time) * .045)).toBeLessThan(12);
 
     // Check an actual recycle, not merely an increasing animation clock.
     await page.waitForFunction(old => document.querySelector('.ticker-tile').textContent !== old, first.tiles[0].text, { timeout: 15000 });

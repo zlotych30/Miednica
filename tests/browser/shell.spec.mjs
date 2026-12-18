@@ -26,7 +26,7 @@ test('static preview: ticker rules are applied', async ({page})=>{
 });
 
 // Local fixture: no production API or third-party requests.
-test('roster renders both ticker copies without modifying other module roots', async ({page}) => {
+test('roster renders the single reduced-motion list without modifying other module roots', async ({page}) => {
   await page.route('**/*', route => {
     const u = new URL(route.request().url());
     if (u.origin !== 'http://127.0.0.1:4173' || u.pathname.startsWith('/api/')) return route.abort();
@@ -36,10 +36,10 @@ test('roster renders both ticker copies without modifying other module roots', a
   await page.goto('/', {waitUntil:'domcontentloaded'});
   const group=page.locator('#clan-roster-group .ticker-member');
   const copy=page.locator('#clan-roster-copy .ticker-member');
-  await expect(group).toHaveCount(2);
-  await expect(copy).toHaveCount(2);
-  expect(await group.allTextContents()).toEqual(await copy.allTextContents());
-  expect((await group.allTextContents()).sort()).toEqual(['Fixture Captain','Fixture Owner']);
+  await expect(group).toHaveCount(3);
+  await expect(copy).toHaveCount(0);
+  expect((await group.allTextContents()).sort()).toEqual(['Fixture Captain','Fixture Owner','Ignored']);
+  await expect(group.filter({hasText:'Ignored'}).locator('img')).not.toHaveAttribute('src', /.+/);
   await expect(page.locator('#osrsChat')).toHaveCount(1);
   await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
 });
@@ -56,5 +56,5 @@ test('roster ignores duplicate script initialization', async ({page}) => {
  await expect(members).toHaveCount(1);
  await page.addScriptTag({url:'/js/clan-roster.js'});
  await expect(members).toHaveCount(1);
- await expect(page.locator('#clan-roster-copy .ticker-member')).toHaveCount(1);
+ await expect(page.locator('#clan-roster-copy .ticker-member')).toHaveCount(0);
 });

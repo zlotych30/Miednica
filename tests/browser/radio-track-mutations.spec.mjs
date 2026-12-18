@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('radio track preserves display and removes admin controls on role change',async({page})=>{
  await page.goto('/radio-banned.html');
+ await page.addScriptTag({url:'/js/clan-ranks.js'});
  await page.addScriptTag({url:'/js/radio-track.js'});
  const result=await page.evaluate(()=>{
   const title=document.createElement('span'),by=document.createElement('div');

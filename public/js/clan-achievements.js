@@ -263,7 +263,7 @@
     function createPlayerLabel(name) {
         const player = document.createElement('span');
         player.className = 'clan-weekly-drop-player';
-        player.textContent = name || 'Nieznany gracz';
+        window.OSRS_CLAN_RANKS.set(player,name || 'Nieznany gracz');
         return player;
     }
 
@@ -288,7 +288,7 @@
         details.append(player, itemName, value);
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter clan-monthly-entry-counter';
-        counter.textContent = 'To ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do dropa tygodnia!';
+        counter.append('To ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ', window.OSRS_CLAN_RANKS.create(item.playerName || 'Nieznany gracz'), ' do dropa tygodnia!');
         weeklyDrop.append(details, counter);
     }
 
@@ -317,7 +317,7 @@
                 row.className = 'clan-weekly-total-entry';
                 const nick = document.createElement('span');
                 nick.className = 'clan-weekly-total-entry-player';
-                nick.textContent = drop.playerName || 'Nieznany gracz';
+                window.OSRS_CLAN_RANKS.set(nick,drop.playerName || 'Nieznany gracz');
                 const value = document.createElement('span');
                 value.className = 'clan-weekly-drop-value clan-weekly-total-entry-value';
                 appendCoinsValue(value, drop.valueGp);
@@ -402,7 +402,7 @@
         content.append(player, totalLabel, hover);
         const counter = document.createElement('small');
         counter.className = 'clan-weekly-entry-counter clan-monthly-entry-counter';
-        counter.textContent = 'To ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ' + (item.playerName || 'Nieznany gracz') + ' do zarobasa miesiąca!';
+        counter.append('To ' + Number(entryCount || 0).toLocaleString('pl-PL') + ' wpis ', window.OSRS_CLAN_RANKS.create(item.playerName || 'Nieznany gracz'), ' do zarobasa miesiąca!');
         monthlyTop.append(content, counter);
     }
 
@@ -457,7 +457,7 @@
             const playerHeading = ['DROP', 'RAID_DROP', 'PET_DROP'].includes(item.category) && item.player_name;
             if (playerHeading) {
                 heading.className = 'clan-weekly-drop-player';
-                heading.textContent = item.player_name;
+                window.OSRS_CLAN_RANKS.set(heading,item.player_name);
             } else {
                 heading.textContent = categoryLabels[item.category] || 'WYDARZENIE KLANU';
             }
@@ -510,7 +510,7 @@
             main.className = 'clan-achievement-copy';
             const heading = document.createElement('h4');
             heading.className = 'clan-weekly-drop-player';
-            heading.textContent = item.player_name || 'Nieznany gracz';
+            window.OSRS_CLAN_RANKS.set(heading,item.player_name || 'Nieznany gracz');
             const summary = document.createElement('p');
             const itemName = document.createElement('span');
             itemName.className = 'clan-drop-item-highlight';
@@ -564,7 +564,7 @@
             heading.className = 'clan-drop-heading';
             const owner = document.createElement('span');
             owner.className = 'clan-drop-owner';
-            owner.textContent = item.playerName || 'Nieznany gracz';
+            window.OSRS_CLAN_RANKS.set(owner,item.playerName || 'Nieznany gracz');
             const title = document.createElement('span');
             title.className = 'clan-drop-item-highlight';
             title.textContent = item.itemName || 'Drop';

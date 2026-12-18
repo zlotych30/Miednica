@@ -7,8 +7,10 @@ const OSRS_RADIO_TRACK = Object.freeze({
   const currentBy=$('radioCurrentBy');
   const byLabel=t?'Dodał: '+(t.requested_by||'Gość')+' • YouTube':'Dodaj pierwszy utwór do radia';
   // Non-admin display has no action handlers to refresh.
-  if(!isAdmin&&currentBy.childNodes.length===1&&currentBy.firstChild.nodeType===3&&currentBy.textContent===byLabel)return;
-  currentBy.replaceChildren(document.createTextNode(byLabel));
+  if(!isAdmin&&currentBy.dataset.byLabel===byLabel&&currentBy.dataset.adminDisplay==='false')return;
+  currentBy.dataset.byLabel=byLabel;currentBy.dataset.adminDisplay=String(!!isAdmin);
+  if(t)currentBy.replaceChildren('Dodał: ',window.OSRS_CLAN_RANKS.create(t.requested_by||'Gość'),' • YouTube');
+  else currentBy.replaceChildren(document.createTextNode(byLabel));
   if(isAdmin&&t){
    const removeCurrent=document.createElement('button');
    removeCurrent.type='button';

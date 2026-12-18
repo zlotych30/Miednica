@@ -72,7 +72,8 @@
      rows.forEach((row,index)=>{
        const item=node('li');
        const share=100*row.kc/total;
-       const name=node('span','bw-nick',row.player);
+       const name=node('span','bw-nick');
+       window.OSRS_CLAN_RANKS.set(name,row.player);
        name.style.setProperty('--share',share+'%');
        item.append(node('i','',index+1),name,node('span','bw-share',share<1?'<1%':share>99.9&&row.kc<total?'>99,9%':fmt(Math.round(share*10)/10)+'%'),node('b','',fmt(row.kc)));
        podium.append(item);
@@ -87,7 +88,8 @@
        const stamp=node('time','',date(x.ts,{hour:'2-digit',minute:'2-digit'}));
        stamp.title=date(x.ts,{dateStyle:'medium',timeStyle:'short'});
        stamp.dateTime=new Date(x.ts).toISOString();
-       foot.append(node('span','',index?'':'Ostatnie KC'),node('b','',x.player),stamp);
+       const player=node('b');window.OSRS_CLAN_RANKS.set(player,x.player);
+       foot.append(node('span','',index?'':'Ostatnie KC'),player,stamp);
      });
    }
    if(pinned||!recent.length){

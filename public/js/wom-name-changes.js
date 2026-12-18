@@ -31,8 +31,8 @@
       const oldName = item.oldName || item.oldUsername || "Nieznany nick";
       const newName = item.newName || item.newUsername || item.player?.displayName || item.player?.username || "Nieznany nick";
       return '<div class="clan-name-changes-row"><span class="clan-name-changes-mark" aria-hidden="true">↳</span><span><span class="clan-name-changes-old">' +
-        escapeHtml(oldName) + '</span><span class="clan-name-changes-arrow">→</span><span class="clan-name-changes-new">' +
-        escapeHtml(newName) + '</span></span></div>';
+        window.OSRS_CLAN_RANKS.html(newName, oldName) + '</span><span class="clan-name-changes-arrow">→</span><span class="clan-name-changes-new">' +
+        window.OSRS_CLAN_RANKS.html(newName) + '</span></span></div>';
     }).join("");
   }
   async function fetchChanges(url) {

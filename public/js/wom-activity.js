@@ -8,13 +8,6 @@
   if (!list || list.dataset.activityInitialized === 'true') return;
   list.dataset.activityInitialized = 'true';
 
-  const rankIcons = {
-    "Owner":3063, "Deputy Owner":3064, "Administrator":3065, "Kitten":3067,
-    "Imp":3077, "Lieutenant":3100, "Proselyte":3101, "Captain":3102,
-    "Major":3103, "General":3104, "Master":3105, "Defiler":3287
-  };
-  const rankIconUrl = id => "/images/clan-ranks/" + id + ".webp";
-
   const roleLabels = {
     owner: "Owner", "deputy owner": "Deputy Owner", administrator: "Administrator",
     kitten: "Kitten", imp: "Imp", lieutenant: "Lieutenant", proselyte: "Proselyte",
@@ -51,9 +44,9 @@
         role = roleLabels[key] || rawRole.replace(/[_-]/g, " ");
       }
       return '<div class="clan-activity-row"><span class="clan-activity-icon ' + iconClass + '" aria-hidden="true">' + escapeHtml(mark) +
-        '</span><div class="clan-activity-copy"><span class="clan-activity-player">' + escapeHtml(player) +
+        '</span><div class="clan-activity-copy"><span class="clan-activity-player">' + window.OSRS_CLAN_RANKS.html(player) +
         '</span> <span class="clan-activity-action">' + escapeHtml(action) + '</span>' +
-        (role ? ' <span class="clan-activity-role">' + (rankIcons[role] ? '<img class="clan-activity-rank-icon" src="' + rankIconUrl(rankIcons[role]) + '" alt="" title="' + escapeHtml(role) + '" loading="lazy">' : '') + escapeHtml(role) + '</span>' : '') +
+        (role ? ' <span class="clan-activity-role">' + (window.OSRS_CLAN_RANKS.iconUrl(role) ? '<img class="clan-activity-rank-icon" src="' + window.OSRS_CLAN_RANKS.iconUrl(role) + '" alt="" title="' + escapeHtml(role) + '" loading="lazy">' : '') + escapeHtml(role) + '</span>' : '') +
         '</div></div>';
     }).join("");
   }

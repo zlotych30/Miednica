@@ -276,3 +276,7 @@ Interfejs, komenda i endpoint zostały usunięte. Dane historyczne pozostają w 
 - The Worker retains the newest ten gallery objects and deletes the D1 chunks belonging to older screenshots. Administrator deletion requires the existing administrator session and removes the achievement, gallery record and all image chunks.
 - No R2 bucket or additional storage binding is required. The ten retained original screenshots share the database's available 500 MB free-plan quota.
 - No production deployment or RuneLite Plugin Hub publication is implied by commits. Validate D1 chunk writes/reads, paired event submission, owner/non-owner share visibility, exact PNG round-trip, ten-image retention and administrator deletion before treating the feature as production-ready.
+
+
+### Shared clan rank presentation
+The central window.OSRS_CLAN_RANKS module fetches the last accepted full roster from /api/clan/roster once per document, with /clan-members.json as fallback. Explicit player labels use its create/set/html helpers; icon scaling belongs to css/clan-ranks.css. The ticker reuses its data and icon mapping but retains its independent Firefox/Chrome rendering. See docs/modules/clan-roster.md in the repository. The public list is not an authorization source.

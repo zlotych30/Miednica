@@ -32,7 +32,7 @@
                     const item = entries[i];
                     if (!nameEl || !xpEl) continue;
                     if (item && item.name) {
-                        nameEl.textContent = OSRS_CORE.stripPolishDiacritics(item.name);
+                        window.OSRS_CLAN_RANKS.set(nameEl,item.name,OSRS_CORE.stripPolishDiacritics(item.name));
                         xpEl.textContent = item.xpLabel || formatXpCompact(item.gained);
                     } else {
                         nameEl.textContent = `Pozycja #${i + 1}`;

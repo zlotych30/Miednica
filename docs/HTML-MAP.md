@@ -21,6 +21,7 @@ Shared styles: site.css, osrs-skin.css and responsive-scale.css. Ownership is pr
 
 ## Execution contracts
 - Preserve the existing stylesheet cascade, including late radio.css.
+- Load clan-ranks.js before nickname consumers (including deferred boss-week.js); load clan-ranks.css on the main and Boss Week admin pages.
 - Load tabs.js before individual tab modules, tabs-finalize.js before tabs-ui.js.
 - Load chat-commands.js before chat.js.
 - Load radio helpers before radio.js; retain deferred YouTube API.
