@@ -19,7 +19,9 @@
    if(opened!==boss)box.hidden=true;
    opened=boss;
    const scroll=box.hidden?0:box.scrollTop;
-   const restoreFocus=box.contains(document.activeElement);
+   const previousList=box.querySelector('.bw-podium');
+   const listScroll=box.hidden?0:previousList?.scrollTop||0;
+   const focused=box.contains(document.activeElement)?document.activeElement:null;
    box.replaceChildren();
    const rows=round.scores.filter(x=>x.boss===boss);
    const total=rows.reduce((sum,row)=>sum+row.kc,0), goal=round.goals[boss];
@@ -67,8 +69,8 @@
      const heading=node('div','bw-columns');
      heading.append(node('span','','Gracze · '+fmt(rows.length)),node('span','','Udział'),node('span','','KC'));
      box.append(heading);
-     const visible=pinned?rows:rows.slice(0,3);
-     visible.forEach((row,index)=>{
+     podium.tabIndex=0;
+     rows.forEach((row,index)=>{
        const item=node('li');
        const share=100*row.kc/total;
        const name=node('span','bw-nick',row.player);
@@ -102,7 +104,12 @@
    card.setAttribute('aria-expanded','true');
    box.hidden=false;
    position(card);
-   if(restoreFocus)box.querySelector('button')?.focus({preventScroll:true});
+   const list=box.querySelector('.bw-podium');
+   if(list)list.scrollTop=listScroll;
+   if(focused){
+     const target=focused===previousList?list:box.querySelector('button');
+     target?.focus({preventScroll:true});
+   }
    box.scrollTop=scroll;
  }
  function position(card){
