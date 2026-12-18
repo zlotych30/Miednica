@@ -44,6 +44,10 @@ test('vector badges in cards, counters and other labels, including late hydratio
  await expect(page.locator('#counter img')).toHaveCSS('image-rendering','auto');
  await expect.poll(()=>page.locator('#drop img,#collection img,#counter img,#outside img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0))).toBe(true);
  const sizes=await page.locator('#drop img,#collection img').evaluateAll(imgs=>imgs.map(i=>parseFloat(getComputedStyle(i).width)));
- expect(sizes[1]/sizes[0]).toBeCloseTo(22/18);
+ expect(sizes).toEqual([18,22]);
+ for (const id of ['counter','outside']) {
+  const ratio=await page.locator('#'+id+' img').evaluate(img=>parseFloat(getComputedStyle(img).width)/parseFloat(getComputedStyle(img).fontSize));
+  expect(ratio).toBeCloseTo(1.15);
+ }
  expect(calls).toBe(1);
 });

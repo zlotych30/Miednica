@@ -17,3 +17,8 @@
     filter: none;
     vertical-align: middle;
 }
+
+/* Match nickname text only in the Drops and Collection Log lists. */
+#clanAchievements :is(#clanAchievementsList, #clanCollectionLogList) .mennica-ranked-name {
+    --mennica-rank-size: 1em;
+}

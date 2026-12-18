@@ -82,6 +82,7 @@ Wzorzec .bw-card / .bw-detail: płyta #3e3529 z drobną kropkowaną fakturą, ob
 - Nie dodawaj zapytania API dla każdego nicku. Jeden snapshot na załadowanie strony, bez cyklicznego monitoringu członków. Szczegóły: [moduł składu klanu](modules/clan-roster.md).
 
 ### Ikony rang na stronie
+Na listach Dropów i Collection Logu ikona rangi ma 1em × 1em względem czcionki nicku. Liczniki i pozostałe etykiety zachowują domyślne 1.15em.
 SVG w `public/images/clan-ranks/mennica/{id}.svg` odtwarzają kontury i paletę oryginalnych WebP (siatka 13×13). Bez monogramów, ramek i nowych symboli.
 
 Korekta czytelności: klucze i gwiazdy mają jednolite ręcznie zbudowane kontury, gradient w dotychczasowej palecie, bez czarnego podkładu. Pozostałe trzy symbole zachowują kontury z poprzedniej wersji, z kolorowym podkładem ograniczającym prześwity.
