@@ -10,16 +10,16 @@ window.OSRS_CLAN_RANKS = window.OSRS_CLAN_RANKS || (() => {
   lieutenant:3100,proselyte:3101,captain:3102,major:3103,general:3104,master:3105,defiler:3287
  });
  const normalize = value => String(value ?? "").replace(/[_\u00a0]/g," ").trim().replace(/\s+/g," ").toLowerCase();
- // The default is the original WebP; achievement cards opt into local Mennica artwork.
+ // SVG for all player labels. Only the scrolling roster requests original WebP.
  const iconUrl = (rank, style) => {
   const id = icons[normalize(rank)];
-  return typeof id === "number" ? "/images/clan-ranks/"+(style === "achievement" ? "mennica/"+id+".svg" : id+".webp") : "";
+  return typeof id === "number" ? "/images/clan-ranks/"+(style === "ticker" ? id+".webp" : "mennica/"+id+".svg") : "";
  };
  let byName = new Map();
  const escape = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function icon(name,style){
+ function icon(name){
   const rank = byName.get(normalize(name))?.rank;
-  const src = iconUrl(rank,style);
+  const src = iconUrl(rank);
   if (!src) return null;
   const image = document.createElement("img");
   image.className = "mennica-rank-icon";
@@ -30,27 +30,26 @@ window.OSRS_CLAN_RANKS = window.OSRS_CLAN_RANKS || (() => {
  function hydrate(span){
   // Remove only the previous rank icon; preserve the name and owner markup.
   span.querySelector(".mennica-rank-icon")?.remove();
-  const image = icon(span.dataset.clanName,span.dataset.rankStyle);
+  const image = icon(span.dataset.clanName);
   if (image) span.prepend(image);
  }
- function create(name, display = name, style){
+ function create(name, display = name){
   const span = document.createElement("span");
   span.className = "mennica-ranked-name";
   span.dataset.clanName = String(name ?? "");
-  if (style === "achievement") span.dataset.rankStyle = style;
   span.textContent = String(display ?? "");
   hydrate(span);
   return span;
  }
- function set(element,name,display=name,style){
-  element.replaceChildren(create(name,display,style));
+ function set(element,name,display=name){
+  element.replaceChildren(create(name,display));
  }
  // For existing HTML-string renderers only. Escape name, rank and label.
- function html(name, display=name, style){
+ function html(name, display=name){
   const rank = byName.get(normalize(name))?.rank;
-  const src = iconUrl(rank,style);
+  const src = iconUrl(rank);
   const image = src ? '<img class="mennica-rank-icon" src="'+src+'" alt="'+escape(rank)+'" title="'+escape(rank)+'" decoding="async" draggable="false">' : "";
-  return '<span class="mennica-ranked-name" data-clan-name="'+escape(name)+'"'+(style === "achievement" ? ' data-rank-style="achievement"' : '')+'>'+image+escape(display)+'</span>';
+  return '<span class="mennica-ranked-name" data-clan-name="'+escape(name)+'">'+image+escape(display)+'</span>';
  }
  function validRoster(data){
   return Array.isArray(data) && data.length>0 && data.length<=500 &&

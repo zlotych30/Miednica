@@ -8,7 +8,7 @@
     height: var(--mennica-rank-size, 1.15em);
     max-width: none;
     object-fit: contain;
-    image-rendering: pixelated;
+    image-rendering: auto;
     margin-inline-end: 0.3em;
     border: 0;
     padding: 0;
@@ -16,14 +16,4 @@
     box-shadow: none;
     filter: none;
     vertical-align: middle;
-}
-
-/* Local vector badges — only the two achievement lists opt into this style.
-   Original WebP labels elsewhere (including ticker and counters) stay unchanged. */
-#clanAchievements :is(#clanAchievementsList, #clanCollectionLogList) .mennica-ranked-name[data-rank-style="achievement"] > img.mennica-rank-icon {
-    --mennica-rank-size: 1.15em;
-    image-rendering: auto;
-    margin-inline-end: 0.3em;
-    vertical-align: middle;
-    filter: none;
 }

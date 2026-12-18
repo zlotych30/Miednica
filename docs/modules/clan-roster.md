@@ -17,13 +17,11 @@ Initialization checks the local root and child nodes, then sets data-roster-init
 - API route `src/routes/clan-roster.mjs`: GET public array or 404 before initial sync; POST validates maximum 500 members, names, unique normalized keys, one owner, allowed title text, request size, active grant, and no revocation. A greater than 20% decrease is rejected; initial baseline is the static public JSON. Canonical full snapshot is atomically replaced in D1 only when changed. No auto-deletion on failed/empty data. A genuine large membership change requires a separate administrator-reviewed reset procedure; no bypass in the plugin. Two tables: clan_roster_grants and clan_roster_snapshot (lazy create, no production migration run here). Neither public response nor logs expose token hashes. Authorized client reports are trusted but not independently Jagex-verified.
 - Website reads once per document load; an already-open page shows its last loaded roster until refresh. No tracking or periodic client requests.
 - Current nickname consumers: ticker, WOM activity/name changes/podium, achievement/drop/collection log lists and counters/hover/gallery, Boss Week ranking/recent/admin tables, chat author/prompt, current radio track and queue. Free-form chat/Discord content and input fields are not decorated. A name-change row deliberately uses the new name's rank for the historical old alias.
-- New future rank titles may need a corresponding existing/local WebP asset and centralized mapping. Never assign a guessed rank icon.
+- New future rank titles may need a corresponding local SVG and matching ticker WebP and centralized mapping. Never assign a guessed rank icon.
 - Existing admin/contest permissions are unchanged; this public roster is display-only, not identity verification.
 
 ## Release and verification
 Both repositories use feature/clan-rank-sync (plugin based on plugin-hub-full); original Hub PR unchanged. Validate site backend against isolated fixtures, 1080p/1440p layouts, Firefox ticker, and actual RuneLite login/opt-out before releasing. The feature requires review of additional data disclosure before a Plugin Hub submission.
 
 ## Wariant wektorowy odznak Mennicy
-`iconUrl(rank, style)`, `create(name, display, style)`, `set(element, name, display, style)` i `html(name, display, style)` mają opcjonalny styl `achievement` (domyślnie WebP). Wyłącznie `renderAchievements` i `renderCollectionLog` wybierają wariant; `data-rank-style` zachowuje go podczas jednorazowej hydratacji. Oryginalna mapa ID pozostaje wspólna. Nieznana ranga nadal nie ma ikony. Nie przełączaj tickera, galerii, liczników ani czatu bez decyzji właściciela.
-
-Korekta: SVG odtwarzają oryginalne symbole i palety WebP, nie monogramy.
+Wszystkie etykiety nicków (`create`, `set`, `html`) i historyczne rangi WOM używają domyślnie SVG z `iconUrl(rank)`. Dotyczy to również etykiet uzupełnianych po pobraniu składu. Tylko górny pasek w `clan-roster.js` wywołuje `iconUrl(member.rank, "ticker")`, aby zachować oryginalne WebP i własne wymiary. Oba warianty korzystają z jednej mapy ID. Nieznana ranga pozostaje bez ikony.

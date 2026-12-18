@@ -13,8 +13,8 @@ test('one shared snapshot, normalized names, safe markup and proportional icon',
   document.getElementById('safe').innerHTML=api.html('<img src=x>');
   await api.ready;
  });
- await expect(page.locator('#small img')).toHaveAttribute('src','/images/clan-ranks/3063.webp');
- await expect(page.locator('#large img')).toHaveAttribute('src','/images/clan-ranks/3102.webp');
+ await expect(page.locator('#small img')).toHaveAttribute('src','/images/clan-ranks/mennica/3063.svg');
+ await expect(page.locator('#large img')).toHaveAttribute('src','/images/clan-ranks/mennica/3102.svg');
  await expect(page.locator('#unknown img,#safe img')).toHaveCount(0);
  await expect(page.locator('#safe')).toHaveText('<img src=x>');
  const sizes=await page.locator('#small img,#large img').evaluateAll(imgs=>imgs.map(i=>parseFloat(getComputedStyle(i).width)));
@@ -22,7 +22,7 @@ test('one shared snapshot, normalized names, safe markup and proportional icon',
  expect(calls).toBe(1);
 });
 
-test('vector badges only in opted-in achievement cards, including late hydration',async({page})=>{
+test('vector badges in cards, counters and other labels, including late hydration',async({page})=>{
  let calls=0;
  await page.route('**/rank-achievement-fixture',r=>r.fulfill({contentType:'text/html',body:
   '<!doctype html><link rel="stylesheet" href="/css/clan-ranks.css"><div id="clanAchievements"><div id="clanAchievementsList"><article class="clan-achievement-card" id="drop" style="font-size:18px"></article></div><div id="clanCollectionLogList"><article class="clan-achievement-card" id="collection" style="font-size:22px"></article></div><div id="counter"></div></div><div id="outside"></div><script src="/js/clan-ranks.js"></script>'}));
@@ -30,19 +30,19 @@ test('vector badges only in opted-in achievement cards, including late hydration
  await page.goto('/rank-achievement-fixture');
  await page.evaluate(async()=>{
   const api=window.OSRS_CLAN_RANKS;
-  api.set(document.getElementById('drop'),'30ZL',undefined,'achievement');
-  api.set(document.getElementById('collection'),'A_B',undefined,'achievement');
+  api.set(document.getElementById('drop'),'30ZL');
+  api.set(document.getElementById('collection'),'A_B');
   api.set(document.getElementById('counter'),'30zl');
   await api.ready;
   api.set(document.getElementById('outside'),'A B');
  });
  await expect(page.locator('#drop img')).toHaveAttribute('src','/images/clan-ranks/mennica/3063.svg');
  await expect(page.locator('#collection img')).toHaveAttribute('src','/images/clan-ranks/mennica/3102.svg');
- await expect(page.locator('#counter img')).toHaveAttribute('src','/images/clan-ranks/3063.webp');
- await expect(page.locator('#outside img')).toHaveAttribute('src','/images/clan-ranks/3102.webp');
+ await expect(page.locator('#counter img')).toHaveAttribute('src','/images/clan-ranks/mennica/3063.svg');
+ await expect(page.locator('#outside img')).toHaveAttribute('src','/images/clan-ranks/mennica/3102.svg');
  await expect(page.locator('#drop img')).toHaveCSS('image-rendering','auto');
- await expect(page.locator('#counter img')).toHaveCSS('image-rendering','pixelated');
- await expect.poll(()=>page.locator('#drop img,#collection img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0))).toBe(true);
+ await expect(page.locator('#counter img')).toHaveCSS('image-rendering','auto');
+ await expect.poll(()=>page.locator('#drop img,#collection img,#counter img,#outside img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0))).toBe(true);
  const sizes=await page.locator('#drop img,#collection img').evaluateAll(imgs=>imgs.map(i=>parseFloat(getComputedStyle(i).width)));
  expect(sizes[1]/sizes[0]).toBeCloseTo(22/18);
  expect(calls).toBe(1);

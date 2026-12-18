@@ -76,12 +76,12 @@ Wzorzec .bw-card / .bw-detail: płyta #3e3529 z drobną kropkowaną fakturą, ob
 
 ## Nick klanowicza i ikona rangi (wspólna konwencja)
 - Każde **ustrukturyzowane pole nicku** (nie dowolny tekst czatu/Discorda) renderuj przez `window.OSRS_CLAN_RANKS.set(element, nick)`, `create(nick)` lub bezpieczne `html(nick)` w rendererze HTML. Opcjonalny argument `display` zachowuje dotychczasowe formatowanie i historyczny alias z WOM. Nie skanuj tekstów globalnie.
-- Wspólny CSS: `public/css/clan-ranks.css`, klasa `.mennica-ranked-name > .mennica-rank-icon`. Ikona przed nickiem, domyślnie 1.15em × 1.15em, odstęp 0.3em, wyrównanie w pionie, object-fit:contain i image-rendering:pixelated. Lokalne `--mennica-rank-size` tylko gdy konkretny widok tego wymaga. Zachowaj kolory i font rodzica.
-- Grafiki domyślne: istniejące `public/images/clan-ranks/*.webp`; mapowanie tytułów w `clan-ranks.js`. Nie zgaduj ikon nieznanej rangi. Osoba spoza aktualnego składu: sam nick. W WOM zdarzenie awansu może mieć osobną ikonę historycznej rangi obok opisu zdarzenia.
+- Wspólny CSS: `public/css/clan-ranks.css`, klasa `.mennica-ranked-name > .mennica-rank-icon`. Ikona przed nickiem, domyślnie 1.15em × 1.15em, odstęp 0.3em, wyrównanie w pionie, object-fit:contain i image-rendering:auto. Lokalne `--mennica-rank-size` tylko gdy konkretny widok tego wymaga. Zachowaj kolory i font rodzica.
+- Grafiki domyślne: `public/images/clan-ranks/mennica/*.svg`. Oryginalne WebP zostają wyłącznie na górnym pasku. Zobacz mapowanie tytułów w `clan-ranks.js`. Nie zgaduj ikon nieznanej rangi. Osoba spoza aktualnego składu: sam nick. W WOM zdarzenie awansu może mieć osobną ikonę historycznej rangi obok opisu zdarzenia.
 - Ticker używa wspólnego źródła i mapowania ikon, ale zachowuje własną geometrię 19px/23px, pomiar szerokości, prędkość, WAAPI i pozostałe reguły Firefox; nie zmieniaj go na globalny observer.
 - Nie dodawaj zapytania API dla każdego nicku. Jeden snapshot na załadowanie strony, bez cyklicznego monitoringu członków. Szczegóły: [moduł składu klanu](modules/clan-roster.md).
 
-### Wariant ikon w dropach i Collection Logu
-SVG w `public/images/clan-ranks/mennica/{id}.svg` odtwarzają kontury i paletę oryginalnych WebP (siatka 13×13, marching squares). Bez monogramów, ramek i nowych symboli. Tylko wariant achievement; pozostałe moduły zachowują WebP.
+### Ikony rang na stronie
+SVG w `public/images/clan-ranks/mennica/{id}.svg` odtwarzają kontury i paletę oryginalnych WebP (siatka 13×13). Bez monogramów, ramek i nowych symboli.
 
-Korekta czytelności: klucze i gwiazdy mają jednolite ręcznie zbudowane kontury, gradient w dotychczasowej palecie, bez czarnego podkładu. Pozostałe trzy symbole zachowują kontury z poprzedniej wersji, z kolorowym podkładem ograniczającym prześwity. Zakres achievement bez zmian.
+Korekta czytelności: klucze i gwiazdy mają jednolite ręcznie zbudowane kontury, gradient w dotychczasowej palecie, bez czarnego podkładu. Pozostałe trzy symbole zachowują kontury z poprzedniej wersji, z kolorowym podkładem ograniczającym prześwity.

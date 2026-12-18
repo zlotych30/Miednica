@@ -83,7 +83,7 @@
 .clan-activity-copy{color:#e2c99e}
 .clan-activity-player{color:#ffb45c}
 .clan-activity-role{display:inline-flex;align-items:center;gap:4px;color:#ffd18b;font-weight:800;white-space:nowrap}
-.clan-activity-rank-icon{width:19px;height:19px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;filter:drop-shadow(0 1px 1px #000)}
+.clan-activity-rank-icon{width:19px;height:19px;object-fit:contain;image-rendering:auto;vertical-align:middle;filter:drop-shadow(0 1px 1px #000)}
 .clan-activity-link{color:#e4b77a;background:linear-gradient(#51351f,#302116);border-top-color:#a45c27}
 .clan-activity-link:hover{color:#ffc06d;background:linear-gradient(#76502d,#422a17)}
 @media(max-width:1580px){.clan-activity-panel{top:auto}}

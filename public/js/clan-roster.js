@@ -39,7 +39,7 @@
   }
   function bind(item,i,fixed){
    const member=members[i],icon=item.firstElementChild,name=item.lastElementChild;
-   const src=window.OSRS_CLAN_RANKS.iconUrl(member.rank);
+   const src=window.OSRS_CLAN_RANKS.iconUrl(member.rank,"ticker");
    // Unknown title: keep the measured icon slot but never show an incorrect rank.
    if(src){if(icon.getAttribute("src")!==src)icon.src=src;}else icon.removeAttribute("src");
    icon.style.visibility=src?"":"hidden";

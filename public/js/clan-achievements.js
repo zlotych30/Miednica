@@ -260,11 +260,11 @@
         return frame;
     }
 
-    function createPlayerLabel(name, rankStyle) {
+    function createPlayerLabel(name) {
         const player = document.createElement('span');
         player.className = 'clan-weekly-drop-player';
         const label = name || 'Nieznany gracz';
-        window.OSRS_CLAN_RANKS.set(player,label,label,rankStyle);
+        window.OSRS_CLAN_RANKS.set(player,label);
         return player;
     }
 
@@ -458,12 +458,12 @@
             const playerHeading = ['DROP', 'RAID_DROP', 'PET_DROP'].includes(item.category) && item.player_name;
             if (playerHeading) {
                 heading.className = 'clan-weekly-drop-player';
-                window.OSRS_CLAN_RANKS.set(heading,item.player_name,item.player_name,'achievement');
+                window.OSRS_CLAN_RANKS.set(heading,item.player_name);
             } else {
                 heading.textContent = categoryLabels[item.category] || 'WYDARZENIE KLANU';
             }
             const summary = document.createElement('p');
-            if (item.player_name && !playerHeading) summary.append(createPlayerLabel(item.player_name,'achievement'));
+            if (item.player_name && !playerHeading) summary.append(createPlayerLabel(item.player_name));
             if (item.item_name) {
                 if (item.player_name && !playerHeading) summary.append(document.createTextNode(' - '));
                 const itemName = document.createElement('span');
@@ -512,7 +512,7 @@
             const heading = document.createElement('h4');
             heading.className = 'clan-weekly-drop-player';
             const label = item.player_name || 'Nieznany gracz';
-            window.OSRS_CLAN_RANKS.set(heading,label,label,'achievement');
+            window.OSRS_CLAN_RANKS.set(heading,label);
             const summary = document.createElement('p');
             const itemName = document.createElement('span');
             itemName.className = 'clan-drop-item-highlight';

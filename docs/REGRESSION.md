@@ -42,3 +42,7 @@ Baza: 16c9c4a48953f70fcf071b8590720bfa31cc356c. Kopia zapasowa: backup-before-ve
 
 ## Korekta ikon OSRS
 12 oryginalnych siatek 13×13 odczytano z WebP 104×104 (każdy blok 8×8 identyczny). Kontury zamknięte i palety sprawdzone podczas generowania SVG. Testów przeglądarkowych nie wykonano.
+
+## 2026-12-18 — SVG ranks except the top ticker
+- Baseline 2bd7fc9 and updated working copy, Node 24.24.0, `node --test tests/clan-rank-badges.test.mjs` passed 3/3 each. Updated expectations cover SVG defaults, ticker WebP, unknown ranks, delayed hydration and WOM.
+- Inkscape rendered all 12 SVG assets at 23 × 23. Browser layout checks pending at 1080p and 1440p. Local Chromium executable and Playwright runner unavailable.
