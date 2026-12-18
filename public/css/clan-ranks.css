@@ -18,13 +18,12 @@
     vertical-align: middle;
 }
 
-/* Achievement cards only: existing rank assets are pre-enlarged pixel art.
-   Smooth downsampling and a restrained metal-like edge improve legibility.
-   Keep ticker, counters, chat and all other nickname layouts unchanged.
-   This is a raster treatment, not a replacement of the original rank artwork. */
-.clan-achievement-card .mennica-ranked-name > img.mennica-rank-icon {
-    --mennica-rank-size: 1em;
+/* Local vector badges — only the two achievement lists opt into this style.
+   Original WebP labels elsewhere (including ticker and counters) stay unchanged. */
+#clanAchievements :is(#clanAchievementsList, #clanCollectionLogList) .mennica-ranked-name[data-rank-style="achievement"] > img.mennica-rank-icon {
+    --mennica-rank-size: 1.15em;
     image-rendering: auto;
-    filter: drop-shadow(0 1px 1px rgba(17, 13, 9, .65));
-    vertical-align: -0.08em;
+    margin-inline-end: 0.3em;
+    vertical-align: middle;
+    filter: none;
 }

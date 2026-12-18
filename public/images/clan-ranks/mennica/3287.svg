@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
+  <title>Defiler – Mennica DF</title>
+  <defs>
+    <linearGradient id="metal" x1="0" x2="0.35" y1="0" y2="1"><stop stop-color="#e6d9fc"/><stop offset=".45" stop-color="#bfa9df"/><stop offset="1" stop-color="#796395"/></linearGradient>
+    <linearGradient id="inset" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#382b49"/><stop offset="1" stop-color="#181410"/></linearGradient>
+  </defs>
+  <path d="M7 2H25L30 7V25L25 30H7L2 25V7Z" fill="url(#metal)" stroke="#110d09" stroke-width="1.5"/>
+  <path d="M8 5H24L27 8V24L24 27H8L5 24V8Z" fill="url(#inset)" stroke="#796395" stroke-width="1"/>
+  <path d="M9 5H23" stroke="#e6d9fc" stroke-width="1" stroke-linecap="round"/>
+  <g fill="none" stroke="#e6d9fc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 0H4L8 4V10L4 14H0Z" transform="translate(6.7 9)"/>
+    <path d="M0 14V0H8M0 7H6" transform="translate(17.3 9)"/>
+  </g>
+</svg>

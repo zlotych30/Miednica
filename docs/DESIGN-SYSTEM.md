@@ -77,9 +77,24 @@ Wzorzec .bw-card / .bw-detail: płyta #3e3529 z drobną kropkowaną fakturą, ob
 ## Nick klanowicza i ikona rangi (wspólna konwencja)
 - Każde **ustrukturyzowane pole nicku** (nie dowolny tekst czatu/Discorda) renderuj przez `window.OSRS_CLAN_RANKS.set(element, nick)`, `create(nick)` lub bezpieczne `html(nick)` w rendererze HTML. Opcjonalny argument `display` zachowuje dotychczasowe formatowanie i historyczny alias z WOM. Nie skanuj tekstów globalnie.
 - Wspólny CSS: `public/css/clan-ranks.css`, klasa `.mennica-ranked-name > .mennica-rank-icon`. Ikona przed nickiem, domyślnie 1.15em × 1.15em, odstęp 0.3em, wyrównanie w pionie, object-fit:contain i image-rendering:pixelated. Lokalne `--mennica-rank-size` tylko gdy konkretny widok tego wymaga. Zachowaj kolory i font rodzica.
-- Grafiki: wyłącznie istniejące `public/images/clan-ranks/*.webp`; mapowanie tytułów w `clan-ranks.js`. Nie zgaduj ikon nieznanej rangi. Osoba spoza aktualnego składu: sam nick. W WOM zdarzenie awansu może mieć osobną ikonę historycznej rangi obok opisu zdarzenia.
+- Grafiki domyślne: istniejące `public/images/clan-ranks/*.webp`; mapowanie tytułów w `clan-ranks.js`. Nie zgaduj ikon nieznanej rangi. Osoba spoza aktualnego składu: sam nick. W WOM zdarzenie awansu może mieć osobną ikonę historycznej rangi obok opisu zdarzenia.
 - Ticker używa wspólnego źródła i mapowania ikon, ale zachowuje własną geometrię 19px/23px, pomiar szerokości, prędkość, WAAPI i pozostałe reguły Firefox; nie zmieniaj go na globalny observer.
 - Nie dodawaj zapytania API dla każdego nicku. Jeden snapshot na załadowanie strony, bez cyklicznego monitoringu członków. Szczegóły: [moduł składu klanu](modules/clan-roster.md).
 
 ### Wariant ikon w dropach i Collection Logu
-Karty `.clan-achievement-card` stosują lokalnie rozmiar 1em, `image-rendering: auto`, delikatny ciemny cień i wyrównanie -0.08em. Oryginalne grafiki WebP pozostają źródłem symboli; nie jest to wektoryzacja. Pozostałe moduły zachowują pikselowy styl. Docelowe SVG wymagają odtworzenia rzeczywistych symboli i porównania wizualnego wszystkich rang.
+Autorskie wektorowe odznaki Mennicy (`public/images/clan-ranks/mennica/{id}.svg`): 32×32 viewBox, fazowana ośmiokątna płytka, metaliczny gradient, ciemne wnętrze i dwuliterowy monogram. Nie są kopiami grafik gry. Kolory nawiązują do miedzi, srebra, złota oraz zieleni, czerwieni i fioletu dla rang specjalnych. Zachowuj przypisanie ID, nazwę rangi w alt/title i lokalne pliki. Karty obu list używają `achievement` jako opcjonalnego argumentu stylu w `OSRS_CLAN_RANKS` i wielkości 1.15em, image-rendering:auto; pozostałe widoki i ticker zachowują WebP. Bez filtrów, animacji i dodatkowych zapytań API.
+
+| Ranga | ID | Monogram | Rodzina |
+|---|---:|---|---|
+| Owner | 3063 | OW | gold |
+| Deputy Owner | 3064 | DO | silver |
+| Administrator | 3065 | AD | copper |
+| Kitten | 3067 | KT | green |
+| Imp | 3077 | IM | red |
+| Lieutenant | 3100 | LT | copper |
+| Proselyte | 3101 | PR | copper |
+| Captain | 3102 | CP | silver |
+| Major | 3103 | MJ | silver |
+| General | 3104 | GN | gold |
+| Master | 3105 | MS | gold |
+| Defiler | 3287 | DF | violet |

@@ -32,3 +32,10 @@ Baseline website commit: e6e72b79d946cb53c5ef7e429a39c459b2ae2151. Isolated loca
 - Existing static roster baseline: 494/494 name/rank records pass the new validator; all 12 current titles are covered by existing icon mapping.
 - Browser checks: not run. Local Chromium launcher has no installed browser executable, Firefox is unavailable and the JavaScript Playwright runner is not installed. New test `tests/browser/clan-ranks.spec.mjs` and updated existing ticker and radio fixtures are ready. Verify 1080p/1440p layouts, nickname icon alignment, Firefox/Chrome ticker and radio on an isolated preview before merging.
 - Release gate: blocked pending browser checks and real RuneLite build/login tests. No production deployment.
+
+## 2026-12-18 — odznaki SVG w dwóch listach osiągnięć
+Baza: 16c9c4a48953f70fcf071b8590720bfa31cc356c. Kopia zapasowa: backup-before-vector-ranks-2026-12-18.
+- Nowe testy Node: 3/3 zaliczone (12 mapowań, nieznane rangi, hydratacja, jedno zapytanie, wariant domyślny WebP, zakres dwóch list).
+- Kontrola składni obu JS: zaliczona.
+- Inkscape 1.4: 36/36 renderów SVG (12 × 18/22/32 px); sprawdzone wymiary, niepusta grafika i plansza kontaktowa.
+- Playwright: dodany test izolacji, rozmiaru i poprawnego ładowania obrazów. Nie wykonano go: lokalny Chromium nie ma binarnego pliku, Firefox i @playwright/test niedostępne. Nie potwierdzono layoutu na żywo ani 1080p/1440p.

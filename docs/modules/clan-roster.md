@@ -22,3 +22,6 @@ Initialization checks the local root and child nodes, then sets data-roster-init
 
 ## Release and verification
 Both repositories use feature/clan-rank-sync (plugin based on plugin-hub-full); original Hub PR unchanged. Validate site backend against isolated fixtures, 1080p/1440p layouts, Firefox ticker, and actual RuneLite login/opt-out before releasing. The feature requires review of additional data disclosure before a Plugin Hub submission.
+
+## Wariant wektorowy odznak Mennicy
+`iconUrl(rank, style)`, `create(name, display, style)`, `set(element, name, display, style)` i `html(name, display, style)` mają opcjonalny styl `achievement` (domyślnie WebP). Wyłącznie `renderAchievements` i `renderCollectionLog` wybierają wariant; `data-rank-style` zachowuje go podczas jednorazowej hydratacji. Oryginalna mapa ID pozostaje wspólna. Nieznana ranga nadal nie ma ikony. Nie przełączaj tickera, galerii, liczników ani czatu bez decyzji właściciela.

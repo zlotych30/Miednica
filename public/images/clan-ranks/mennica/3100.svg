@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
+  <title>Lieutenant – Mennica LT</title>
+  <defs>
+    <linearGradient id="metal" x1="0" x2="0.35" y1="0" y2="1"><stop stop-color="#ffe1b0"/><stop offset=".45" stop-color="#d99b60"/><stop offset="1" stop-color="#96582e"/></linearGradient>
+    <linearGradient id="inset" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#46291e"/><stop offset="1" stop-color="#181410"/></linearGradient>
+  </defs>
+  <path d="M7 2H25L30 7V25L25 30H7L2 25V7Z" fill="url(#metal)" stroke="#110d09" stroke-width="1.5"/>
+  <path d="M8 5H24L27 8V24L24 27H8L5 24V8Z" fill="url(#inset)" stroke="#96582e" stroke-width="1"/>
+  <path d="M9 5H23" stroke="#ffe1b0" stroke-width="1" stroke-linecap="round"/>
+  <g fill="none" stroke="#ffe1b0" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 0V14H8" transform="translate(6.7 9)"/>
+    <path d="M0 0H8M4 0V14" transform="translate(17.3 9)"/>
+  </g>
+</svg>
