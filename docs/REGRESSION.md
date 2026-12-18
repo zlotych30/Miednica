@@ -23,3 +23,12 @@ Add static syntax checks, DOM ID/reference checks, API contract fixtures and bro
 
 ## Gate
 No merge into member-rank-news-ticker or deployment until relevant tests are run and results reviewed. Missing environment/access is a blocker, not a pass. Roll back via reviewed revert of the relevant commit; backup branch backup/pre-refactor-2026-12-15 preserves original code, not database contents.
+
+## 2026-12-18 — clan rank synchronization (feature/clan-rank-sync)
+
+Baseline website commit: e6e72b79d946cb53c5ef7e429a39c459b2ae2151. Isolated local source copies; no production DB, network or deployment. 
+- Baseline Node tests: 56 passed / 59 total. Post-change: 59 passed / 62 total. All three new roster tests passed, including authorization, complete snapshot validation, shrink protection, no-op update, changes/removal and revocation. Three identical failures in both copies: paired session rejects a stale administrator roster; moderation storage retains three idempotent statements; worker preserves static asset fallback and admin rewrite. Treat these as unresolved baseline failures, not passes.
+- Static checks: passed (`node tests/static-checks.mjs`).
+- Existing static roster baseline: 494/494 name/rank records pass the new validator; all 12 current titles are covered by existing icon mapping.
+- Browser checks: not run. Local Chromium launcher has no installed browser executable, Firefox is unavailable and the JavaScript Playwright runner is not installed. New test `tests/browser/clan-ranks.spec.mjs` and updated existing ticker and radio fixtures are ready. Verify 1080p/1440p layouts, nickname icon alignment, Firefox/Chrome ticker and radio on an isolated preview before merging.
+- Release gate: blocked pending browser checks and real RuneLite build/login tests. No production deployment.
