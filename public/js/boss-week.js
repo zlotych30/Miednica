@@ -18,7 +18,8 @@
    root.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
    if(opened!==boss)box.hidden=true;
    opened=boss;
-   const scroll=box.scrollTop;
+   const scroll=box.hidden?0:box.scrollTop;
+   const restoreFocus=box.contains(document.activeElement);
    box.replaceChildren();
    const rows=round.scores.filter(x=>x.boss===boss);
    const total=rows.reduce((sum,row)=>sum+row.kc,0), goal=round.goals[boss];
@@ -29,48 +30,86 @@
      if(value!==undefined)el.textContent=value;
      return el;
    };
-   const line=node('div','bw-target');
-   const planned=round.phase==='planned';
+   const planned=round.phase==='planned', ended=round.phase==='ended';
    const when=planned?round.start:round.end;
-   if(total<goal)line.append(node('span','',round.phase==='ended'?'Zabrakło':'Do celu'));
-   line.append(node('b','',total>=goal?'Cel osiągnięty':fmt(goal-total)+' KC'));
-   const stamp=node('time','',(planned?'Start ':'Koniec ')+date(when,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
-   stamp.dateTime=new Date(when).toISOString();
-   line.append(stamp);
+   const left=Math.max(0,when-Date.now());
+   const duration=ms=>{
+     const minutes=Math.ceil(ms/60000);
+     if(minutes<60)return minutes+' min';
+     const hours=Math.floor(minutes/60);
+     if(hours<24)return hours+' h '+minutes%60+' min';
+     return Math.floor(hours/24)+' d '+hours%24+' h';
+   };
+   const remaining=Math.max(0,goal-total);
+   const stats=node('div','bw-stats');
+   function metric(title,value){
+     const cell=node('div');
+     cell.append(node('small','',title),node('b','',value));
+     stats.append(cell);
+   }
+   metric(total>=goal?'Cel':ended?'Zabrakło':'Do celu',remaining?fmt(remaining)+' KC':'Osiągnięty');
+   if(round.phase==='active'&&remaining&&left){
+     const period=left<86400000?3600000:86400000;
+     const rate=Math.ceil(remaining*period/Math.max(60000,left));
+     metric('Potrzeba',fmt(rate)+(period===3600000?' KC/h':' KC/d'));
+   }else{
+     metric('Średnio / gracza',rows.length?fmt(Math.round(total/rows.length))+' KC':'—');
+   }
+   const deadline=date(when,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+   metric(planned?'Do startu':ended?'Koniec':round.phase==='paused'?'Pauza · koniec za' :'Do końca',
+     ended?deadline:duration(left));
+   stats.lastChild.title=(planned?'Start ':'Koniec ')+deadline;
    box.setAttribute('aria-label',boss+' — szczegóły konkursu');
-   box.append(line);
+   box.append(stats);
    if(rows.length){
      const podium=node('ol','bw-podium');
-     podium.setAttribute('aria-label','Największy wkład');
-     rows.slice(0,3).forEach((row,index)=>{
+     podium.setAttribute('aria-label','Ranking graczy');
+     const heading=node('div','bw-columns');
+     heading.append(node('span','','Gracze · '+fmt(rows.length)),node('span','','Udział'),node('span','','KC'));
+     box.append(heading);
+     const visible=pinned?rows:rows.slice(0,3);
+     visible.forEach((row,index)=>{
        const item=node('li');
-       item.append(node('i','',index+1),node('span','',row.player),node('b','',fmt(row.kc)+' KC'));
+       const share=100*row.kc/total;
+       const name=node('span','bw-nick',row.player);
+       name.style.setProperty('--share',share+'%');
+       item.append(node('i','',index+1),name,node('span','bw-share',share<1?'<1%':share>99.9&&row.kc<total?'>99,9%':fmt(Math.round(share*10)/10)+'%'),node('b','',fmt(row.kc)));
        podium.append(item);
      });
      box.append(podium);
    }
-   if(pinned){
-     const extra=node('div','bw-recent');
-     const close=node('button','','×');
-     close.type='button';
-     close.setAttribute('aria-label','Zamknij podgląd');
-     close.onclick=()=>{hide();card.focus()};
-     extra.append(node('b','','Gracze · '+fmt(rows.length)),close);
-     const recent=round.recent.filter(x=>x.boss===boss).slice(0,2);
-     if(recent.length)extra.append(node('small','','Ostatnie zabójstwa'));
-     recent.forEach(x=>extra.append(node('span','',x.player+'  +1 KC'),node('time','',date(x.ts,{timeStyle:'short'}))));
-     box.append(extra);
+   const recent=round.recent.filter(x=>x.boss===boss);
+   const foot=node('div','bw-recent');
+   if(recent.length){
+     const visible=pinned?recent:[recent[0]];
+     visible.forEach((x,index)=>{
+       const stamp=node('time','',date(x.ts,{hour:'2-digit',minute:'2-digit'}));
+       stamp.title=date(x.ts,{dateStyle:'medium',timeStyle:'short'});
+       stamp.dateTime=new Date(x.ts).toISOString();
+       foot.append(node('span','',index?'':'Ostatnie KC'),node('b','',x.player),stamp);
+     });
    }
+   if(pinned||!recent.length){
+     foot.append(node('span','',planned?'Start':'Koniec'),node('time','bw-date',deadline));
+   }
+   if(pinned){
+     const close=node('button','','Zamknij');
+     close.type='button';
+     close.onclick=()=>{hide();card.focus()};
+     foot.append(close);
+   }
+   box.append(foot);
    card.setAttribute('aria-expanded','true');
    box.hidden=false;
    position(card);
+   if(restoreFocus)box.querySelector('button')?.focus({preventScroll:true});
    box.scrollTop=scroll;
  }
  function position(card){
    const r=card.getBoundingClientRect();
    if(r.bottom<0||r.top>innerHeight)return hide();
    const below=innerHeight-r.bottom-8, above=r.top-8;
-   box.style.width=Math.min(innerWidth-16,Math.max(278,Math.min(368,r.width-16)))+'px';
+   box.style.width=Math.min(innerWidth-16,Math.max(312,Math.min(388,r.width-16)))+'px';
    box.style.maxHeight=Math.max(0,above,below)+'px';
    const up=box.offsetHeight>below&&above>below;
    box.dataset.side=up?'above':'below';
