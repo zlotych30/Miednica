@@ -83,3 +83,5 @@ Wzorzec .bw-card / .bw-detail: płyta #3e3529 z drobną kropkowaną fakturą, ob
 
 ### Wariant ikon w dropach i Collection Logu
 SVG w `public/images/clan-ranks/mennica/{id}.svg` odtwarzają kontury i paletę oryginalnych WebP (siatka 13×13, marching squares). Bez monogramów, ramek i nowych symboli. Tylko wariant achievement; pozostałe moduły zachowują WebP.
+
+Korekta czytelności: klucze i gwiazdy mają jednolite ręcznie zbudowane kontury, gradient w dotychczasowej palecie, bez czarnego podkładu. Pozostałe trzy symbole zachowują kontury z poprzedniej wersji, z kolorowym podkładem ograniczającym prześwity. Zakres achievement bez zmian.
