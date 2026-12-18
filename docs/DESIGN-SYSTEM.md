@@ -82,19 +82,4 @@ Wzorzec .bw-card / .bw-detail: płyta #3e3529 z drobną kropkowaną fakturą, ob
 - Nie dodawaj zapytania API dla każdego nicku. Jeden snapshot na załadowanie strony, bez cyklicznego monitoringu członków. Szczegóły: [moduł składu klanu](modules/clan-roster.md).
 
 ### Wariant ikon w dropach i Collection Logu
-Autorskie wektorowe odznaki Mennicy (`public/images/clan-ranks/mennica/{id}.svg`): 32×32 viewBox, fazowana ośmiokątna płytka, metaliczny gradient, ciemne wnętrze i dwuliterowy monogram. Nie są kopiami grafik gry. Kolory nawiązują do miedzi, srebra, złota oraz zieleni, czerwieni i fioletu dla rang specjalnych. Zachowuj przypisanie ID, nazwę rangi w alt/title i lokalne pliki. Karty obu list używają `achievement` jako opcjonalnego argumentu stylu w `OSRS_CLAN_RANKS` i wielkości 1.15em, image-rendering:auto; pozostałe widoki i ticker zachowują WebP. Bez filtrów, animacji i dodatkowych zapytań API.
-
-| Ranga | ID | Monogram | Rodzina |
-|---|---:|---|---|
-| Owner | 3063 | OW | gold |
-| Deputy Owner | 3064 | DO | silver |
-| Administrator | 3065 | AD | copper |
-| Kitten | 3067 | KT | green |
-| Imp | 3077 | IM | red |
-| Lieutenant | 3100 | LT | copper |
-| Proselyte | 3101 | PR | copper |
-| Captain | 3102 | CP | silver |
-| Major | 3103 | MJ | silver |
-| General | 3104 | GN | gold |
-| Master | 3105 | MS | gold |
-| Defiler | 3287 | DF | violet |
+SVG w `public/images/clan-ranks/mennica/{id}.svg` odtwarzają kontury i paletę oryginalnych WebP (siatka 13×13, marching squares). Bez monogramów, ramek i nowych symboli. Tylko wariant achievement; pozostałe moduły zachowują WebP.

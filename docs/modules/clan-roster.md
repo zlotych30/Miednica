@@ -25,3 +25,5 @@ Both repositories use feature/clan-rank-sync (plugin based on plugin-hub-full); 
 
 ## Wariant wektorowy odznak Mennicy
 `iconUrl(rank, style)`, `create(name, display, style)`, `set(element, name, display, style)` i `html(name, display, style)` mają opcjonalny styl `achievement` (domyślnie WebP). Wyłącznie `renderAchievements` i `renderCollectionLog` wybierają wariant; `data-rank-style` zachowuje go podczas jednorazowej hydratacji. Oryginalna mapa ID pozostaje wspólna. Nieznana ranga nadal nie ma ikony. Nie przełączaj tickera, galerii, liczników ani czatu bez decyzji właściciela.
+
+Korekta: SVG odtwarzają oryginalne symbole i palety WebP, nie monogramy.

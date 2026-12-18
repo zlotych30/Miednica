@@ -39,3 +39,6 @@ Baza: 16c9c4a48953f70fcf071b8590720bfa31cc356c. Kopia zapasowa: backup-before-ve
 - Kontrola składni obu JS: zaliczona.
 - Inkscape 1.4: 36/36 renderów SVG (12 × 18/22/32 px); sprawdzone wymiary, niepusta grafika i plansza kontaktowa.
 - Playwright: dodany test izolacji, rozmiaru i poprawnego ładowania obrazów. Nie wykonano go: lokalny Chromium nie ma binarnego pliku, Firefox i @playwright/test niedostępne. Nie potwierdzono layoutu na żywo ani 1080p/1440p.
+
+## Korekta ikon OSRS
+12 oryginalnych siatek 13×13 odczytano z WebP 104×104 (każdy blok 8×8 identyczny). Kontury zamknięte i palety sprawdzone podczas generowania SVG. Testów przeglądarkowych nie wykonano.

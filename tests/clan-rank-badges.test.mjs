@@ -20,7 +20,7 @@ test('all 12 achievement badges exist; default icon URL and unknown ranks are pr
   assert.equal(api.iconUrl(rank),'/images/clan-ranks/'+id+'.webp');
   assert.equal(api.iconUrl(rank,'achievement'),'/images/clan-ranks/mennica/'+id+'.svg');
   const svg=read('public'+api.iconUrl(rank,'achievement'));
-  assert.match(svg,/viewBox="0 0 32 32"/);
+  assert.match(svg,/viewBox="0 0 13 13"/);
   assert.match(svg,new RegExp('<title>'+rank+' – Mennica'));
   assert.doesNotMatch(svg,/<(?:script|image|foreignObject)\b|\bhref=/i);
  }

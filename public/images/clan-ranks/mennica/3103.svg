@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
-  <title>Major – Mennica MJ</title>
-  <defs>
-    <linearGradient id="metal" x1="0" x2="0.35" y1="0" y2="1"><stop stop-color="#e8e4d8"/><stop offset=".45" stop-color="#b8b6b0"/><stop offset="1" stop-color="#767b83"/></linearGradient>
-    <linearGradient id="inset" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#34363c"/><stop offset="1" stop-color="#181410"/></linearGradient>
-  </defs>
-  <path d="M7 2H25L30 7V25L25 30H7L2 25V7Z" fill="url(#metal)" stroke="#110d09" stroke-width="1.5"/>
-  <path d="M8 5H24L27 8V24L24 27H8L5 24V8Z" fill="url(#inset)" stroke="#767b83" stroke-width="1"/>
-  <path d="M9 5H23" stroke="#e8e4d8" stroke-width="1" stroke-linecap="round"/>
-  <g fill="none" stroke="#e8e4d8" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M0 14V0L4 6 8 0V14" transform="translate(6.7 9)"/>
-    <path d="M1 0H8V11L5 14H2L0 12" transform="translate(17.3 9)"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13" role="img"><title>Major – Mennica</title><!-- Contours traced from original 3103.webp, original palette and geometry. --><path fill="#000000" fill-rule="evenodd" d="M10.5,13L11,12.5L11.5,12L12,11.5L11.5,11L11,10.5L11,9.5L11,8.5L10.5,8L10,7.5L10,6.5L10.5,6L11,5.5L11.5,5L12,4.5L12,3.5L11.5,3L10.5,3L9.5,3L8.5,3L8,2.5L8,1.5L7.5,1L7,0.5L6.5,0L6,0.5L5.5,1L5,1.5L5,2.5L4.5,3L3.5,3L2.5,3L1.5,3L1,3.5L1,4.5L1.5,5L2,5.5L2.5,6L3,6.5L3,7.5L2.5,8L2,8.5L2,9.5L2,10.5L1.5,11L1,11.5L1.5,12L2,12.5L2.5,13L3.5,13L4.5,13L5.5,13L6.5,13L7.5,13L8.5,13L9.5,13Z"/><path fill="#8f9491" stroke="#8f9491" stroke-width=".08" stroke-linejoin="round" fill-rule="evenodd" d="M10.5,12L11,11.5L10.5,11L9.5,11L8.5,11L7.5,11L7,11.5L7.5,12L8.5,12L9.5,12ZM9.5,10L10,9.5L10,8.5L9.5,8L9,8.5L8.5,9L8,9.5L8.5,10ZM4.5,10L5,9.5L4.5,9L4,9.5ZM7.5,9L8,8.5L7.5,8L7,7.5L6.5,7L6,7.5L5.5,8L5,8.5L5.5,9L6.5,9ZM8.5,8L9,7.5L9,6.5L9.5,6L10,5.5L10.5,5L11,4.5L10.5,4L9.5,4L8.5,4L8,4.5L8,5.5L7.5,6L7,6.5L7.5,7L8,7.5ZM7.5,4L8,3.5L7.5,3L7,3.5Z"/><path fill="#deeed5" stroke="#deeed5" stroke-width=".08" stroke-linejoin="round" fill-rule="evenodd" d="M6.5,12L7,11.5L6.5,11L5.5,11L4.5,11L3.5,11L2.5,11L2,11.5L2.5,12L3.5,12L4.5,12L5.5,12ZM3.5,10L4,9.5L4.5,9L5,8.5L5.5,8L6,7.5L6.5,7L7,6.5L7.5,6L8,5.5L8,4.5L7.5,4L7,3.5L7,2.5L6.5,2L6,2.5L6,3.5L5.5,4L5,4.5L4.5,5L3.5,5L3,5.5L3.5,6L4,6.5L4,7.5L3.5,8L3,8.5L3,9.5ZM8.5,9L9,8.5L8.5,8L8,8.5ZM7.5,8L8,7.5L7.5,7L7,7.5Z"/><path fill="#fefefd" stroke="#fefefd" stroke-width=".08" stroke-linejoin="round" fill-rule="evenodd" d="M4.5,5L5,4.5L4.5,4L3.5,4L2.5,4L2,4.5L2.5,5L3.5,5ZM5.5,4L6,3.5L5.5,3L5,3.5ZM6.5,2L7,1.5L6.5,1L6,1.5Z"/></svg>
