@@ -960,17 +960,14 @@
                 resize();
 
                 let lastWorldFrame = null;
-                let lastHeaderPaint = -Infinity;
-                let lastWorldPaint = -Infinity;
-                document.addEventListener('visibilitychange', () => { lastWorldFrame = null; lastHeaderPaint = -Infinity; lastWorldPaint = -Infinity; });
+                document.addEventListener('visibilitychange', () => { lastWorldFrame = null; });
                 function renderFrame(nowMs) {
-                    const step = lastWorldFrame === null ? 1 : Math.max(0, (nowMs - lastWorldFrame) * 0.06);
+                    const step = lastWorldFrame === null ? 1 : Math.min(6, Math.max(0, (nowMs - lastWorldFrame) * 0.06));
                     lastWorldFrame = nowMs;
                     const t = nowMs * 0.001;
 
                     // 1. Renderowanie 5 biomow i 5 bossow God Wars Dungeon w samym <header>
-                    if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120 && (!firefox || nowMs - lastHeaderPaint >= 32)) || !staticHeaderPainted)) {
-                        lastHeaderPaint = nowMs;
+                    if (headerCtx && headerStaticLayer && ((headerVisible && headerW >= 1120) || !staticHeaderPainted)) {
                         const displayCtx = headerCtx;
                         if (headerFilterCtx) {
                             headerFilterCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1011,9 +1008,7 @@
                     }
 
                     // 2. Renderowanie glownego tla strony (5 biomow + 5 bossow: Olm, Zulrah, Verzik, Vorkath, Wardens)
-                    if ((width >= 900 && (!firefox || nowMs - lastWorldPaint >= 32)) || !staticWorldPainted) {
-                    const worldStep = Number.isFinite(lastWorldPaint) ? Math.max(0, (nowMs - lastWorldPaint) * 0.06) : step;
-                    lastWorldPaint = nowMs;
+                    if (width >= 900 || !staticWorldPainted) {
                     ctx.save();
                     ctx.scale(dpr, dpr);
                     // The world layer starts with a fully opaque sky covering every pixel.
@@ -1043,7 +1038,7 @@
 
                         for (let i = 0; i < embers.length; i++) {
                             const e = embers[i];
-                            e.y -= e.vy * worldStep;
+                            e.y -= e.vy * step;
                             if (e.y < 0.34) {
                                 e.y = 0.95;
                                 e.rx = Math.random();
