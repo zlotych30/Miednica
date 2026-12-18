@@ -80,3 +80,6 @@ Wzorzec .bw-card / .bw-detail: płyta #3e3529 z drobną kropkowaną fakturą, ob
 - Grafiki: wyłącznie istniejące `public/images/clan-ranks/*.webp`; mapowanie tytułów w `clan-ranks.js`. Nie zgaduj ikon nieznanej rangi. Osoba spoza aktualnego składu: sam nick. W WOM zdarzenie awansu może mieć osobną ikonę historycznej rangi obok opisu zdarzenia.
 - Ticker używa wspólnego źródła i mapowania ikon, ale zachowuje własną geometrię 19px/23px, pomiar szerokości, prędkość, WAAPI i pozostałe reguły Firefox; nie zmieniaj go na globalny observer.
 - Nie dodawaj zapytania API dla każdego nicku. Jeden snapshot na załadowanie strony, bez cyklicznego monitoringu członków. Szczegóły: [moduł składu klanu](modules/clan-roster.md).
+
+### Wariant ikon w dropach i Collection Logu
+Karty `.clan-achievement-card` stosują lokalnie rozmiar 1em, `image-rendering: auto`, delikatny ciemny cień i wyrównanie -0.08em. Oryginalne grafiki WebP pozostają źródłem symboli; nie jest to wektoryzacja. Pozostałe moduły zachowują pikselowy styl. Docelowe SVG wymagają odtworzenia rzeczywistych symboli i porównania wizualnego wszystkich rang.
