@@ -3,6 +3,7 @@ import {gameNick, ensurePairedNickTables} from '../storage/radio-paired-nick.mjs
 
 const bosses=['Scurrius','Zulrah','Vorkath'];
 const key=s=>typeof s==='string'&&gameNick(s)?.replace(/[_ ]+/g,' ').trim().toLowerCase();
+const sameNames=(a,b)=>a.length===b.length&&a.every((name,index)=>name===b[index]);
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 const fail=(msg,status=400)=>reply({error:msg},status);
 const phase=(c,t)=>c.closed||t>=c.end?'ended':t<c.start?'planned':c.paused?'paused':'active';
@@ -46,18 +47,37 @@ export async function handleBoss(request,env,url){
   const db=env.DB;
   await setup(db);
   const {rev,data}=await db.prepare('SELECT rev,data FROM bw_config WHERE id=1').first();
-  const state=JSON.parse(data), now=Date.now();
+  let state=JSON.parse(data); const now=Date.now();
   const c=state.rounds.find(x=>!x.closed&&now<x.end)||state.rounds.at(-1);
   if(pluginSession){
     const player=key(b.player);
-    if(!player||b.clan!=='Mennica'||b.member!==true||!state.members.includes(player)||now-state.sync>=ttl)return fail('Brak aktualnego potwierdzenia składu',403);
+    if(!player||b.clan!=='Mennica'||b.member!==true)return fail('Nieprawidłowa sesja klanu',403);
     if(!/^[A-Za-z0-9_-]{40,60}$/.test(b.token||''))return fail('Brak parowania',403);
     await ensurePairedNickTables(env);
     const hash=await sha256(b.token);
     const pair=await db.prepare('SELECT nick FROM radio_plugin_nicks JOIN radio_plugin_pairings USING(token_hash) WHERE token_hash=?').bind(hash).first();
     if(!pair||key(pair.nick)!==player)return fail('Niepotwierdzona postać',403);
+
+    if(b.members!==undefined){
+      if(!Array.isArray(b.members)||!b.members.length||b.members.length>500||b.members.some(n=>typeof n!=='string'||!key(n)))return fail('Nieprawidłowa lista składu');
+      const members=[...new Set(b.members.map(key))].sort();
+      if(!members.includes(player))return fail('Lista składu nie zawiera sparowanej postaci',403);
+      const shouldUpdate=!sameNames(state.members||[],members)||now-(state.sync||0)>=43200000;
+      if(shouldUpdate){
+        const nextState={...state,members,sync:now};
+        const write=await db.prepare('UPDATE bw_config SET data=?,rev=rev+1 WHERE id=1 AND rev=?').bind(JSON.stringify(nextState),rev).run();
+        if(write.meta.changes)state=nextState;
+        else{
+          const latest=await db.prepare('SELECT data FROM bw_config WHERE id=1').first();
+          const latestState=JSON.parse(latest.data);
+          if(!sameNames(latestState.members||[],members))return fail('Skład zmienił się równocześnie. Ponów synchronizację.',409);
+          state=latestState;
+        }
+      }
+    }
+    if(!state.members.includes(player)||now-state.sync>=ttl)return fail('Brak aktualnego potwierdzenia składu',403);
     const active=c&&phase(c,now)==='active'?{id:c.id,title:c.title,phase:'active',goals:c.goals}:null;
-    return reply({round:active});
+    return reply({round:active,rosterSynced:Array.isArray(b.members),memberCount:state.members.length});
   }
   if(!post){
     if(!admin){
@@ -140,4 +160,4 @@ export async function handleBoss(request,env,url){
   return update.meta.changes?reply({id:target?.id}):fail('Odśwież panel',409);
 }
 
-const ADMIN_PAGE="<!doctype html><html lang=\"pl\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Boss tygodnia • Mennica</title><link rel=\"stylesheet\" href=\"/css/boss-week.css\">\n<body class=\"bw-admin\"><a href=\"/\">← Mennica</a><h1>Boss tygodnia</h1><output id=\"message\" role=\"status\"></output>\n<section><div class=\"bw-flex\"><h2>Konkursy i archiwum</h2><select id=\"rounds\" aria-label=\"Konkurs\"></select><button id=\"refresh\">Odśwież</button></div>\n<p id=\"info\"></p><div id=\"goals\"></div><div id=\"controls\"><button id=\"pause\"></button><button id=\"visibility\"></button><button id=\"extend\">Przedłuż</button><button id=\"finish\">Zakończ</button><button id=\"reset\">Wyzeruj i zachowaj archiwum</button></div></section>\n<div class=\"bw-grid\"><section><h2>Nowy konkurs</h2><form id=\"create\"><label>Nazwa <input id=\"title\" maxlength=\"60\" required value=\"Boss tygodnia\"></label>\n<div id=\"bosses\"></div><p>Terminy według czasu w Warszawie</p><label>Start <input id=\"start\" type=\"datetime-local\" required></label><label>Koniec <input id=\"end\" type=\"datetime-local\" required></label><button>Utwórz konkurs</button></form></section>\n<section><h2>Skład Mennicy</h2><p id=\"sync\"></p><label>Nicki z gry, po jednym w wierszu<textarea rows=\"8\" id=\"members\"></textarea></label><button id=\"import\">Wczytaj listę ze strony</button><button id=\"roster\">Potwierdź skład na 24 godziny</button><p>Porównaj listę z aktualnym składem w grze. Ponów potwierdzenie po każdej zmianie.</p></section></div>\n<section id=\"scores\"><div class=\"bw-flex\"><h2>Wkład graczy</h2><button id=\"csv\">Pobierz wyniki CSV</button></div><div class=\"scroll\"><table><thead><tr><th>Gracz</th><th>Boss</th><th>KC</th></tr></thead><tbody id=\"ranking\"></tbody></table></div>\n<form id=\"adjust\"><h2>Korekta KC</h2><input placeholder=\"Nick\" id=\"player\" maxlength=\"12\" required> <select id=\"boss\" aria-label=\"Boss\"></select> <input type=\"number\" placeholder=\"± KC\" required id=\"delta\"> <input placeholder=\"Powód korekty\" maxlength=\"160\" required id=\"reason\"> <button>Zatwierdź</button></form>\n<h2>Ostatnie 200 operacji</h2><div class=\"scroll\"><table><tbody id=\"history\"></tbody></table></div></section>\n<script src=\"/js/boss-week-admin.js\"></script></body></html>";
+const ADMIN_PAGE="<!doctype html><html lang=\"pl\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Boss tygodnia • Mennica</title><link rel=\"stylesheet\" href=\"/css/boss-week.css\">\n<body class=\"bw-admin\"><a href=\"/\">← Mennica</a><h1>Boss tygodnia</h1><output id=\"message\" role=\"status\"></output>\n<section><div class=\"bw-flex\"><h2>Konkursy i archiwum</h2><select id=\"rounds\" aria-label=\"Konkurs\"></select><button id=\"refresh\">Odśwież</button></div>\n<p id=\"info\"></p><div id=\"goals\"></div><div id=\"controls\"><button id=\"pause\"></button><button id=\"visibility\"></button><button id=\"extend\">Przedłuż</button><button id=\"finish\">Zakończ</button><button id=\"reset\">Wyzeruj i zachowaj archiwum</button></div></section>\n<div class=\"bw-grid\"><section><h2>Nowy konkurs</h2><form id=\"create\"><label>Nazwa <input id=\"title\" maxlength=\"60\" required value=\"Boss tygodnia\"></label>\n<div id=\"bosses\"></div><p>Terminy według czasu w Warszawie</p><label>Start <input id=\"start\" type=\"datetime-local\" required></label><label>Koniec <input id=\"end\" type=\"datetime-local\" required></label><button>Utwórz konkurs</button></form></section>\n<section><h2>Skład Mennicy</h2><p id=\"sync\"></p><label>Nicki z gry, po jednym w wierszu<textarea rows=\"8\" id=\"members\"></textarea></label><button id=\"import\">Wczytaj listę ze strony</button><button id=\"roster\">Potwierdź skład na 24 godziny</button><p>Skład nadpisuje się automatycznie z RuneLite, gdy sparowany członek klanu ma włączone zliczanie KC. Ręczne zatwierdzenie pozostaje dostępne awaryjnie.</p></section></div>\n<section id=\"scores\"><div class=\"bw-flex\"><h2>Wkład graczy</h2><button id=\"csv\">Pobierz wyniki CSV</button></div><div class=\"scroll\"><table><thead><tr><th>Gracz</th><th>Boss</th><th>KC</th></tr></thead><tbody id=\"ranking\"></tbody></table></div>\n<form id=\"adjust\"><h2>Korekta KC</h2><input placeholder=\"Nick\" id=\"player\" maxlength=\"12\" required> <select id=\"boss\" aria-label=\"Boss\"></select> <input type=\"number\" placeholder=\"± KC\" required id=\"delta\"> <input placeholder=\"Powód korekty\" maxlength=\"160\" required id=\"reason\"> <button>Zatwierdź</button></form>\n<h2>Ostatnie 200 operacji</h2><div class=\"scroll\"><table><tbody id=\"history\"></tbody></table></div></section>\n<script src=\"/js/boss-week-admin.js\"></script></body></html>";
