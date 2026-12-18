@@ -1,5 +1,4 @@
-import { sha256, isAdmin } from "../auth.mjs";
-import { ensureRosterGrants } from "./clan-roster.mjs";
+import { sha256 } from "../auth.mjs";
 import { gameNick, ensurePairedNickTables, storePairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
 export async function handleRadioPairing(request,env,url){
     // Revocation uses the secret token, never a browser-supplied nickname.
@@ -56,10 +55,6 @@ export async function handleRadioPairing(request,env,url){
         const body = await request.json();
         const code = String(body.code || "");
         const clientId = String(body.clientId || "");
-        const rosterGrant = body.allowClanRosterSync === true;
-        if (rosterGrant && !(await isAdmin(request, env))) {
-          return Response.json({error:"Only an administrator can authorize roster synchronization."},{status:403,headers:{"Cache-Control":"no-store"}});
-        }
         if (!/^[A-Za-z0-9_-]{40,60}$/.test(code) || !/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) {
           return Response.json({ error: "Invalid pairing confirmation." }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
@@ -75,14 +70,11 @@ export async function handleRadioPairing(request,env,url){
           return Response.json({ error: "Pairing code expired. Start the connection again in RuneLite." }, { status: 410, headers: { "Cache-Control": "no-store" } });
         }
         await ensurePairedNickTables(env);
-        if (rosterGrant) await ensureRosterGrants(env);
         const confirmed=await env.DB.batch([
           env.DB.prepare("UPDATE radio_plugin_pair_requests SET confirmed_client_id=? WHERE code_hash=? AND expires_at>? AND confirmed_client_id IS NULL AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash)").bind(clientId,codeHash,now),
           env.DB.prepare("INSERT INTO radio_plugin_pairings (token_hash,client_id,created_at) SELECT token_hash,confirmed_client_id,? FROM radio_plugin_pair_requests WHERE code_hash=? AND expires_at>? AND confirmed_client_id=? AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash) ON CONFLICT(token_hash) DO NOTHING").bind(now,codeHash,now,clientId),
           env.DB.prepare("DELETE FROM radio_plugin_nicks WHERE token_hash IN (SELECT token_hash FROM radio_plugin_pairings WHERE client_id=? AND token_hash<>?) AND EXISTS (SELECT 1 FROM radio_plugin_pairings WHERE client_id=? AND token_hash=? AND created_at=?)").bind(clientId,pairing.token_hash,clientId,pairing.token_hash,now),
           env.DB.prepare("DELETE FROM radio_plugin_pairings WHERE client_id=? AND token_hash<>? AND EXISTS (SELECT 1 FROM radio_plugin_pairings WHERE client_id=? AND token_hash=? AND created_at=?)").bind(clientId,pairing.token_hash,clientId,pairing.token_hash,now),
-          // Grant only the exact newly confirmed pairing, never a nickname or arbitrary token.
-          ...(rosterGrant ? [env.DB.prepare("INSERT OR IGNORE INTO clan_roster_grants (token_hash) SELECT token_hash FROM radio_plugin_pairings WHERE token_hash=? AND client_id=? AND created_at=?").bind(pairing.token_hash,clientId,now)] : [])
         ]);
         if(!confirmed[0].meta?.changes) return Response.json({error:"Pairing already confirmed or expired."},{status:410,headers:{"Cache-Control":"no-store"}});
         return Response.json({ success: true }, { headers: { "Cache-Control": "no-store", "Set-Cookie": pairedNickCookie(clientId) } });

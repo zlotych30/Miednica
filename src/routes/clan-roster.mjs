@@ -1,16 +1,13 @@
 import { sha256 } from "../auth.mjs";
 
-// One canonical, complete snapshot. Only an administrator-approved RuneLite
-// pairing can write it. A regular radio pairing is not proof of game identity.
+// One canonical, complete snapshot. Any active RuneLite pairing can write it.
+// This display-only roster is not proof of game identity.
 const REPLY_HEADERS = { "Cache-Control": "no-store" };
 const reply = (data, status = 200) => Response.json(data, { status, headers: REPLY_HEADERS });
 const tokenPattern = /^[A-Za-z0-9_-]{40,60}$/;
 const MAX_MEMBERS = 500, MAX_BYTES = 65536;
 const keyOf = name => name.replace(/_/g, " ").replace(/\s+/g, " ").toLowerCase();
 
-export async function ensureRosterGrants(env) {
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_roster_grants (token_hash TEXT PRIMARY KEY)").run();
-}
 async function ensureRoster(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_roster_snapshot (id INTEGER PRIMARY KEY CHECK(id=1), members TEXT NOT NULL, member_count INTEGER NOT NULL)").run();
 }
@@ -60,7 +57,7 @@ async function boundedJson(request) {
 export function minimumRosterSize(previousCount) {
   return Math.max(1, Math.ceil(previousCount * 0.8));
 }
-const authorized = "EXISTS (SELECT 1 FROM clan_roster_grants g JOIN radio_plugin_pairings p ON p.token_hash=g.token_hash WHERE g.token_hash=? AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations r WHERE r.token_hash=g.token_hash))";
+const authorized = "EXISTS (SELECT 1 FROM radio_plugin_pairings p WHERE p.token_hash=? AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations r WHERE r.token_hash=p.token_hash))";
 
 export async function handleClanRoster(request, env, url) {
   if (url.pathname !== "/api/clan/roster") return null;
@@ -74,10 +71,9 @@ export async function handleClanRoster(request, env, url) {
     }
     const token = (request.headers.get("Authorization") || "").match(/^Bearer (.+)$/)?.[1];
     if (!token || !tokenPattern.test(token)) return reply({ error: "Unauthorized." }, 401);
-    await ensureRosterGrants(env);
     const hash = await sha256(token);
     const grant = await env.DB.prepare("SELECT 1 AS allowed WHERE " + authorized).bind(hash).first();
-    if (!grant) return reply({ error: "Administrator-approved pairing required." }, 403);
+    if (!grant) return reply({ error: "Active pairing required." }, 403);
     const body = await boundedJson(request);
     const members = normalizeRoster(body?.members);
     if (!members) return reply({ error: "Invalid or incomplete roster." }, 400);

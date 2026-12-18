@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { handleClanRoster, normalizeRoster, minimumRosterSize, ensureRosterGrants } from '../src/routes/clan-roster.mjs';
-import { handleRadioPairing } from '../src/routes/radio-pairing.mjs';
+import { handleClanRoster, normalizeRoster, minimumRosterSize } from '../src/routes/clan-roster.mjs';
 import { sha256 } from '../src/auth.mjs';
 
 // Real isolated SQLite (D1-compatible statements); no production network or database.
@@ -37,15 +36,13 @@ test('complete roster validation, duplicate names, owner, and shrink threshold',
   assert.deepEqual(normalizeRoster([{name:'NewRank',rank:'Future Rank'},{name:'Leader',rank:'Owner'}]),[{name:'Leader',rank:'Owner'},{name:'NewRank',rank:'Future Rank'}]);
   assert.equal(minimumRosterSize(494),396);
 });
-test('a normal pairing cannot write; admin grant, unchanged data, partial rejection, rank change, removal and revocation',async()=>{
+test('any active pairing can write, unchanged data, partial rejection, rank change, removal and revocation',async()=>{
   const {db,env,original,token,post,get}=fixture();
   const hash=await sha256(token);
   try{
-    await ensureRosterGrants(env);
+    assert.equal((await post(original)).status,403);
     db.prepare('INSERT INTO radio_plugin_pairings VALUES (?,?,?)').run(hash,'browser',1);
     assert.equal((await get()).status,404);
-    assert.equal((await post(original)).status,403);
-    db.prepare('INSERT INTO clan_roster_grants VALUES (?)').run(hash);
     assert.equal((await post(original.slice(0,7))).status,409);
     assert.equal((await get()).status,404);
     let response=await post(original);
@@ -61,9 +58,4 @@ test('a normal pairing cannot write; admin grant, unchanged data, partial reject
     db.prepare('INSERT INTO radio_plugin_revocations VALUES (?,?)').run(hash,2);
     assert.equal((await post(original)).status,403);
   }finally{db.close();}
-});
-test('non-admin cannot grant the roster privilege in pairing confirmation',async()=>{
-  const url=new URL('https://example.test/api/radio/plugin/pair/confirm');
-  const res=await handleRadioPairing(new Request(url,{method:'POST',headers:{Origin:url.origin},body:JSON.stringify({code:'x'.repeat(43),clientId:'fixture-client',allowClanRosterSync:true})}),{},url);
-  assert.equal(res.status,403);
 });
