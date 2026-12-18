@@ -27,7 +27,7 @@ export async function handleBoss(request,env,url){
   const path=url.pathname;
   if(path!='/admin/boss-tygodnia'&&!path.startsWith('/api/boss-week'))return null;
   const admin=path==='/admin/boss-tygodnia'||path==='/api/boss-week/admin';
-  if(admin&&!await isAdmin(request,env))return path.startsWith('/admin/')?Response.redirect(url.origin+'/admin.html',302):fail('Zaloguj się jako administrator.',403);
+  if(admin&&!await isAdmin(request,env))return path.startsWith('/admin/')?Response.redirect(url.origin+'/',302):fail('Zaloguj się jako administrator.',403);
   if(path==='/admin/boss-tygodnia')return new Response(ADMIN_PAGE,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}});
   const kill=path==='/api/boss-week/kc';
   const pluginSession=path==='/api/boss-week/session';
