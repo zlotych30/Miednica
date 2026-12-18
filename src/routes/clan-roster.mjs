@@ -1,4 +1,4 @@
-import { sha256 } from "../auth.mjs";
+import { sha256, isAdmin } from "../auth.mjs";
 
 // One canonical, complete snapshot. Any active RuneLite pairing can write it.
 // This display-only roster is not proof of game identity.
@@ -10,6 +10,10 @@ const keyOf = name => name.replace(/_/g, " ").replace(/\s+/g, " ").toLowerCase()
 
 async function ensureRoster(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_roster_snapshot (id INTEGER PRIMARY KEY CHECK(id=1), members TEXT NOT NULL, member_count INTEGER NOT NULL)").run();
+}
+
+async function ensureSyncTime(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS clan_roster_sync_time (id INTEGER PRIMARY KEY CHECK(id=1), synced_at INTEGER NOT NULL)").run();
 }
 
 // Reject a whole malformed/incomplete snapshot, never silently filter rows.
@@ -66,6 +70,15 @@ export async function handleClanRoster(request, env, url) {
     if (request.method === "GET") {
       await ensureRoster(env);
       const row = await env.DB.prepare("SELECT members FROM clan_roster_snapshot WHERE id=1").first();
+      if (url.searchParams.get("admin") === "1") {
+        if (!await isAdmin(request, env)) return reply({error:"Unauthorized."},403);
+        await ensureSyncTime(env);
+        const meta = await env.DB.prepare("SELECT synced_at FROM clan_roster_sync_time WHERE id=1").first();
+        if (row) return reply({source:"plugin",members:JSON.parse(row.members),syncedAt:meta?.synced_at??null});
+        const fallback = await env.ASSETS.fetch(new Request(new URL("/clan-members.json",url.origin)));
+        if (!fallback.ok) return reply({error:"Roster baseline unavailable."},503);
+        return reply({source:"fallback",members:await fallback.json(),syncedAt:null});
+      }
       // The frontend falls back to the existing public/clan-members.json when empty.
       return row ? reply(JSON.parse(row.members)) : reply({ error: "No synchronized roster yet." }, 404);
     }
@@ -90,11 +103,14 @@ export async function handleClanRoster(request, env, url) {
     }
     if (members.length < minimumRosterSize(baselineCount)) return reply({ error: "Roster is unexpectedly small; previous list kept." }, 409);
     const payload = JSON.stringify(members);
-    const result = await env.DB.prepare(
+    await ensureSyncTime(env);
+    const [result, recorded] = await env.DB.batch([env.DB.prepare(
       "INSERT INTO clan_roster_snapshot (id,members,member_count) SELECT 1,?,? WHERE " + authorized +
       " ON CONFLICT(id) DO UPDATE SET members=excluded.members,member_count=excluded.member_count" +
       " WHERE excluded.member_count*5>=clan_roster_snapshot.member_count*4 AND clan_roster_snapshot.members<>excluded.members"
-    ).bind(payload, members.length, hash).run();
+    ).bind(payload, members.length, hash),
+      env.DB.prepare("INSERT INTO clan_roster_sync_time (id,synced_at) SELECT 1,? WHERE "+authorized+" AND EXISTS (SELECT 1 FROM clan_roster_snapshot WHERE id=1 AND members=?) ON CONFLICT(id) DO UPDATE SET synced_at=excluded.synced_at").bind(Date.now(),hash,payload)]);
+    if (!recorded.meta?.changes) return reply({error:"Roster not accepted."},409);
     if (!result.meta?.changes) {
       const current = await env.DB.prepare("SELECT members FROM clan_roster_snapshot WHERE id=1").first();
       if (current?.members !== payload) return reply({ error: "Roster not changed (authorization or concurrent snapshot)." }, 409);

@@ -25,3 +25,5 @@ Both repositories use feature/clan-rank-sync (plugin based on plugin-hub-full); 
 
 ## Wariant wektorowy odznak Mennicy
 Wszystkie etykiety nicków (`create`, `set`, `html`) i historyczne rangi WOM używają domyślnie SVG z `iconUrl(rank)`. Dotyczy to również etykiet uzupełnianych po pobraniu składu. Tylko górny pasek w `clan-roster.js` wywołuje `iconUrl(member.rank, "ticker")`, aby zachować oryginalne WebP i własne wymiary. Oba warianty korzystają z jednej mapy ID. Nieznana ranga pozostaje bez ikony.
+
+Admin Boss Week: GET /api/clan/roster?admin=1 requires an administrator session and returns source, members and syncedAt. The timestamp is recorded atomically with every accepted report, including unchanged snapshots. Existing snapshots without a recorded timestamp display an unknown date. Public GET remains an array.

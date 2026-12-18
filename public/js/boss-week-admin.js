@@ -114,5 +114,33 @@
    const csv=['Gracz;Boss;KC',...round.scores.map(x=>[x.player.replace(/^-/,"'-"),x.boss,x.kc].join(';'))].join('\r\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='mennica-kc.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
+ const rosterPanel=document.createElement('section');
+ rosterPanel.id='bw-roster';
+ rosterPanel.innerHTML='<div class="bw-flex"><h2>Synchronizacja klanowiczów</h2><button type="button" id="bw-roster-refresh">Odśwież listę</button></div><p id="bw-roster-status" role="status">Ładowanie…</p><input id="bw-roster-search" type="search" placeholder="Szukaj nicku lub rangi" aria-label="Szukaj klanowicza"><div class="scroll"><table><thead><tr><th>Nick</th><th>Ranga</th></tr></thead><tbody id="bw-roster-rows"></tbody></table></div>';
+ $('scores').after(rosterPanel);
+ let roster=[];
+ function renderRoster(){
+   const query=$('bw-roster-search').value.trim().toLowerCase();
+   const body=$('bw-roster-rows');body.replaceChildren();
+   for(const member of roster.filter(m=>(m.name+' '+m.rank).toLowerCase().includes(query))){
+     const tr=body.insertRow(),nick=tr.insertCell(),rank=tr.insertCell();
+     const src=window.OSRS_CLAN_RANKS.iconUrl(member.rank);
+     if(src){const img=document.createElement('img');img.src=src;img.alt='';img.className='bw-roster-icon';nick.append(img);}
+     nick.append(document.createTextNode(member.name));rank.textContent=member.rank;
+   }
+ }
+ async function loadRoster(){
+   const btn=$('bw-roster-refresh');btn.disabled=true;
+   try{
+     const result=await request('/api/clan/roster?admin=1',{cache:'no-store'});
+     roster=result.members;
+     $('bw-roster-status').textContent=(result.source==='plugin'?'RuneLite':'Lista awaryjna — brak synchronizacji')+' · '+roster.length+' klanowiczów · '+(result.syncedAt?'Ostatnia synchronizacja: '+new Date(result.syncedAt).toLocaleString('pl-PL',{timeZone:zone}):'Brak zapisanej daty synchronizacji');
+     renderRoster();
+   }catch(e){$('bw-roster-status').textContent='Nie udało się odświeżyć: '+e.message; }
+   finally{btn.disabled=false;}
+ }
+ $('bw-roster-search').oninput=renderRoster;
+ $('bw-roster-refresh').onclick=loadRoster;
+ loadRoster();
  load().catch(e=>message(e.message));
 })();
