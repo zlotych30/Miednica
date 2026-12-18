@@ -93,7 +93,7 @@ export async function handleBoss(request,env,url){
   if(kill){
     if(!c||phase(c,now)!=='active'||!bosses.includes(boss)||!c.goals[boss]||b.contest!==c.id)return fail('Nieaktywne wyzwanie',409);
     if(!player||b.clan!=='Mennica'||b.member!==true||!state.members.includes(player)||now-state.sync>=ttl)return fail('Brak aktualnego potwierdzenia składu',403);
-    if(!Number.isSafeInteger(b.kc)||b.kc<1||!Number.isSafeInteger(b.ts)||b.ts<c.since||b.ts<state.sync||b.ts>now+5000||b.ts>=c.end||now-b.ts>120000)return fail('Nieprawidłowy KC lub czas');
+    if(!Number.isSafeInteger(b.kc)||b.kc<1||!Number.isSafeInteger(b.ts)||b.ts<c.since||b.ts>now+5000||b.ts>=c.end||now-b.ts>120000)return fail('Nieprawidłowy KC lub czas');
     if(!/^[A-Za-z0-9_-]{40,60}$/.test(b.token||''))return fail('Brak parowania',403);
     await ensurePairedNickTables(env);
     const hash=await sha256(b.token);
