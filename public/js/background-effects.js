@@ -961,6 +961,12 @@
 
                 window.addEventListener('resize', resize);
                 resize();
+                // Header content can resize after fonts, ticker or asynchronous panels load.
+                // Rebuild at its actual layout size instead of stretching the initial bitmap.
+                if (firefox && headerCanvas?.parentElement && typeof ResizeObserver === 'function') {
+                    const headerResizeObserver = new ResizeObserver(() => resize());
+                    headerResizeObserver.observe(headerCanvas.parentElement);
+                }
 
                 let lastWorldFrame = null;
                 document.addEventListener('visibilitychange', () => { lastWorldFrame = null; });
