@@ -58,8 +58,21 @@
    $('boss').replaceChildren(...Object.keys(round.goals).map(n=>new Option(n,n)));
    for(const [boss,goal] of Object.entries(round.goals)){
      const sum=round.scores.filter(x=>x.boss===boss).reduce((s,x)=>s+x.kc,0);
-     const line=document.createElement('div');line.className='bw-flex';
-     line.textContent=boss+' • '+sum+' / '+goal+' KC';
+     const line=document.createElement('div');
+     line.className='bw-goal';
+     line.dataset.name=boss;
+     const portrait=document.createElement('img');
+     portrait.src='/boss-week/'+boss+'.png';
+     portrait.alt='';
+     const name=document.createElement('strong');
+     name.textContent=boss;
+     const score=document.createElement('span');
+     score.textContent=fmt(sum)+' / '+fmt(goal)+' KC';
+     const progress=document.createElement('progress');
+     progress.max=goal;
+     progress.value=Math.min(sum,goal);
+     progress.setAttribute('aria-label','Postęp KC dla '+boss);
+     line.append(portrait,name,score,progress);
      if(!ended){
        const btn=document.createElement('button');btn.textContent='Zmień cel';
        btn.onclick=()=>{const v=prompt('Nowy cel KC dla '+boss,goal);if(v)save('goal',{boss,goal:Number(v)})};

@@ -1,7 +1,6 @@
 'use strict';
 (()=>{
  const root=document.getElementById('mennicaBoss'), label=document.getElementById('bwTitle');
- const colors={Scurrius:'#956337',Zulrah:'#507938',Vorkath:'#40768c'};
  const names={active:'',paused:'Wstrzymany',planned:'Zaplanowany',ended:'Zakończony'};
  const fmt=n=>n.toLocaleString('pl-PL');
  const box=document.createElement('aside');
@@ -149,7 +148,6 @@
      }
      const total=round.scores.filter(x=>x.boss===boss).reduce((s,x)=>s+x.kc,0);
      const ratio=Math.min(1,total/goal);
-     card.style.setProperty('--tone',ratio===1?'#ba8c30':(colors[boss]||'#9c7140'));
      card.querySelector('.bw-top span').textContent=fmt(total)+' / '+fmt(goal)+' KC';
      card.querySelector('i').style.transform='scaleX('+ratio+')';
      card.querySelector('b').textContent=ratio===1?'✓ Cel osiągnięty':Math.floor(ratio*100)+'%';

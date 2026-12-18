@@ -11,9 +11,33 @@
 #mennicaBoss strong,.bw-admin h1,.bw-admin h2,.bw-admin a{color:#ffac42;font-family:var(--font-rpg,Georgia,serif)}
 #mennicaBoss .bw-top{font-size:13px;font-variant-numeric:tabular-nums}
 #mennicaBoss strong{font-size:17px}
+/* Boss colours shared by the public cards and admin goals. */
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal){--tone:#956337}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Scurrius"]{--tone:#a76d37}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Zulrah"]{--tone:#98a926}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Vorkath"]{--tone:#369bbb}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Giant Mole"]{--tone:#90745b}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Dagannoth Supreme"]{--tone:#36745c}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Dagannoth Rex"]{--tone:#88835d}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Dagannoth Prime"]{--tone:#ab5940}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Sarachnis"]{--tone:#9e3432}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Kalphite Queen"]{--tone:#648d27}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Kree'arra"]{--tone:#887b90}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Commander Zilyana"]{--tone:#486ac3}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="General Graardor"]{--tone:#60835a}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="K'ril Tsutsaroth"]{--tone:#c5451c}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="The Hueycoatl"]{--tone:#3b948e}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Corporeal Beast"]{--tone:#b09875}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Nex"]{--tone:#8257a3}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Chaos Fanatic"]{--tone:#a34498}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Scorpia"]{--tone:#804052}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="King Black Dragon"]{--tone:#535d35}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Chaos Elemental"]{--tone:#6e5bb6}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Callisto"]{--tone:#716a6d}
+:is(#mennicaBoss .bw-card,.bw-admin .bw-goal)[data-name="Venenatis"]{--tone:#b72538}
 #mennicaBoss .bw-track{height:20px;position:relative;display:grid;place-items:center;background:#1d1812;border:2px solid #110d09;box-shadow:0 0 0 1px #6e604f;overflow:hidden}
 #mennicaBoss .bw-track i{position:absolute;inset:0;background:linear-gradient(#fff4,transparent 24%,#0003 80%,#0006),var(--tone);transform-origin:left;transition:transform .45s}
-#mennicaBoss .bw-track b{position:relative;font-size:12px;color:#fff4d8;text-shadow:1px 1px 2px #000}
+#mennicaBoss .bw-track b{position:relative;font-size:12px;color:#fff4d8;text-shadow:0 1px 2px #000,0 0 3px #000}
 #mennicaBoss .bw-note{margin:auto;padding:14px;text-align:center;background:#211b14;color:#e3cda9;width:100%}
 .bw-detail,.bw-admin{
   --muted:#c8b79e;
@@ -26,11 +50,11 @@
 .bw-admin h1{margin:0;color:var(--gold);font:700 26px/1.12 Georgia,serif}
 .bw-goal progress{
   display:block;width:100%;height:8px;margin:6px 0;appearance:none;
-  border:0;border-radius:4px;background:#19140f;overflow:hidden;accent-color:#c6934e
+  border:0;border-radius:4px;background:#19140f;overflow:hidden;accent-color:var(--tone)
 }
 .bw-goal progress::-webkit-progress-bar{background:#19140f}
-.bw-goal progress::-webkit-progress-value{background:linear-gradient(90deg,var(--tone,#9c7140),#cda264)}
-.bw-goal progress::-moz-progress-bar{background:var(--tone,#cda264)}
+.bw-goal progress::-webkit-progress-value{background:linear-gradient(#fff3,transparent 35%,#0004),var(--tone)}
+.bw-goal progress::-moz-progress-bar{background:linear-gradient(#fff3,transparent 35%,#0004),var(--tone)}
 body.bw-admin{
   background:radial-gradient(ellipse at top,#35291d,#18130f 650px) fixed;
   max-width:1200px;margin:28px auto;padding:0 18px 28px;line-height:1.45;text-shadow:none;
