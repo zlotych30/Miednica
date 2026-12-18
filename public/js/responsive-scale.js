@@ -23,18 +23,18 @@
     // Full HD: reproduce 80% of the previous page magnification.
     const FULL_HD_SCALE_FACTOR = 0.8;
     const root = document.documentElement;
-    const initialDpr = Math.max(1, window.devicePixelRatio || 1);
+    const initialDpr = window.devicePixelRatio || 1;
     let framePending = false;
     let lastAppliedState = '';
 
     function getEffectiveViewport() {
         // Desktop browser zoom changes innerWidth and devicePixelRatio together.
         // Normalize that pair so this controller does not undo the user's zoom.
-        const currentDpr = Math.max(1, window.devicePixelRatio || initialDpr);
+        const currentDpr = window.devicePixelRatio || initialDpr;
         const zoomRatio = currentDpr / initialDpr;
 
         return {
-            width: Math.max(1, Math.min(window.innerWidth, window.screen.width || window.innerWidth) * zoomRatio),
+            width: Math.max(1, Math.min(window.innerWidth * zoomRatio, window.screen.width || window.innerWidth)),
             height: Math.max(1, window.innerHeight * zoomRatio)
         };
     }
@@ -51,12 +51,22 @@
         framePending = false;
 
         const viewport = getEffectiveViewport();
-        const desktopReference = viewport.width >= DESKTOP_MIN_WIDTH;
-        const fitScale = desktopReference ? DESKTOP_REFERENCE_ZOOM * viewport.width / DESKTOP_REFERENCE_WIDTH : calculateFit(viewport);
-        // Wide desktop uses native layout dimensions instead of magnifying the render tree.
-        const wideDesktop = viewport.width >= DESKTOP_REFERENCE_WIDTH ||
-            (window.screen.width >= 2500 && viewport.width >= 2400);
-        const scale = wideDesktop ? 1 : Math.max(MIN_SCALE, fitScale * (desktopReference ? FULL_HD_SCALE_FACTOR : 1));
+        // Screen dimensions are CSS pixels on desktop; DPR also covers OS scaling.
+        // Check both representations, preferring the native CSS screen size.
+        const sw = window.screen.width || viewport.width;
+        const sh = window.screen.height || viewport.height;
+        const matches = (w,h,targetW,targetH) => Math.abs(w-targetW)<=32 && Math.abs(h-targetH)<=24;
+        const nativeQhd = matches(sw,sh,2560,1440);
+        const nativeFhd = matches(sw,sh,1920,1080);
+        const physicalQhd = matches(sw*initialDpr,sh*initialDpr,2560,1440);
+        const physicalFhd = matches(sw*initialDpr,sh*initialDpr,1920,1080);
+        const qhdMonitor = nativeQhd || physicalQhd;
+        const fhdMonitor = !qhdMonitor && (nativeFhd || physicalFhd);
+        const desktopReference = fhdMonitor || qhdMonitor || viewport.width >= DESKTOP_MIN_WIDTH;
+        const fitScale = desktopReference ? DESKTOP_REFERENCE_ZOOM * (fhdMonitor ? Math.min(1920, viewport.width * 1920/sw) : viewport.width) / DESKTOP_REFERENCE_WIDTH : calculateFit(viewport);
+        const wideDesktop = qhdMonitor || viewport.width >= DESKTOP_REFERENCE_WIDTH ||
+            (sw >= 2500 && viewport.width >= 2400);
+        const scale = wideDesktop ? 1 : Math.max(MIN_SCALE, fitScale * (fhdMonitor ? FULL_HD_SCALE_FACTOR : 1));
         const mode = desktopReference ? 'desktop-reference' : fitScale >= 0.9999
             ? 'natural'
             : fitScale < MIN_SCALE
