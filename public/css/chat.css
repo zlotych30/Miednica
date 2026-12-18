@@ -104,3 +104,10 @@
 #osrsChat .chat-command-option strong{color:#ffdc76;font-size:12px}
 #osrsChat .chat-command-option span{color:#c9b18a;font-size:10px}
 #osrsChat .chat-command-option:hover,#osrsChat .chat-command-option[aria-selected="true"]{background:#65451f;border-color:#d3a14c}
+
+/* Paired readers retain a separate, explicit password login for admin/DJ. */
+#osrsChat .chat-role-login-btn{flex:0 0 auto;padding:4px 8px;border:2px solid var(--o-edge);background:var(--o-panel);color:var(--o-orange);font:800 10px var(--font-ui);text-shadow:1px 1px 0 #000;box-shadow:inset 1px 1px 0 var(--o-hi),inset -1px -1px 0 #17120d;cursor:pointer}
+#osrsChat .chat-role-login-btn:hover{background:#4a4033}
+#osrsChat .chat-role-login-btn[hidden]{display:none}
+#osrsChat .chat-role-login-btn:disabled{opacity:.6;cursor:default}
+@media(max-width:540px){#osrsChat .chat-role-login-btn{padding:3px 5px;font-size:9px}}

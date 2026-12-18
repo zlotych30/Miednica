@@ -46,3 +46,9 @@ Baza: 16c9c4a48953f70fcf071b8590720bfa31cc356c. Kopia zapasowa: backup-before-ve
 ## 2026-12-18 — SVG ranks except the top ticker
 - Baseline 2bd7fc9 and updated working copy, Node 24.24.0, `node --test tests/clan-rank-badges.test.mjs` passed 3/3 each. Updated expectations cover SVG defaults, ticker WebP, unknown ranks, delayed hydration and WOM.
 - Inkscape rendered all 12 SVG assets at 23 × 23. Browser layout checks pending at 1080p and 1440p. Local Chromium executable and Playwright runner unavailable.
+
+## 2026-12-18 — Public Chat dla sparowanych graczy
+- Baza: 7d14b4b34916fe1860f1676d719ff5cfc306817b, kopia backup/pre-paired-chat-2026-12-18. Izolowana lokalna kopia źródeł i Node 24.24.0, baza testowa SQLite w pamięci, bez zapisu do produkcyjnego D1.
+- Przed zmianą: 61/64 testów Node. Po zmianie: 66/69. Pięć nowych testów zaliczonych (4 backendowe z rzeczywistym SQL i 1 frontendowy z izolowanymi zdarzeniami DOM), wraz z dotychczasowymi testami chat-routes i radio-pairing-routes: 9/9. Obejmuje publiczny odczyt, serwerowy nick, ciasteczka i ich hash, brak zaufania do ID radia, limity, nieaktywną sesję radia, zmianę nicku, wygaśnięcie, odwołanie, zastąpienie, replay kodu, admin/DJ, komendy, bezpieczne przejście hasło/treść.
+- Trzy identyczne niezaliczone testy bazowe: paired session rejects a stale administrator roster; moderation storage retains three idempotent statements; worker preserves static asset fallback and admin rewrite. Nie naprawiano ich w tej zmianie.
+- Statyczne sprawdzenie i budowanie 3 paczek frontendowych zaliczone. Dodano tests/browser/paired-chat.spec.mjs (izolowany widok faktycznego czatu z rangami i zmianą ról, desktop/mobile); lokalnie nieuruchomiony: brak wykonywalnej binarki Chromium/Firefox i runnera @playwright/test. Pełny wizualny/prawdziwy RuneLite test pozostaje do weryfikacji. Nie publikowano na main ani nie wdrażano ręcznie produkcji.

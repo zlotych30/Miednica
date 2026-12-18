@@ -12,7 +12,7 @@ src/auth.mjs owns cookie parsing and formatting, SHA-256, PBKDF2 password deriva
 src/routes/wom.mjs owns GET /api/wom/activity and GET /api/wom/name-changes. Returns null for unmatched requests. Upstream URLs, response limit, error messages, status codes and cache headers are unchanged. Tests inject upstream fetch; no live service is contacted.
 
 ## Chat routes
-src/routes/chat.mjs owns /api/chat GET, POST and DELETE. Uses shared isAdmin; preserves public history, 40-message limit, chronological output, admin-only writes, 140-character validation and three-second rate limit. SQL and response contracts moved unchanged. Tests mock D1 and verify unauthenticated writes are rejected.
+src/routes/chat.mjs owns /api/chat GET, POST and DELETE. Uses shared isAdmin and chat-identity.mjs; preserves public history, 40-message limit, chronological output, admin-only moderation, 140-character validation and a three-second per-author rate limit. POST also accepts paired chat sessions, never a caller-provided identity. GET includes private X-Mennica-Chat-Nick only for an active session; array body unchanged. See modules/chat.md for cookie, one-time re-pairing, D1 storage, authorization and regression contracts.
 
 ## Discord public feed
 src/routes/discord-feed.mjs owns GET /api/discord/events. Existing schema checks, query, limit, attachment parsing and CORS/cache headers are unchanged. Incoming Discord webhook remains in worker.js for separate review. Tests use mock D1.

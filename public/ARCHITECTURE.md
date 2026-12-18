@@ -44,7 +44,7 @@ Moduły mogą współpracować przez jawne API, zdarzenia lub endpointy. Nie pow
 - `js/tabs-ui.js` — przełączanie paneli zakładek i efekty dźwiękowo-wizualne; zachowuje `window.switchSideTab(tabName, event)`.
 - `js/radio.js` — Mennica Radio: odtwarzanie po stronie przeglądarki, kolejka, synchronizacja, głosy SKIP, sesja DJ/admin, przyciski Usuń/Ban i widoczność linku do listy blokad.
 - `js/radio-bans.js` — niezależny panel aktywnych blokad: wyszukiwanie, odbanowywanie i historia moderacji; korzysta z chronionych endpointów Worker.
-- `js/chat.js` — Public Chat: render wiadomości, wysyłanie/usuwanie, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
+- `js/chat.js` — Public Chat: render wiadomości, wysyłanie jako administrator lub sparowany nick, usuwanie tylko przez admina, logowanie admina i DJ, zegar, zwijanie oraz zmiana rozmiaru. Ładowany po `site.js`, ponieważ korzysta z `OSRS_CORE` i `OSRS_TABS.news`.
 - `js/header-actors.js` — niezależna animacja XP postaci w nagłówku. Zachowuje zgodność z `window.cycleHeaderActor(side)`.
 - `js/clan-roster.js` — lista członków klanu i ticker.
 - `js/wom-activity.js` — aktywność Wise Old Man.

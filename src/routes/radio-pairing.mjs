@@ -1,4 +1,5 @@
 import { sha256 } from "../auth.mjs";
+import { ensureChatSessionTable, newChatSession } from "../storage/chat-identity.mjs";
 import { gameNick, ensurePairedNickTables, storePairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
 export async function handleRadioPairing(request,env,url){
     // Revocation uses the secret token, never a browser-supplied nickname.
@@ -10,7 +11,9 @@ export async function handleRadioPairing(request,env,url){
         await ensurePairedNickTables(env);
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_pair_requests (code_hash TEXT PRIMARY KEY, token_hash TEXT NOT NULL, confirmed_client_id TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
         const hash=await sha256(token);
+        await ensureChatSessionTable(env);
         await env.DB.batch([
+          env.DB.prepare("DELETE FROM chat_browser_sessions WHERE pairing_token_hash=?").bind(hash),
           env.DB.prepare("INSERT OR IGNORE INTO radio_plugin_revocations (token_hash, revoked_at) VALUES (?,?)").bind(hash,Date.now()),
           env.DB.prepare("DELETE FROM radio_plugin_pair_requests WHERE token_hash=?").bind(hash),
           env.DB.prepare("DELETE FROM radio_plugin_pairings WHERE token_hash=?").bind(hash),
@@ -65,14 +68,23 @@ export async function handleRadioPairing(request,env,url){
           return Response.json({ error: "Pairing code expired. Start the connection again in RuneLite." }, { status: 410, headers: { "Cache-Control": "no-store" } });
         }
         await ensurePairedNickTables(env);
+        await ensureChatSessionTable(env);
+        const chatSession=await newChatSession(now);
         const confirmed=await env.DB.batch([
-          env.DB.prepare("UPDATE radio_plugin_pair_requests SET confirmed_client_id=? WHERE code_hash=? AND expires_at>? AND confirmed_client_id IS NULL AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash)").bind(clientId,codeHash,now),
-          env.DB.prepare("INSERT INTO radio_plugin_pairings (token_hash,client_id,created_at) SELECT token_hash,confirmed_client_id,? FROM radio_plugin_pair_requests WHERE code_hash=? AND expires_at>? AND confirmed_client_id=? AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash) ON CONFLICT(token_hash) DO NOTHING").bind(now,codeHash,now,clientId),
+          env.DB.prepare("UPDATE radio_plugin_pair_requests SET confirmed_client_id=? WHERE code_hash=? AND expires_at>? AND confirmed_client_id IS NULL AND NOT EXISTS (SELECT 1 FROM radio_plugin_pairings WHERE token_hash=radio_plugin_pair_requests.token_hash) AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash)").bind(clientId,codeHash,now),
+          env.DB.prepare("INSERT INTO radio_plugin_pairings (token_hash,client_id,created_at) SELECT token_hash,confirmed_client_id,? FROM radio_plugin_pair_requests WHERE changes()=1 AND code_hash=? AND expires_at>? AND confirmed_client_id=? AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations WHERE token_hash=radio_plugin_pair_requests.token_hash) ON CONFLICT(token_hash) DO NOTHING").bind(now,codeHash,now,clientId),
           env.DB.prepare("DELETE FROM radio_plugin_nicks WHERE token_hash IN (SELECT token_hash FROM radio_plugin_pairings WHERE client_id=? AND token_hash<>?) AND EXISTS (SELECT 1 FROM radio_plugin_pairings WHERE client_id=? AND token_hash=? AND created_at=?)").bind(clientId,pairing.token_hash,clientId,pairing.token_hash,now),
           env.DB.prepare("DELETE FROM radio_plugin_pairings WHERE client_id=? AND token_hash<>? AND EXISTS (SELECT 1 FROM radio_plugin_pairings WHERE client_id=? AND token_hash=? AND created_at=?)").bind(clientId,pairing.token_hash,clientId,pairing.token_hash,now),
+          // Only the newly confirmed pairing may receive a chat session. The
+          // radio client ID alone (including its legacy cookie) is not proof.
+          env.DB.prepare("INSERT INTO chat_browser_sessions (session_hash,pairing_token_hash,expires_at) SELECT ?,p.token_hash,? FROM radio_plugin_pairings p WHERE p.token_hash=? AND p.client_id=? AND p.created_at=? AND NOT EXISTS (SELECT 1 FROM radio_plugin_revocations r WHERE r.token_hash=p.token_hash) ON CONFLICT(pairing_token_hash) DO NOTHING").bind(chatSession.hash,chatSession.expiresAt,pairing.token_hash,clientId,now),
+          env.DB.prepare("DELETE FROM chat_browser_sessions WHERE expires_at<=? OR NOT EXISTS (SELECT 1 FROM radio_plugin_pairings p WHERE p.token_hash=chat_browser_sessions.pairing_token_hash)").bind(now),
         ]);
-        if(!confirmed[0].meta?.changes) return Response.json({error:"Pairing already confirmed or expired."},{status:410,headers:{"Cache-Control":"no-store"}});
-        return Response.json({ success: true }, { headers: { "Cache-Control": "no-store", "Set-Cookie": pairedNickCookie(clientId) } });
+        if(!confirmed[0].meta?.changes || !confirmed[1].meta?.changes || !confirmed[4].meta?.changes) return Response.json({error:"Pairing already confirmed or expired."},{status:410,headers:{"Cache-Control":"no-store"}});
+        const headers = new Headers({ "Cache-Control": "no-store" });
+        headers.append("Set-Cookie", pairedNickCookie(clientId));
+        headers.append("Set-Cookie", chatSession.cookie);
+        return Response.json({ success: true }, { headers });
       } catch (err) {
         return Response.json({ error: "Could not confirm RuneLite pairing." }, { status: 500, headers: { "Cache-Control": "no-store" } });
       }

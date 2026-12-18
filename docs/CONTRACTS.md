@@ -19,7 +19,7 @@ Static literal-reference scan; dynamic references, HTTP methods, payloads and ru
 
 - API literals: `/api/chat`, `/api/dj/login`, `/api/dj/logout`
 - Global identifiers: `OSRS_AUTH_CHAT`, `OSRS_CHAT_COMMANDS`, `OSRS_CORE`, `OSRS_RADIO_AUTH_REFRESH`, `OSRS_TABS`
-- Literal DOM IDs: `chatClearBtn`, `chatClock`, `chatCommandSuggestions`, `chatInput`, `chatLogoutBtn`, `chatMessages`, `chatResizeHandle`, `chatSendBtn`, `chatToggleButton`, `chatToggleText`, `chatUserLabel`, `osrsChat`
+- Literal DOM IDs: `chatClearBtn`, `chatClock`, `chatCommandSuggestions`, `chatInput`, `chatLogoutBtn`, `chatMessages`, `chatResizeHandle`, `chatRoleLoginBtn`, `chatSendBtn`, `chatToggleButton`, `chatToggleText`, `chatUserLabel`, `osrsChat`
 
 ## public/js/clan-achievements.js
 

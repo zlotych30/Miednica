@@ -86,3 +86,7 @@ Na listach Dropów i Collection Logu ikona rangi ma 1em × 1em względem czcionk
 SVG w `public/images/clan-ranks/mennica/{id}.svg` odtwarzają kontury i paletę oryginalnych WebP (siatka 13×13). Bez monogramów, ramek i nowych symboli.
 
 Korekta czytelności: klucze i gwiazdy mają jednolite ręcznie zbudowane kontury, gradient w dotychczasowej palecie, bez czarnego podkładu. Pozostałe trzy symbole zachowują kontury z poprzedniej wersji, z kolorowym podkładem ograniczającym prześwity.
+
+
+### Public Chat — sparowany nick
+Pole autora i wiersze czatu stosują wspólną ikonę rangi SVG 1.15em. Przycisk Admin/DJ (w trybie hasła Wroc) używa lokalnej klasy #osrsChat .chat-role-login-btn z istniejącymi tokenami panelu, pomarańczowym tekstem, fazą i cieniem. Wygląd i rozmiar pozostałych elementów oraz profili strony pozostają niezmienione.

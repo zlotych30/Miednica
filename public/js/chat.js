@@ -2,7 +2,7 @@
  * PUBLIC CHAT — logika i autoryzacja okna czatu.
  *
  * Odpowiedzialność: render wiadomości, wysyłanie/usuwanie, logowanie admina
- * i DJ, zegar, zwijanie oraz zmiana rozmiaru okna czatu.
+ * i DJ, pisanie pod sparowanym nickiem, zegar, zwijanie oraz zmiana rozmiaru okna czatu.
  * DOM root: #osrsChat. Wszystkie selektory DOM tego modułu dotyczą czatu.
  * Zależności: OSRS_CORE (escape/format/toast) i OSRS_TABS.news (autoryzacja
  * administratora). Oba obiekty są dostarczane wcześniej przez site.js.
@@ -30,6 +30,16 @@
             let chatLoading = false;
 
             let isDJChatUnlocked = false;
+            let pairedNick = null;
+            let roleLoginOpen = false;
+            let renderedMode = null;
+            let sending = false;
+            function chatMode() {
+                if (isChatUnlocked) return 'admin';
+                if (pairedNick && !roleLoginOpen) return 'paired';
+                if (isDJChatUnlocked) return 'dj';
+                return 'login';
+            }
             let commandSuggestionIndex = -1;
 
             function hideCommandSuggestions() {
@@ -75,7 +85,7 @@
                 if (!input || input.dataset.commandsInitialized === 'true') return;
                 input.dataset.commandsInitialized = 'true';
                 input.addEventListener('input', () => {
-                    if (!isChatUnlocked && !isDJChatUnlocked) {
+                    if (chatMode() === 'login') {
                         input.type = input.value.startsWith('/') ? 'text' : 'password';
                     }
                     refreshCommandSuggestions();
@@ -106,7 +116,7 @@
                 hideCommandSuggestions();
                 if (input) {
                     input.value = '';
-                    if (!isChatUnlocked && !isDJChatUnlocked) input.type = 'password';
+                    if (chatMode() === 'login') input.type = 'password';
                 }
                 try {
                     const handled = await window.OSRS_CHAT_COMMANDS.execute(
@@ -125,32 +135,55 @@
                 const chatSendBtn = chatElement('chatSendBtn');
                 const chatUserLabel = chatElement('chatUserLabel');
                 const chatLogoutBtn = chatElement('chatLogoutBtn');
+                const roleButton = chatElement('chatRoleLoginBtn');
                 if (!chatInput || !chatSendBtn || !chatUserLabel) return;
+                const mode = chatMode();
+                // Never expose or send a draft password as a public message
+                // when pairing completes, expires or roles change mid-typing.
+                if (mode !== renderedMode) {
+                    chatInput.value = '';
+                    hideCommandSuggestions();
+                    renderedMode = mode;
+                }
                 if (chatLogoutBtn) chatLogoutBtn.hidden = !(isChatUnlocked || isDJChatUnlocked);
-                hideCommandSuggestions();
-
-                if (isChatUnlocked) {
-                    window.OSRS_CLAN_RANKS.set(chatUserLabel,CHAT_NICK,CHAT_NICK+':');
+                if (roleButton) {
+                    roleButton.hidden = !pairedNick || isChatUnlocked || isDJChatUnlocked;
+                    roleButton.textContent = roleLoginOpen ? 'Wroc' : 'Admin/DJ';
+                    roleButton.title = roleLoginOpen ? 'Wroc do pisania na czacie' : 'Zaloguj jako administrator lub DJ';
+                    roleButton.disabled = sending;
+                }
+                chatInput.disabled = sending || mode === 'dj';
+                chatSendBtn.disabled = sending || mode === 'dj';
+                if (mode === 'admin' || mode === 'paired') {
+                    const nick = mode === 'admin' ? CHAT_NICK : pairedNick;
+                    window.OSRS_CLAN_RANKS.set(chatUserLabel, nick, nick + ':');
                     chatInput.type = 'text';
-                    chatInput.disabled = false;
+                    chatInput.autocomplete = 'off';
                     chatInput.placeholder = 'Napisz wiadomosc (np. wave:Super!)...';
-                    chatSendBtn.disabled = false;
+                    chatInput.title = 'Wiadomosc publiczna';
                     chatSendBtn.textContent = 'Wyslij';
-                } else if (isDJChatUnlocked) {
+                } else if (mode === 'dj') {
                     chatUserLabel.textContent = 'DJ:';
                     chatInput.type = 'text';
-                    chatInput.disabled = true;
-                    chatInput.placeholder = 'Zalogowano jako DJ — dostęp tylko do radia';
-                    chatSendBtn.disabled = true;
+                    chatInput.placeholder = 'Zalogowano jako DJ — dostep tylko do radia';
+                    chatInput.title = 'Sparuj RuneLite, aby pisac pod swoim nickiem.';
                     chatSendBtn.textContent = 'DJ';
                 } else {
                     chatUserLabel.textContent = 'Haslo:';
-                    chatInput.type = 'password';
-                    chatInput.disabled = false;
-                    chatInput.placeholder = 'Wpisz haslo admina lub DJ...';
-                    chatSendBtn.disabled = false;
+                    chatInput.type = chatInput.value.startsWith('/') ? 'text' : 'password';
+                    chatInput.autocomplete = 'current-password';
+                    chatInput.placeholder = pairedNick ? 'Wpisz haslo admina lub DJ...' : 'Sparuj RuneLite lub wpisz haslo admina/DJ';
+                    chatInput.title = 'Polacz z strona Mennicy w RuneLite, aby pisac na czacie. Po aktualizacji starsze parowanie wymaga jednorazowego ponownego polaczenia.';
                     chatSendBtn.textContent = 'Zaloguj';
                 }
+            }
+
+            function updatePairedNick(nick) {
+                const next = /^[A-Za-z0-9 _-]{1,12}$/.test(nick || '') ? nick : null;
+                if (pairedNick === next) return;
+                pairedNick = next;
+                if (!pairedNick) roleLoginOpen = false;
+                renderAuth();
             }
 
             function notifyAdminAuthChange() {
@@ -158,14 +191,20 @@
             }
 
             function setAdminChatAccess(unlocked) {
+                const changed = isChatUnlocked !== Boolean(unlocked);
                 isChatUnlocked = Boolean(unlocked);
-                if (isChatUnlocked) isDJChatUnlocked = false;
+                if (isChatUnlocked) {
+                    isDJChatUnlocked = false;
+                    roleLoginOpen = false;
+                }
                 renderAuth();
+                if (changed) renderChatMessages();
                 notifyAdminAuthChange();
             }
 
             function setDJChatAccess(unlocked) {
                 isDJChatUnlocked = Boolean(unlocked) && !isChatUnlocked;
+                if (isDJChatUnlocked) roleLoginOpen = false;
                 renderAuth();
                 notifyAdminAuthChange();
             }
@@ -239,6 +278,7 @@
                     if (!response.ok) throw new Error('HTTP ' + response.status);
                     const messages = await response.json();
                     if (!Array.isArray(messages)) throw new Error('Nieprawidłowa odpowiedź serwera.');
+                    updatePairedNick(response.headers.get('X-Mennica-Chat-Nick'));
                     chatMessagesData.splice(0, chatMessagesData.length, ...messages);
                     renderChatMessages();
                 } catch (error) {
@@ -291,21 +331,25 @@
                 event.preventDefault();
 
                 const input = chatElement('chatInput');
-                if (!input) return;
+                if (!input || input.disabled || sending) return;
                 const content = input.value.trim();
                 if (!content) return;
+                const mode = chatMode();
                 if (content.startsWith('/')) { await runChatCommand(content); return; }
 
-                if (!isChatUnlocked && !isDJChatUnlocked) {
-                    input.value = '';
-                    if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.verifyPassword === 'function') {
-                        const ok = await OSRS_TABS.news.verifyPassword(content);
-                        if (ok) {
-                            OSRS_CORE.showToast('Zalogowano jako administrator.');
-                            return;
+                sending = true;
+                renderAuth();
+                try {
+                    if (mode === 'login') {
+                        // This explicit password mode cannot fall through to POST /api/chat.
+                        input.value = '';
+                        if (OSRS_TABS && OSRS_TABS.news && typeof OSRS_TABS.news.verifyPassword === 'function') {
+                            const ok = await OSRS_TABS.news.verifyPassword(content);
+                            if (ok) {
+                                OSRS_CORE.showToast('Zalogowano jako administrator.');
+                                return;
+                            }
                         }
-                    }
-                    try {
                         const response = await fetch('/api/dj/login', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -314,28 +358,32 @@
                         });
                         const result = await response.json().catch(() => ({}));
                         if (!response.ok) throw new Error(result.error || 'Nieprawidłowe hasło administratora lub DJ.');
-                        isDJChatUnlocked = true;
-                        renderAuth();
-                        OSRS_CORE.showToast('Zalogowano jako DJ. Dostęp wyłącznie do radia.');
-                    } catch (error) {
-                        OSRS_CORE.showToast(error.message || 'Nieprawidłowe hasło.');
+                        setDJChatAccess(true);
+                        OSRS_CORE.showToast(pairedNick ? 'Zalogowano jako DJ. Czat uzywa sparowanego nicku.' : 'Zalogowano jako DJ. Dostep wylacznie do radia.');
+                        return;
                     }
-                    return;
-                }
 
-                input.disabled = true;
-                try {
                     const response = await fetch('/api/chat', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         credentials: 'same-origin',
-                        body: JSON.stringify({ content: OSRS_CORE.stripPolishDiacritics(content) })
+                        body: JSON.stringify({
+                            content: OSRS_CORE.stripPolishDiacritics(content),
+                            asAdmin: mode === 'admin',
+                            ...(mode === 'paired' ? { expectedNick: pairedNick } : {})
+                        })
                     });
                     const result = await response.json().catch(() => ({}));
                     if (!response.ok) {
                         if (response.status === 401) {
-                            setAdminChatAccess(false);
+                            if (mode === 'admin') {
+                                setAdminChatAccess(false);
+                                window.OSRS_RADIO_AUTH_REFRESH?.();
+                            } else {
+                                updatePairedNick(null);
+                            }
                         }
+                        if (response.status === 401 || response.status === 409) await loadChatMessages();
                         throw new Error(result.error || 'Nie udało się wysłać wiadomości.');
                     }
                     input.value = '';
@@ -343,8 +391,9 @@
                 } catch (error) {
                     OSRS_CORE.showToast(error.message || 'Błąd wysyłania wiadomości.');
                 } finally {
-                    input.disabled = false;
-                    input.focus();
+                    sending = false;
+                    renderAuth();
+                    if (!input.disabled) input.focus();
                 }
             }
 
@@ -456,6 +505,17 @@
                     renderAuth();
                     notifyAdminAuthChange();
                     initChatCommands();
+                    const roleButton = chatElement('chatRoleLoginBtn');
+                    if (roleButton && roleButton.dataset.bound !== '1') {
+                        roleButton.dataset.bound = '1';
+                        roleButton.addEventListener('click', () => {
+                            if (sending || !pairedNick || isChatUnlocked || isDJChatUnlocked) return;
+                            roleLoginOpen = !roleLoginOpen;
+                            renderAuth();
+                            chatElement('chatInput')?.focus();
+                        });
+                        window.addEventListener('mennica-radio-paired', loadChatMessages);
+                    }
                     loadChatMessages();
                     if (!chatRefreshTimer) {
                         chatRefreshTimer = window.setInterval(loadChatMessages, 10000);
