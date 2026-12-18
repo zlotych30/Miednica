@@ -14,3 +14,6 @@ Do not remove apparently unused code until references and runtime usage are chec
 Record baseline and post-change results using docs/REGRESSION.md. Run relevant automated checks and browser tests where available. Report unrun tests explicitly; do not claim success based only on static inspection. Do not merge or deploy unverified changes. Update module documentation with each contract change.
 
 For HTML edits, read docs/HTML-MAP.md and preserve DOM IDs, nesting, stylesheet cascade and script execution order.
+
+## Visual design standard
+Before designing or changing any UI, read docs/DESIGN-SYSTEM.md and the owning component's actual CSS. Reuse Mennica's existing palette, typography, textures, rivets, bevels, spacing, scrollbars and interaction patterns. Keep component styles isolated and preserve the 1080p/1440p profiles. Update the design system when the owner approves a new visual convention. Do not introduce an unrelated theme.
