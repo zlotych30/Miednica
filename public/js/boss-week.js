@@ -16,12 +16,12 @@
  function detail(boss,card){
    clearTimeout(hideTimer);
    root.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
+   if(opened!==boss)box.hidden=true;
    opened=boss;
    const scroll=box.scrollTop;
    box.replaceChildren();
    const rows=round.scores.filter(x=>x.boss===boss);
    const total=rows.reduce((sum,row)=>sum+row.kc,0), goal=round.goals[boss];
-   const percent=Math.min(100,Math.floor(total/goal*100));
    const date=(time,options)=>new Date(time).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',...options});
    const node=(tag,className,value)=>{
      const el=document.createElement(tag);
@@ -29,61 +29,59 @@
      if(value!==undefined)el.textContent=value;
      return el;
    };
-   const head=node('header','bw-detail-head'), image=node('img'), title=node('div');
-   image.src='/boss-week/'+boss+'.png';
-   image.alt='';
-   const heading=node('h2','',boss);
-   heading.id='bwDetailTitle';
-   title.append(heading);
-   const close=node('button','bw-detail-close','×');
-   close.type='button';
-   close.setAttribute('aria-label','Zamknij podgląd bossa');
-   close.onclick=()=>{hide();card.focus()};
-   head.append(image,title,close);
-   box.setAttribute('aria-labelledby',heading.id);
-   box.style.setProperty('--tone',colors[boss]||'#9c7140');
-
-   const score=node('div','bw-detail-score');
-   score.append(node('strong','',fmt(total)),node('span','bw-muted','/ '+fmt(goal)+' KC'));
-   const meter=node('progress','bw-detail-meter');
-   meter.max=goal;
-   meter.value=Math.min(total,goal);
-   meter.setAttribute('aria-label','Postęp celu KC');
-   const summary=node('div','bw-detail-meta');
-   summary.append(node('span','',total>=goal?'Cel osiągnięty':percent+'% · pozostało '+fmt(goal-total)+' KC'),
-     node('span','bw-muted','Gracze: '+fmt(rows.length)));
+   const line=node('div','bw-target');
    const planned=round.phase==='planned';
-   const timing=node('div','bw-detail-timing');
-   timing.append(node('span','bw-phase',names[round.phase]||'Aktywny'),
-     node('span','bw-muted',(planned?'Start ':'Koniec ')+date(planned?round.start:round.end,{dateStyle:'medium',timeStyle:'short'})));
-   box.append(head,score,meter,summary,timing);
-
-   function list(heading,items,renderRow){
-     if(!items.length)return;
-     const list=node('ul','bw-detail-list');
-     items.forEach((item,index)=>{
-       const line=node('li');
-       line.append(...renderRow(item,index));
-       list.append(line);
+   const when=planned?round.start:round.end;
+   if(total<goal)line.append(node('span','',round.phase==='ended'?'Zabrakło':'Do celu'));
+   line.append(node('b','',total>=goal?'Cel osiągnięty':fmt(goal-total)+' KC'));
+   const stamp=node('time','',(planned?'Start ':'Koniec ')+date(when,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
+   stamp.dateTime=new Date(when).toISOString();
+   line.append(stamp);
+   box.setAttribute('aria-label',boss+' — szczegóły konkursu');
+   box.append(line);
+   if(rows.length){
+     const podium=node('ol','bw-podium');
+     podium.setAttribute('aria-label','Największy wkład');
+     rows.slice(0,3).forEach((row,index)=>{
+       const item=node('li');
+       item.append(node('i','',index+1),node('span','',row.player),node('b','',fmt(row.kc)+' KC'));
+       podium.append(item);
      });
-     box.append(node('h3','',heading),list);
+     box.append(podium);
    }
-   list('Największy wkład',rows.slice(0,3),(row,index)=>[
-     node('span','bw-place',String(index+1)),node('span','bw-player',row.player),node('b','',''+fmt(row.kc)+' KC')
-   ]);
-   list('Ostatnie zabójstwa',round.recent.filter(x=>x.boss===boss).slice(0,2),row=>[
-     node('span','bw-place','+1'),node('span','bw-player',row.player),node('time','bw-muted',date(row.ts,{timeStyle:'short'}))
-   ]);
-   if(!rows.length)box.append(node('p','bw-detail-empty','Brak zaliczonych zabójstw.'));
+   if(pinned){
+     const extra=node('div','bw-recent');
+     const close=node('button','','×');
+     close.type='button';
+     close.setAttribute('aria-label','Zamknij podgląd');
+     close.onclick=()=>{hide();card.focus()};
+     extra.append(node('b','','Gracze · '+fmt(rows.length)),close);
+     const recent=round.recent.filter(x=>x.boss===boss).slice(0,2);
+     if(recent.length)extra.append(node('small','','Ostatnie zabójstwa'));
+     recent.forEach(x=>extra.append(node('span','',x.player+'  +1 KC'),node('time','',date(x.ts,{timeStyle:'short'}))));
+     box.append(extra);
+   }
    card.setAttribute('aria-expanded','true');
    box.hidden=false;
+   position(card);
    box.scrollTop=scroll;
-   const r=card.getBoundingClientRect();
-   const below=innerHeight-r.bottom-14, above=r.top-14;
-   box.style.maxHeight=Math.max(0,Math.max(below,above))+'px';
-   box.style.left=Math.max(7,Math.min(innerWidth-box.offsetWidth-7,r.left))+'px';
-   box.style.top=(box.offsetHeight<=below||below>=above?r.bottom+6:r.top-box.offsetHeight-6)+'px';
  }
+ function position(card){
+   const r=card.getBoundingClientRect();
+   if(r.bottom<0||r.top>innerHeight)return hide();
+   const below=innerHeight-r.bottom-8, above=r.top-8;
+   box.style.width=Math.min(innerWidth-16,Math.max(278,Math.min(368,r.width-16)))+'px';
+   box.style.maxHeight=Math.max(0,above,below)+'px';
+   const up=box.offsetHeight>below&&above>below;
+   box.dataset.side=up?'above':'below';
+   const left=r.left+(r.width-box.offsetWidth)/2;
+   box.style.left=Math.max(8,Math.min(innerWidth-box.offsetWidth-8,left))+'px';
+   box.style.top=(up?r.top-box.offsetHeight:r.bottom)+'px';
+ }
+ window.addEventListener('scroll',()=>{
+   const card=root.querySelector('[aria-expanded="true"]');
+   if(card)position(card);
+ },{passive:true});
  function render(next){
    if(!round||round.id!==next?.id||!next){hide();root.replaceChildren()}
    round=next;
