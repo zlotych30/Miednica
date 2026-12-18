@@ -34,14 +34,14 @@
    image.alt='';
    const heading=node('h2','',boss);
    heading.id='bwDetailTitle';
-   title.append(heading,node('div','bw-muted',round.title));
+   title.append(heading);
    const close=node('button','bw-detail-close','×');
    close.type='button';
    close.setAttribute('aria-label','Zamknij podgląd bossa');
    close.onclick=()=>{hide();card.focus()};
    head.append(image,title,close);
    box.setAttribute('aria-labelledby',heading.id);
-   box.style.setProperty('--tone',colors[boss]);
+   box.style.setProperty('--tone',colors[boss]||'#9c7140');
 
    const score=node('div','bw-detail-score');
    score.append(node('strong','',fmt(total)),node('span','bw-muted','/ '+fmt(goal)+' KC'));
@@ -68,10 +68,10 @@
      });
      box.append(node('h3','',heading),list);
    }
-   list('Największy wkład',rows.slice(0,5),(row,index)=>[
+   list('Największy wkład',rows.slice(0,3),(row,index)=>[
      node('span','bw-place',String(index+1)),node('span','bw-player',row.player),node('b','',''+fmt(row.kc)+' KC')
    ]);
-   list('Ostatnie zabójstwa',round.recent.filter(x=>x.boss===boss).slice(0,3),row=>[
+   list('Ostatnie zabójstwa',round.recent.filter(x=>x.boss===boss).slice(0,2),row=>[
      node('span','bw-place','+1'),node('span','bw-player',row.player),node('time','bw-muted',date(row.ts,{timeStyle:'short'}))
    ]);
    if(!rows.length)box.append(node('p','bw-detail-empty','Brak zaliczonych zabójstw.'));
@@ -90,7 +90,6 @@
    label.textContent=round?round.title+(names[round.phase]?' · '+names[round.phase]:''):'Boss tygodnia';
    if(!round){root.innerHTML='<div class="bw-note">Brak aktywnego wyzwania</div>';return}
    for(const [boss,goal] of Object.entries(round.goals)){
-     if(!Object.hasOwn(colors,boss))continue;
      let card=root.querySelector('[data-name="'+boss+'"]');
      if(!card){
        card=document.createElement('button');card.type='button';card.className='bw-card';card.dataset.name=boss;
@@ -106,7 +105,7 @@
      }
      const total=round.scores.filter(x=>x.boss===boss).reduce((s,x)=>s+x.kc,0);
      const ratio=Math.min(1,total/goal);
-     card.style.setProperty('--tone',ratio===1?'#ba8c30':colors[boss]);
+     card.style.setProperty('--tone',ratio===1?'#ba8c30':(colors[boss]||'#9c7140'));
      card.querySelector('.bw-top span').textContent=fmt(total)+' / '+fmt(goal)+' KC';
      card.querySelector('i').style.transform='scaleX('+ratio+')';
      card.querySelector('b').textContent=ratio===1?'✓ Cel osiągnięty':Math.floor(ratio*100)+'%';

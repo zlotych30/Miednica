@@ -2,11 +2,12 @@
 Punkt wyjścia 53f06f091c16912cb734f4b8cd927395f391bb0e. Wersja robocza, bez migracji produkcyjnej. Nie wykonano testów przeglądarkowych ani integracji D1 i gry.
 GET /api/boss-week zwraca round lub null. Nagłówek odpytuje co 15 s podczas konkursu i co 60 s poza konkursem, przerywa przy ukrytej karcie. Popover w body omija przycinanie nagłówka. GE pozostaje w nieaktywnym template, OSRS_GE.init kończy pracę bez kontenera.
 GET /admin/boss-tygodnia wymaga isAdmin. GET i POST /api/boss-week/admin wymagają tej samej sesji. Zapis wymaga Origin i rev. Tabele bw_log oraz bw_config są tworzone przy pierwszym użyciu. Reset zamyka rundę i tworzy nową. Dziennik przechowuje operacje, interfejs pokazuje ostatnie 200 dla rundy. Eksport obejmuje wyniki.
-Skład jest automatycznie nadpisywany pełną listą z Client.getClanSettings().getMembers() przesłaną z RuneLite przez sparowaną postać z włączonym opt-in. Plugin wysyła listę przy pierwszym GameTick po zalogowaniu oraz razem z każdym KC; synchronizacja przy kille odświeża skład, jeśli zmienił się od logowania. Serwer odświeża skład przy zmianie lub po 12 h; TTL pozostaje 24 h. Panel zachowuje ręczną korektę awaryjną. Lista pochodzi z klienta gry, a serwer nie może niezależnie potwierdzić jej kompletności. 
-## Umowa dla przyszłego pluginu
-POST /api/boss-week/kc JSON z tokenem istniejącego parowania radia, player (bieżący nick), clan ("Mennica"), member (true tylko po sprawdzeniu głównego ClanSettings oraz findMember), contest (round.id), boss (Scurrius, Vorkath, Zulrah), kc (łączny osobisty numer KC z komunikatu gry), ts (czas Unix w ms). Jeden zaakceptowany numer daje jeden punkt. Unikalność po nicku, bossie i KC we wszystkich rundach. Bez przypisywania KC sprzed synchronizacji, po zakończeniu lub ponad dwie minuty wstecz. Wynik oparty na deklaracji klienta i zgodnym sparowanym nicku, bez niezależnej weryfikacji Jagex. Przed włączeniem nagród sprawdzić przypisanie kont, ponowne użycie nicków, walki grupowe, utratę połączenia i opóźnienia. Brak automatycznych importów WOM. 
-## Przed publikacją
-Na osobnej D1 sprawdzić uprawnienia, termin, pauzę, duplikaty, skład wygasły, konto gościa, zmianę postaci i powtórną wysyłkę. Porównać nagłówek w 1080p i 1440p oraz na telefonie, sprawdzić radio, czat, kalendarz i pozycjonowanie szczegółów. Powrót przez revert commita bez kasowania danych.
-Grafiki z https://oldschool.runescape.wiki/w/Boss — Scurrius.png, Zulrah_(serpentine).png i Vorkath.png, Jagex.
-## Uwierzytelnienie sesji pluginu
-POST /api/boss-week/session przyjmuje token parowania, nick, clan=Mennica, member=true oraz members z pełnym składem pobranym przez ClanSettings.getMembers(). Serwer weryfikuje powiązanie tokenu z nickiem, wymaga obecności sparowanej postaci na liście, normalizuje i automatycznie nadpisuje skład. Każdy sparowany członek z włączonym opt-in może odświeżyć tę listę. Bez members endpoint zachowuje zgodność ze starszym pluginem i sprawdza dotychczasowy skład. Zwraca tylko aktywną rundę i cele; działa przy ukrytym pasku, a publiczny GET nie ujawnia ukrytej rundy. Potem plugin wysyła POST /api/boss-week/kc.
+## RuneLite
+Po włączeniu połączenia ze stroną i sparowaniu radia plugin zgłasza KC obsługiwanych bossów automatycznie. Nie pobiera ani nie przesyła listy klanu. POST /api/boss-week/session weryfikuje token i odpowiada z aktywną rundą oraz celami. POST /api/boss-week/kc sprawdza tę samą sparowaną tożsamość, aktywną rundę, bossa, czas i unikalność zdarzenia. Jeden zaakceptowany numer KC daje jeden punkt.
+
+Plugin odczytuje komunikaty systemowe RuneLite GAMEMESSAGE i SPAM. Panel diagnostyczny losuje bossa z tej samej puli i pokazuje stan zgłoszenia. Zdarzenie diagnostyczne może dodać punkt do aktywnej rundy.
+
+## Katalog i grafiki
+Katalog zawiera 22 bossów. Zmiany listy synchronizuj w routes/boss-week.mjs, formularzu boss-week-admin.js i BossWeekManager.java. Portrety znajdują się w public/boss-week. Źródło grafik: [OSRS Wiki](https://oldschool.runescape.wiki/w/Boss), grafiki Jagex.
+
+Podgląd bossa pokazuje postęp, stan i czas rundy, największy wkład oraz ostatnie zgłoszenia. Otwiera się na hover lub po kliknięciu.

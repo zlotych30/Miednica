@@ -105,3 +105,16 @@ html[data-mennica-layout-profile="1440p"] #mennicaBoss img{height:68px;width:95p
 @media(max-width:980px){#mennicaBoss .bw-card{padding:9px 12px;gap:7px}#mennicaBoss img{width:52px}#mennicaBoss .bw-top{font-size:12px}}
 @media(max-width:760px){#mennicaBoss{flex-direction:column;max-width:440px}.bw-admin .bw-grid{display:block}.bw-admin section{padding:15px}}
 @media(prefers-reduced-motion:reduce){#mennicaBoss .bw-track i{transition:none}}
+/* Boss roster and compact hover panel. */
+#mennicaBoss{flex-wrap:wrap}
+#mennicaBoss .bw-card{flex:1 1 max(200px,28%)}
+.bw-detail{width:min(360px,calc(100vw - 14px));padding:12px 14px;border-radius:4px}
+.bw-detail-head{grid-template-columns:42px minmax(0,1fr) auto;gap:8px}
+.bw-detail-head img{width:42px;height:38px}
+.bw-detail h2{font-size:21px}
+.bw-detail-score{margin-top:5px}
+.bw-detail-score strong{font-size:25px}
+.bw-detail-timing{margin-top:8px;padding:6px 0}
+.bw-admin #bosses{max-height:360px;overflow:auto;scrollbar-gutter:stable;padding:2px}
+.bw-admin #bosses input:disabled{opacity:.55}
+@media (max-width:760px){#mennicaBoss .bw-card{flex:1 1 auto}}

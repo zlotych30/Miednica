@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id);
- const names=['Scurrius','Zulrah','Vorkath'];
+ const names=["Scurrius","Zulrah","Vorkath","Giant Mole","Dagannoth Supreme","Dagannoth Rex","Dagannoth Prime","Sarachnis","Kalphite Queen","Kree'arra","Commander Zilyana","General Graardor","K'ril Tsutsaroth","The Hueycoatl","Corporeal Beast","Nex","Chaos Fanatic","Scorpia","King Black Dragon","Chaos Elemental","Callisto","Venenatis"];
  const fmt=n=>n.toLocaleString('pl-PL');
  const zone='Europe/Warsaw';
  const date=t=>new Date(t).toLocaleString('sv-SE',{timeZone:zone}).slice(0,16).replace(' ','T');
@@ -21,7 +21,11 @@
  };
  names.forEach((name,i)=>{
    const line=document.createElement('label');line.className='bw-boss-option';
-   line.innerHTML='<input type="checkbox" checked id="use'+i+'"><img alt="" src="/boss-week/'+name+'.png"><span>'+name+'</span><input aria-label="Cel KC dla '+name+'" type="number" min="1" max="10000000" id="goal'+i+'" value="'+[1000,500,400][i]+'">';
+   line.innerHTML='<input type="checkbox" '+(i<3?'checked ':'')+'id="use'+i+'"><img alt="" loading="lazy" src="/boss-week/'+name+'.png"><span>'+name+'</span><input aria-label="Cel KC dla '+name+'" type="number" min="1" max="10000000" id="goal'+i+'" value="'+([1000,500,400][i]??100)+'">';
+   const selected=line.querySelector('input[type="checkbox"]'), goal=line.querySelector('input[type="number"]');
+   const sync=()=>{goal.disabled=!selected.checked;goal.required=selected.checked};
+   selected.addEventListener('change',sync);
+   sync();
    $('bosses').append(line);
  });
  $('start').value=date(Date.now());$('end').value=date(Date.now()+604800000);

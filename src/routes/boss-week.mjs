@@ -1,7 +1,7 @@
 import {isAdmin,sha256} from '../auth.mjs';
 import {gameNick, ensurePairedNickTables} from '../storage/radio-paired-nick.mjs';
 
-const bosses=['Scurrius','Zulrah','Vorkath'];
+const bosses=["Scurrius","Zulrah","Vorkath","Giant Mole","Dagannoth Supreme","Dagannoth Rex","Dagannoth Prime","Sarachnis","Kalphite Queen","Kree'arra","Commander Zilyana","General Graardor","K'ril Tsutsaroth","The Hueycoatl","Corporeal Beast","Nex","Chaos Fanatic","Scorpia","King Black Dragon","Chaos Elemental","Callisto","Venenatis"];
 const key=s=>typeof s==='string'&&gameNick(s)?.replace(/[_ ]+/g,' ').trim().toLowerCase();
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 const fail=(msg,status=400)=>reply({error:msg},status);
