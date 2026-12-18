@@ -59,11 +59,6 @@ export async function handleRadioPairing(request,env,url){
           return Response.json({ error: "Invalid pairing confirmation." }, { status: 400, headers: { "Cache-Control": "no-store" } });
         }
         const now = Date.now();
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
-        const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
-        if (!listener) {
-          return Response.json({ error: "Turn on the radio on the website before connecting RuneLite." }, { status: 403, headers: { "Cache-Control": "no-store" } });
-        }
         const codeHash = await sha256(code);
         const pairing = await env.DB.prepare("SELECT token_hash FROM radio_plugin_pair_requests WHERE code_hash = ? AND expires_at > ?").bind(codeHash, now).first();
         if (!pairing) {
