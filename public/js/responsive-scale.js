@@ -47,33 +47,40 @@
         );
     }
 
+    // Choose once per document, from screen metrics only. A viewport resize
+    // must never switch the CSS composition. Native screen sizes take priority
+    // over DPR estimates, which may include browser zoom.
+    function detectMonitorProfile() {
+        const sw = window.screen.width || 0;
+        const sh = window.screen.height || 0;
+        const matches = (w, h, tw, th) =>
+            Math.abs(w - tw) <= 32 && Math.abs(h - th) <= 24;
+        if (matches(sw, sh, 2560, 1440)) return '1440p';
+        if (matches(sw, sh, 1920, 1080)) return '1080p';
+        if (matches(sw * initialDpr, sh * initialDpr, 2560, 1440)) return '1440p';
+        if (matches(sw * initialDpr, sh * initialDpr, 1920, 1080)) return '1080p';
+        if (sw >= 2500) return '1440p';
+        if (sw >= DESKTOP_MIN_WIDTH) return '1080p';
+        return 'compact';
+    }
+
+    const profile = detectMonitorProfile();
+
     function applyScale() {
         framePending = false;
-
         const viewport = getEffectiveViewport();
-        // Screen dimensions are CSS pixels on desktop; DPR also covers OS scaling.
-        // Check both representations, preferring the native CSS screen size.
+        const wideDesktop = profile === '1440p';
+        const fhdMonitor = profile === '1080p';
+        const desktopReference = wideDesktop || fhdMonitor;
         const sw = window.screen.width || viewport.width;
-        const sh = window.screen.height || viewport.height;
-        const matches = (w,h,targetW,targetH) => Math.abs(w-targetW)<=32 && Math.abs(h-targetH)<=24;
-        const nativeQhd = matches(sw,sh,2560,1440);
-        const nativeFhd = matches(sw,sh,1920,1080);
-        const physicalQhd = matches(sw*initialDpr,sh*initialDpr,2560,1440);
-        const physicalFhd = matches(sw*initialDpr,sh*initialDpr,1920,1080);
-        const qhdMonitor = nativeQhd || physicalQhd;
-        const fhdMonitor = !qhdMonitor && (nativeFhd || physicalFhd);
-        const desktopReference = fhdMonitor || qhdMonitor || viewport.width >= DESKTOP_MIN_WIDTH;
-        const fitScale = desktopReference ? DESKTOP_REFERENCE_ZOOM * (fhdMonitor ? Math.min(1920, viewport.width * 1920/sw) : viewport.width) / DESKTOP_REFERENCE_WIDTH : calculateFit(viewport);
-        const wideDesktop = qhdMonitor || viewport.width >= DESKTOP_REFERENCE_WIDTH ||
-            (sw >= 2500 && viewport.width >= 2400);
+        const fitScale = fhdMonitor
+            ? DESKTOP_REFERENCE_ZOOM * Math.min(1920, viewport.width * 1920 / sw) / DESKTOP_REFERENCE_WIDTH
+            : calculateFit(viewport);
         const scale = wideDesktop ? 1 : Math.max(MIN_SCALE, fitScale * (fhdMonitor ? FULL_HD_SCALE_FACTOR : 1));
         const mode = desktopReference ? 'desktop-reference' : fitScale >= 0.9999
             ? 'natural'
-            : fitScale < MIN_SCALE
-                ? 'scroll'
-                : 'scaled';
+            : fitScale < MIN_SCALE ? 'scroll' : 'scaled';
         const scaleValue = scale.toFixed(4);
-        const profile = wideDesktop ? '1440p' : desktopReference ? '1080p' : 'compact';
         const state = mode + ':' + scaleValue + ':' + profile;
 
         if (state === lastAppliedState) return;
