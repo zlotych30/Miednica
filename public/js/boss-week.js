@@ -35,7 +35,7 @@
  function render(next){
    if(!round||round.id!==next?.id||!next){hide();root.replaceChildren()}
    round=next;
-   label.textContent=round?round.title+(round.stale&&round.phase==='active'?' · Oczekiwanie na skład':'')+(names[round.phase]?' · '+names[round.phase]:''):'Boss tygodnia';
+   label.textContent=round?round.title+(names[round.phase]?' · '+names[round.phase]:''):'Boss tygodnia';
    if(!round){root.innerHTML='<div class="bw-note">Brak aktywnego wyzwania</div>';return}
    for(const [boss,goal] of Object.entries(round.goals)){
      if(!Object.hasOwn(colors,boss))continue;

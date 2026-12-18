@@ -32,8 +32,6 @@
  async function load(id){
    data=await request(api+(id?'?id='+encodeURIComponent(id):''));
    round=data.round;
-   $('members').value=data.members.join('\n');
-   $('sync').textContent=data.sync?'Potwierdzono '+date(data.sync).replace('T',' ')+' · '+data.members.length+' osób'+(Date.now()-data.sync>=86400000?' · Wygasło':''):'Brak potwierdzonego składu';
    $('rounds').replaceChildren(...data.rounds.map(c=>new Option(c.title+' · '+date(c.start).slice(0,10),c.id,false,c.id===round?.id)));
    $('info').textContent=round?[status[round.phase],round.hidden?'Ukryty':'Widoczny',date(round.start).replace('T',' '),date(round.end).replace('T',' ')].join(' · '):'Utwórz pierwsze wyzwanie.';
    $('controls').hidden=$('scores').hidden=!round;
@@ -78,14 +76,6 @@
  $('adjust').onsubmit=e=>{
    e.preventDefault();
    if(confirm('Zapisać korektę wyniku?'))save('adjust',{boss:$('boss').value,player:$('player').value,reason:$('reason').value,delta:Number($('delta').value)});
- };
- $('import').onclick=async()=>{
-   try{const rows=await request('/clan-members.json');$('members').value=rows.map(x=>x.name).join('\n');message('Lista wczytana. Sprawdź nicki przed potwierdzeniem.')}
-   catch(e){message(e.message)}
- };
- $('roster').onclick=()=>{
-   const list=$('members').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-   if(confirm('Czy lista '+list.length+' postaci odpowiada składowi Mennicy w grze?'))save('roster',{names:list});
  };
  for(const action of ['visibility','pause','finish','reset'])$(action).onclick=()=>{
    if(action==='finish'&&!confirm('Zamknąć konkurs i zablokować wynik?'))return;
