@@ -20,6 +20,8 @@
     const DESKTOP_REFERENCE_WIDTH = 2560;
     const DESKTOP_REFERENCE_ZOOM = 1.2;
     const DESKTOP_MIN_WIDTH = 1920;
+    // Full HD: reproduce 80% of the previous page magnification.
+    const FULL_HD_SCALE_FACTOR = 0.8;
     const root = document.documentElement;
     const initialDpr = Math.max(1, window.devicePixelRatio || 1);
     let framePending = false;
@@ -54,7 +56,7 @@
         // Wide desktop uses native layout dimensions instead of magnifying the render tree.
         const wideDesktop = viewport.width >= DESKTOP_REFERENCE_WIDTH ||
             (window.screen.width >= 2500 && viewport.width >= 2400);
-        const scale = wideDesktop ? 1 : Math.max(MIN_SCALE, fitScale);
+        const scale = wideDesktop ? 1 : Math.max(MIN_SCALE, fitScale * (desktopReference ? FULL_HD_SCALE_FACTOR : 1));
         const mode = desktopReference ? 'desktop-reference' : fitScale >= 0.9999
             ? 'natural'
             : fitScale < MIN_SCALE
