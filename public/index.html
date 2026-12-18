@@ -36,7 +36,9 @@
     <link rel="stylesheet" href="/css/responsive-scale.css">
     <link rel="stylesheet" href="/css/clan-achievements.css">
     <link rel="stylesheet" href="/css/boss-week.css">
+    <link rel="stylesheet" href="/css/admin-events-entry.css">
     <script defer src="/js/boss-week.js"></script>
+    <script defer src="/js/admin-events-entry.js"></script>
 </head>
 <body>
 <div id="clan-roster-ticker" aria-label="Lista członków klanu">
@@ -385,6 +387,18 @@
         </div>
 
         <div id="mennicaBoss" aria-label="Wspólny cel klanowy"><div class="bw-note">Pobieranie wyników…</div></div>
+        <section id="bossWeekAdminEntry" class="bw-admin-entry" aria-label="Administracja wydarzeniami">
+            <button type="button" class="bw-admin-trigger" id="bwAdminTrigger">Zarządzanie wydarzeniami</button>
+            <form id="bwAdminLogin" class="bw-admin-login" hidden>
+                <label for="bwAdminPassword">Hasło administratora</label>
+                <div class="bw-admin-login-row">
+                    <input id="bwAdminPassword" type="password" autocomplete="current-password" required>
+                    <button type="submit">Zaloguj</button>
+                </div>
+            </form>
+            <a id="bwDiscordEventsLink" class="bw-admin-discord-link" href="https://discord.com/events/411148241443487754" target="_blank" rel="noopener noreferrer" hidden>Otwórz panel wydarzeń w Discordzie ↗</a>
+            <p id="bwAdminStatus" role="status" aria-live="polite"></p>
+        </section>
         <template id="bwLegacyGe">
         <div class="osrs-ge-row">
             <a href="https://prices.runescape.wiki/osrs/item/20997" target="_blank" rel="noopener noreferrer" class="osrs-inventory-widget" title="Twisted bow (ID: 20997)">

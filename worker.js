@@ -123,10 +123,9 @@ export default {
     const adminTreesResponse = await handleAdminTrees(request,env,url);
     if (adminTreesResponse) return adminTreesResponse;
 
-    // 8. Przekierowanie /admin na public/admin.html
-    if (url.pathname === "/admin") {
-      const adminUrl = new URL("/admin.html", url.origin);
-      return env.ASSETS.fetch(new Request(adminUrl, request));
+    // Stary ogólny panel administratora został usunięty.
+    if (url.pathname === "/admin" || url.pathname === "/admin.html") {
+      return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
     }
 
     // 9. Pliki statyczne
