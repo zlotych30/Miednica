@@ -99,6 +99,20 @@ export default {
    }
   }
   console.log('D1_LOCAL_LISTENER_INDEX_AUDIT',JSON.stringify(listenerIndexAudit));
-  return Response.json({statusResults:results,voteResults,sqlAudit,telemetryAudit,listenerIndexAudit});
+  const retentionAudit=[];
+  for(const size of [0,4999,5000,5001,5100]){
+   for(const optimized of [false,true]){
+    const table='retention_'+size+'_'+Number(optimized);
+    await db.prepare('CREATE TABLE '+table+'(id INTEGER PRIMARY KEY AUTOINCREMENT,message TEXT NOT NULL,created_at INTEGER NOT NULL)').run();
+    await db.prepare('WITH RECURSIVE seq(n) AS (SELECT 1 WHERE ?>0 UNION ALL SELECT n+1 FROM seq WHERE n<?) INSERT INTO '+table+'(id,message,created_at) SELECT n*2,\'event\',n FROM seq').bind(size,size).run();
+    const sql=optimized?'DELETE FROM '+table+' WHERE id < (SELECT id FROM '+table+' ORDER BY id DESC LIMIT 1 OFFSET 4999)':'DELETE FROM '+table+' WHERE id NOT IN (SELECT id FROM '+table+' ORDER BY id DESC LIMIT 5000)';
+    const r=await db.prepare(sql).run();
+    const state=await db.prepare('SELECT COUNT(*) AS count,MIN(id) AS oldest,MAX(id) AS newest FROM '+table).first();
+    if(state.count!==Math.min(size,5000)||state.oldest!==(size?2*Math.max(1,size-4999):null)||state.newest!==(size?size*2:null))throw Error('Retention mismatch');
+    retentionAudit.push({size,optimized,read:r.meta?.rows_read??null,written:r.meta?.rows_written??null,state});
+   }
+  }
+  console.log('D1_LOCAL_RETENTION_AUDIT',JSON.stringify(retentionAudit));
+  return Response.json({statusResults:results,voteResults,sqlAudit,telemetryAudit,listenerIndexAudit,retentionAudit});
  }
 };
