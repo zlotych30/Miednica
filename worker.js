@@ -35,7 +35,7 @@ import { isDJ } from "./src/auth.mjs";
 
 // --- Bezpieczne logowanie administratora: haslo w D1, sesja w ciasteczku HttpOnly ---
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const rosterResponse = await handleClanRoster(request,env,url);
     if (rosterResponse) return rosterResponse;
@@ -63,7 +63,7 @@ export default {
     const headerAnnouncementsResponse = await handleHeaderAnnouncements(request,env,url);
     if (headerAnnouncementsResponse) return headerAnnouncementsResponse;
 
-    const chatResponse = await handleChat(request,env,url);
+    const chatResponse = await handleChat(request,env,url,ctx);
     if (chatResponse) return chatResponse;
 
     const weeklyResetResponse = await handleWeeklyReset(request,env,url);
