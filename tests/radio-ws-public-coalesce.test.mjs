@@ -85,3 +85,55 @@ test('late WS cannot recreate expired/removed listener, flag off and malformed m
  f.env.RADIO_PRESENCE_WS_ENABLED='false';const disabled=socket();await f.hub.webSocketMessage(disabled,msg(1));assert.equal(disabled.closed.at(-1)[0],1008);
  f.db.close();
 });
+
+
+test('steady presence fast path: five sizes, HTTP and WS, exact count and flag rollback',async()=>{
+ for(const size of [1,10,25,50,100]){
+  const f=fixture(size);
+  const a=f.metrics();
+  for(let i=0;i<size;i++)assert.equal((await post(f,i)).count,size);
+  const b=f.metrics();
+  f.env.RADIO_PRESENCE_STEADY_READY='true';
+  const after=await Promise.all(Array.from({length:size},(_,i)=>post(f,i)));
+  assert.ok(after.every(r=>r.success&&r.count===size));
+  const c=f.metrics();
+  const sockets=Array.from({length:size},socket);
+  await Promise.all(sockets.map((s,i)=>f.hub.webSocketMessage(s,msg(i))));
+  assert.ok(sockets.every(s=>s.messages.at(-1).success&&s.messages.at(-1).count===size));
+  const d=f.metrics();
+  f.env.RADIO_PRESENCE_STEADY_READY='false';
+  for(let i=0;i<size;i++)assert.equal((await post(f,i)).count,size);
+  const e=f.metrics();
+  assert.deepEqual(delta(a,b),{statements:7*size,writes:size});
+  assert.deepEqual(delta(b,c),{statements:4*size,writes:size});
+  assert.deepEqual(delta(c,d),delta(b,c));
+  assert.deepEqual(delta(d,e),delta(a,b));
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_plugin_listener_events').get().n,0);
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_queue').get().n,2);
+  console.log('STEADY_PRESENCE_LOCAL_AUDIT '+JSON.stringify({size,before:delta(a,b),http:delta(b,c),ws:delta(c,d),rollback:delta(d,e)}));
+  f.db.close();
+ }
+});
+test('steady presence still reconciles expiry, joins, status drift, and last departure',async()=>{
+ const f=fixture(2);
+ f.env.RADIO_PRESENCE_STEADY_READY='true';
+ f.db.prepare('UPDATE radio_listeners SET last_seen=? WHERE client_id=?').run(Date.now()-46000,id(1));
+ const s=socket();await f.hub.webSocketMessage(s,msg(0));
+ assert.equal(s.messages.at(-1).count,1);
+ assert.equal(f.db.prepare('SELECT listener_count FROM radio_plugin_status').get().listener_count,1);
+ const late=socket();await f.hub.webSocketMessage(late,msg(1));
+ assert.equal(late.messages.at(-1).success,false);
+ assert.equal((await post(f,1)).count,2);
+ assert.equal(f.db.prepare('SELECT listener_count FROM radio_plugin_status').get().listener_count,2);
+ assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_plugin_listener_events').get().n,1);
+ f.db.exec('UPDATE radio_listener_status SET has_listeners=0');
+ assert.equal((await post(f,0)).count,2);
+ assert.equal(f.db.prepare('SELECT has_listeners FROM radio_listener_status').get().has_listeners,1);
+ assert.equal((await post(f,1,false)).count,1);
+ assert.equal((await post(f,0,false)).count,0);
+ assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_queue').get().n,0);
+ assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_plugin_events').get().n,1);
+ assert.equal(f.db.prepare('SELECT has_listeners FROM radio_listener_status').get().has_listeners,0);
+ assert.equal(f.db.prepare('SELECT listener_count FROM radio_plugin_status').get().listener_count,0);
+ f.db.close();
+});

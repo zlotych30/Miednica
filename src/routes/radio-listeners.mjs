@@ -14,6 +14,11 @@ export async function handleRadioListeners(request,env,url,ctx,transport=null){
         if(refreshOnly&&(body.enabled!==true||env.RADIO_EXACT_COUNT_SCHEMA_READY!=="true"))return Response.json({success:false},{status:409});
         let row;
         if (env.RADIO_EXACT_COUNT_SCHEMA_READY === "true") {
+          // Opt-in: prove stable, nonempty presence in the same atomic batch
+          // as mutation/expiry. No process cache or extra freshness window.
+          const steadyCheck = body.enabled === true &&
+            env.RADIO_HEARTBEAT_SCHEMA_READY === "true" &&
+            env.RADIO_PRESENCE_STEADY_READY === "true";
           // D1 batch is atomic: no other writer can insert an expired row
           // between cleanup and reading the trigger-maintained exact total.
           const mutation = refreshOnly
@@ -24,11 +29,20 @@ export async function handleRadioListeners(request,env,url,ctx,transport=null){
           const results = await env.DB.batch([
             mutation,
             ...listenerCleanupStatements(env, now - 45000),
-            env.DB.prepare("SELECT count FROM radio_listener_exact_count WHERE id = 1")
+            env.DB.prepare(steadyCheck
+              ? "SELECT count, (SELECT listener_count FROM radio_plugin_status WHERE id=1) AS plugin_count, (SELECT has_listeners FROM radio_listener_status WHERE id=1) AS has_listeners FROM radio_listener_exact_count WHERE id=1"
+              : "SELECT count FROM radio_listener_exact_count WHERE id = 1")
           ]);
           if(refreshOnly&&Number(results[0].meta?.changes||0)!==1)return Response.json({success:false},{status:409});
           row = results.at(-1).results[0];
           if (!Number.isSafeInteger(row?.count) || row.count < 0) throw new Error('Exact listener count schema not initialized');
+          // Both statuses were already reconciled at this transaction's
+          // linearization point. Missing/mismatched status, zero listeners,
+          // disables and rejected renewals always retain the original path.
+          if (steadyCheck && row.count > 0 &&
+              row.plugin_count === Math.min(row.count, 50) && row.has_listeners === 1) {
+            return Response.json({ success: true, count: row.count }, { headers: { "Cache-Control": "no-store" } });
+          }
         } else {
           if (body.enabled === true) {
             await env.DB.prepare(
@@ -131,3 +145,4 @@ export async function handleRadioListeners(request,env,url,ctx,transport=null){
 
   return null;
 }
+

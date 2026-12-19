@@ -67,3 +67,8 @@ Baseline [03c9abf](https://github.com/zlotych30/Miednica/commit/03c9abf22a740fda
 
 ## 2026-12-19 — WebSocket presence / public singleflight
 Baseline dfb78045e3badd445ff230bb7efeaecdcbfce14c; previous [native 5-size audit](https://github.com/zlotych30/Miednica/actions/runs/50522723317) and [D1 compatibility](https://github.com/zlotych30/Miednica/actions/runs/50522723279) passed. Local Node SQLite actual route test at 1/10/25/50/100 verifies one HTTP vs one WS renewal per listener, exact counts, unchanged pairing and own vote fields, public read does not persist, removed/expired listener never recreated, attachment rate limit after reconstruction, flag rollback. D1 statement counts are not native billing metadata. New native comparison measures actual local D1 separately in Worker and test-only DO; check exact CI result. No production config/plugin changes or real YouTube/RuneLite runtime validation.
+
+
+### Stable listener heartbeat fast path
+- Run `node --test tests/radio-ws-public-coalesce.test.mjs`: five sizes 1/10/25/50/100, unchanged contract/count, SQL 7→4 per stable heartbeat (HTTP and WS), one write per renewal, rollback, expired and removed session rejection, RuneLite announcements on join, drift reconciliation, queue reset at zero. No new schema or production config.
+- Native load matrix logs `NATIVE_STEADY_PRESENCE_AUDIT` with old HTTP / fast HTTP / fast WS / rollback D1 counts; separate isolated burst with stopped periodic schedulers. Verify actual rows_read/written rather than treating statement savings as billing savings.

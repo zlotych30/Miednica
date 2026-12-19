@@ -167,12 +167,23 @@ try{
  await metrics();
  const httpPresence=await Promise.all(clients.map(c=>request('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c)));
  const httpPresenceDO=await metrics();
+ const fastHttp=await Promise.all(clients.map(c=>request('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c,{'X-Local-Presence-Steady':'true'})));
+ const fastHttpDO=await metrics();
  const wsPresence=await Promise.all(clients.map(c=>c.socket.refreshPresence(c.id)));
  assert.ok(wsPresence.every(r=>r?.success===true&&r.count===size),'all WS renewals acknowledge exact count');
  const wsPresenceDO=await metrics();
  const presenceComparison={before:{http:size,ws:0,d1:sum([...httpPresence.map(r=>r.d1),httpPresenceDO])},after:{http:0,ws:size,d1:wsPresenceDO}};
  assert.ok(wsPresenceDO.written>=size,'DO writes metered');
  console.log('NATIVE_WS_PRESENCE_AUDIT '+JSON.stringify({size,...presenceComparison}));
+ const rollbackHttp=await Promise.all(clients.map(c=>request('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c)));
+ const rollbackDO=await metrics();
+ const steadyComparison={before:presenceComparison.before.d1,http:sum([...fastHttp.map(r=>r.d1),fastHttpDO]),ws:wsPresenceDO,rollback:sum([...rollbackHttp.map(r=>r.d1),rollbackDO])};
+ assert.equal(steadyComparison.before.statements,7*size);
+ assert.equal(steadyComparison.http.statements,4*size);
+ assert.equal(steadyComparison.ws.statements,4*size);
+ assert.equal(steadyComparison.rollback.statements,7*size);
+ for(const d1 of Object.values(steadyComparison))assert.equal(d1.written,size);
+ console.log('NATIVE_STEADY_PRESENCE_AUDIT '+JSON.stringify({size,...steadyComparison}));
  const publicBefore=await Promise.all(clients.map(c=>request('/api/radio?clientId='+c.id,undefined,'radio',c)));
  const beforeDO=await metrics();
  const publicAfter=await Promise.all(clients.map(c=>request('/api/radio?clientId='+c.id,undefined,'radio',c,{'X-Local-Public-Coalesce':'true'})));
@@ -181,7 +192,7 @@ try{
  assert.ok(afterDO.statements>0,'coalesced public read reached DO');
  const publicComparison={before:{http:size,d1:sum([...publicBefore.map(r=>r.d1),beforeDO])},after:{http:size,d1:sum([...publicAfter.map(r=>r.d1),afterDO])},do:afterDO};
  console.log('NATIVE_PUBLIC_COALESCE_AUDIT '+JSON.stringify({size,...publicComparison}));
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,publicComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));
@@ -192,3 +203,4 @@ try{
  unavailable.close();
  writeFileSync('realtime-load-raw.json',JSON.stringify({records,transport}));
 }
+
