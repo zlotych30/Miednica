@@ -5,6 +5,8 @@ on:
     paths:
       - 'migrations/**'
       - 'src/routes/radio-listeners.mjs'
+      - 'src/storage/radio-listener-expiry.mjs'
+      - 'scripts/radio-expiry-guard-schema.mjs'
       - 'src/routes/radio-telemetry.mjs'
       - 'src/routes/radio-skip.mjs'
       - 'tests/d1-local/**'
@@ -56,6 +58,8 @@ jobs:
           node -e 'const fs=require("fs"),assert=require("assert/strict");const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));assert.equal(r.length,25);console.log("D1_LOCAL_HEARTBEAT_TOTALS",JSON.stringify(r.map(({metrics,...totals})=>totals)));' "$RUNNER_TEMP/d1-heartbeat-audit.json"
           curl --fail --silent --show-error --max-time 120 http://127.0.0.1:8787/heartbeat-write-audit > "$RUNNER_TEMP/d1-heartbeat-write-audit.json"
           node -e 'const fs=require("fs"),assert=require("assert/strict");const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));assert.equal(r.length,40);assert.ok(r.every(x=>x.transitionChecks&&x.heartbeats===8*x.size));console.log("D1_LOCAL_HEARTBEAT_WRITE_TOTALS",JSON.stringify(r.map(({perRound,...totals})=>totals)));' "$RUNNER_TEMP/d1-heartbeat-write-audit.json"
+          curl --fail --silent --show-error --max-time 60 http://127.0.0.1:8787/guarded-heartbeat-audit > "$RUNNER_TEMP/guarded-heartbeat-audit.json"
+          node -e 'const fs=require("fs"),assert=require("assert/strict");const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));assert.equal(r.length,15);console.log("D1_LOCAL_GUARDED_HEARTBEAT_SUMMARY",JSON.stringify(r));' "$RUNNER_TEMP/guarded-heartbeat-audit.json"
       - name: Verify telemetry migration preserves existing progress
         working-directory: tests/d1-local
         run: |

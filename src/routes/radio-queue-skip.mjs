@@ -1,3 +1,4 @@
+import { cleanupRadioListeners } from "../storage/radio-listener-expiry.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
 export async function handleQueueSkip(request,env,url,ctx){
     // Mennica Radio: unanimous vote to remove one queued track without interrupting playback.
@@ -9,7 +10,7 @@ export async function handleQueueSkip(request,env,url,ctx){
         if (!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
         if (!Number.isSafeInteger(queueId) || queueId <= 0) return Response.json({ error: "Nieprawidłowy utwór w kolejce." }, { status: 400 });
         const now = Date.now();
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        await cleanupRadioListeners(env, now - 45000);
         const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
         if (!listener) return Response.json({ error: "Włącz radio, aby zagłosować." }, { status: 403 });
         const queued = await env.DB.prepare("SELECT id FROM radio_queue WHERE id = ? AND status = 'queued'").bind(queueId).first();

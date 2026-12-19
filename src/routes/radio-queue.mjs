@@ -1,3 +1,4 @@
+import { cleanupRadioListeners } from "../storage/radio-listener-expiry.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
 import { cookieValue, sha256, isDJ } from "../auth.mjs";
 import { pairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
@@ -48,7 +49,7 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           const { results: queue } = await env.DB.prepare(
             "SELECT q.id, q.video_id AS videoId, q.title, q.thumbnail_url AS thumbnailUrl, q.requested_by AS requestedBy, q.created_at AS createdAt, (SELECT COUNT(*) FROM radio_queue_skip_votes v WHERE v.queue_id = q.id) AS skipVoteCount, EXISTS(SELECT 1 FROM radio_queue_skip_votes v WHERE v.queue_id = q.id AND v.client_id = ?) AS skipVotedByMe FROM radio_queue q WHERE q.status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = q.video_id) ORDER BY COALESCE(q.queue_position, q.id) ASC, q.id ASC LIMIT 30"
           ).bind(clientId).all();
-          await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(Date.now() - 45000).run();
+          await cleanupRadioListeners(env, Date.now() - 45000);
           const now = Date.now();
           const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
           const listenerCount = Number(listeners?.count || 0);

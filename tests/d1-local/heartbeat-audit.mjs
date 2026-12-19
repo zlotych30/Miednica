@@ -1,3 +1,5 @@
+import { expiryGuardSchema, expiryGuardRemoveIndex, expiryGuardRollback } from "../../scripts/radio-expiry-guard-schema.mjs";
+import { cleanupRadioListeners } from "../../src/storage/radio-listener-expiry.mjs";
 import { exactListenerCountSchema } from '../../scripts/radio-exact-count-schema.mjs';
 import { handleRadioListeners } from '../../src/routes/radio-listeners.mjs';
 
@@ -91,7 +93,7 @@ export async function auditHeartbeat(env) {
   return Response.json(report);
 }
 
-async function auditTransitions(env) {
+async function auditTransitions(env, flags=['false','true','false']) {
   const db = env.DB;
   const assert = (condition, message) => { if (!condition) throw Error(message); };
   const count = async () => {
@@ -117,7 +119,7 @@ async function auditTransitions(env) {
     if (size) await db.batch(Array.from({length:size}, (_,i) => db.prepare('INSERT INTO radio_listeners VALUES (?,?)').bind(client(i),Date.now())));
   }
   const transitions = [];
-  for (const exact of ['false','true','false']) {
+  for (const exact of flags) {
     await seed(1,1);
     // Expired entries must be removed, an active client refreshed, repeated
     // heartbeat idempotent and explicit departure immediately reflected.
@@ -153,5 +155,74 @@ async function auditTransitions(env) {
     assert(status.listener_count===50 && announcements.count===0,'RuneLite cap mismatch');
   }
   assert(transitions.every(t=>JSON.stringify(t)===JSON.stringify(transitions[0])),'Rollback transition mismatch');
-  console.log('D1_LOCAL_EXACT_COUNT_TRANSITIONS',JSON.stringify({profiles:3,expiry:true,duplicate:true,lastListener:true,concurrent:true,pluginCap:true,rollback:true}));
+  console.log('D1_LOCAL_EXACT_COUNT_TRANSITIONS',JSON.stringify({profiles:flags.length,guarded:env.RADIO_EXPIRY_SCAN_GUARD_READY==='true',expiry:true,duplicate:true,lastListener:true,concurrent:true,pluginCap:true,rollback:true}));
+}
+
+export async function auditGuardedHeartbeat(env) {
+  const db=env.DB, report=[];
+  const apply=async stmts=>db.batch(stmts.map(sql=>db.prepare(sql)));
+  const flags={...env,RADIO_HEARTBEAT_SCHEMA_READY:'true',RADIO_EXACT_COUNT_SCHEMA_READY:'true',REALTIME_ENABLED:'false'};
+  const guarded={...flags,RADIO_EXPIRY_SCAN_GUARD_READY:'true'};
+  const baseline={...flags,RADIO_EXPIRY_SCAN_GUARD_READY:'false'};
+  const check=async expected=>{
+    const row=await db.prepare('SELECT COUNT(*) AS count, MIN(last_seen) AS oldest FROM radio_listeners').first();
+    const total=await db.prepare('SELECT count FROM radio_listener_exact_count WHERE id=1').first();
+    if(row.count!==expected||total.count!==expected)throw Error('Count drift '+JSON.stringify({row,total,expected}));
+    const bound=await db.prepare('SELECT lower_bound FROM radio_listener_expiry_guard WHERE id=1').first();
+    if(row.oldest!==null&&bound&&bound.lower_bound>row.oldest)throw Error('Unsafe lower bound');
+  };
+  const measureProfile=async(size,profile,profileFlags)=>{
+    const metrics=[], url=new URL('https://example.test/api/radio/listeners');
+    const req=new Request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:client(0),enabled:true})});
+    const res=await handleRadioListeners(req,{...profileFlags,DB:measure(db,metrics)},url);
+    const body=await res.json();
+    if(res.status!==200||body.success!==true||body.count!==size||res.headers.get('Cache-Control')!=='no-store')throw Error('Guard route mismatch '+JSON.stringify(body));
+    return {size,profile,statements:metrics.length,read:metrics.reduce((a,m)=>a+m.read,0),written:metrics.reduce((a,m)=>a+m.written,0)};
+  };
+  try {
+    await apply(exactListenerCountSchema);
+    for(const size of sizes){
+      await apply(expiryGuardRollback);
+      await db.prepare('DELETE FROM radio_listeners').run();
+      await db.batch(Array.from({length:size},(_,i)=>db.prepare('INSERT INTO radio_listeners VALUES (?,?)').bind(client(i),Date.now()-1000)));
+      await db.prepare('UPDATE radio_plugin_status SET listener_count=? WHERE id=1').bind(Math.min(size,50)).run();
+      await db.prepare('UPDATE radio_listener_status SET has_listeners=1 WHERE id=1').run();
+      const before=await measureProfile(size,'indexed',baseline);
+      await apply(expiryGuardSchema);
+      await apply(expiryGuardSchema);
+      await apply(expiryGuardRemoveIndex);
+      await check(size);
+      const after=await measureProfile(size,'guarded',guarded);
+      await check(size);
+      await apply(expiryGuardRollback);
+      const rollback=await measureProfile(size,'rollback',baseline);
+      if(before.written!==2||after.written!==1||rollback.written!==2||before.read!==rollback.read)throw Error('Unexpected steady route cost '+JSON.stringify({before,after,rollback}));
+      const index=await db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_radio_listeners_last_seen'").first();
+      if(!index)throw Error('Rollback did not restore timestamp index');
+      report.push(before,after,rollback);
+    }
+    await apply(expiryGuardSchema);
+    await apply(expiryGuardRemoveIndex);
+    await auditTransitions(guarded,['true']);
+    // Explicit deterministic cutoff: equality remains active, older row is purged.
+    await db.prepare('DELETE FROM radio_listeners').run();
+    const t=1000000, cutoff=t-45000;
+    await db.batch([db.prepare('INSERT INTO radio_listeners VALUES (?,?)').bind(client(0),cutoff),db.prepare('INSERT INTO radio_listeners VALUES (?,?)').bind(client(1),cutoff-1)]);
+    await cleanupRadioListeners(guarded,cutoff);
+    await check(1);
+    // Out-of-order direct timestamp update must lower the bound.
+    await db.prepare('UPDATE radio_listeners SET last_seen=? WHERE client_id=?').bind(cutoff-100000,client(0)).run();
+    await cleanupRadioListeners(guarded,cutoff);
+    await check(0);
+    // Missing singleton must conservatively scan, never hide expired rows.
+    await db.prepare('DELETE FROM radio_listener_expiry_guard').run();
+    await db.prepare('INSERT INTO radio_listeners VALUES (?,?)').bind(client(2),cutoff-1).run();
+    await cleanupRadioListeners(guarded,cutoff);
+    await check(0);
+    await apply(expiryGuardSchema);
+    await check(0);
+    console.log('D1_LOCAL_GUARDED_HEARTBEAT_TOTALS',JSON.stringify(report));
+    console.log('D1_LOCAL_GUARDED_HEARTBEAT_CHECKS',JSON.stringify({profiles:report.length,strictBoundary:true,backdated:true,missingSingleton:true,bootstrapReapply:true,rollback:true}));
+    return Response.json(report);
+  } finally { await apply(expiryGuardRollback); }
 }

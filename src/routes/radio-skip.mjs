@@ -1,3 +1,4 @@
+import { cleanupRadioListeners } from "../storage/radio-listener-expiry.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
 import { sha256 } from "../auth.mjs";
 export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
@@ -20,7 +21,7 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
         const pairing = await env.DB.prepare("SELECT client_id FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
         if (!pairing) return Response.json({ active: false, votes: 0, listeners: 0, voted: false }, { headers: { "Cache-Control": "no-store" } });
         const clientId = String(pairing.client_id || "");
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        await cleanupRadioListeners(env, now - 45000);
         const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
         if (!listener) return Response.json({ active: false, votes: 0, listeners: 0, voted: false }, { headers: { "Cache-Control": "no-store" } });
         const current = await env.DB.prepare("SELECT video_id, started_at FROM radio_state WHERE id = 1").first();
@@ -61,7 +62,7 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
         const pairing = await env.DB.prepare("SELECT client_id FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
         if (!pairing) return Response.json({ error: "Connect RuneLite to the Mennica website first." }, { status: 403, headers: { "Cache-Control": "no-store" } });
         const clientId = String(pairing.client_id || "");
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        await cleanupRadioListeners(env, now - 45000);
         const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
         if (!listener) return Response.json({ error: "Keep the Mennica website open and the radio turned on to vote." }, { status: 403, headers: { "Cache-Control": "no-store" } });
         const current = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();
@@ -106,7 +107,7 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
         const startedAt = Number(body.startedAt);
         if (!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
         const now = Date.now();
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+        await cleanupRadioListeners(env, now - 45000);
         const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
         if (!listener) return Response.json({ error: "Włącz radio, aby zagłosować." }, { status: 403 });
         const current = await env.DB.prepare("SELECT current_queue_id, video_id, started_at FROM radio_state WHERE id = 1").first();

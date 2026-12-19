@@ -89,7 +89,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        schema: [legacy, migrated]
+        schema: [legacy, migrated, guarded]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -110,11 +110,16 @@ jobs:
           set -euo pipefail
           STATE="$(mktemp -d)"
           CONFIG=wrangler.staging.local.jsonc
-          if [[ "$SCHEMA_PROFILE" == migrated ]]; then
+          if [[ "$SCHEMA_PROFILE" != legacy ]]; then
             node --input-type=module <<'JS'
           import {readFileSync,writeFileSync} from 'node:fs';
           const config=JSON.parse(readFileSync('wrangler.staging.local.jsonc','utf8').replace(/^\/\/[^\n]*\n/,''));
           for(const flag of ['RADIO_HEARTBEAT_SCHEMA_READY','RADIO_MODERATION_SCHEMA_READY','RADIO_SKIP_SCHEMA_READY','RADIO_PAIRING_SCHEMA_READY','CLUE_WALLET_SCHEMA_READY','RADIO_TELEMETRY_SCHEMA_READY'])config.vars[flag]='true';
+          if(process.env.SCHEMA_PROFILE==='guarded'){
+            config.main='tests/realtime-local/guarded-worker.mjs';
+            config.vars.RADIO_EXACT_COUNT_SCHEMA_READY='true';
+            config.vars.RADIO_EXPIRY_SCAN_GUARD_READY='true';
+          }
           writeFileSync('wrangler.staging.ci.jsonc',JSON.stringify(config,null,2));
           JS
             CONFIG=wrangler.staging.ci.jsonc
@@ -122,7 +127,7 @@ jobs:
           for FILE in migration_radio.sql migration_radio_listeners.sql migration_admin_auth.sql migration_messages.sql; do
             npx wrangler d1 execute DB --local --config "$CONFIG" --persist-to "$STATE" --file "$FILE"
           done
-          if [[ "$SCHEMA_PROFILE" == migrated ]]; then
+          if [[ "$SCHEMA_PROFILE" != legacy ]]; then
             for FILE in migrations/*.sql; do
               npx wrangler d1 execute DB --local --config "$CONFIG" --persist-to "$STATE" --file "$FILE"
             done
@@ -135,6 +140,9 @@ jobs:
             if curl -sf -o /dev/null http://127.0.0.1:8801/; then break; fi
             sleep 1
           done
+          if [[ "$SCHEMA_PROFILE" == guarded ]]; then
+            curl -fsS -X POST http://127.0.0.1:8801/__local-expiry-setup
+          fi
           node tests/realtime-local/worker-smoke.mjs | tee realtime-full-evidence.txt
       - uses: actions/upload-artifact@v4
         if: always()
