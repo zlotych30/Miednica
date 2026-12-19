@@ -1,0 +1,56 @@
+name: Realtime local integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [optimization/request-reduction]
+    paths:
+      - 'src/realtime/**'
+      - 'wrangler.realtime-test.jsonc'
+      - '.github/workflows/realtime-local.yml'
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install local runtime
+        run: npm install --no-save --package-lock=false wrangler@4 ws@8
+      - name: Local WebSocket smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --config wrangler.realtime-test.jsonc --port 8799 > realtime.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -s -o /dev/null http://127.0.0.1:8799/; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import WebSocket from 'ws';
+          const base = 'http://127.0.0.1:8799';
+          assert.equal((await fetch(base + '/api/realtime')).status,426);
+          function connect(origin) {
+            return new Promise((resolve,reject) => {
+              const ws = new WebSocket('ws://127.0.0.1:8799/api/realtime',{origin,handshakeTimeout:5000});
+              ws.once('open',()=>resolve(ws));
+              ws.once('error',reject);
+            });
+          }
+          await assert.rejects(connect('http://foreign.test'),/403/);
+          for(let i=0;i<2;i++){
+            const ws=await connect(base);
+            const closed=new Promise(resolve=>ws.once('close',resolve));
+            ws.send('unauthorized');
+            assert.equal(await closed,1008);
+          }
+          console.log('Local upgrade, origin rejection, read-only policy and reconnect passed');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realtime-local-log
+          path: realtime.log
