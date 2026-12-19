@@ -4,6 +4,9 @@ on:
     branches: [optimization/request-reduction]
     paths:
       - 'migrations/**'
+      - 'src/routes/radio-listeners.mjs'
+      - 'src/routes/radio-telemetry.mjs'
+      - 'src/routes/radio-skip.mjs'
       - 'tests/d1-local/**'
       - '.github/workflows/d1-local-rehearsal.yml'
   workflow_dispatch:
