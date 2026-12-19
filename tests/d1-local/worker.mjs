@@ -1,3 +1,4 @@
+import {handleRadioTelemetry} from '../../src/routes/radio-telemetry.mjs';
 import {handleRadioSkip} from '../../src/routes/radio-skip.mjs';
 import {sha256} from '../../src/auth.mjs';
 import {ensureRadioBanTables} from '../../src/storage/radio-moderation.mjs';
@@ -51,6 +52,27 @@ export default {
    voteResults.push({first,duplicate,browser,state,queue,votes});
   }
   console.log('D1_LOCAL_VOTE_SQL_AUDIT',JSON.stringify(sqlAudit));
-  return Response.json({statusResults:results,voteResults,sqlAudit});
+  await db.prepare('ALTER TABLE radio_queue ADD COLUMN title TEXT').run();
+  await db.prepare("UPDATE radio_queue SET title='Track' WHERE id=2").run();
+  const telemetryAudit=[];
+  for(const ready of ['false','true','false']){
+   const metrics=[];
+   const measured={prepare(sql){
+    const wrap=stmt=>({bind(...args){return wrap(stmt.bind(...args));},async run(){const r=await stmt.run();metrics.push({sql:sql.split(' ')[0],read:r.meta?.rows_read??null,written:r.meta?.rows_written??null});return r;},async first(){const r=await stmt.all();metrics.push({sql:sql.split(' ')[0],read:r.meta?.rows_read??null,written:r.meta?.rows_written??null});return r.results[0]??null;}});
+    return wrap(db.prepare(sql));
+   }};
+   const flags={...env,DB:measured,RADIO_TELEMETRY_SCHEMA_READY:ready};
+   const state=await db.prepare('SELECT video_id,started_at FROM radio_state WHERE id=1').first();
+   const origin='https://example.test';
+   const post=new Request(origin+'/api/radio/plugin/track-progress',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({videoId:state.video_id,startedAt:state.started_at,duration:180,currentTime:42,playing:true})});
+   const response=await handleRadioTelemetry(post,flags,new URL(post.url));
+   const get=new Request(origin+'/api/radio/plugin/current-track');
+   const read=await handleRadioTelemetry(get,flags,new URL(get.url));
+   const body=await read.json();
+   if(response.status!==200||read.status!==200||body.currentTime!==42||body.videoId!==state.video_id)throw Error('Telemetry API mismatch');
+   telemetryAudit.push({ready,metrics});
+  }
+  console.log('D1_LOCAL_TELEMETRY_SQL_AUDIT',JSON.stringify(telemetryAudit));
+  return Response.json({statusResults:results,voteResults,sqlAudit,telemetryAudit});
  }
 };
