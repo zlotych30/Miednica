@@ -107,10 +107,10 @@ export default {
     const radioPairingResponse = await handleRadioPairing(request,env,url);
     if (radioPairingResponse) return radioPairingResponse;
 
-    const radioSkipResponse = await handleRadioSkip(request,env,url,ensureRadioBanTables);
+    const radioSkipResponse = await handleRadioSkip(request,env,url,ensureRadioBanTables,ctx);
     if (radioSkipResponse) return radioSkipResponse;
 
-    const queueSkipResponse = await handleQueueSkip(request,env,url);
+    const queueSkipResponse = await handleQueueSkip(request,env,url,ctx);
     if (queueSkipResponse) return queueSkipResponse;
 
     const clueWalletResponse = await handleClueWallet(request,env,url,ensureRadioBanTables);
