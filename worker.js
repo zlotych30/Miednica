@@ -116,7 +116,7 @@ export default {
     const clueWalletResponse = await handleClueWallet(request,env,url,ensureRadioBanTables);
     if (clueWalletResponse) return clueWalletResponse;
 
-    const radioQueueResponse = await handleRadioQueue(request,env,url,ensureRadioBanTables);
+    const radioQueueResponse = await handleRadioQueue(request,env,url,ensureRadioBanTables,undefined,ctx);
     if (radioQueueResponse) return radioQueueResponse;
 
     const radioModerationResponse = await handleRadioModeration(request,env,url,ensureRadioBanTables);
