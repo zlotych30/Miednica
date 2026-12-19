@@ -58,3 +58,6 @@ Baseline: 03cdb8c03f75a550dec917ba692961964ac099f5, optimization/request-reducti
 
 ## 2026-12-19 — Native realtime radio and D1 matrix
 Baseline: 311675e20f5be33ae8b69bc7ab4b892ff783aa23; 147/147 Node tests and native Worker smoke passed ([backend](https://github.com/zlotych30/Miednica/actions/runs/50497350027), [native](https://github.com/zlotych30/Miednica/actions/runs/50497350020)). The new matrix adds pairing, revocation, wallet privacy, duplicate concurrent voting, queue moderation and migrated schema parity. Results must be read from its exact CI commit; no deployment or real plugin login is implied.
+
+## 2026-12-19 — Native load audit
+Baseline 14fccf7: 151/151 regression tests and both legacy/migrated native API matrices green ([backend](https://github.com/zlotych30/Miednica/actions/runs/50497989391), [native](https://github.com/zlotych30/Miednica/actions/runs/50497989464)). The new separate workflow runs native synthetic load cases, measures actual requests before/after, simulates transport failure and checks all snapshots after reconnect. The exact CI logs/artifacts establish results; do not infer production readiness from a local benchmark.

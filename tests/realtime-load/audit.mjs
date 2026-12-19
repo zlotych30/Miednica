@@ -1,0 +1,135 @@
+// Real HTTP and socket transport; actual shipped scheduler/client; virtual browsers (not full DOM/YouTube).
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createServer} from 'node:http';
+import vm from 'node:vm';
+import WebSocket from 'ws';
+const size=Number(process.argv[2]);
+assert.ok([1,10,25,50,100].includes(size));
+const base='http://127.0.0.1:8802', windowMs=65000;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let phase='setup',offline=false,inFlight=0;
+const records=[],transport=[],sockets=new Set(),heartbeatTimers=[];
+const unavailable=createServer((req,res)=>{res.writeHead(503,{'Retry-After':'5'});res.end('isolated transport outage');});
+unavailable.on('upgrade',(req,socket)=>socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'));
+await new Promise((resolve,reject)=>{unavailable.once('error',reject);unavailable.listen(8803,'127.0.0.1',resolve);});
+class NativeSocket extends WebSocket{
+ constructor(url){
+  assert.equal(new URL(url).origin,'ws://127.0.0.1:8802');
+  const attemptPhase=phase,blocked=offline;
+  super(blocked?'ws://127.0.0.1:8803/api/realtime':url,{origin:base,handshakeTimeout:5000});
+  sockets.add(this);transport.push({phase:attemptPhase,event:'attempt',blocked});
+  this.on('open',()=>transport.push({phase:attemptPhase,event:'open',blocked}));
+  this.on('error',()=>transport.push({phase:attemptPhase,event:'error',blocked}));
+  this.on('close',()=>sockets.delete(this));
+ }
+}
+const window={location:{href:base+'/'},WebSocket:NativeSocket,setTimeout,clearTimeout};
+for(const name of ['realtime-client','realtime-polling'])vm.runInNewContext(readFileSync('public/js/'+name+'.js','utf8'),{window,URL});
+const clients=Array.from({length:size},(_,i)=>({id:'load-client-'+String(i+1).padStart(4,'0'),latest:null,radio:null,chat:null,socket:null,available:false,received:0,lastSnapshotAt:0}));
+async function request(path,body,kind,client){
+ const started=performance.now(),recordPhase=phase;
+ inFlight++;
+ let status=0;
+ try{
+  const response=await fetch(base+path,{signal:AbortSignal.timeout(10000),...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
+  status=response.status;
+  const data=await response.json();
+  assert.equal(status,200,path);
+  if(kind==='radio'){assert.equal(data.listenerCount,size,'listener count');client.latest=data.state?.video_id??null;client.lastSnapshotAt=Date.now();}
+  if(kind==='chat')assert.ok(Array.isArray(data));
+  return data;
+ }catch(error){records.push({phase:recordPhase,kind,status,latencyMs:performance.now()-started,ok:false,error:String(error.message)});throw error;}
+ finally{inFlight--;}
+}
+async function tracked(path,body,kind,client){
+ const start=performance.now(),recordPhase=phase;
+ const data=await request(path,body,kind,client);
+ records.push({phase:recordPhase,kind,status:200,latencyMs:performance.now()-start,ok:true,client:client?.id});
+ return data;
+}
+async function until(predicate,label,timeout=30000){
+ const deadline=Date.now()+timeout;
+ while(!predicate()&&Date.now()<deadline)await sleep(50);
+ assert.ok(predicate(),label);
+}
+function start(c,useSocket){
+ c.radio=window.OSRS_REALTIME_POLLING.create({refresh:()=>tracked('/api/radio?clientId='+c.id,undefined,'radio',c),fallbackMs:3000,healthyMs:15000});
+ c.chat=window.OSRS_REALTIME_POLLING.create({refresh:()=>tracked('/api/chat',undefined,'chat',c),fallbackMs:10000,healthyMs:60000});
+ c.radio.start();c.chat.start();
+ if(useSocket){
+  c.socket=window.OSRS_REALTIME.createClient({
+   onAvailability(v){c.available=v;c.radio.setAvailable(v);c.chat.setAvailable(v);},
+   onInvalidate(topic){if(topic==='radio'){c.received++;c.radio.invalidate();}if(topic==='chat')c.chat.invalidate();}
+  });
+  c.socket.start();
+ }
+}
+function stop(c){c.radio?.stop();c.chat?.stop();c.socket?.stop();c.socket=null;}
+function heartbeat(c){
+ let running=false;
+ const run=async()=>{if(running)return;running=true;try{await tracked('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c);}catch{}finally{running=false;}};
+ heartbeatTimers.push(setInterval(run,15000));
+}
+const count=(p,k)=>records.filter(r=>r.phase===p&&r.kind===k&&r.ok).length;
+function percentile(values,p){const a=[...values].sort((a,b)=>a-b);return a.length?Math.round(a[Math.min(a.length-1,Math.ceil(a.length*p)-1)]*10)/10:null;}
+function stats(p,elapsedMs){
+ const rows=records.filter(r=>r.phase===p);
+ const counts=Object.fromEntries(['radio','chat','heartbeat'].map(k=>[k,count(p,k)]));
+ return {elapsedMs,counts,totalHttp:Object.values(counts).reduce((a,b)=>a+b,0),errors:rows.filter(r=>!r.ok).length,p50Ms:percentile(rows.filter(r=>r.ok).map(r=>r.latencyMs),0.50),p95Ms:percentile(rows.filter(r=>r.ok).map(r=>r.latencyMs),0.95)};
+}
+async function measure(name){
+ phase=name;const started=performance.now();await sleep(windowMs);
+ const elapsedMs=Math.round(performance.now()-started);phase=name+'-drain';
+ await until(()=>inFlight===0,'HTTP requests drained',15000);
+ return stats(name,elapsedMs);
+}
+try{
+ // Keep equal active listener populations throughout; startup is outside measured windows.
+ await Promise.all(clients.map(c=>tracked('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c)));
+ for(const c of clients){heartbeat(c);start(c,false);await sleep(8);}
+ await until(()=>clients.every(c=>c.latest==='abcdefghijk'),'baseline snapshots');
+ await sleep(2000);
+ const before=await measure('before');
+ for(const c of clients)stop(c);
+ await until(()=>inFlight===0,'baseline stopped');
+ phase='connect';
+ for(const c of clients){start(c,true);await sleep(8);}
+ await until(()=>clients.every(c=>c.available),'all native sockets open',30000);
+ await sleep(2000);
+ const after=await measure('after');
+ assert.ok(before.counts.radio>=size*15,'baseline polling too sparse');
+ assert.ok(after.counts.radio<=size*6,'healthy polling too frequent');
+ assert.ok(after.totalHttp<before.totalHttp*0.65,'HTTP reduction below 35%');
+ assert.equal(before.errors+after.errors,0);
+ // Cut actual sockets; reconnect attempts hit a controlled loopback HTTP 503.
+ phase='outage';offline=true;const outageStart=Date.now();
+ for(const ws of [...sockets])ws.terminate();
+ await until(()=>clients.every(c=>!c.available),'all clients detect disconnect');
+ const changed=await tracked('/api/radio/advance',{videoId:'abcdefghijk',startedAt:123},'mutation');
+ assert.deepEqual(changed,{success:true});
+ await until(()=>clients.every(c=>c.latest==='lmnopqrstuv'),'all clients reconcile through HTTP fallback',20000);
+ await sleep(6500);
+ assert.ok(clients.every(c=>records.filter(r=>r.phase==='outage'&&r.kind==='radio'&&r.client===c.id&&r.ok).length>=2),'fallback polling did not resume for every client');
+ const outageMs=Date.now()-outageStart,outage=stats('outage',outageMs);
+ assert.equal(outage.errors,0);assert.ok(transport.some(r=>r.phase==='outage'&&r.event==='error'&&r.blocked));
+ phase='recover';offline=false;const recoveryStart=Date.now();
+ await until(()=>clients.every(c=>c.available),'all clients reconnect',40000);
+ const reconnectMs=Date.now()-recoveryStart;
+ const current=await tracked('/api/radio?clientId='+clients[0].id,undefined,'control');
+ assert.equal(current.state.video_id,'lmnopqrstuv');
+ const prior=clients.map(c=>c.received),advanceStart=Date.now();
+ assert.deepEqual(await tracked('/api/radio/advance',{videoId:current.state.video_id,startedAt:current.state.started_at},'mutation'),{success:true});
+ await until(()=>clients.every((c,i)=>c.received>prior[i]&&c.latest==='12345678901'),'all clients receive invalidation and correct new snapshot',20000);
+ const fanoutMs=Date.now()-advanceStart;
+ const report={size,scope:'local Workerd + migrated D1; actual radio/chat scheduler and WebSocket helpers; synthetic active radio state and heartbeats; no DOM, YouTube, admin, telemetry or real RuneLite',before,after,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ assert.deepEqual(report.errors,[]);
+ console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
+ writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));
+}finally{
+ for(const c of clients)stop(c);
+ for(const timer of heartbeatTimers)clearInterval(timer);
+ for(const socket of [...sockets])socket.terminate();
+ unavailable.close();
+ writeFileSync('realtime-load-raw.json',JSON.stringify({records,transport}));
+}
