@@ -75,3 +75,100 @@ test('compare combined opt-in HTTP polling and shared realtime', async ({page},i
  const report={scenario:'combined opt-in, HTTP 503 fixture, mocked websocket, no active player',project:info.project.name,before,after,reduction:1-(after.total/after.elapsedMs)/(before.total/before.elapsedMs)};
  const path=info.outputPath('combined-request-audit.json');mkdirSync(dirname(path),{recursive:true});writeFileSync(path,JSON.stringify(report,null,2));console.log('COMBINED_REQUEST_AUDIT '+JSON.stringify(report));
 });
+
+
+// Successful, deterministic empty-site fixture. No production, external
+// network, actual YouTube playback or privileged login is involved.
+test('full request-reduction profile: successful idle and active presence plus HTTP recovery',async({page},info)=>{
+ test.setTimeout(300000);
+ const {stagingHtml}=await import('../../scripts/staging-profile.mjs');
+ const origin='http://127.0.0.1:4173',records=[],socketRecords=[],sockets=[];
+ let profile='off',phase='startup',active=false,accept=true;
+ const successBodies={
+  '/api/admin/status':{isAdmin:false,isDJ:false},
+  '/api/chat':[], '/api/clue/balance':{balance:0,hardBalance:0},
+  '/api/clan/roster':[{name:'Fixture',rank:'Recruit'}],
+  '/api/header-announcements':{announcements:{}},'/api/boss-week':{round:null},
+  '/api/discord/calendar':{events:[]},'/api/discord/events':{events:[]},
+  '/api/clan/achievements':{achievements:[],drops:[]},
+  '/api/wom/activity':[], '/api/wom/name-changes':[], '/api/news':[],
+  '/api/ge-prices':{data:{}}
+ };
+ await page.routeWebSocket('**/*',ws=>{
+  const u=new URL(ws.url());
+  if(u.pathname!=='/api/realtime'||!accept){ws.close({code:1013});return;}
+  const entry={ws,scope:u.searchParams.get('scope')};sockets.push(entry);
+  ws.onMessage(raw=>{
+   try{
+    const m=JSON.parse(String(raw));
+    if(m.type==='presence-refresh'&&entry.scope==='radio'){
+     socketRecords.push({phase,type:m.type});
+     ws.send(JSON.stringify({version:1,type:'presence-ack',requestId:m.requestId,success:active,count:active?1:0}));
+    }
+   }catch{}
+  });
+ });
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url()),method=route.request().method();
+  if(u.origin!==origin)return route.abort();
+  if(u.pathname.startsWith('/api/')){
+   let body,status=200;
+   if(u.pathname==='/api/radio/listeners'&&method==='POST'){
+    active=route.request().postDataJSON().enabled===true;
+    body={success:true,count:active?1:0};
+   }else if(u.pathname==='/api/radio'&&method==='GET'){
+    body={state:null,queue:[],listenerCount:active?1:0,pairedNick:null,serverNow:Date.now(),clueStandardSkipBalance:0,clueHardSkipBalance:0};
+   }else if(method==='GET'&&Object.hasOwn(successBodies,u.pathname))body=successBodies[u.pathname];
+   else{status=503;body={error:'unmodelled isolated endpoint'};}
+   records.push({phase,key:method+' '+u.pathname,status});
+   return route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
+  }
+  if(u.pathname==='/'&&profile!=='off'){
+   const response=await route.fetch();
+   return route.fulfill({response,body:stagingHtml(await response.text(),profile)});
+  }
+  return route.continue();
+ });
+ async function measure(label,duration){
+  phase=label;const start=Date.now();await page.waitForTimeout(duration);
+  const elapsedMs=Date.now()-start;phase='transition';
+  const counts={},unmodelled=[];
+  for(const r of records.filter(r=>r.phase===label)){counts[r.key]=(counts[r.key]||0)+1;if(r.status!==200)unmodelled.push(r.key);}
+  return {elapsedMs,counts,total:Object.values(counts).reduce((a,b)=>a+b,0),wsRenewals:socketRecords.filter(r=>r.phase===label).length,unmodelled};
+ }
+ async function toggleActive(){
+  await page.locator('#radioPowerBtn').evaluate(el=>el.click());
+  await expect.poll(()=>active).toBe(true);
+  await expect(page.locator('#radioListenerCount')).toHaveText('1');
+ }
+ await page.goto('/');await expect(page.locator('#mennicaRadioDock')).toHaveCount(1);
+ await page.waitForTimeout(10000);
+ const beforeIdle=await measure('before-idle',65000);
+ await toggleActive();
+ const beforeActive=await measure('before-active',33000);
+ // Reset mock session explicitly before navigation; old pagehide also disables.
+ await page.locator('#radioPowerBtn').evaluate(el=>el.click());
+ await expect.poll(()=>active).toBe(false);
+ profile='request-reduction';await page.reload();
+ await expect.poll(()=>sockets.some(s=>s.scope==='radio')).toBe(true);
+ await page.waitForTimeout(2000);
+ for(const s of sockets.filter(s=>s.scope==='radio'))s.ws.send(JSON.stringify({version:1,type:'presence-ready'}));
+ await expect(page.locator('#radioListenerCount')).toHaveText('0');
+ await page.waitForTimeout(8000);
+ const afterIdle=await measure('after-idle',65000);
+ await toggleActive();
+ const afterActive=await measure('after-active',33000);
+ expect(beforeIdle.counts['POST /api/radio/listeners']).toBeGreaterThanOrEqual(4);
+ expect(afterIdle.total).toBeLessThan(beforeIdle.total);
+ expect(afterIdle.counts['POST /api/radio/listeners']||0).toBeLessThan(beforeIdle.counts['POST /api/radio/listeners']);
+ expect(beforeActive.counts['POST /api/radio/listeners']).toBeGreaterThanOrEqual(2);
+ expect(afterActive.wsRenewals).toBeGreaterThanOrEqual(2);
+ expect(afterActive.counts['POST /api/radio/listeners']||0).toBe(0);
+ // Disconnect all transports and require the legacy HTTP heartbeat again.
+ accept=false;for(const s of sockets)s.ws.close({code:1012});
+ const fallback=await measure('fallback',20000);
+ expect(fallback.counts['POST /api/radio/listeners']).toBeGreaterThanOrEqual(1);
+ await expect(page.locator('#radioListenerCount')).toHaveText('1');
+ const report={scenario:'successful isolated empty-site fixture; active presence without player; external network blocked',project:info.project.name,beforeIdle,afterIdle,beforeActive,afterActive,fallback,scopedConnections:sockets.filter(s=>s.scope==='radio').length};
+ const path=info.outputPath('full-profile-request-audit.json');mkdirSync(dirname(path),{recursive:true});writeFileSync(path,JSON.stringify(report,null,2));console.log('FULL_PROFILE_REQUEST_AUDIT '+JSON.stringify(report));
+});
