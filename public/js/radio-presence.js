@@ -21,8 +21,8 @@ const OSRS_RADIO_PRESENCE = Object.freeze({
     entered=true;
     if(!lock)return direct(); // an unavailable lock must never stop presence
     const enabled=readEnabled(),now=clock();
-    let raw;
-    try{raw=storage.getItem(key);}catch(_){return send(enabled);}
+    let raw,generation;
+    try{raw=storage.getItem(key);generation=storage.getItem(key+':generation');}catch(_){return send(enabled);}
     let previous;
     try{previous=JSON.parse(raw||'null');}catch(_){}
     if(previous&&previous.enabled===enabled&&Number.isFinite(previous.at)&&
@@ -32,7 +32,7 @@ const OSRS_RADIO_PRESENCE = Object.freeze({
     const result=await send(enabled);
     // Do not suppress a retry after HTTP/network failures or malformed responses.
     if(result?.success===true&&Number.isSafeInteger(result.count)&&result.count>=0){
-     try{storage.setItem(key,JSON.stringify({enabled,at:now,count:result.count}));}catch(_){}
+     try{if(storage.getItem(key+':generation')===generation&&readEnabled()===enabled)storage.setItem(key,JSON.stringify({enabled,at:now,count:result.count}));}catch(_){}
     }
     return result;
    });
