@@ -1,0 +1,21 @@
+// Public invalidation messages only. Never serialize request bodies, sessions or D1 rows.
+const topics = new Set(["radio", "chat", "header-announcements", "boss-week", "discord-events"]);
+export function createInvalidation(topic) {
+  if (typeof topic !== "string" || !topics.has(topic)) {
+    throw new TypeError("Unsupported realtime topic");
+  }
+  return JSON.stringify({ version: 1, type: "invalidate", topic });
+}
+export function parseInvalidation(raw) {
+  if (typeof raw !== "string" || raw.length > 256) return null;
+  try {
+    const value = JSON.parse(raw);
+    if (!value || Array.isArray(value) || typeof value !== "object" ||
+        Object.keys(value).length !== 3 ||
+        value.version !== 1 || value.type !== "invalidate" ||
+        !topics.has(value.topic)) return null;
+    return { version: 1, type: "invalidate", topic: value.topic };
+  } catch {
+    return null;
+  }
+}
