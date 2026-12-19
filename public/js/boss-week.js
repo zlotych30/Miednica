@@ -168,7 +168,7 @@
      if(!r.ok)throw Error();
      render((await r.json()).round);
    }catch{label.textContent='Boss tygodnia · brak połączenia';if(!round)root.textContent='Nie udało się pobrać wyników.'}
-   finally{loading=false;if(!document.hidden){const delay=realtimePending?0:realtimeAvailable?60000:round?.phase==='active'?15000:60000;realtimePending=false;timer=setTimeout(refresh,delay)}}
+   finally{loading=false;if(!document.hidden){const delay=realtimePending?0:300000;realtimePending=false;timer=setTimeout(refresh,delay)}}
  }
  document.addEventListener('visibilitychange',refresh);refresh();
  if(realtimeEnabled){const factory=window.OSRS_REALTIME_SHARED||window.OSRS_REALTIME;if(factory){const client=factory.createClient({onInvalidate(topic){if(topic==='boss-week')refresh();},onAvailability(value){realtimeAvailable=value;refresh();}});client.start();}}
