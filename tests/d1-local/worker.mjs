@@ -21,6 +21,7 @@ export default {
    results.push({status:response.status,cache:response.headers.get('Cache-Control'),body:await response.json()});
   }
   const voteResults=[];
+  const sqlAudit=[];
   await db.prepare('ALTER TABLE radio_state ADD COLUMN current_queue_id INTEGER').run();
   await db.prepare('ALTER TABLE radio_state ADD COLUMN updated_at INTEGER').run();
   await db.prepare('CREATE TABLE radio_queue(id INTEGER PRIMARY KEY,video_id TEXT,status TEXT,queue_position INTEGER)').run();
@@ -32,6 +33,9 @@ export default {
    await db.prepare('DELETE FROM radio_queue').run();
    await db.prepare("INSERT INTO radio_queue VALUES (1,?,'playing',1),(2,'zyxwvutsrqp','queued',2)").bind(video).run();
    await db.prepare('UPDATE radio_state SET current_queue_id=1,video_id=?,started_at=123 WHERE id=1').bind(video).run();
+   let statements=0;
+   const countedDB={prepare(sql){statements++;return db.prepare(sql);},batch(items){return db.batch(items);},exec(sql){statements++;return db.exec(sql);}};
+   flags.DB=countedDB;
    const vote=async(path,body)=>{
     const req=new Request('https://example.test'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const res=await handleRadioSkip(req,flags,new URL(req.url),()=>ensureRadioBanTables(flags));
@@ -40,11 +44,13 @@ export default {
    const first=await vote('/api/radio/plugin/skip',{token,videoId:video,startedAt:123});
    const duplicate=await vote('/api/radio/plugin/skip',{token,videoId:video,startedAt:123});
    const browser=await vote('/api/radio/skip',{clientId:'client-test-456',videoId:video,startedAt:123});
+   sqlAudit.push({ready,statements});
    const state=await db.prepare('SELECT current_queue_id,video_id FROM radio_state WHERE id=1').first();
    const queue=(await db.prepare('SELECT id,status FROM radio_queue ORDER BY id').all()).results;
    const votes=await db.prepare('SELECT COUNT(*) AS count FROM radio_skip_votes').first();
    voteResults.push({first,duplicate,browser,state,queue,votes});
   }
-  return Response.json({statusResults:results,voteResults});
+  console.log('D1_LOCAL_VOTE_SQL_AUDIT',JSON.stringify(sqlAudit));
+  return Response.json({statusResults:results,voteResults,sqlAudit});
  }
 };
