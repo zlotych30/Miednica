@@ -33,3 +33,8 @@ Record exact DOM IDs, public globals, event payloads, localStorage keys, endpoin
 
 ## Boss tygodnia
 `#mennicaBoss`, `public/js/boss-week.js`, `public/css/boss-week.css` replace the GE row. `/admin/boss-tygodnia` and `/api/boss-week` are owned by `src/routes/boss-week.mjs`. See docs/BOSS-WEEK.md.
+
+## Radio presence sharing preparation (optimization/request-reduction)
+- `public/js/radio-presence.js` retains the 45s active-tab bookkeeping. The additional `reportSharedHeartbeat({storage,locks,key,clock,readEnabled,send})` helper is not called in the existing radio UI yet. The future caller must use a key scoped to the current listener client ID, update tab registration before reading aggregate enabled state, and invalidate cached results for explicit power/lifecycle transitions.
+- Only a successful response with a valid count and matching boolean enabled state may be reused for less than 15s from request start. No permanent leader; missing, denied or busy locks and unavailable storage use independent requests. Failure is not cached. Concurrent requests and lifecycle events can still cause extra API requests; the target of 4 periodic requests/minute per browser is not yet measured.
+- Existing heartbeat, 45s server expiry, explicit power and pagehide behavior, D1 and RuneLite contracts are unchanged. Before integration, verify recovery from a throttled or closed tab, last-tab departure, simultaneous enable/disable, stale cache invalidation, count updates and Chrome/Firefox behavior. New browser scenarios cover the helper; execution pending.

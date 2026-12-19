@@ -8,5 +8,37 @@ const OSRS_RADIO_PRESENCE = Object.freeze({
    storage.setItem(listenerTabsKey,JSON.stringify(tabs));
    return Object.keys(tabs).length>0;
   }catch(_){return !!enabled;}
+ },
+ // Prepared for opt-in integration: share only successful heartbeat responses for
+ // the same browser identity and aggregate enabled state. No persistent tab leader.
+ // send(enabled) must return the real API response or throw on failure.
+ async reportSharedHeartbeat({storage,locks,key,clock,readEnabled,send}){
+  const direct=()=>send(readEnabled());
+  if(!locks||typeof locks.request!=='function')return direct();
+  let entered=false;
+  try{
+   return await locks.request(key,{ifAvailable:true},async lock=>{
+    entered=true;
+    if(!lock)return direct(); // an unavailable lock must never stop presence
+    const enabled=readEnabled(),now=clock();
+    let raw;
+    try{raw=storage.getItem(key);}catch(_){return send(enabled);}
+    let previous;
+    try{previous=JSON.parse(raw||'null');}catch(_){}
+    if(previous&&previous.enabled===enabled&&Number.isFinite(previous.at)&&
+       now>=previous.at&&now-previous.at<15000&&Number.isSafeInteger(previous.count)&&previous.count>=0){
+     return {success:true,count:previous.count};
+    }
+    const result=await send(enabled);
+    // Do not suppress a retry after HTTP/network failures or malformed responses.
+    if(result?.success===true&&Number.isSafeInteger(result.count)&&result.count>=0){
+     try{storage.setItem(key,JSON.stringify({enabled,at:now,count:result.count}));}catch(_){}
+    }
+    return result;
+   });
+  }catch(error){
+   if(entered)throw error;
+   return direct();
+  }
  }
 });
