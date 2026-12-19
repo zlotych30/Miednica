@@ -26,7 +26,7 @@ class NativeSocket extends WebSocket{
 }
 const window={location:{href:base+'/'},WebSocket:NativeSocket,setTimeout,clearTimeout};
 for(const name of ['realtime-client','realtime-polling'])vm.runInNewContext(readFileSync('public/js/'+name+'.js','utf8'),{window,URL});
-const clients=Array.from({length:size},(_,i)=>({id:'load-client-'+String(i+1).padStart(4,'0'),latest:null,radio:null,chat:null,socket:null,available:false,received:0,lastSnapshotAt:0}));
+const clients=Array.from({length:size},(_,i)=>({id:'load-client-'+String(i+1).padStart(4,'0'),latest:null,radio:null,chat:null,socket:null,available:false,received:0,lastSnapshotAt:0,leaseHints:[]}));
 async function request(path,body,kind,client,extraHeaders={}){
  const started=performance.now(),recordPhase=phase;
  inFlight++;
@@ -62,6 +62,7 @@ function start(c,useSocket){
  if(useSocket){
   c.socket=window.OSRS_REALTIME.createClient({
    onAvailability(v){c.available=v;c.radio.setAvailable(v);c.chat.setAvailable(v);},
+   onTelemetryLease(m){c.leaseHints.push(m);},
    onInvalidate(topic){if(topic==='radio'){c.received++;c.radio.invalidate();}if(topic==='chat')c.chat.invalidate();}
   });
   c.socket.start();
@@ -144,13 +145,16 @@ try{
  const {data:track}=await request('/api/radio?clientId='+clients[0].id,undefined,'radio',clients[0]);
  const progress={videoId:track.state.video_id,startedAt:track.state.started_at,duration:300,currentTime:1,playing:true};
  async function telemetryBurst(lease){
-  const results=await Promise.all(clients.map(c=>request('/api/radio/plugin/track-progress',progress,'telemetry',c,{'Origin':base,'X-Local-Telemetry-Lease':String(lease),'X-Radio-Telemetry-Reporter':c.id})));
+  const results=await Promise.all(clients.map(c=>request('/api/radio/plugin/track-progress',progress,'telemetry',c,{'Origin':base,'X-Local-Telemetry-Lease':String(lease),'X-Local-Telemetry-WS':String(lease),'X-Radio-Telemetry-Reporter':c.id})));
   return {requests:results.length,owners:results.filter(r=>r.data.reporter===true).length,standbys:results.filter(r=>r.data.reporter===false).length,d1:results.reduce((a,r)=>({read:a.read+r.d1.read,written:a.written+r.d1.written,statements:a.statements+r.d1.statements}),{read:0,written:0,statements:0})};
  }
  const telemetryBefore=await telemetryBurst(false),telemetryAfter=await telemetryBurst(true);
  assert.equal(telemetryAfter.owners,1);assert.equal(telemetryAfter.standbys,size-1);
  assert.equal(telemetryAfter.d1.written,1);
- const telemetryComparison={before:telemetryBefore,after:telemetryAfter};
+ await until(()=>clients.every(c=>c.leaseHints.some(m=>m.videoId===progress.videoId&&m.startedAt===progress.startedAt)),'confirmed telemetry lease hint reaches every native socket',10000);
+ assert.ok(clients.every(c=>c.leaseHints.length===1),'only one accepted sample broadcasts');
+ assert.ok(clients.every(c=>Object.keys(c.leaseHints[0]).sort().join(',')==='expiresAt,startedAt,type,version,videoId'));
+ const telemetryComparison={before:telemetryBefore,after:telemetryAfter,wsHintRecipients:clients.length};
  console.log('NATIVE_TELEMETRY_LEASE_AUDIT '+JSON.stringify({size,...telemetryComparison}));
  const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);

@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const source=readFileSync(new URL("../public/js/realtime-client.js",import.meta.url),"utf8");
 function fixture(){
- const sockets=[], timers=new Map(), changes=[], availability=[];
+ const sockets=[], timers=new Map(), changes=[], availability=[], leases=[];
  let id=0;
  class WS{
   constructor(url){this.url=url;sockets.push(this);}
@@ -14,8 +14,8 @@ function fixture(){
  setTimeout(fn,delay){timers.set(++id,{fn,delay});return id;},
  clearTimeout(id){timers.delete(id);}};
  vm.runInNewContext(source,{window,URL});
- const client=window.OSRS_REALTIME.createClient({onInvalidate:t=>changes.push(t),onAvailability:v=>availability.push(v)});
- return {client,sockets,timers,changes,availability};
+ const client=window.OSRS_REALTIME.createClient({onInvalidate:t=>changes.push(t),onAvailability:v=>availability.push(v),onTelemetryLease:m=>leases.push(JSON.stringify(m))});
+ return {client,sockets,timers,changes,availability,leases};
 }
 test("client is opt-in and reconciles on connection",()=>{
  const f=fixture();assert.equal(f.sockets.length,0);
@@ -52,4 +52,14 @@ test("stalled handshake closes socket and schedules retry",()=>{
  const [next,retry]=f.timers.entries().next().value;f.timers.delete(next);retry.fn();
  f.sockets[1].onopen();assert.equal(f.client.isAvailable(),true);assert.equal(f.timers.size,0);
  f.client.stop();
+});
+
+test("public telemetry hint does not invalidate radio or accept extra fields",()=>{
+ const f=fixture();f.client.start();const ws=f.sockets[0];ws.onopen();
+ const m={version:1,type:"telemetry-lease",videoId:"abcdefghijk",startedAt:123,expiresAt:10000};
+ ws.onmessage({data:JSON.stringify(m)});
+ ws.onmessage({data:JSON.stringify({...m,reporterId:"private"})});
+ ws.onmessage({data:JSON.stringify({...m,expiresAt:0})});
+ assert.deepEqual(f.leases,[JSON.stringify(m)]);assert.equal(f.changes.length,5);
+ f.client.stop();ws.onmessage({data:JSON.stringify(m)});assert.equal(f.leases.length,1);
 });

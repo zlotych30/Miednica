@@ -45,7 +45,7 @@ export default {
     if(request.headers.get('Upgrade')?.toLowerCase()==='websocket')return worker.fetch(request,env,ctx);
     const guarded=request.headers.get('X-Local-Guarded')==='true';
     const totals={read:0,written:0,statements:0};
-    const response=await worker.fetch(request,{...env,DB:measure(env.DB,totals),RADIO_EXACT_COUNT_SCHEMA_READY:guarded?'true':'false',RADIO_EXPIRY_SCAN_GUARD_READY:guarded?'true':'false',RADIO_TELEMETRY_REPORTER_READY:request.headers.get('X-Local-Telemetry-Lease')==='true'?'true':'false',RADIO_SNAPSHOT_EXACT_COUNT_READY:request.headers.get('X-Local-Snapshot-Exact')==='false'?'false':guarded?'true':'false'},ctx);
+    const response=await worker.fetch(request,{...env,DB:measure(env.DB,totals),RADIO_EXACT_COUNT_SCHEMA_READY:guarded?'true':'false',RADIO_EXPIRY_SCAN_GUARD_READY:guarded?'true':'false',RADIO_TELEMETRY_WS_ENABLED:request.headers.get('X-Local-Telemetry-WS')==='true'?'true':'false',RADIO_TELEMETRY_REPORTER_READY:request.headers.get('X-Local-Telemetry-Lease')==='true'?'true':'false',RADIO_SNAPSHOT_EXACT_COUNT_READY:request.headers.get('X-Local-Snapshot-Exact')==='false'?'false':guarded?'true':'false'},ctx);
     const headers=new Headers(response.headers);
     headers.set('X-Local-D1-Reads',String(totals.read));headers.set('X-Local-D1-Writes',String(totals.written));headers.set('X-Local-D1-SQL',String(totals.statements));
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});

@@ -1,4 +1,4 @@
-import { createInvalidation } from "./protocol.mjs";
+import { createInvalidation, createTelemetryLease } from "./protocol.mjs";
 
 // Internal binding only. Do not expose fetch directly to public routing.
 // A future Worker adapter must authenticate/validate upgrades and authorize publishing.
@@ -29,7 +29,13 @@ export class RealtimeHub {
   }
   // Internal RPC only; clients cannot publish through a socket.
   publish(topic) {
-    const message = createInvalidation(topic);
+    return this.broadcast(createInvalidation(topic));
+  }
+  publishTelemetryLease(videoId,startedAt,expiresAt) {
+    return this.broadcast(createTelemetryLease(videoId,startedAt,expiresAt));
+  }
+  // Called only by the two validated internal RPC methods.
+  broadcast(message) {
     let delivered = 0;
     for (const socket of this.ctx.getWebSockets()) {
       try {

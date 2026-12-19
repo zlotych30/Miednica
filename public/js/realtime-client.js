@@ -2,7 +2,10 @@
 (function(global){
   "use strict";
   const topics = new Set(["radio","chat","header-announcements","boss-week","discord-events"]);
-  function createClient({onInvalidate=()=>{},onAvailability=()=>{}}={}){
+  function validTelemetryLease(m){
+    return !!m&&Object.keys(m).length===5&&m.version===1&&m.type==="telemetry-lease"&&typeof m.videoId==="string"&&/^[A-Za-z0-9_-]{11}$/.test(m.videoId)&&Number.isSafeInteger(m.startedAt)&&m.startedAt>0&&Number.isSafeInteger(m.expiresAt)&&m.expiresAt>m.startedAt;
+  }
+  function createClient({onInvalidate=()=>{},onAvailability=()=>{},onTelemetryLease=()=>{}}={}){
     let socket=null,timer=null,connectTimer=null,active=false,attempt=0,available=false;
     function report(value){
       if(available===value)return;
@@ -37,7 +40,7 @@
             if(m&&Object.keys(m).length===3&&m.version===1&&m.type==="invalidate"&&topics.has(m.topic)){
               attempt=0;
               onInvalidate(m.topic);
-            }
+            }else if(validTelemetryLease(m)){onTelemetryLease(m);}
           }catch{}
         };
         current.onclose=()=>{
@@ -54,5 +57,5 @@
       isAvailable(){return available;}
     };
   }
-  global.OSRS_REALTIME=Object.freeze({createClient});
+  global.OSRS_REALTIME=Object.freeze({createClient,validTelemetryLease});
 })(window);

@@ -19,3 +19,12 @@ export function parseInvalidation(raw) {
     return null;
   }
 }
+
+// Public hint only: no reporter ID, nick, session, wallet or progress fields.
+// A successful D1 write is the sole source; the client cannot publish.
+export function createTelemetryLease(videoId,startedAt,expiresAt) {
+  if(typeof videoId!=="string"||!/^[A-Za-z0-9_-]{11}$/.test(videoId)||
+     !Number.isSafeInteger(startedAt)||startedAt<=0||!Number.isSafeInteger(expiresAt)||expiresAt<=startedAt)
+    throw new TypeError("Invalid telemetry lease");
+  return JSON.stringify({version:1,type:"telemetry-lease",videoId,startedAt,expiresAt});
+}

@@ -328,7 +328,7 @@
  if(window.OSRS_REALTIME_RADIO_ENABLED===true&&window.OSRS_REALTIME&&window.OSRS_REALTIME_POLLING){
   const polling=window.OSRS_REALTIME_POLLING.create({refresh,fallbackMs:3000,healthyMs:15000});
   const realtime=window.OSRS_REALTIME_SHARED||window.OSRS_REALTIME;
-  const client=realtime.createClient({onInvalidate(topic){if(topic==="radio")polling.invalidate();},onAvailability(value){polling.setAvailable(value);}});
+  const client=realtime.createClient({onInvalidate(topic){if(topic==="radio")polling.invalidate();},onAvailability(value){polling.setAvailable(value);if(!value)OSRS_RADIO_TELEMETRY.clearLease();},onTelemetryLease(message){OSRS_RADIO_TELEMETRY.observeLease(message,state.state,Number.isFinite(bestRtt)?Date.now()+clockOffset:NaN);}});
   polling.start();client.start();
  }else{setInterval(refresh,3000);}
  // Opt-in: retain frequent checks for privileged sessions and refresh on return.

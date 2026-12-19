@@ -99,7 +99,7 @@ export default {
     const discordFeedResponse = await handleDiscordFeed(request,env,url);
     if (discordFeedResponse) return discordFeedResponse;
 
-    const radioTelemetryResponse = await handleRadioTelemetry(request,env,url);
+    const radioTelemetryResponse = await handleRadioTelemetry(request,env,url,ctx);
     if (radioTelemetryResponse) return radioTelemetryResponse;
 
     const partyFinderResponse = await handlePartyFinder(request,env,url);

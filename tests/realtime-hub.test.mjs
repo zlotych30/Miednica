@@ -39,3 +39,11 @@ test("hub handles close and error callbacks", () => {
   assert.deepEqual(a.closed,[[1000,"done"]]);
   assert.equal(b.closed[0][0],1011);
 });
+
+test("telemetry hint is a public bounded schema and socket remains read only",()=>{
+ const a=socket(),b=socket();const hub=new RealtimeHub({getWebSockets:()=>[a,b]},{});
+ assert.equal(hub.publishTelemetryLease("abcdefghijk",123,10000),2);
+ assert.deepEqual(JSON.parse(a.messages[0]),{version:1,type:"telemetry-lease",videoId:"abcdefghijk",startedAt:123,expiresAt:10000});
+ assert.throws(()=>hub.publishTelemetryLease("invalid",123,10000),TypeError);
+ hub.webSocketMessage(a,a.messages[0]);assert.equal(a.closed[0][0],1008);assert.equal(b.messages.length,1);
+});

@@ -4,6 +4,7 @@ export class RealtimeHub extends DurableObject {
   constructor(ctx,env){super(ctx,env);this.core=new HubCore(ctx,env);}
   fetch(request){return this.core.fetch(request);}
   publish(topic){return this.core.publish(topic);}
+  publishTelemetryLease(videoId,startedAt,expiresAt){return this.core.publishTelemetryLease(videoId,startedAt,expiresAt);}
   webSocketMessage(...args){return this.core.webSocketMessage(...args);}
   webSocketClose(...args){return this.core.webSocketClose(...args);}
   webSocketError(...args){return this.core.webSocketError(...args);}

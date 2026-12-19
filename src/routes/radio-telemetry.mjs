@@ -1,4 +1,5 @@
-export async function handleRadioTelemetry(request,env,url){
+import { notifyTelemetryLease } from "../realtime/adapter.mjs";
+export async function handleRadioTelemetry(request,env,url,ctx){
     // Browser playback telemetry used to animate the RuneLite track-title overlay.
     if (url.pathname === "/api/radio/plugin/track-progress" && request.method === "POST") {
       try {
@@ -36,7 +37,14 @@ export async function handleRadioTelemetry(request,env,url){
           const result = await env.DB.prepare(
             "INSERT INTO radio_plugin_track_progress (id, video_id, started_at, duration, current_time, playing, updated_at, reporter_id) SELECT 1, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM radio_state WHERE id=1 AND video_id=? AND started_at=?) ON CONFLICT(id) DO UPDATE SET video_id=excluded.video_id, started_at=excluded.started_at, duration=excluded.duration, current_time=excluded.current_time, playing=excluded.playing, updated_at=excluded.updated_at, reporter_id=excluded.reporter_id WHERE radio_plugin_track_progress.video_id IS NOT excluded.video_id OR radio_plugin_track_progress.started_at IS NOT excluded.started_at OR radio_plugin_track_progress.reporter_id IS NULL OR radio_plugin_track_progress.reporter_id=excluded.reporter_id OR radio_plugin_track_progress.playing=0 OR radio_plugin_track_progress.updated_at <= ?"
           ).bind(videoId,startedAt,duration,currentTime,playing?1:0,now,reporter,videoId,startedAt,cutoff).run();
-          if (Number(result.meta?.changes || 0)>0) return Response.json({success:true,reporter:true},{headers:{"Cache-Control":"no-store"}});
+          if (Number(result.meta?.changes || 0)>0) {
+            // Best-effort push: D1 remains authoritative; no push on standby
+            // or paused samples. Do not delay the legacy HTTP response.
+            if(playing&&env.RADIO_TELEMETRY_WS_ENABLED==="true"&&env.REALTIME_ENABLED==="true"&&env.REALTIME_HUB&&typeof ctx?.waitUntil==="function"){
+              try{ctx.waitUntil(notifyTelemetryLease(env,videoId,startedAt,now+9000));}catch{}
+            }
+            return Response.json({success:true,reporter:true},{headers:{"Cache-Control":"no-store"}});
+          }
           // Do not renew a lease when suppressing a standby; it must expire
           // even if the previous reporter crashed, and a new track bypasses it.
           return Response.json({success:true,reporter:false,retryAfterMs:9000},{headers:{"Cache-Control":"no-store"}});

@@ -1,4 +1,4 @@
-import { createInvalidation } from "./protocol.mjs";
+import { createInvalidation, createTelemetryLease } from "./protocol.mjs";
 
 function hub(env) {
   const binding = env?.REALTIME_HUB;
@@ -50,4 +50,14 @@ export async function notifyRealtime(env, topic) {
   } catch {
     return false;
   }
+}
+
+export async function notifyTelemetryLease(env,videoId,startedAt,expiresAt) {
+  try {
+    createTelemetryLease(videoId,startedAt,expiresAt);
+    const target=hub(env);
+    if(!target)return false;
+    await target.publishTelemetryLease(videoId,startedAt,expiresAt);
+    return true;
+  }catch{return false;}
 }
