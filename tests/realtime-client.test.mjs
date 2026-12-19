@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+const source=readFileSync(new URL("../public/js/realtime-client.js",import.meta.url),"utf8");
+function fixture(){
+ const sockets=[], timers=new Map(), changes=[], availability=[];
+ let id=0;
+ class WS{
+  constructor(url){this.url=url;sockets.push(this);}
+  close(){this.closed=true;this.onclose?.();}
+ }
+ const window={location:{href:"https://example.test/"},WebSocket:WS,
+ setTimeout(fn,delay){timers.set(++id,{fn,delay});return id;},
+ clearTimeout(id){timers.delete(id);}};
+ vm.runInNewContext(source,{window,URL});
+ const client=window.OSRS_REALTIME.createClient({onInvalidate:t=>changes.push(t),onAvailability:v=>availability.push(v)});
+ return {client,sockets,timers,changes,availability};
+}
+test("client is opt-in and reconciles on connection",()=>{
+ const f=fixture();assert.equal(f.sockets.length,0);
+ f.client.start();f.client.start();assert.equal(f.sockets.length,1);
+ assert.equal(f.sockets[0].url,"wss://example.test/api/realtime");
+ f.sockets[0].onopen();assert.equal(f.client.isAvailable(),true);
+ assert.equal(f.changes.length,5);
+ f.sockets[0].onmessage({data:JSON.stringify({version:1,type:"invalidate",topic:"radio"})});
+ assert.equal(f.changes.at(-1),"radio");
+ f.sockets[0].onmessage({data:JSON.stringify({version:1,type:"invalidate",topic:"radio",secret:"x"})});
+ assert.equal(f.changes.length,6);
+});
+test("disconnect retries and stop cancels pending reconnect",()=>{
+ const f=fixture();f.client.start();f.sockets[0].onopen();f.sockets[0].close();
+ assert.equal(f.client.isAvailable(),false);assert.equal(f.timers.size,1);
+ const [id,t]=f.timers.entries().next().value;
+ assert.ok(t.delay>=800&&t.delay<=1000);
+ f.timers.delete(id);t.fn();assert.equal(f.sockets.length,2);
+ f.sockets[1].onopen();assert.equal(f.changes.length,10);
+ f.sockets[1].close();f.client.stop();assert.equal(f.timers.size,0);
+ assert.deepEqual(f.availability,[true,false,true,false]);
+});
+test("stop closes active socket and ignores stale callbacks",()=>{
+ const f=fixture();f.client.start();const ws=f.sockets[0];
+ f.client.stop();ws.onopen();ws.onmessage({data:'{"version":1,"type":"invalidate","topic":"radio"}'});
+ assert.equal(ws.closed,true);assert.equal(f.changes.length,0);assert.equal(f.timers.size,0);
+});
