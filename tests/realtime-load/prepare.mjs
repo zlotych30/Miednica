@@ -6,6 +6,7 @@ assert.ok([1,10,25,50,100].includes(size),'Unsupported load size');
 const config=JSON.parse(readFileSync('wrangler.staging.local.jsonc','utf8').replace(/^\/\/[^\n]*\n/,''));
 assert.equal(config.main,'worker.realtime.mjs');
 assert.equal(config.d1_databases[0].database_id,'00000000-0000-4000-8000-000000000002');
+config.main='tests/realtime-load/metered-worker.mjs';
 config.name='miednica-realtime-load-local';
 config.d1_databases[0].database_name='miednica-realtime-load-local-db';
 config.d1_databases[0].database_id='00000000-0000-4000-8000-000000000003';

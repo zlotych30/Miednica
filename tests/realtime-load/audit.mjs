@@ -8,7 +8,7 @@ const size=Number(process.argv[2]);
 assert.ok([1,10,25,50,100].includes(size));
 const base='http://127.0.0.1:8802', windowMs=65000;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let phase='setup',offline=false,inFlight=0;
+let phase='setup',offline=false,inFlight=0,guarded=false;
 const records=[],transport=[],sockets=new Set(),heartbeatTimers=[];
 const unavailable=createServer((req,res)=>{res.writeHead(503,{'Retry-After':'5'});res.end('isolated transport outage');});
 unavailable.on('upgrade',(req,socket)=>socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'));
@@ -32,20 +32,22 @@ async function request(path,body,kind,client){
  inFlight++;
  let status=0;
  try{
-  const response=await fetch(base+path,{signal:AbortSignal.timeout(10000),...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
+  const response=await fetch(base+path,{signal:AbortSignal.timeout(10000),headers:{'X-Local-Guarded':String(guarded),...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});
   status=response.status;
   const data=await response.json();
   assert.equal(status,200,path);
   if(kind==='radio'){assert.equal(data.listenerCount,size,'listener count');client.latest=data.state?.video_id??null;client.lastSnapshotAt=Date.now();}
   if(kind==='chat')assert.ok(Array.isArray(data));
-  return data;
+  if(kind==='heartbeat'){assert.equal(data.success,true);assert.equal(data.count,size);}
+  const d1=Object.fromEntries([['read','Reads'],['written','Writes'],['statements','SQL']].map(([key,header])=>{const value=response.headers.get('X-Local-D1-'+header);assert.notEqual(value,null,'Missing D1 header');const n=Number(value);assert.ok(Number.isFinite(n)&&n>=0);return [key,n];}));
+  return {data,d1};
  }catch(error){records.push({phase:recordPhase,kind,status,latencyMs:performance.now()-started,ok:false,error:String(error.message)});throw error;}
  finally{inFlight--;}
 }
 async function tracked(path,body,kind,client){
  const start=performance.now(),recordPhase=phase;
- const data=await request(path,body,kind,client);
- records.push({phase:recordPhase,kind,status:200,latencyMs:performance.now()-start,ok:true,client:client?.id});
+ const {data,d1}=await request(path,body,kind,client);
+ records.push({phase:recordPhase,kind,status:200,latencyMs:performance.now()-start,ok:true,client:client?.id,d1});
  return data;
 }
 async function until(predicate,label,timeout=30000){
@@ -76,7 +78,9 @@ function percentile(values,p){const a=[...values].sort((a,b)=>a-b);return a.leng
 function stats(p,elapsedMs){
  const rows=records.filter(r=>r.phase===p);
  const counts=Object.fromEntries(['radio','chat','heartbeat'].map(k=>[k,count(p,k)]));
- return {elapsedMs,counts,totalHttp:Object.values(counts).reduce((a,b)=>a+b,0),errors:rows.filter(r=>!r.ok).length,p50Ms:percentile(rows.filter(r=>r.ok).map(r=>r.latencyMs),0.50),p95Ms:percentile(rows.filter(r=>r.ok).map(r=>r.latencyMs),0.95)};
+ const d1={};for(const kind of ['radio','chat','heartbeat','mutation','control']){d1[kind]=rows.filter(r=>r.ok&&r.kind===kind).reduce((a,r)=>({read:a.read+r.d1.read,written:a.written+r.d1.written,statements:a.statements+r.d1.statements}),{read:0,written:0,statements:0});}
+ const d1Total=Object.values(d1).reduce((a,r)=>({read:a.read+r.read,written:a.written+r.written,statements:a.statements+r.statements}),{read:0,written:0,statements:0});
+ return {elapsedMs,counts,d1,d1Total,totalHttp:Object.values(counts).reduce((a,b)=>a+b,0),errors:rows.filter(r=>!r.ok).length,p50Ms:percentile(rows.filter(r=>r.ok).map(r=>r.latencyMs),0.50),p95Ms:percentile(rows.filter(r=>r.ok).map(r=>r.latencyMs),0.95)};
 }
 async function measure(name){
  phase=name;const started=performance.now();await sleep(windowMs);
@@ -85,6 +89,7 @@ async function measure(name){
  return stats(name,elapsedMs);
 }
 try{
+ assert.equal((await fetch(base+'/__local-meter-setup',{method:'POST'})).status,200);
  // Keep equal active listener populations throughout; startup is outside measured windows.
  await Promise.all(clients.map(c=>tracked('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c)));
  for(const c of clients){heartbeat(c);start(c,false);await sleep(8);}
@@ -94,6 +99,7 @@ try{
  for(const c of clients)stop(c);
  await until(()=>inFlight===0,'baseline stopped');
  phase='connect';
+ assert.equal((await fetch(base+'/__local-meter-enable',{method:'POST'})).status,200);guarded=true;
  for(const c of clients){start(c,true);await sleep(8);}
  await until(()=>clients.every(c=>c.available),'all native sockets open',30000);
  await sleep(2000);
@@ -122,7 +128,7 @@ try{
  assert.deepEqual(await tracked('/api/radio/advance',{videoId:current.state.video_id,startedAt:current.state.started_at},'mutation'),{success:true});
  await until(()=>clients.every((c,i)=>c.received>prior[i]&&c.latest==='12345678901'),'all clients receive invalidation and correct new snapshot',20000);
  const fanoutMs=Date.now()-advanceStart;
- const report={size,scope:'local Workerd + migrated D1; actual radio/chat scheduler and WebSocket helpers; synthetic active radio state and heartbeats; no DOM, YouTube, admin, telemetry or real RuneLite',before,after,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; no DOM, YouTube, admin, telemetry or real RuneLite',before,after,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));
