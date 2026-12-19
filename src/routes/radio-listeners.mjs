@@ -69,13 +69,13 @@ export async function handleRadioListeners(request,env,url,ctx){
                 }
                 await env.DB.prepare("INSERT INTO radio_plugin_listener_events (message, created_at) VALUES (?, ?)").bind(message, now).run();
               }
-              await env.DB.prepare("DELETE FROM radio_plugin_listener_events WHERE id NOT IN (SELECT id FROM radio_plugin_listener_events ORDER BY id DESC LIMIT 5000)").run();
+              await env.DB.prepare("DELETE FROM radio_plugin_listener_events WHERE id < (SELECT id FROM radio_plugin_listener_events ORDER BY id DESC LIMIT 1 OFFSET 4999)").run();
             }
 
             // The end-of-party notice remains a standalone event because the listener count is zero.
             if (previousPluginCount > 0 && count === 0) {
               await env.DB.prepare("INSERT INTO radio_plugin_events (message, created_at) VALUES (?, ?)").bind("Imprezka dobiegla konca... :(", now).run();
-              await env.DB.prepare("DELETE FROM radio_plugin_events WHERE id NOT IN (SELECT id FROM radio_plugin_events ORDER BY id DESC LIMIT 5000)").run();
+              await env.DB.prepare("DELETE FROM radio_plugin_events WHERE id < (SELECT id FROM radio_plugin_events ORDER BY id DESC LIMIT 1 OFFSET 4999)").run();
             }
           }
         }
