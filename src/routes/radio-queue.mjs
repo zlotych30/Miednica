@@ -1,6 +1,11 @@
+import { notifyRealtime } from "../realtime/adapter.mjs";
 import { cookieValue, sha256, isDJ } from "../auth.mjs";
 import { pairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
-export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetchUpstream=fetch){
+export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetchUpstream=fetch,ctx){
+    function publishRadio(){
+      if(!ctx||env.REALTIME_ENABLED!=="true"||!env.REALTIME_HUB||typeof ctx.waitUntil!=="function")return;
+      try{ctx.waitUntil(notifyRealtime(env,"radio"));}catch{}
+    }
     if (url.pathname === "/api/radio/reorder" && request.method === "POST") {
       if (!(await isDJ(request, env))) return Response.json({error:"Dostęp tylko dla administratora lub DJ."},{status:403});
       await ensureRadioBanTables();
@@ -13,6 +18,7 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
         const sql = "UPDATE radio_queue SET queue_position = (SELECT MIN(COALESCE(queue_position,id)) FROM radio_queue WHERE status='queued') - "+order.length+" + CASE id "+cases+" END WHERE status='queued' AND id IN ("+order.join(",")+") AND (SELECT group_concat(id, ',') FROM ("+visible+")) = ?";
         const result = await env.DB.prepare(sql).bind(before.join(",")).run();
         if (Number(result.meta?.changes || 0) !== order.length) return Response.json({error:"Kolejka zmieniła się. Spróbuj ponownie."},{status:409});
+        publishRadio();
         return Response.json({success:true},{headers:{"Cache-Control":"no-store"}});
       } catch (error) { return Response.json({error:"Nie udało się zmienić kolejności."},{status:500}); }
     }
@@ -57,6 +63,7 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           }
           await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1").bind(listenerCount > 0 ? 1 : 0).run();
           if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
+            publishRadio();
             return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, ...(identity.nick?{pairedNick:identity.nick}:{}), serverNow: now }, {
               headers: responseHeaders
             });
@@ -125,6 +132,7 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
               ]);
             }
           }
+          publishRadio();
           return Response.json({ success: true, title, videoId }, { headers: { "Cache-Control": "no-store" } });
         } catch (err) {
           return Response.json({ error: "Nie udalo sie dodac utworu: " + err.message }, { status: 500 });
@@ -154,6 +162,7 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           env.DB.prepare("UPDATE radio_queue SET status = 'played' WHERE id = ?").bind(state.current_queue_id),
           env.DB.prepare("UPDATE radio_queue SET status = 'playing' WHERE id = ?").bind(next?.id || -1)
         ]);
+        publishRadio();
         return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         return Response.json({ error: "Nie udalo sie zmienic utworu: " + err.message }, { status: 500 });
