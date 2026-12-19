@@ -1,4 +1,5 @@
-export async function handleRadioListeners(request,env,url){
+import { notifyRealtime } from "../realtime/adapter.mjs";
+export async function handleRadioListeners(request,env,url,ctx){
     // Mennica Radio: obecność słuchaczy (heartbeat); wpis wygasa po 45 sekundach.
     if (url.pathname === "/api/radio/listeners" && request.method === "POST") {
       try {
@@ -95,6 +96,10 @@ export async function handleRadioListeners(request,env,url){
           await env.DB.prepare("DELETE FROM radio_queue_skip_votes").run().catch(() => {});
         }
         await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1 AND has_listeners IS NOT ?").bind(count > 0 ? 1 : 0, count > 0 ? 1 : 0).run();
+        // Publish only observed count transitions or queue clearing, not every heartbeat.
+        if((announcedCount!==previousAnnouncedCount||(count===0&&Number(previous?.has_listeners??1)===1))&&ctx&&env.REALTIME_ENABLED==="true"&&env.REALTIME_HUB&&typeof ctx.waitUntil==="function"){
+          try{ctx.waitUntil(notifyRealtime(env,"radio"));}catch{}
+        }
         return Response.json({ success: true, count }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         return Response.json({ error: "Nie udało się zaktualizować licznika słuchaczy: " + err.message }, { status: 500 });
