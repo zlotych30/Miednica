@@ -50,6 +50,15 @@
     list.innerHTML = '<div class="clan-name-changes-state error">Nie udało się pobrać zmian nicku WOM. Spróbuję ponownie.</div>';
     console.warn("[Mennica] Name changes load failed:", lastError);
   }
-  load();
-  window.setInterval(load, 60000);
+  const refreshMs = 900000;
+  let lastRefresh = 0, refreshPending = false;
+  async function refreshIfDue() {
+    if (document.hidden || refreshPending || Date.now() - lastRefresh < refreshMs) return;
+    refreshPending = true;
+    lastRefresh = Date.now();
+    try { await load(); } finally { refreshPending = false; }
+  }
+  refreshIfDue();
+  window.setInterval(refreshIfDue, refreshMs);
+  document.addEventListener("visibilitychange", refreshIfDue);
 })();
