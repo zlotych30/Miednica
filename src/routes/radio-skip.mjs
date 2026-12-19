@@ -1,5 +1,10 @@
+import { notifyRealtime } from "../realtime/adapter.mjs";
 import { sha256 } from "../auth.mjs";
-export async function handleRadioSkip(request,env,url,ensureRadioBanTables){
+export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
+    function publishRadio(){
+      if(!ctx||env.REALTIME_ENABLED!=="true"||!env.REALTIME_HUB||typeof ctx.waitUntil!=="function")return;
+      try{ctx.waitUntil(notifyRealtime(env,"radio"));}catch{}
+    }
     // RuneLite reads the authoritative vote state for the paired listener and current track.
     if (url.pathname === "/api/radio/plugin/skip-status" && request.method === "POST") {
       try {
@@ -80,6 +85,7 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables){
             skipped = true;
           }
         }
+        publishRadio();
         return Response.json({ success: true, votes, listeners, skipped }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         return Response.json({ error: "Could not process RuneLite SKIP vote." }, { status: 500, headers: { "Cache-Control": "no-store" } });
@@ -120,6 +126,7 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables){
             skipped = true;
           }
         }
+        publishRadio();
         return Response.json({ success: true, votes, listeners, skipped }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
         const message = String(err?.message || err);
