@@ -16,8 +16,11 @@ const OSRS_RADIO_PRESENCE = Object.freeze({
   const direct=()=>send(readEnabled());
   if(!locks||typeof locks.request!=='function')return direct();
   let entered=false;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),9000);
   try{
-   return await locks.request(key,{ifAvailable:true},async lock=>{
+   return await locks.request(key,{signal:controller.signal},async lock=>{
+    clearTimeout(timer);
     entered=true;
     if(!lock)return direct(); // an unavailable lock must never stop presence
     const enabled=readEnabled(),now=clock();
@@ -39,6 +42,6 @@ const OSRS_RADIO_PRESENCE = Object.freeze({
   }catch(error){
    if(entered)throw error;
    return direct();
-  }
+  }finally{clearTimeout(timer);}
  }
 });
