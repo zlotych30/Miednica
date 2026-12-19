@@ -79,3 +79,23 @@ Hourly projections assume 240 heartbeats per active listener. Exclude joins/depa
 Native transitions marker D1_LOCAL_EXACT_COUNT_TRANSITIONS confirms initialization/reapply, expiry, duplicate, last-listener queue/state clear and end event, concurrent exact counts, other-route direct deletion, RuneLite cap and rollback. [Backend 151/151](https://github.com/zlotych30/Miednica/actions/runs/50514180382/job/155864893052); [full native Worker legacy/migrated matrices and websocket](https://github.com/zlotych30/Miednica/actions/runs/50514180388) passed with default flags. The real RuneLite binary and actual playback/cloud measurements remain unverified. Browser audit for this code: [run](https://github.com/zlotych30/Miednica/actions/runs/50514180474), in progress at recording time.
 
 Activation gate: see docs/MODULES.md for optional schema and writer restrictions (no INSERT OR REPLACE on listener table), atomic bootstrap and flag rollback. No production change authorized or performed.
+
+## Heartbeat write reduction — native isolated experiments (2026-12-19)
+
+[d9fc09a](https://github.com/zlotych30/Miednica/commit/d9fc09ada44c47eadc4642e785e3ab23bb7a5131): 30 native profiles, [CI](https://github.com/zlotych30/Miednica/actions/runs/50517307392/job/155874609460). [22bd28f](https://github.com/zlotych30/Miednica/commit/22bd28fac755796b0a678f85cd225104ec039124): 40 native profiles, [CI](https://github.com/zlotych30/Miednica/actions/runs/50517584580/job/155875483646), marker D1_LOCAL_HEARTBEAT_WRITE_TOTALS. Both passed. Fixtures use eight simulated 15s rounds per listener, synchronized and evenly staggered, fresh synthetic tables, exact TTL and per-mutation count checks, including strict expiry, duplicate, reordered/backdated, direct cleanup, leave and reconnect. This is isolated storage SQL, not full Worker route performance or live load. Writes/hour are extrapolated steady heartbeat only; no join/leave overhead.
+
+| Listeners | Indexed baseline writes/h | 30s bucket | 60s bucket | Guarded scan estimate (sync–staggered) |
+|---:|---:|---:|---:|---:|
+| 1 | 480 | 360 | 300 | 300–300 |
+| 10 | 4,800 | 3,600 | 3,000 | 2,460–2,490 |
+| 25 | 12,000 | 9,000 | 7,500 | 6,060–6,090 |
+| 50 | 24,000 | 18,000 | 15,000 | 12,060–12,090 |
+| 100 | 48,000 | 36,000 | 30,000 | 24,060–24,090 |
+
+At 100 listeners, per 800 measured heartbeats: baseline 2,400 reads / 1,600 writes; 30s bucket 3,200 / 1,200; 60s bucket 32,900 / 1,000; guarded scan 4,400–4,600 / 802–803. The 30s bucket saves 25% writes with 33.3% more storage-subset reads; 60s bucket saves 37.5% writes with excessive reads. Guarded scan saves ~49.8% writes at 100, with extra guard/occasional scan reads. No production schema or application code changes, and no existing index removed. Do not equate these results to whole-route reads: prior optimized route also performs status queries outside this benchmark.
+
+Recommended next design: opt-in conservative expiry guard, no expiry index in isolated schema only, maintain safe lower bound on insert/backdated writes; preserve exact timestamps and direct cleanup semantics. Before integration, review all queue/skip/pairing consumers; compare actual Worker route and native D1 row usage, worst-case missed heartbeats/expiry bursts/restarts, simultaneous clients and exact cutoff. Restore timestamp index on rollback; maintain fallback path. The current two-write steady baseline remains active on the branch; no application route integration or deployment here.
+
+Even a single persistent write per heartbeat at 100 listeners implies 24,000 writes/hour before all other traffic. Thus this cannot by itself guarantee free-tier capacity. Further changes would require separately evaluated architecture/traffic choices, not silently changing 15s/45s semantics.
+
+[Backend regression for experiment commit](https://github.com/zlotych30/Miednica/actions/runs/50517584493/job/155875483657) passed; [browser audit](https://github.com/zlotych30/Miednica/actions/runs/50517584581) pending at record time. Prior exact-counter browser audit [passed](https://github.com/zlotych30/Miednica/actions/runs/50514180474).
