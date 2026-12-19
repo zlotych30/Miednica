@@ -74,27 +74,28 @@ export default {
   }
   console.log('D1_LOCAL_TELEMETRY_SQL_AUDIT',JSON.stringify(telemetryAudit));
   const listenerIndexAudit=[];
-  await db.prepare('CREATE TABLE IF NOT EXISTS listener_index_bench(client_id TEXT PRIMARY KEY,last_seen INTEGER NOT NULL)').run();
   for(const size of [10,25,50,100,200]){
-   for(const indexed of [false,true]){
-    await db.prepare('DROP INDEX IF EXISTS listener_index_bench_seen').run();
-    await db.prepare('DELETE FROM listener_index_bench').run();
-    const expired=Math.floor(size/10);
-    await db.batch(Array.from({length:size},(_,i)=>db.prepare('INSERT INTO listener_index_bench VALUES (?,?)').bind('client-'+i,i<expired?100:1000)));
-    if(indexed)await db.prepare('CREATE INDEX listener_index_bench_seen ON listener_index_bench(last_seen)').run();
-    const metrics=[];
-    for(const [name,sql,args] of [
-     ['heartbeat','UPDATE listener_index_bench SET last_seen=? WHERE client_id=?',[1100,'client-'+(size-1)]],
-     ['cleanup','DELETE FROM listener_index_bench WHERE last_seen < ?',[500]],
-     ['count','SELECT COUNT(*) AS count FROM listener_index_bench WHERE last_seen >= ?',[500]]
-    ]){
-     const plan=(await db.prepare('EXPLAIN QUERY PLAN '+sql).bind(...args).all()).results;
-     const stmt=db.prepare(sql).bind(...args);
-     const r=name==='count'?await stmt.all():await stmt.run();
-     if(name==='count'&&r.results[0].count!==size-expired)throw Error('Listener count mismatch');
-     metrics.push({name,read:r.meta?.rows_read??null,written:r.meta?.rows_written??null,plan});
+   for(const expired of [0,Math.floor(size/10)]){
+    for(const indexed of [false,true]){
+     const table='listener_bench_'+size+'_'+expired+'_'+Number(indexed);
+     await db.prepare('CREATE TABLE '+table+'(client_id TEXT PRIMARY KEY,last_seen INTEGER NOT NULL)').run();
+     await db.batch(Array.from({length:size},(_,i)=>db.prepare('INSERT INTO '+table+' VALUES (?,?)').bind('client-'+i,i<expired?100:1000)));
+     if(indexed)await db.prepare('CREATE INDEX '+table+'_seen ON '+table+'(last_seen)').run();
+     const metrics=[];
+     for(const [name,sql,args] of [
+      ['heartbeat','UPDATE '+table+' SET last_seen=? WHERE client_id=?',[1100,'client-'+(size-1)]],
+      ['cleanup','DELETE FROM '+table+' WHERE last_seen < ?',[500]],
+      ['count','SELECT COUNT(*) AS count FROM '+table+' WHERE last_seen >= ?',[500]]
+     ]){
+      const plan=(await db.prepare('EXPLAIN QUERY PLAN '+sql).bind(...args).all()).results;
+      if(name!=='heartbeat'&&plan.some(p=>p.detail.includes(table+'_seen'))!==indexed)throw Error('Unexpected index plan: '+table+' '+name);
+      const stmt=db.prepare(sql).bind(...args);
+      const r=name==='count'?await stmt.all():await stmt.run();
+      if(name==='count'&&r.results[0].count!==size-expired)throw Error('Listener count mismatch');
+      metrics.push({name,read:r.meta?.rows_read??null,written:r.meta?.rows_written??null,plan});
+     }
+     listenerIndexAudit.push({size,expired,indexed,metrics});
     }
-    listenerIndexAudit.push({size,indexed,metrics});
    }
   }
   console.log('D1_LOCAL_LISTENER_INDEX_AUDIT',JSON.stringify(listenerIndexAudit));
