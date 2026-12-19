@@ -83,7 +83,7 @@ export default {
     const radioAdminStatusResponse = await handleRadioAdminStatus(request,env,url);
     if (radioAdminStatusResponse) return radioAdminStatusResponse;
 
-    const radioListenersResponse = await handleRadioListeners(request,env,url);
+    const radioListenersResponse = await handleRadioListeners(request,env,url,ctx);
     if (radioListenersResponse) return radioListenersResponse;
 
     const radioEventsResponse = await handleRadioEvents(request,env,url);
