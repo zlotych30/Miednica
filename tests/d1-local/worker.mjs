@@ -2,9 +2,11 @@ import {handleRadioTelemetry} from '../../src/routes/radio-telemetry.mjs';
 import {handleRadioSkip} from '../../src/routes/radio-skip.mjs';
 import {sha256} from '../../src/auth.mjs';
 import {ensureRadioBanTables} from '../../src/storage/radio-moderation.mjs';
+import {auditHeartbeat} from './heartbeat-audit.mjs';
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
+  if(url.pathname==='/heartbeat-audit')return auditHeartbeat(env);
   if(url.pathname!=='/rehearsal')return new Response('Not found',{status:404});
   const token='a'.repeat(48),client='client-test-123',video='abcdefghijk';
   const db=env.DB;
