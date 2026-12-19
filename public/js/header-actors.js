@@ -72,9 +72,9 @@
   let realtimeAvailable = false;
   let lastPoll = Date.now();
   window.setInterval(() => {
-    if (document.hidden || Date.now() - lastPoll < (realtimeAvailable ? 60000 : 12000)) return;
+    if (document.hidden || Date.now() - lastPoll < 300000) return;
     lastPoll = Date.now(); loadAnnouncements();
-  }, 12000);
+  }, 300000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastPoll = Date.now(); loadAnnouncements(); } });
   if (window.OSRS_REALTIME_ANNOUNCEMENTS_ENABLED === true) {
     const factory = window.OSRS_REALTIME_SHARED || window.OSRS_REALTIME;
