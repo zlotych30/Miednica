@@ -27,12 +27,31 @@ Official references, reviewed 2026-12-19:
 
 At 100 active listeners the steady heartbeat interval alone implies 24,000 enabled heartbeats/hour (100 * 3600 / 15). Indexed updates may charge more than one row per heartbeat. The isolated native heartbeat route audit records SQL metadata for 1/10/25/50/100 listeners with runtime schema initialization on/off/on. It uses a steady listener set, includes the existing last_seen index and verifies response and persisted timestamp. It excludes joins/leaves, expiry and event creation; local D1 metadata is not the billing dashboard.
 
+## Native heartbeat route result
+
+[Verified CI job](https://github.com/zlotych30/Miednica/actions/runs/50499438507/job/155819268782), code commit [d03fde0](https://github.com/zlotych30/Miednica/commit/d03fde096584799f2fcbf02753dd6d1cd59ae38a), log markers D1_LOCAL_HEARTBEAT_TOTALS and D1_LOCAL_HEARTBEAT_ROUTE_AUDIT. All 15 profiles passed, including rollback. Actual route response, count and persisted heartbeat were checked.
+
+| Listener set | SQL statements (legacy -> ready) | Rows read (legacy -> ready) | Rows written (legacy -> ready) | Projected steady reads/hour* | Projected steady writes/hour* |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 12 -> 6 | 8 -> 6 | 2 -> 2 | 1,440 | 480 |
+| 10 | 12 -> 6 | 17 -> 15 | 2 -> 2 | 36,000 | 4,800 |
+| 25 | 12 -> 6 | 32 -> 30 | 2 -> 2 | 180,000 | 12,000 |
+| 50 | 12 -> 6 | 57 -> 55 | 2 -> 2 | 660,000 | 24,000 |
+| 100 | 12 -> 6 | 107 -> 105 | 2 -> 2 | 2,520,000 | 48,000 |
+
+*Steady-state heartbeat only: 240 calls/hour per active listener. Excludes HTTP initialization, queue/chat reads, joins/leaves, tier events, expiry, retry bursts and all RuneLite traffic. At 100 active listeners the steady projected heartbeat alone reaches 5m reads in ~1.98 hours and 100k writes in ~2.08 hours. This is a linear extrapolation of local metadata and constant concurrency, not a billing report.
+
+In the 100-listener ready profile, native meta reports 100 rows read by the COUNT query, 1 row read each by upsert, stale cleanup, the two singleton reads, and conditional update. Heartbeat upsert writes two rows (including index); other statements write zero on a stable set. The exact COUNT is O(N) per heartbeat and aggregated read usage is approximately O(N²) as listeners increase. Removing runtime schema setup saves six statements per request but only two reads and no writes. Do not equate 50% fewer SQL statements with 50% less D1 row usage.
+
+Next design candidate: maintain an exact active-count representation with atomic expiry and presence changes, preserving 45-second expiry, website count, RuneLite event thresholds and last-listener queue clearing. Do not implement or enable a cached, approximate counter or change heartbeat interval without a separate behavior review; prove concurrency, restart and expiry equivalence before adoption. Keep the existing indexed upsert until a safe write-saving alternative is validated.
+
 ## Gate before any production change
 
 - [x] Local native load and reconnect for all five sizes.
-- [x] Local backend regression at tested load SHA: [151 tests](https://github.com/zlotych30/Miednica/actions/runs/50498568312/job/155816559026).
+- [x] Local backend regression at tested load SHA and heartbeat audit SHA: [151/151 tests](https://github.com/zlotych30/Miednica/actions/runs/50499438537/job/155819268771).
 - [x] Native full Worker legacy and migrated contract profiles: [CI](https://github.com/zlotych30/Miednica/actions/runs/50497989464).
-- [ ] Record the new heartbeat D1 audit result and compare exact rows read/written (including actual cloud measurements in isolated staging).
+- [x] Local heartbeat D1 audit and exact rows read/written, including readiness rollback: [CI job](https://github.com/zlotych30/Miednica/actions/runs/50499438507/job/155819268782).
+- [ ] Compare native D1 row usage to actual cloud metrics in isolated staging.
 - [ ] Record browser CI completion at current code, and actual unmodified RuneLite client + YouTube playback on staging.
 - [ ] Confirm deployed SHA, schema, backup/restore, real plan and available quota in owner dashboard; use separate staging Worker/D1/DO and no real webhook secrets.
 - [ ] Measure daily and peak Worker requests, DO requests/duration, D1 row usage and actual plugin traffic. Suggested capacity budget: keep projected daily usage under 80% of each applicable free quota including fallback and all other routes; this is a proposed threshold, not Cloudflare policy.
