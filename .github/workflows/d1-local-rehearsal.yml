@@ -1,0 +1,27 @@
+name: D1 local rehearsal
+on:
+  push:
+    branches: [optimization/request-reduction]
+    paths:
+      - 'migrations/**'
+      - 'tests/d1-local/**'
+      - '.github/workflows/d1-local-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-d1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply migrations in disposable local D1
+        working-directory: tests/d1-local
+        run: |
+          set -euo pipefail
+          npm exec --yes --package=wrangler@4.50.0 -- wrangler d1 migrations apply DB --local --config wrangler.jsonc --persist-to "$RUNNER_TEMP/mennica-d1"
+          npm exec --yes --package=wrangler@4.50.0 -- wrangler d1 migrations apply DB --local --config wrangler.jsonc --persist-to "$RUNNER_TEMP/mennica-d1"
+          npm exec --yes --package=wrangler@4.50.0 -- wrangler d1 execute DB --local --config wrangler.jsonc --persist-to "$RUNNER_TEMP/mennica-d1" --command "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name; PRAGMA integrity_check;"
