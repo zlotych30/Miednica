@@ -10,6 +10,8 @@ on:
       - 'worker.js'
       - 'src/routes/radio-*.mjs'
       - 'src/routes/chat.mjs'
+      - 'src/routes/clue-wallet.mjs'
+      - 'migrations/**'
       - 'migration_*.sql'
       - 'src/storage/radio-*.mjs'
       - 'wrangler.staging.local.jsonc'
@@ -84,6 +86,10 @@ jobs:
           path: realtime.log
 
   full-worker:
+    strategy:
+      fail-fast: false
+      matrix:
+        schema: [legacy, migrated]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -97,14 +103,32 @@ jobs:
       - name: Build isolated staging assets
         run: node scripts/build-staging.mjs radio-chat
       - name: Seed disposable D1 and exercise actual Worker
+        env:
+          SCHEMA_PROFILE: ${{ matrix.schema }}
         shell: bash
         run: |
           set -euo pipefail
           STATE="$(mktemp -d)"
-          for FILE in migration_radio.sql migration_radio_listeners.sql migration_admin_auth.sql migration_messages.sql tests/realtime-local/seed.sql; do
-            npx wrangler d1 execute DB --local --config wrangler.staging.local.jsonc --persist-to "$STATE" --file "$FILE"
+          CONFIG=wrangler.staging.local.jsonc
+          if [[ "$SCHEMA_PROFILE" == migrated ]]; then
+            node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const config=JSON.parse(readFileSync('wrangler.staging.local.jsonc','utf8').replace(/^\/\/[^\n]*\n/,''));
+          for(const flag of ['RADIO_HEARTBEAT_SCHEMA_READY','RADIO_MODERATION_SCHEMA_READY','RADIO_SKIP_SCHEMA_READY','RADIO_PAIRING_SCHEMA_READY','CLUE_WALLET_SCHEMA_READY','RADIO_TELEMETRY_SCHEMA_READY'])config.vars[flag]='true';
+          writeFileSync('wrangler.staging.ci.jsonc',JSON.stringify(config,null,2));
+          JS
+            CONFIG=wrangler.staging.ci.jsonc
+          fi
+          for FILE in migration_radio.sql migration_radio_listeners.sql migration_admin_auth.sql migration_messages.sql; do
+            npx wrangler d1 execute DB --local --config "$CONFIG" --persist-to "$STATE" --file "$FILE"
           done
-          npx wrangler dev --local --config wrangler.staging.local.jsonc --persist-to "$STATE" --ip 127.0.0.1 --port 8801 > realtime-full-worker.log 2>&1 &
+          if [[ "$SCHEMA_PROFILE" == migrated ]]; then
+            for FILE in migrations/*.sql; do
+              npx wrangler d1 execute DB --local --config "$CONFIG" --persist-to "$STATE" --file "$FILE"
+            done
+          fi
+          npx wrangler d1 execute DB --local --config "$CONFIG" --persist-to "$STATE" --file tests/realtime-local/seed.sql
+          npx wrangler dev --local --config "$CONFIG" --persist-to "$STATE" --ip 127.0.0.1 --port 8801 > realtime-full-worker.log 2>&1 &
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
@@ -115,7 +139,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: realtime-full-worker-evidence
+          name: realtime-full-worker-evidence-${{ matrix.schema }}
           path: |
             realtime-full-worker.log
             realtime-full-evidence.txt

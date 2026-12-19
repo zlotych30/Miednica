@@ -55,3 +55,6 @@ Baza: 16c9c4a48953f70fcf071b8590720bfa31cc356c. Kopia zapasowa: backup-before-ve
 
 ## 2026-12-19 — shared radio heartbeat preparation
 Baseline: 03cdb8c03f75a550dec917ba692961964ac099f5, optimization/request-reduction. Added an unused helper plus two deterministic browser scenarios. Previous radio UI and server source unchanged. Browser runs and request measurements not executed in this stage. No production D1 or plugin changes. Integration remains gated on explicit lifecycle handling and multi-tab tests.
+
+## 2026-12-19 — Native realtime radio and D1 matrix
+Baseline: 311675e20f5be33ae8b69bc7ab4b892ff783aa23; 147/147 Node tests and native Worker smoke passed ([backend](https://github.com/zlotych30/Miednica/actions/runs/50497350027), [native](https://github.com/zlotych30/Miednica/actions/runs/50497350020)). The new matrix adds pairing, revocation, wallet privacy, duplicate concurrent voting, queue moderation and migrated schema parity. Results must be read from its exact CI commit; no deployment or real plugin login is implied.
