@@ -17,6 +17,17 @@ export async function connectRealtime(request, env) {
     return new Response("Forbidden", {status:403});
   }
   try {
+    // Optional Cloudflare rate-limit binding; mandatory when publicly enabled.
+    // Use the edge-provided client IP, never a caller-supplied forwarding header.
+    const limiter = env?.REALTIME_CONNECT_LIMITER;
+    if (env?.REALTIME_ENABLED === "true" || limiter) {
+      const ip = request.headers.get("CF-Connecting-IP");
+      if (!limiter || !ip) return new Response("Unavailable", {status:503});
+      const result = await limiter.limit({key:ip});
+      if (!result.success) return new Response("Too many connections", {
+        status:429, headers:{"Retry-After":"60","Cache-Control":"no-store"}
+      });
+    }
     const target = hub(env);
     if (!target) return new Response("Unavailable", {status:503});
     return await target.fetch(new Request("https://realtime.internal/connect", {
