@@ -325,7 +325,13 @@
   const client=realtime.createClient({onInvalidate(topic){if(topic==="radio")polling.invalidate();},onAvailability(value){polling.setAvailable(value);}});
   polling.start();client.start();
  }else{setInterval(refresh,3000);}
- setInterval(refreshAdmin,10000);setInterval(()=>reportListenerPresence(true),15000);
+ // Opt-in: retain frequent checks for privileged sessions and refresh on return.
+ if(window.OSRS_ADAPTIVE_ADMIN_ENABLED===true){
+ let adminPollTimer;
+ const pollAdmin=async()=>{clearTimeout(adminPollTimer);await refreshAdmin();clearTimeout(adminPollTimer);adminPollTimer=setTimeout(pollAdmin,isAdmin||isSiteAdmin?10000:60000);};
+ adminPollTimer=setTimeout(pollAdmin,10000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollAdmin();});
+ }else{setInterval(refreshAdmin,10000);}setInterval(()=>reportListenerPresence(true),15000);
  setInterval(()=>{OSRS_RADIO_PROGRESS.paint({player,track:state.state,$,fmt});autoAdvance();},250);
  setInterval(()=>syncPlayback(),2000);
  setInterval(()=>OSRS_RADIO_TELEMETRY.report({player,track:state.state,playingState:()=>YT.PlayerState.PLAYING,send:fetch}),1000);
