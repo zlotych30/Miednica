@@ -3,7 +3,7 @@ import { pairedChatNick } from "../storage/chat-identity.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
 export async function handleChat(request,env,url,ctx){
     function publishChat(){
-      if(!ctx || !env.REALTIME_HUB || typeof ctx.waitUntil!=="function")return;
+      if(!ctx || env.REALTIME_ENABLED!=="true" || !env.REALTIME_HUB || typeof ctx.waitUntil!=="function")return;
       try{ctx.waitUntil(notifyRealtime(env,"chat"));}catch{}
     }
     // 3. CZAT OSRS: historia publiczna, wysyłanie dla administratora lub sparowanego gracza

@@ -4,7 +4,7 @@ import {handleChat} from "../src/routes/chat.mjs";
 const url=new URL("https://example.test/api/chat");
 function fixture({changes=1,fail=false}={}){
  const topics=[],jobs=[];
- const env={DB:{prepare(sql){return {bind(){return this;},async first(){return {token_hash:"fixture"};},async run(){return {meta:{changes}};}};}},REALTIME_HUB:{idFromName:n=>n,get:()=>({async publish(topic){topics.push(topic);if(fail)throw Error("offline");}})}};
+ const env={REALTIME_ENABLED:"true",DB:{prepare(sql){return {bind(){return this;},async first(){return {token_hash:"fixture"};},async run(){return {meta:{changes}};}};}},REALTIME_HUB:{idFromName:n=>n,get:()=>({async publish(topic){topics.push(topic);if(fail)throw Error("offline");}})}};
  const ctx={waitUntil(p){jobs.push(p);}};
  async function call(method,body,authorized=true,context=ctx){
   const r=await handleChat(new Request(url,{method,headers:{"Content-Type":"application/json",...(authorized?{Cookie:"__Host-admin_session=fixture"}:{})},body:JSON.stringify(body)}),env,url,context);
@@ -33,4 +33,10 @@ test("publication failure and absent binding preserve successful API response",a
  delete f.env.REALTIME_HUB;
  assert.deepEqual(await (await f.call("POST",{content:"hello"})).json(),{success:true});
  assert.equal(f.jobs.length,1);
+});
+
+test("disabled realtime preserves chat response without a publication",async()=>{
+ const f=fixture();f.env.REALTIME_ENABLED="false";
+ assert.deepEqual(await (await f.call("POST",{content:"hello"})).json(),{success:true});
+ assert.deepEqual(f.topics,[]);assert.deepEqual(f.jobs,[]);
 });

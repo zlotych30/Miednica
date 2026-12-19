@@ -113,7 +113,7 @@ export default {
     const queueSkipResponse = await handleQueueSkip(request,env,url,ctx);
     if (queueSkipResponse) return queueSkipResponse;
 
-    const clueWalletResponse = await handleClueWallet(request,env,url,ensureRadioBanTables);
+    const clueWalletResponse = await handleClueWallet(request,env,url,ensureRadioBanTables,ctx);
     if (clueWalletResponse) return clueWalletResponse;
 
     const radioQueueResponse = await handleRadioQueue(request,env,url,ensureRadioBanTables,undefined,ctx);

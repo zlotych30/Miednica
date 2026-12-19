@@ -1,5 +1,6 @@
+import { notifyRealtime } from "../realtime/adapter.mjs";
 import { cookieValue, toHex, sha256 } from "../auth.mjs";
-export async function handleClueWallet(request,env,url,ensureRadioBanTables){
+export async function handleClueWallet(request,env,url,ensureRadioBanTables,ctx){
     // Clue chest wallet: browser-bound balance, capped at three skips.
     if (url.pathname === "/api/clue/balance" && request.method === "GET") {
       try {
@@ -111,6 +112,10 @@ export async function handleClueWallet(request,env,url,ensureRadioBanTables){
             env.DB.prepare("DELETE FROM radio_skip_votes"),
             env.DB.prepare("DELETE FROM radio_queue_skip_votes")
           ]);
+        }
+        // A successful spend changes the shared queue/playback. Never broadcast wallet data.
+        if(ctx&&env.REALTIME_ENABLED==="true"&&env.REALTIME_HUB&&typeof ctx.waitUntil==="function"){
+          try{ctx.waitUntil(notifyRealtime(env,"radio"));}catch{}
         }
         const row = await env.DB.prepare("SELECT balance, hard_balance FROM clue_skip_balances WHERE token_hash = ?").bind(tokenHash).first();
         return Response.json({ success: true, balance: Number(row?.balance || 0), hardBalance: Number(row?.hard_balance || 0) }, { headers: { "Cache-Control": "no-store" } });
