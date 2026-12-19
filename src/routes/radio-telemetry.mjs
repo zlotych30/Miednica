@@ -28,6 +28,19 @@ export async function handleRadioTelemetry(request,env,url){
         if (env.RADIO_TELEMETRY_SCHEMA_READY !== "true") {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_track_progress (id INTEGER PRIMARY KEY CHECK(id = 1), video_id TEXT NOT NULL, started_at INTEGER NOT NULL, duration REAL NOT NULL, current_time REAL NOT NULL, playing INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
         }
+        const reporter = request.headers.get("X-Radio-Telemetry-Reporter") || "";
+        if (env.RADIO_TELEMETRY_REPORTER_READY === "true" && env.RADIO_TELEMETRY_SCHEMA_READY === "true" && /^[a-zA-Z0-9_-]{12,80}$/.test(reporter)) {
+          // A single atomic lease/write. A paused or expired reporter can be
+          // replaced, but a delayed sample cannot overwrite a newer track.
+          const now = Date.now(), cutoff = now - 9000;
+          const result = await env.DB.prepare(
+            "INSERT INTO radio_plugin_track_progress (id, video_id, started_at, duration, current_time, playing, updated_at, reporter_id) SELECT 1, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM radio_state WHERE id=1 AND video_id=? AND started_at=?) ON CONFLICT(id) DO UPDATE SET video_id=excluded.video_id, started_at=excluded.started_at, duration=excluded.duration, current_time=excluded.current_time, playing=excluded.playing, updated_at=excluded.updated_at, reporter_id=excluded.reporter_id WHERE radio_plugin_track_progress.video_id IS NOT excluded.video_id OR radio_plugin_track_progress.started_at IS NOT excluded.started_at OR radio_plugin_track_progress.reporter_id IS NULL OR radio_plugin_track_progress.reporter_id=excluded.reporter_id OR radio_plugin_track_progress.playing=0 OR radio_plugin_track_progress.updated_at <= ?"
+          ).bind(videoId,startedAt,duration,currentTime,playing?1:0,now,reporter,videoId,startedAt,cutoff).run();
+          if (Number(result.meta?.changes || 0)>0) return Response.json({success:true,reporter:true},{headers:{"Cache-Control":"no-store"}});
+          // Do not renew a lease when suppressing a standby; it must expire
+          // even if the previous reporter crashed, and a new track bypasses it.
+          return Response.json({success:true,reporter:false,retryAfterMs:9000},{headers:{"Cache-Control":"no-store"}});
+        }
         await env.DB.prepare(
           "INSERT INTO radio_plugin_track_progress (id, video_id, started_at, duration, current_time, playing, updated_at) VALUES (1, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET video_id = excluded.video_id, started_at = excluded.started_at, duration = excluded.duration, current_time = excluded.current_time, playing = excluded.playing, updated_at = excluded.updated_at"
         ).bind(videoId, startedAt, duration, currentTime, playing ? 1 : 0, Date.now()).run();

@@ -1,5 +1,8 @@
 /* Browser-tab presence bookkeeping. Storage and clock are explicit dependencies. */
 const OSRS_RADIO_PRESENCE = Object.freeze({
+ shouldSkipIdleHeartbeat({periodic,browserEnabled,confirmed,observation,now}){
+  return periodic===true&&!browserEnabled&&confirmed===true&&observation?.count===0&&Number.isFinite(observation.at)&&now>=observation.at&&now-observation.at<20000;
+ },
  updateBrowserTabPresence(enabled,storage,listenerTabsKey,listenerTabId,clock){
   try{
    const now=clock(),tabs=JSON.parse(storage.getItem(listenerTabsKey)||'{}');

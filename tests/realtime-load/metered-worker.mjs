@@ -1,6 +1,7 @@
 // Local-only metered Worker. Never deploy this test entrypoint.
 import worker from '../../worker.js';
 export { RealtimeHub } from '../../src/realtime/durable-object.mjs';
+import { telemetryReporterSchema } from '../../scripts/radio-telemetry-reporter-schema.mjs';
 import { exactListenerCountSchema } from '../../scripts/radio-exact-count-schema.mjs';
 import { expiryGuardSchema, expiryGuardRemoveIndex } from '../../scripts/radio-expiry-guard-schema.mjs';
 
@@ -34,7 +35,7 @@ export default {
   async fetch(request,env,ctx){
     const path=new URL(request.url).pathname;
     if(path==='/__local-meter-setup'&&request.method==='POST'){
-      await env.DB.batch([...exactListenerCountSchema,...expiryGuardSchema].map(sql=>env.DB.prepare(sql)));
+      await env.DB.batch([...exactListenerCountSchema,...expiryGuardSchema,telemetryReporterSchema].map(sql=>env.DB.prepare(sql)));
       return new Response('meter setup');
     }
     if(path==='/__local-meter-enable'&&request.method==='POST'){
@@ -44,7 +45,7 @@ export default {
     if(request.headers.get('Upgrade')?.toLowerCase()==='websocket')return worker.fetch(request,env,ctx);
     const guarded=request.headers.get('X-Local-Guarded')==='true';
     const totals={read:0,written:0,statements:0};
-    const response=await worker.fetch(request,{...env,DB:measure(env.DB,totals),RADIO_EXACT_COUNT_SCHEMA_READY:guarded?'true':'false',RADIO_EXPIRY_SCAN_GUARD_READY:guarded?'true':'false'},ctx);
+    const response=await worker.fetch(request,{...env,DB:measure(env.DB,totals),RADIO_EXACT_COUNT_SCHEMA_READY:guarded?'true':'false',RADIO_EXPIRY_SCAN_GUARD_READY:guarded?'true':'false',RADIO_TELEMETRY_REPORTER_READY:request.headers.get('X-Local-Telemetry-Lease')==='true'?'true':'false',RADIO_SNAPSHOT_EXACT_COUNT_READY:request.headers.get('X-Local-Snapshot-Exact')==='false'?'false':guarded?'true':'false'},ctx);
     const headers=new Headers(response.headers);
     headers.set('X-Local-D1-Reads',String(totals.read));headers.set('X-Local-D1-Writes',String(totals.written));headers.set('X-Local-D1-SQL',String(totals.statements));
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});

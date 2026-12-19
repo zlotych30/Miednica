@@ -8,7 +8,7 @@ const size=Number(process.argv[2]);
 assert.ok([1,10,25,50,100].includes(size));
 const base='http://127.0.0.1:8802', windowMs=65000;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let phase='setup',offline=false,inFlight=0,guarded=false;
+let phase='setup',offline=false,inFlight=0,guarded=false,snapshotExact=true;
 const records=[],transport=[],sockets=new Set(),heartbeatTimers=[];
 const unavailable=createServer((req,res)=>{res.writeHead(503,{'Retry-After':'5'});res.end('isolated transport outage');});
 unavailable.on('upgrade',(req,socket)=>socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'));
@@ -27,12 +27,12 @@ class NativeSocket extends WebSocket{
 const window={location:{href:base+'/'},WebSocket:NativeSocket,setTimeout,clearTimeout};
 for(const name of ['realtime-client','realtime-polling'])vm.runInNewContext(readFileSync('public/js/'+name+'.js','utf8'),{window,URL});
 const clients=Array.from({length:size},(_,i)=>({id:'load-client-'+String(i+1).padStart(4,'0'),latest:null,radio:null,chat:null,socket:null,available:false,received:0,lastSnapshotAt:0}));
-async function request(path,body,kind,client){
+async function request(path,body,kind,client,extraHeaders={}){
  const started=performance.now(),recordPhase=phase;
  inFlight++;
  let status=0;
  try{
-  const response=await fetch(base+path,{signal:AbortSignal.timeout(10000),headers:{'X-Local-Guarded':String(guarded),...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});
+  const response=await fetch(base+path,{signal:AbortSignal.timeout(10000),headers:{'X-Local-Guarded':String(guarded),'X-Local-Snapshot-Exact':String(snapshotExact),...extraHeaders,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});
   status=response.status;
   const data=await response.json();
   assert.equal(status,200,path);
@@ -104,6 +104,18 @@ try{
  await until(()=>clients.every(c=>c.available),'all native sockets open',30000);
  await sleep(2000);
  const after=await measure('after');
+ // Same guarded database, same listener count, one request per variant. No
+ // scheduler interference in the per-request metadata. Flag-off is rollback.
+ phase='snapshot-comparison';
+ snapshotExact=false;
+ const priorSnapshot=await request('/api/radio?clientId='+clients[0].id,undefined,'radio',clients[0]);
+ snapshotExact=true;
+ const exactSnapshot=await request('/api/radio?clientId='+clients[0].id,undefined,'radio',clients[0]);
+ const snapshotComparison={before:priorSnapshot.d1,after:exactSnapshot.d1};
+ const {serverNow:oldTime,...oldSnapshot}=priorSnapshot.data;
+ const {serverNow:newTime,...newSnapshot}=exactSnapshot.data;
+ assert.deepEqual(newSnapshot,oldSnapshot);
+ console.log('EXACT_SNAPSHOT_AUDIT '+JSON.stringify({size,...snapshotComparison}));
  assert.ok(before.counts.radio>=size*15,'baseline polling too sparse');
  assert.ok(after.counts.radio<=size*6,'healthy polling too frequent');
  assert.ok(after.totalHttp<before.totalHttp*0.65,'HTTP reduction below 35%');
@@ -128,7 +140,19 @@ try{
  assert.deepEqual(await tracked('/api/radio/advance',{videoId:current.state.video_id,startedAt:current.state.started_at},'mutation'),{success:true});
  await until(()=>clients.every((c,i)=>c.received>prior[i]&&c.latest==='12345678901'),'all clients receive invalidation and correct new snapshot',20000);
  const fanoutMs=Date.now()-advanceStart;
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; no DOM, YouTube, admin, telemetry or real RuneLite',before,after,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ phase='telemetry';
+ const {data:track}=await request('/api/radio?clientId='+clients[0].id,undefined,'radio',clients[0]);
+ const progress={videoId:track.state.video_id,startedAt:track.state.started_at,duration:300,currentTime:1,playing:true};
+ async function telemetryBurst(lease){
+  const results=await Promise.all(clients.map(c=>request('/api/radio/plugin/track-progress',progress,'telemetry',c,{'Origin':base,'X-Local-Telemetry-Lease':String(lease),'X-Radio-Telemetry-Reporter':c.id})));
+  return {requests:results.length,owners:results.filter(r=>r.data.reporter===true).length,standbys:results.filter(r=>r.data.reporter===false).length,d1:results.reduce((a,r)=>({read:a.read+r.d1.read,written:a.written+r.d1.written,statements:a.statements+r.d1.statements}),{read:0,written:0,statements:0})};
+ }
+ const telemetryBefore=await telemetryBurst(false),telemetryAfter=await telemetryBurst(true);
+ assert.equal(telemetryAfter.owners,1);assert.equal(telemetryAfter.standbys,size-1);
+ assert.equal(telemetryAfter.d1.written,1);
+ const telemetryComparison={before:telemetryBefore,after:telemetryAfter};
+ console.log('NATIVE_TELEMETRY_LEASE_AUDIT '+JSON.stringify({size,...telemetryComparison}));
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));

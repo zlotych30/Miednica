@@ -1,6 +1,8 @@
 /* RuneLite playback telemetry. No timer ownership. */
 let radioTelemetryConfirmed=null;
 let radioTelemetryPending=false;
+let radioTelemetryLease=null;
+let radioTelemetryOwner=false;
 // Bound adaptive requests so a stalled fetch cannot hold a cross-tab lock indefinitely.
 function boundedRadioTelemetry(send){
  const controller=new AbortController();
@@ -29,14 +31,24 @@ async function reportSharedRadioTelemetry(sample,send){
  });}catch(error){if(entered)throw error;return send();}
 }
 const OSRS_RADIO_TELEMETRY = Object.freeze({
- report({player,track,playingState,send}){
+ report({player,track,playingState,send,reporterId,enabled=true}){
 if(!player||!track?.video_id)return;try{const id=player.getVideoData&&player.getVideoData().video_id;if(id!==track.video_id)return;const duration=player.getDuration(),currentTime=player.getCurrentTime(),playing=player.getPlayerState()===playingState();if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(currentTime)||currentTime<0)return;const adaptive=window.OSRS_ADAPTIVE_TELEMETRY_ENABLED===true,now=Date.now(),startedAt=Number(track.started_at);
+const lease=adaptive&&window.OSRS_GLOBAL_TELEMETRY_ENABLED===true&&typeof reporterId==='string';
+if(lease&&!enabled&&!radioTelemetryOwner)return;
+if(lease&&radioTelemetryLease&&radioTelemetryLease.id===id&&radioTelemetryLease.startedAt===startedAt&&now<radioTelemetryLease.until)return;
 const previous=radioTelemetryConfirmed;
 if(adaptive&&radioTelemetryPending)return;
 if(adaptive&&previous&&previous.id===id&&previous.startedAt===startedAt&&previous.playing===playing&&previous.duration===duration&&now>=previous.at&&now-previous.at<3000&&Math.abs(currentTime-previous.currentTime-(playing?(now-previous.at)/1000:0))<1.5)return;
 if(adaptive)radioTelemetryPending=true;
 let request;
-try{const transmit=(signal)=>send('/api/radio/plugin/track-progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({videoId:id,startedAt:Number(track.started_at),duration,currentTime,playing}),cache:'no-store',keepalive:true,...(signal?{signal}:{})});const bounded=()=>boundedRadioTelemetry(transmit);request=adaptive&&window.OSRS_SHARED_TELEMETRY_ENABLED===true?reportSharedRadioTelemetry({id,startedAt,playing,duration,currentTime,at:now},bounded):adaptive?bounded():transmit();}catch(error){if(adaptive)radioTelemetryPending=false;throw error;}
-if(adaptive){Promise.resolve(request).then(response=>{if(response?.ok)radioTelemetryConfirmed={id,startedAt,playing,duration,currentTime,at:now};}).catch(()=>{}).finally(()=>{radioTelemetryPending=false;});}else{request.catch(()=>{});}}catch(_){}
+try{const transmit=(signal)=>send('/api/radio/plugin/track-progress',{method:'POST',headers:{'Content-Type':'application/json',...(lease?{'X-Radio-Telemetry-Reporter':reporterId}:{})},body:JSON.stringify({videoId:id,startedAt:Number(track.started_at),duration,currentTime,playing}),cache:'no-store',keepalive:true,...(signal?{signal}:{})});const bounded=()=>boundedRadioTelemetry(transmit);request=adaptive&&window.OSRS_SHARED_TELEMETRY_ENABLED===true?reportSharedRadioTelemetry({id,startedAt,playing,duration,currentTime,at:now},bounded):adaptive?bounded():transmit();}catch(error){if(adaptive)radioTelemetryPending=false;throw error;}
+if(adaptive){Promise.resolve(request).then(async response=>{if(!response?.ok)return;
+ if(lease){
+  let result;try{result=await response.clone().json();}catch(_){}
+  if(result?.reporter===false){radioTelemetryOwner=false;radioTelemetryLease={id,startedAt,until:now+Math.max(0,Math.min(9000,Number(result.retryAfterMs)||0))};return;}
+  if(result?.reporter===true){radioTelemetryOwner=enabled;radioTelemetryLease=null;}
+ }
+ radioTelemetryConfirmed={id,startedAt,playing,duration,currentTime,at:now};
+}).catch(()=>{}).finally(()=>{radioTelemetryPending=false;});}else{request.catch(()=>{});}}catch(_){}
  }
 });

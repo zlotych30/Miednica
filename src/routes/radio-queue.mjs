@@ -1,4 +1,4 @@
-import { cleanupRadioListeners } from "../storage/radio-listener-expiry.mjs";
+import { cleanupRadioListeners, listenerCleanupStatements } from "../storage/radio-listener-expiry.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
 import { cookieValue, sha256, isDJ } from "../auth.mjs";
 import { pairedNick, pairedNickCookie } from "../storage/radio-paired-nick.mjs";
@@ -49,9 +49,20 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           const { results: queue } = await env.DB.prepare(
             "SELECT q.id, q.video_id AS videoId, q.title, q.thumbnail_url AS thumbnailUrl, q.requested_by AS requestedBy, q.created_at AS createdAt, (SELECT COUNT(*) FROM radio_queue_skip_votes v WHERE v.queue_id = q.id) AS skipVoteCount, EXISTS(SELECT 1 FROM radio_queue_skip_votes v WHERE v.queue_id = q.id AND v.client_id = ?) AS skipVotedByMe FROM radio_queue q WHERE q.status = 'queued' AND NOT EXISTS (SELECT 1 FROM radio_banned_tracks b WHERE b.video_id = q.video_id) ORDER BY COALESCE(q.queue_position, q.id) ASC, q.id ASC LIMIT 30"
           ).bind(clientId).all();
-          await cleanupRadioListeners(env, Date.now() - 45000);
-          const now = Date.now();
-          const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
+          let now, listeners;
+          if (env.RADIO_SNAPSHOT_EXACT_COUNT_READY === "true" && env.RADIO_EXACT_COUNT_SCHEMA_READY === "true") {
+            now = Date.now();
+            const results = await env.DB.batch([
+              ...listenerCleanupStatements(env, now - 45000),
+              env.DB.prepare("SELECT count FROM radio_listener_exact_count WHERE id = 1")
+            ]);
+            listeners = results.at(-1).results[0];
+            if (!Number.isSafeInteger(listeners?.count) || listeners.count < 0) throw new Error("Exact listener count schema not initialized");
+          } else {
+            await cleanupRadioListeners(env, Date.now() - 45000);
+            now = Date.now();
+            listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
+          }
           const listenerCount = Number(listeners?.count || 0);
           if (env.RADIO_HEARTBEAT_SCHEMA_READY !== "true") {
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_listener_status (id INTEGER PRIMARY KEY CHECK(id = 1), has_listeners INTEGER NOT NULL DEFAULT 1)").run();
