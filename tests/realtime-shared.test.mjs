@@ -24,7 +24,7 @@ test("two tabs share one leader and transfer leadership on stop",async()=>{
  a.client.start();b.client.start();await flush();
  assert.equal(f.clients.filter(c=>c.running).length,1);
  f.clients[0].callbacks.onInvalidate("chat");
- assert.deepEqual(a.events,["chat"]);assert.deepEqual(b.events,["chat"]);
+ assert.deepEqual(a.events,["chat"]);assert.deepEqual(b.events,["radio","chat","header-announcements","boss-week","discord-events","chat"]);
  a.client.stop();await flush();
  assert.equal(f.clients.filter(c=>c.running).length,1);
  assert.equal(b.client.isAvailable(),true);
@@ -33,4 +33,11 @@ test("two tabs share one leader and transfer leadership on stop",async()=>{
 test("unsupported browser uses independent direct client",()=>{
  const f=fixture(),a=f.tab(false);a.client.start();
  assert.equal(f.clients.length,1);assert.equal(a.client.isAvailable(),true);a.client.stop();
+});
+
+test("follower reconciles after availability returns",async()=>{
+ const f=fixture(),a=f.tab(),b=f.tab();a.client.start();b.client.start();await flush();
+ b.events.length=0;f.clients[0].callbacks.onAvailability(false);f.clients[0].callbacks.onAvailability(true);
+ assert.deepEqual(b.events,["radio","chat","header-announcements","boss-week","discord-events"]);
+ a.client.stop();b.client.stop();await flush();
 });
