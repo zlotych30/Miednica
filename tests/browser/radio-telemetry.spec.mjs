@@ -99,3 +99,38 @@ test('shared telemetry skips busy lock and retries after release',async({context
  expect(await report()).toBe(1);
  await a.close();await b.close();
 });
+
+test('measure successful telemetry HTTP traffic over sixty simulated playback seconds',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/radio-banned.html');
+ let requests=[];
+ await page.route('**/api/radio/plugin/track-progress',async route=>{
+  requests.push(route.request().postDataJSON());
+  await route.fulfill({status:200,contentType:'application/json',body:'{"success":true}'});
+ });
+ async function measure(adaptive){
+  await page.reload();
+  await page.addScriptTag({url:'/js/radio-telemetry.js'});
+  requests=[];
+  await page.evaluate(async adaptive=>{
+   window.OSRS_ADAPTIVE_TELEMETRY_ENABLED=adaptive;
+   let now=100000,pos=0;
+   Date.now=()=>now;
+   const player={getVideoData:()=>({video_id:'abcdefghijk'}),getDuration:()=>180,getCurrentTime:()=>pos,getPlayerState:()=>1};
+   let pending;
+   const opts={player,track:{video_id:'abcdefghijk',started_at:123},playingState:()=>1,send:(url,init)=>pending=fetch(url,init)};
+   for(let i=0;i<60;i++){
+    now=100000+i*1000;pos=i;pending=null;
+    OSRS_RADIO_TELEMETRY.report(opts);
+    if(pending)await pending;
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
+  },adaptive);
+  return requests.slice();
+ }
+ const before=await measure(false),after=await measure(true);
+ expect(before).toHaveLength(60);
+ expect(after).toHaveLength(20);
+ expect(after.map(x=>x.currentTime)).toEqual(Array.from({length:20},(_,i)=>i*3));
+ for(const sample of after)expect(sample).toMatchObject({videoId:'abcdefghijk',startedAt:123,duration:180,playing:true});
+ console.log('TELEMETRY_HTTP_AUDIT '+JSON.stringify({before:before.length,after:after.length,simulatedSeconds:60,lastPosition:after.at(-1).currentTime}));
+});
