@@ -8,7 +8,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
-    "directory": "./dist/public",
+    "directory": "./dist/staging-public",
     "binding": "ASSETS",
     "run_worker_first": ["/radio-banned.html"]
   },
@@ -30,6 +30,6 @@
     {"name": "REALTIME_CONNECT_LIMITER", "namespace_id": "1002", "simple": {"limit": 10, "period": 60}}
   ],
   "build": {
-    "command": "node -e \"require('node:fs').rmSync('dist/public',{recursive:true,force:true})\" && node scripts/build-frontend.mjs"
+    "command": "node -e \"require('node:fs').rmSync('dist/staging-public',{recursive:true,force:true})\" && node scripts/build-staging.mjs off"
   }
 }

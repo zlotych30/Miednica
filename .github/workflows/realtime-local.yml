@@ -6,6 +6,18 @@ on:
     paths:
       - 'src/realtime/**'
       - 'wrangler.realtime-test.jsonc'
+      - 'worker.realtime.mjs'
+      - 'worker.js'
+      - 'src/routes/radio-*.mjs'
+      - 'src/routes/chat.mjs'
+      - 'migration_*.sql'
+      - 'src/storage/radio-*.mjs'
+      - 'wrangler.staging.local.jsonc'
+      - 'scripts/*staging*.mjs'
+      - 'scripts/build-frontend.mjs'
+      - 'tests/realtime-local/**'
+      - 'public/js/realtime-*.js'
+      - 'public/index.html'
       - '.github/workflows/realtime-local.yml'
 jobs:
   local:
@@ -70,3 +82,40 @@ jobs:
         with:
           name: realtime-local-log
           path: realtime.log
+
+  full-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false wrangler@4 ws@8
+      - name: Build isolated staging assets
+        run: node scripts/build-staging.mjs radio-chat
+      - name: Seed disposable D1 and exercise actual Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          STATE="$(mktemp -d)"
+          for FILE in migration_radio.sql migration_radio_listeners.sql migration_admin_auth.sql migration_messages.sql tests/realtime-local/seed.sql; do
+            npx wrangler d1 execute DB --local --config wrangler.staging.local.jsonc --persist-to "$STATE" --file "$FILE"
+          done
+          npx wrangler dev --local --config wrangler.staging.local.jsonc --persist-to "$STATE" --ip 127.0.0.1 --port 8801 > realtime-full-worker.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:8801/; then break; fi
+            sleep 1
+          done
+          node tests/realtime-local/worker-smoke.mjs | tee realtime-full-evidence.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realtime-full-worker-evidence
+          path: |
+            realtime-full-worker.log
+            realtime-full-evidence.txt

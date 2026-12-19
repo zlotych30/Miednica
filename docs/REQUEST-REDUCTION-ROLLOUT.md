@@ -31,3 +31,9 @@ Natychmiast zatrzymać rozszerzanie wdrożenia przy regresji API, utracie danych
 - Telemetria: https://github.com/zlotych30/Miednica/actions/runs/50492566632
 
 Izolowane testy: 51 -> 11 HTTP/65 s (porównanie historyczne), 39 -> 11 (bieżący test), telemetria 60 -> 20 na symulowaną minutę, głosowanie 43 -> 25 SQL, telemetria POST+GET 5 -> 3 SQL bez zmiany liczby wierszy. Nie są to pomiary produkcyjne ani pełna certyfikacja pluginu. Backup produkcyjny, staging i aktywacja nie zostały wykonane przez utworzenie tego dokumentu.
+
+## 6. Local full Worker staging gate
+- `node scripts/build-staging.mjs off` creates `dist/staging-public` with the ordinary bundled HTML; the optional `radio-chat` profile inserts precisely the two public realtime flags and three dependencies before consumers. Both profiles require a fresh output directory. Production build and source HTML are untouched. The staging example remains off by default; enabling a browser profile requires matching server configuration.
+- `wrangler.staging.local.jsonc` is for local rehearsal only: dummy database UUID, no real secrets or routes. The GitHub workflow builds the opted-in staging assets, seeds a fresh disposable local D1 and starts the actual Worker entrypoint with the same Durable Object class. No test publishing route is present in that entrypoint.
+- Native checks cover real D1 heartbeat and track advance, stale mutation rejection, two WebSocket clients, disconnect and snapshot reconciliation, last-listener cleanup, the existing plugin events cursor contract and authenticated/anonymous chat. The run is not a real RuneLite client session, YouTube playback or a cloud deployment.
+- Boss Week and announcement flags remain disabled in staging profiles until their authoritative writes publish invalidations; announcement callback itself is covered by a deterministic regression test.
