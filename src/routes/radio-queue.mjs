@@ -33,8 +33,10 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           const walletToken = cookieValue(request, "__Host-clue_wallet");
           let clueSkipBalance = 0, clueStandardSkipBalance = 0, clueHardSkipBalance = 0;
           if (/^[a-f0-9]{64}$/.test(walletToken)) {
-            await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
-        await env.DB.prepare("ALTER TABLE clue_skip_balances ADD COLUMN hard_balance INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
+            if (env.CLUE_WALLET_SCHEMA_READY !== "true") {
+              await env.DB.prepare("CREATE TABLE IF NOT EXISTS clue_skip_balances (token_hash TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+              await env.DB.prepare("ALTER TABLE clue_skip_balances ADD COLUMN hard_balance INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
+            }
             const wallet = await env.DB.prepare("SELECT balance, hard_balance FROM clue_skip_balances WHERE token_hash = ?").bind(await sha256(walletToken)).first();
             clueStandardSkipBalance = Number(wallet?.balance || 0); clueHardSkipBalance = Number(wallet?.hard_balance || 0); clueSkipBalance = clueStandardSkipBalance + clueHardSkipBalance;
           }
