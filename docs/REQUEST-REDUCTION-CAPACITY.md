@@ -59,3 +59,23 @@ Next design candidate: maintain an exact active-count representation with atomic
 - [ ] Owner explicitly approves staged rollout and rollback procedure in REQUEST-REDUCTION-ROLLOUT.md.
 
 No production readiness claim is made. Local tests cannot establish the remaining external prerequisites.
+
+## Exact listener counter — verified local D1 result (2026-12-19)
+
+The unfiltered COUNT batch at [97416ca](https://github.com/zlotych30/Miednica/commit/97416ca779d7f819203c96a8364d1e7a1dfb3f46) preserved behavior but did not reduce native D1 row usage ([CI](https://github.com/zlotych30/Miednica/actions/runs/50513890827/job/155863983421)). Replaced by the opt-in trigger-maintained singleton at [6a9f3ba](https://github.com/zlotych30/Miednica/commit/6a9f3ba2ecca09609806307a643bfac640f75485), with no production config or automatic migration changes.
+
+[Native D1 job](https://github.com/zlotych30/Miednica/actions/runs/50514180459/job/155864893433): all 25 steady profiles passed, marker D1_LOCAL_HEARTBEAT_TOTALS. Exact count is 6 reads/request independent of tested size; both baseline and optimized are 6 SQL statements and 2 rows written per steady heartbeat. Comparison is schema-ready baseline vs schema-ready plus exact count, same synthetic fixture, not whole-site traffic.
+
+| Listeners | Reads/heartbeat before -> after | Reduction | Reads/hour before -> after | Writes/hour before -> after |
+|---:|---:|---:|---:|---:|
+| 1 | 6 -> 6 | 0% | 1,440 -> 1,440 | 480 -> 480 |
+| 10 | 15 -> 6 | 60% | 36,000 -> 14,400 | 4,800 -> 4,800 |
+| 25 | 30 -> 6 | 80% | 180,000 -> 36,000 | 12,000 -> 12,000 |
+| 50 | 55 -> 6 | 89.09% | 660,000 -> 72,000 | 24,000 -> 24,000 |
+| 100 | 105 -> 6 | 94.29% | 2,520,000 -> 144,000 | 48,000 -> 48,000 |
+
+Hourly projections assume 240 heartbeats per active listener. Exclude joins/departures/expiry and other routes. Triggers add counter writes during actual insert/delete (not steady UPSERT UPDATE); no measured write reduction and no claim that free quota is sufficient. At 100 steady listeners the previous estimated 100k writes in ~2.08 h remains unchanged; Workers HTTP request count also unchanged by this server-only stage.
+
+Native transitions marker D1_LOCAL_EXACT_COUNT_TRANSITIONS confirms initialization/reapply, expiry, duplicate, last-listener queue/state clear and end event, concurrent exact counts, other-route direct deletion, RuneLite cap and rollback. [Backend 151/151](https://github.com/zlotych30/Miednica/actions/runs/50514180382/job/155864893052); [full native Worker legacy/migrated matrices and websocket](https://github.com/zlotych30/Miednica/actions/runs/50514180388) passed with default flags. The real RuneLite binary and actual playback/cloud measurements remain unverified. Browser audit for this code: [run](https://github.com/zlotych30/Miednica/actions/runs/50514180474), in progress at recording time.
+
+Activation gate: see docs/MODULES.md for optional schema and writer restrictions (no INSERT OR REPLACE on listener table), atomic bootstrap and flag rollback. No production change authorized or performed.
