@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {RealtimeHub} from '../src/realtime/hub.mjs';
+import {handleRadioListeners} from '../src/routes/radio-listeners.mjs';
+import {handleRadioQueue} from '../src/routes/radio-queue.mjs';
+import {exactListenerCountSchema} from '../scripts/radio-exact-count-schema.mjs';
+import {expiryGuardSchema} from '../scripts/radio-expiry-guard-schema.mjs';
+const id=i=>'test-client-'+String(i).padStart(4,'0');
+function fixture(size){
+ const db=new DatabaseSync(':memory:');
+ db.exec(`CREATE TABLE radio_listeners(client_id TEXT PRIMARY KEY,last_seen INTEGER);
+ CREATE TABLE radio_plugin_status(id INTEGER PRIMARY KEY,listener_count INTEGER);
+ CREATE TABLE radio_plugin_events(id INTEGER PRIMARY KEY,message TEXT,created_at INTEGER);
+ CREATE TABLE radio_plugin_listener_events(id INTEGER PRIMARY KEY,message TEXT,created_at INTEGER);
+ CREATE TABLE radio_listener_status(id INTEGER PRIMARY KEY,has_listeners INTEGER);
+ CREATE TABLE radio_state(id INTEGER PRIMARY KEY,current_queue_id INTEGER,video_id TEXT,started_at INTEGER,updated_at INTEGER);
+ CREATE TABLE radio_queue(id INTEGER PRIMARY KEY,video_id TEXT,title TEXT,thumbnail_url TEXT,requested_by TEXT,created_at INTEGER,status TEXT,queue_position INTEGER);
+ CREATE TABLE radio_queue_skip_votes(client_id TEXT,queue_id INTEGER,voted_at INTEGER,PRIMARY KEY(client_id,queue_id));
+ CREATE TABLE radio_skip_votes(client_id TEXT,video_id TEXT,started_at INTEGER);
+ CREATE TABLE radio_banned_tracks(video_id TEXT);
+ CREATE TABLE radio_plugin_pairings(token_hash TEXT,client_id TEXT,created_at INTEGER);
+ CREATE TABLE radio_plugin_nicks(token_hash TEXT,nick TEXT);
+ INSERT INTO radio_listener_status VALUES(1,1);
+ INSERT INTO radio_state VALUES(1,1,'abcdefghijk',123,123);
+ INSERT INTO radio_queue VALUES(1,'abcdefghijk','Playing',NULL,'Public',123,'playing',1),(2,'lmnopqrstuv','Queued',NULL,'Public',124,'queued',2);
+ `);
+ db.prepare('INSERT INTO radio_plugin_status VALUES(1,?)').run(Math.min(size,50));
+ const now=Date.now();
+ for(let i=0;i<size;i++){
+  db.prepare('INSERT INTO radio_listeners VALUES(?,?)').run(id(i),now);
+  db.prepare('INSERT INTO radio_plugin_pairings VALUES(?,?,?)').run('pair'+i,id(i),now);
+  db.prepare('INSERT INTO radio_plugin_nicks VALUES(?,?)').run('pair'+i,'Nick'+i);
+  if(i%2===0){db.prepare('INSERT INTO radio_queue_skip_votes VALUES(?,?,?)').run(id(i),2,now);db.prepare('INSERT INTO radio_skip_votes VALUES(?,?,?)').run(id(i),'abcdefghijk',123);}
+ }
+ for(const sql of [...exactListenerCountSchema,...expiryGuardSchema])db.exec(sql);
+ let statements=0,writes=0;
+ const D1={prepare(sql){const stmt=db.prepare(sql);let params=[];let wrapper={bind(...args){params=args;return this;},async first(){statements++;return stmt.get(...params)||null;},async all(){statements++;return {results:stmt.all(...params)};},async run(){statements++;const r=stmt.run(...params);writes+=Number(r.changes);return {meta:{changes:Number(r.changes)}};}};return wrapper;},async batch(items){db.exec('BEGIN');try{const results=[];for(const item of items){try{results.push(await item.all());}catch(e){throw e;}}db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}}};
+ // D1 batch distinguishes SELECT and mutation metadata. Serialize batches to
+ // emulate atomic D1 transactions on one SQLite connection.
+ const prepare=D1.prepare;D1.prepare=sql=>{const x=prepare(sql);x.read=/^SELECT/i.test(sql);return x;};
+ let chain=Promise.resolve();D1.batch=items=>{const pending=chain.then(async()=>{db.exec('BEGIN');try{const out=[];for(const item of items)out.push(item.read?await item.all():await item.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}});chain=pending.catch(()=>{});return pending;};
+ const env={DB:D1,RADIO_EXACT_COUNT_SCHEMA_READY:'true',RADIO_EXPIRY_SCAN_GUARD_READY:'true',RADIO_HEARTBEAT_SCHEMA_READY:'true',RADIO_SKIP_SCHEMA_READY:'true',RADIO_PAIRING_SCHEMA_READY:'true',RADIO_SNAPSHOT_EXACT_COUNT_READY:'true',RADIO_PRESENCE_WS_ENABLED:'true',RADIO_PUBLIC_COALESCE_ENABLED:'true',REALTIME_ENABLED:'true'};
+ let hub=new RealtimeHub({getWebSockets:()=>[]},env);
+ env.REALTIME_HUB={idFromName:()=>1,get:()=>hub};
+ return {db,env,hub,metrics:()=>({statements,writes}),restart(){hub=new RealtimeHub({getWebSockets:()=>[]},env);return hub;}};
+}
+function socket(){let attachment={presence:true,lastAt:0,clientId:null};return {messages:[],closed:[],deserializeAttachment:()=>attachment,serializeAttachment:a=>{attachment=a;},send(raw){this.messages.push(JSON.parse(raw));},close(...args){this.closed.push(args);}};}
+const msg=(i,requestId=1)=>JSON.stringify({version:1,type:'presence-refresh',clientId:id(i),requestId});
+async function post(f,i,enabled=true){const url=new URL('https://example.test/api/radio/listeners');return (await handleRadioListeners(new Request(url,{method:'POST',body:JSON.stringify({clientId:id(i),enabled})}),f.env,url)).json();}
+async function get(f,i){const url=new URL('https://example.test/api/radio?clientId='+id(i));const response=await handleRadioQueue(new Request(url),f.env,url,async()=>{});assert.equal(response.status,200);const {serverNow,...data}=await response.json();return data;}
+const delta=(a,b)=>({statements:b.statements-a.statements,writes:b.writes-a.writes});
+test('five sizes: exact presence, private vote and pairing parity, public singleflight and rollback',async()=>{
+ for(const size of [1,10,25,50,100]){
+  const f=fixture(size),sockets=Array.from({length:size},socket);
+  let a=f.metrics();for(let i=0;i<size;i++)assert.equal((await post(f,i)).count,size);let b=f.metrics();
+  for(let i=0;i<size;i++){await f.hub.webSocketMessage(sockets[i],msg(i));assert.deepEqual(sockets[i].messages.at(-1),{version:1,type:'presence-ack',requestId:1,success:true,count:size});}
+  let c=f.metrics();
+  f.env.RADIO_PUBLIC_COALESCE_ENABLED='false';
+  const before=await Promise.all(sockets.map((_,i)=>get(f,i)));let d=f.metrics();
+  f.env.RADIO_PUBLIC_COALESCE_ENABLED='true';
+  const after=await Promise.all(sockets.map((_,i)=>get(f,i)));let e=f.metrics();
+  assert.deepEqual(after,before);
+  for(let i=0;i<size;i++){assert.equal(after[i].pairedNick,'Nick'+i);assert.equal(after[i].queue[0].skipVotedByMe,i%2===0?1:0);}
+  const publicOnly=await f.hub.readRadioPublic();
+  assert.deepEqual(Object.keys(publicOnly).sort(),['queue','skipVotes','state']);
+  assert.ok(!('skipVotedByMe' in publicOnly.queue[0]));
+  const previous=await f.hub.readRadioPublic();f.db.exec("UPDATE radio_queue SET title='New' WHERE id=2");const fresh=await f.hub.readRadioPublic();assert.notEqual(previous.queue[0].title,fresh.queue[0].title);
+  console.log('WS_PUBLIC_LOCAL_AUDIT '+JSON.stringify({size,presence:{before:{http:size,...delta(a,b)},after:{http:0,ws:size,...delta(b,c)}},public:{before:delta(c,d),after:delta(d,e)}}));
+  // Simulated eviction: new instance must honor serialized attachment limit.
+  const revived=f.restart();await revived.webSocketMessage(sockets[0],msg(0,2));assert.equal(sockets[0].messages.at(-1).success,false);
+  await revived.webSocketMessage(sockets[0],msg(1,3));assert.equal(sockets[0].closed.at(-1)[0],1008);
+  f.db.close();
+ }
+});
+test('late WS cannot recreate expired/removed listener, flag off and malformed messages fail closed',async()=>{
+ const f=fixture(2);
+ assert.equal((await post(f,0,false)).count,1);
+ const s=socket();await f.hub.webSocketMessage(s,msg(0));assert.equal(s.messages.at(-1).success,false);
+ assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_listeners').get().n,1);
+ f.db.prepare('UPDATE radio_listeners SET last_seen=? WHERE client_id=?').run(Date.now()-46000,id(1));
+ const other=socket();await f.hub.webSocketMessage(other,msg(1));assert.equal(other.messages.at(-1).success,false);
+ assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_listeners').get().n,0);
+ const restored=await post(f,1);assert.equal(restored.count,1);
+ f.env.RADIO_PRESENCE_WS_ENABLED='false';const disabled=socket();await f.hub.webSocketMessage(disabled,msg(1));assert.equal(disabled.closed.at(-1)[0],1008);
+ f.db.close();
+});

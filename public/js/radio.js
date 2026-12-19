@@ -17,6 +17,7 @@
  let listenerClientId='';
  try{listenerClientId=localStorage.getItem('mennicaRadioListenerId')||'';if(!listenerClientId){listenerClientId=makeRadioId();localStorage.setItem('mennicaRadioListenerId',listenerClientId);}}catch(_){listenerClientId=makeRadioId();}
  const listenerTabId=makeRadioId();
+ let radioRealtime=null;
  const listenerTabsKey='mennicaRadioActiveTabs';
  function updateBrowserTabPresence(enabled){return OSRS_RADIO_PRESENCE.updateBrowserTabPresence(enabled,localStorage,listenerTabsKey,listenerTabId,Date.now);}
  const pairing=OSRS_RADIO_PAIRING.create({isEnabled:()=>userEnabled,listenerClientId,readApi:r=>readApi(r),feedback:(...args)=>feedback(...args)});
@@ -199,7 +200,15 @@
  // active listeners. A confirmed idle browser need not repeatedly delete its ID.
  if(window.OSRS_IDLE_HEARTBEAT_ENABLED===true&&OSRS_RADIO_PRESENCE.shouldSkipIdleHeartbeat({periodic,browserEnabled,confirmed:lastDisabledPresenceConfirmed,observation:lastListenerObservation,now:Date.now()}))return true;
  if(browserEnabled||periodic!==true)lastDisabledPresenceConfirmed=false;
- const send=async enabled=>{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled}),cache:'no-store',...(window.OSRS_SHARED_HEARTBEAT_ENABLED===true?{signal:AbortSignal.timeout(8000)}:{})});if(!r.ok)throw Error('Presence request failed');return r.json();};
+ const send=async enabled=>{
+ if(periodic===true&&enabled&&window.OSRS_PRESENCE_WS_ENABLED===true&&radioRealtime?.refreshPresence){
+  const ack=await radioRealtime.refreshPresence(listenerClientId);
+  if(ack)return ack;
+  // HTTP fallback re-reads aggregate tab state; a delayed WS request cannot
+  // create a removed session because server only updates existing rows.
+  enabled=updateBrowserTabPresence(userEnabled);
+ }
+ const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled}),cache:'no-store',...(window.OSRS_SHARED_HEARTBEAT_ENABLED===true?{signal:AbortSignal.timeout(8000)}:{})});if(!r.ok)throw Error('Presence request failed');return r.json();};
  let d;
  if(periodic===true&&window.OSRS_SHARED_HEARTBEAT_ENABLED===true&&typeof OSRS_RADIO_PRESENCE.reportSharedHeartbeat==='function'){
  d=await OSRS_RADIO_PRESENCE.reportSharedHeartbeat({storage:localStorage,locks:navigator.locks,key:sharedHeartbeatKey,clock:Date.now,readEnabled:()=>updateBrowserTabPresence(userEnabled),send});
@@ -327,8 +336,9 @@
  // notifications and playback reconciliation have passed integration tests.
  if(window.OSRS_REALTIME_RADIO_ENABLED===true&&window.OSRS_REALTIME&&window.OSRS_REALTIME_POLLING){
   const polling=window.OSRS_REALTIME_POLLING.create({refresh,fallbackMs:3000,healthyMs:15000});
-  const realtime=window.OSRS_REALTIME_SHARED||window.OSRS_REALTIME;
+  const realtime=window.OSRS_PRESENCE_WS_ENABLED===true?window.OSRS_REALTIME:(window.OSRS_REALTIME_SHARED||window.OSRS_REALTIME);
   const client=realtime.createClient({onInvalidate(topic){if(topic==="radio")polling.invalidate();},onAvailability(value){polling.setAvailable(value);if(!value)OSRS_RADIO_TELEMETRY.clearLease();},onTelemetryLease(message){OSRS_RADIO_TELEMETRY.observeLease(message,state.state,Number.isFinite(bestRtt)?Date.now()+clockOffset:NaN);}});
+  radioRealtime=client;
   polling.start();client.start();
  }else{setInterval(refresh,3000);}
  // Opt-in: retain frequent checks for privileged sessions and refresh on return.

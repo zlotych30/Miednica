@@ -6,10 +6,13 @@
     return !!m&&Object.keys(m).length===5&&m.version===1&&m.type==="telemetry-lease"&&typeof m.videoId==="string"&&/^[A-Za-z0-9_-]{11}$/.test(m.videoId)&&Number.isSafeInteger(m.startedAt)&&m.startedAt>0&&Number.isSafeInteger(m.expiresAt)&&m.expiresAt>m.startedAt;
   }
   function createClient({onInvalidate=()=>{},onAvailability=()=>{},onTelemetryLease=()=>{}}={}){
-    let socket=null,timer=null,connectTimer=null,active=false,attempt=0,available=false;
+    let socket=null,timer=null,connectTimer=null,active=false,attempt=0,available=false,presenceReady=false,presencePending=null,presenceSequence=0;
+    function settlePresence(value=null){if(!presencePending)return;const p=presencePending;presencePending=null;global.clearTimeout(p.timer);p.resolve(value);}
+    function clearPresence(){presenceReady=false;settlePresence();}
     function report(value){
       if(available===value)return;
       available=value;
+      if(!value)clearPresence();
       try{onAvailability(value);}catch{}
     }
     function retry(){
@@ -41,6 +44,10 @@
               attempt=0;
               onInvalidate(m.topic);
             }else if(validTelemetryLease(m)){onTelemetryLease(m);}
+            else if(m?.version===1&&m.type==="presence-ready"&&Object.keys(m).length===2){presenceReady=true;}
+            else if(m?.version===1&&m.type==="presence-ack"&&presencePending?.id===m.requestId){
+              settlePresence(m.success===true&&Number.isSafeInteger(m.count)&&m.count>=0?{success:true,count:m.count}:null);
+            }
           }catch{}
         };
         current.onclose=()=>{
@@ -54,7 +61,16 @@
       start(){if(active)return;active=true;attempt=0;connect();},
       stop(){active=false;clearConnectTimer();if(timer!==null){global.clearTimeout(timer);timer=null;}
         const old=socket;socket=null;report(false);if(old){try{old.close();}catch{}}},
-      isAvailable(){return available;}
+      isAvailable(){return available;},
+      refreshPresence(clientId){
+        if(!available||!presenceReady||!socket||presencePending||typeof clientId!=="string"||!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId))return Promise.resolve(null);
+        return new Promise(resolve=>{
+          const id=++presenceSequence;
+          const pending={id,resolve,timer:global.setTimeout(()=>{if(presencePending===pending)settlePresence();},3000)};
+          presencePending=pending;
+          try{socket.send(JSON.stringify({version:1,type:"presence-refresh",requestId:id,clientId}));}catch{settlePresence();}
+        });
+      }
     };
   }
   global.OSRS_REALTIME=Object.freeze({createClient,validTelemetryLease});

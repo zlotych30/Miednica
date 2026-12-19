@@ -61,3 +61,8 @@ export async function notifyTelemetryLease(env,videoId,startedAt,expiresAt) {
     return true;
   }catch{return false;}
 }
+
+export async function coalesceRadioPublic(env){
+  if(env?.RADIO_PUBLIC_COALESCE_ENABLED!=="true"||env?.RADIO_SKIP_SCHEMA_READY!=="true"||env?.REALTIME_ENABLED!=="true")return null;
+  try{const target=hub(env);return target?await target.readRadioPublic():null;}catch{return null;}
+}

@@ -11,6 +11,7 @@ config.name='miednica-realtime-load-local';
 config.d1_databases[0].database_name='miednica-realtime-load-local-db';
 config.d1_databases[0].database_id='00000000-0000-4000-8000-000000000003';
 for(const flag of ['RADIO_HEARTBEAT_SCHEMA_READY','RADIO_MODERATION_SCHEMA_READY','RADIO_SKIP_SCHEMA_READY','RADIO_PAIRING_SCHEMA_READY','CLUE_WALLET_SCHEMA_READY','RADIO_TELEMETRY_SCHEMA_READY'])config.vars[flag]='true';
+for(const flag of ['RADIO_EXACT_COUNT_SCHEMA_READY','RADIO_EXPIRY_SCAN_GUARD_READY','RADIO_PRESENCE_WS_ENABLED','RADIO_PUBLIC_COALESCE_ENABLED'])config.vars[flag]='true';
 // All virtual browsers share one loopback runner IP. Capacity follows the real hub default.
 // Only this generated local config has a higher per-IP limiter.
 config.ratelimits=[{name:'REALTIME_CONNECT_LIMITER',namespace_id:'1004',simple:{limit:1000,period:60}}];

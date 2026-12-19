@@ -1,6 +1,6 @@
 import { listenerCleanupStatements } from "../storage/radio-listener-expiry.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
-export async function handleRadioListeners(request,env,url,ctx){
+export async function handleRadioListeners(request,env,url,ctx,transport=null){
     // Mennica Radio: obecność słuchaczy (heartbeat); wpis wygasa po 45 sekundach.
     if (url.pathname === "/api/radio/listeners" && request.method === "POST") {
       try {
@@ -10,11 +10,15 @@ export async function handleRadioListeners(request,env,url,ctx){
           return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
         }
         const now = Date.now();
+        const refreshOnly=transport?.refreshOnly===true;
+        if(refreshOnly&&(body.enabled!==true||env.RADIO_EXACT_COUNT_SCHEMA_READY!=="true"))return Response.json({success:false},{status:409});
         let row;
         if (env.RADIO_EXACT_COUNT_SCHEMA_READY === "true") {
           // D1 batch is atomic: no other writer can insert an expired row
           // between cleanup and reading the trigger-maintained exact total.
-          const mutation = body.enabled === true
+          const mutation = refreshOnly
+            ? env.DB.prepare("UPDATE radio_listeners SET last_seen = MAX(last_seen, ?) WHERE client_id = ? AND last_seen >= ?").bind(now,clientId,now-45000)
+            : body.enabled === true
             ? env.DB.prepare("INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen").bind(clientId, now)
             : env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId);
           const results = await env.DB.batch([
@@ -22,6 +26,7 @@ export async function handleRadioListeners(request,env,url,ctx){
             ...listenerCleanupStatements(env, now - 45000),
             env.DB.prepare("SELECT count FROM radio_listener_exact_count WHERE id = 1")
           ]);
+          if(refreshOnly&&Number(results[0].meta?.changes||0)!==1)return Response.json({success:false},{status:409});
           row = results.at(-1).results[0];
           if (!Number.isSafeInteger(row?.count) || row.count < 0) throw new Error('Exact listener count schema not initialized');
         } else {
@@ -114,8 +119,9 @@ export async function handleRadioListeners(request,env,url,ctx){
         }
         await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1 AND has_listeners IS NOT ?").bind(count > 0 ? 1 : 0, count > 0 ? 1 : 0).run();
         // Publish only observed count transitions or queue clearing, not every heartbeat.
-        if((announcedCount!==previousAnnouncedCount||(count===0&&Number(previous?.has_listeners??1)===1))&&ctx&&env.REALTIME_ENABLED==="true"&&env.REALTIME_HUB&&typeof ctx.waitUntil==="function"){
-          try{ctx.waitUntil(notifyRealtime(env,"radio"));}catch{}
+        if(announcedCount!==previousAnnouncedCount||(count===0&&Number(previous?.has_listeners??1)===1)){
+          if(typeof transport?.onChange==="function"){try{transport.onChange();}catch{}}
+          else if(ctx&&env.REALTIME_ENABLED==="true"&&env.REALTIME_HUB&&typeof ctx.waitUntil==="function"){try{ctx.waitUntil(notifyRealtime(env,"radio"));}catch{}}
         }
         return Response.json({ success: true, count }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {

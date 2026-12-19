@@ -9,6 +9,7 @@ function fixture(){
  class WS{
   constructor(url){this.url=url;sockets.push(this);}
   close(){this.closed=true;this.onclose?.();}
+  send(raw){this.sent=JSON.parse(raw);}
  }
  const window={location:{href:"https://example.test/"},WebSocket:WS,
  setTimeout(fn,delay){timers.set(++id,{fn,delay});return id;},
@@ -62,4 +63,18 @@ test("public telemetry hint does not invalidate radio or accept extra fields",()
  ws.onmessage({data:JSON.stringify({...m,expiresAt:0})});
  assert.deepEqual(f.leases,[JSON.stringify(m)]);assert.equal(f.changes.length,5);
  f.client.stop();ws.onmessage({data:JSON.stringify(m)});assert.equal(f.leases.length,1);
+});
+
+test("presence uses confirmed socket capability, correlates ack and falls back on lost connection",async()=>{
+ const f=fixture();f.client.start();const ws=f.sockets[0];ws.onopen();
+ assert.equal(await f.client.refreshPresence('test-client-0001'),null);
+ ws.onmessage({data:JSON.stringify({version:1,type:'presence-ready'})});
+ const result=f.client.refreshPresence('test-client-0001');
+ assert.equal(ws.sent.type,'presence-refresh');
+ ws.onmessage({data:JSON.stringify({version:1,type:'presence-ack',requestId:999,success:true,count:9})});
+ ws.onmessage({data:JSON.stringify({version:1,type:'presence-ack',requestId:ws.sent.requestId,success:true,count:3})});
+ assert.equal((await result).count,3);
+ const lost=f.client.refreshPresence('test-client-0001');ws.close();assert.equal(await lost,null);
+ assert.equal(await f.client.refreshPresence('test-client-0001'),null);
+ f.client.stop();
 });

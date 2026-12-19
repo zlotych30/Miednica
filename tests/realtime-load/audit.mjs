@@ -156,7 +156,32 @@ try{
  assert.ok(clients.every(c=>Object.keys(c.leaseHints[0]).sort().join(',')==='expiresAt,startedAt,type,version,videoId'));
  const telemetryComparison={before:telemetryBefore,after:telemetryAfter,wsHintRecipients:clients.length};
  console.log('NATIVE_TELEMETRY_LEASE_AUDIT '+JSON.stringify({size,...telemetryComparison}));
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ // Stop all schedulers without closing sockets, so the isolated comparison
+ // contains exactly one request per client and no unrelated D1 work.
+ for(const c of clients){c.radio.stop();c.chat.stop();}
+ for(const timer of heartbeatTimers)clearInterval(timer);
+ await until(()=>inFlight===0,'scheduler drained');
+ phase='presence-public-comparison';
+ const metrics=()=>fetch(base+'/__local-meter-do',{method:'POST'}).then(r=>r.json());
+ const sum=(rows)=>rows.reduce((a,r)=>({read:a.read+r.read,written:a.written+r.written,statements:a.statements+r.statements}),{read:0,written:0,statements:0});
+ await metrics();
+ const httpPresence=await Promise.all(clients.map(c=>request('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c)));
+ const httpPresenceDO=await metrics();
+ const wsPresence=await Promise.all(clients.map(c=>c.socket.refreshPresence(c.id)));
+ assert.ok(wsPresence.every(r=>r?.success===true&&r.count===size),'all WS renewals acknowledge exact count');
+ const wsPresenceDO=await metrics();
+ const presenceComparison={before:{http:size,ws:0,d1:sum([...httpPresence.map(r=>r.d1),httpPresenceDO])},after:{http:0,ws:size,d1:wsPresenceDO}};
+ assert.ok(wsPresenceDO.written>=size,'DO writes metered');
+ console.log('NATIVE_WS_PRESENCE_AUDIT '+JSON.stringify({size,...presenceComparison}));
+ const publicBefore=await Promise.all(clients.map(c=>request('/api/radio?clientId='+c.id,undefined,'radio',c)));
+ const beforeDO=await metrics();
+ const publicAfter=await Promise.all(clients.map(c=>request('/api/radio?clientId='+c.id,undefined,'radio',c,{'X-Local-Public-Coalesce':'true'})));
+ const afterDO=await metrics();
+ for(let i=0;i<size;i++){const {serverNow:a,...first}=publicBefore[i].data,{serverNow:b,...second}=publicAfter[i].data;assert.deepEqual(second,first);}
+ assert.ok(afterDO.statements>0,'coalesced public read reached DO');
+ const publicComparison={before:{http:size,d1:sum([...publicBefore.map(r=>r.d1),beforeDO])},after:{http:size,d1:sum([...publicAfter.map(r=>r.d1),afterDO])},do:afterDO};
+ console.log('NATIVE_PUBLIC_COALESCE_AUDIT '+JSON.stringify({size,...publicComparison}));
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,publicComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));

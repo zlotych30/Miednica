@@ -28,3 +28,13 @@ export function createTelemetryLease(videoId,startedAt,expiresAt) {
     throw new TypeError("Invalid telemetry lease");
   return JSON.stringify({version:1,type:"telemetry-lease",videoId,startedAt,expiresAt});
 }
+
+export function parsePresenceRefresh(raw){
+  if(typeof raw!=="string"||raw.length>256)return null;
+  try{
+    const m=JSON.parse(raw);
+    if(!m||Object.keys(m).length!==4||m.version!==1||m.type!=="presence-refresh"||
+      !Number.isSafeInteger(m.requestId)||m.requestId<=0||typeof m.clientId!=="string"||!/^[a-zA-Z0-9_-]{12,80}$/.test(m.clientId))return null;
+    return m;
+  }catch{return null;}
+}
