@@ -10,18 +10,19 @@ export async function handleRadioListeners(request,env,url,ctx){
         }
         const now = Date.now();
         let row;
-        if (env.RADIO_EXACT_COUNT_BATCH === "true") {
+        if (env.RADIO_EXACT_COUNT_SCHEMA_READY === "true") {
           // D1 batch is atomic: no other writer can insert an expired row
-          // between cleanup and the unfiltered SQLite COUNT fast path.
+          // between cleanup and reading the trigger-maintained exact total.
           const mutation = body.enabled === true
             ? env.DB.prepare("INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen").bind(clientId, now)
             : env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId);
           const results = await env.DB.batch([
             mutation,
             env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000),
-            env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners")
+            env.DB.prepare("SELECT count FROM radio_listener_exact_count WHERE id = 1")
           ]);
           row = results[2].results[0];
+          if (!Number.isSafeInteger(row?.count) || row.count < 0) throw new Error('Exact listener count schema not initialized');
         } else {
           if (body.enabled === true) {
             await env.DB.prepare(
