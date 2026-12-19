@@ -327,10 +327,10 @@
  }else{setInterval(refresh,3000);}
  // Opt-in: retain frequent checks for privileged sessions and refresh on return.
  if(window.OSRS_ADAPTIVE_ADMIN_ENABLED===true){
- let adminPollTimer;
- const pollAdmin=async()=>{clearTimeout(adminPollTimer);await refreshAdmin();clearTimeout(adminPollTimer);adminPollTimer=setTimeout(pollAdmin,isAdmin||isSiteAdmin?10000:60000);};
+ let adminPollTimer,adminPollPending=false;
+ const pollAdmin=async()=>{clearTimeout(adminPollTimer);if(document.hidden||adminPollPending)return;adminPollPending=true;try{await refreshAdmin();}finally{adminPollPending=false;if(!document.hidden)adminPollTimer=setTimeout(pollAdmin,isAdmin||isSiteAdmin?10000:60000);}};
  adminPollTimer=setTimeout(pollAdmin,10000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollAdmin();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(adminPollTimer);else pollAdmin();});
  }else{setInterval(refreshAdmin,10000);}setInterval(()=>reportListenerPresence(true),15000);
  setInterval(()=>{OSRS_RADIO_PROGRESS.paint({player,track:state.state,$,fmt});autoAdvance();},250);
  setInterval(()=>syncPlayback(),2000);
