@@ -61,7 +61,8 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
             await env.DB.prepare("DELETE FROM radio_skip_votes").run().catch(() => {});
             await env.DB.prepare("DELETE FROM radio_queue_skip_votes").run().catch(() => {});
           }
-          await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1").bind(listenerCount > 0 ? 1 : 0).run();
+          // Keep the update atomic, but avoid rewriting an unchanged status.
+          await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1 AND has_listeners IS NOT ?").bind(listenerCount > 0 ? 1 : 0, listenerCount > 0 ? 1 : 0).run();
           if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
             publishRadio();
             return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, ...(identity.nick?{pairedNick:identity.nick}:{}), serverNow: now }, {
