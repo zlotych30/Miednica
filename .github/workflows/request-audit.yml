@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
-      - run: npx playwright test tests/browser/request-audit.spec.mjs tests/browser/realtime-polling-audit.spec.mjs tests/browser/radio-telemetry.spec.mjs tests/browser/radio-realtime-integration.spec.mjs --workers=1
+      - run: npx playwright test tests/browser/request-audit.spec.mjs tests/browser/realtime-polling-audit.spec.mjs tests/browser/radio-telemetry.spec.mjs tests/browser/radio-realtime-integration.spec.mjs tests/browser/radio-presence.spec.mjs --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
