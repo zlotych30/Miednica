@@ -119,7 +119,7 @@ export default {
     const radioQueueResponse = await handleRadioQueue(request,env,url,ensureRadioBanTables,undefined,ctx);
     if (radioQueueResponse) return radioQueueResponse;
 
-    const radioModerationResponse = await handleRadioModeration(request,env,url,ensureRadioBanTables);
+    const radioModerationResponse = await handleRadioModeration(request,env,url,ensureRadioBanTables,ctx);
     if (radioModerationResponse) return radioModerationResponse;
 
     const gePricesResponse = await handleGePrices(request,url);
