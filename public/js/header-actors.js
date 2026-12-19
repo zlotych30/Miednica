@@ -81,7 +81,7 @@
     const factory = window.OSRS_REALTIME_SHARED || window.OSRS_REALTIME;
     if (factory) factory.createClient({
       onInvalidate(topic) { if (topic === 'header-announcements') { refreshAnnouncements(); } },
-      onAvailability(value) { realtimeAvailable = value; lastPoll = Date.now(); loadAnnouncements(); }
+      onAvailability() { refreshAnnouncements(); }
     }).start();
   }
 })();
