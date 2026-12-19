@@ -26,6 +26,7 @@ import { handleDiscordCalendar } from "./src/routes/discord-calendar.mjs";
 import { handleClanCoffer } from "./src/routes/clan-coffer.mjs";
 import { handleDiscordFeed } from "./src/routes/discord-feed.mjs";
 import { handleChat } from "./src/routes/chat.mjs";
+import { connectRealtime } from "./src/realtime/adapter.mjs";
 import { handleWom } from "./src/routes/wom.mjs";
 import { isDJ } from "./src/auth.mjs";
 // CLOUDFLARE WORKER — backend API i serwowanie assetów.
@@ -37,6 +38,10 @@ import { isDJ } from "./src/auth.mjs";
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Disabled by default. Explicit activation requires connection policy review.
+    if (url.pathname === "/api/realtime" && env.REALTIME_ENABLED === "true") {
+      return connectRealtime(request, env);
+    }
     const rosterResponse = await handleClanRoster(request,env,url);
     if (rosterResponse) return rosterResponse;
     const bossResponse = await handleBoss(request,env,url);
