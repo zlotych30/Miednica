@@ -9,7 +9,7 @@
   function report(v){if(v!==available){available=v;try{onAvailability(v);}catch{}}}
   function invalidate(topic){if(topics.has(topic)){try{onInvalidate(topic);}catch{}}}
   function send(m){try{channel?.postMessage(m);}catch{}}
-  function startFallback(){if(!active||fallback)return;fallback=direct();fallback.start();}
+  function startFallback(){if(!active||fallback)return;fallback=global.OSRS_REALTIME.createClient({onInvalidate:invalidate,onAvailability:report});fallback.start();}
   function start(){
    if(active)return;active=true;
    const run=new AbortController();controller=run;
@@ -23,7 +23,8 @@
     if(leader)send({type:"status",available:leader.isAvailable()});
     else if(Date.now()-lastSeen>15000)report(false);
    },5000);
-   global.navigator.locks.request("mennica-realtime-v1",{signal:run.signal},async()=>{
+   const recover=()=>{if(controller===run&&active){if(timer!==null){global.clearInterval(timer);timer=null;}channel?.close();channel=null;report(false);startFallback();}};
+   try{global.navigator.locks.request("mennica-realtime-v1",{signal:run.signal},async()=>{
     if(!active||controller!==run)return;
     await new Promise(resolve=>{
      release=resolve;
@@ -33,7 +34,7 @@
      });
      leader.start();
     });
-   }).catch(()=>{if(controller===run&&active){if(timer!==null){global.clearInterval(timer);timer=null;}channel?.close();channel=null;report(false);startFallback();}});
+   }).catch(recover);}catch{recover();}
   }
   function stop(){
    active=false;controller?.abort();controller=null;
