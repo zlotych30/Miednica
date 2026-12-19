@@ -24,7 +24,10 @@ export async function handleRadioTelemetry(request,env,url){
         if (!current || current.videoId !== videoId || Number(current.startedAt) !== startedAt) {
           return Response.json({ success: false, stale: true }, { status: 409, headers: { "Cache-Control": "no-store" } });
         }
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_track_progress (id INTEGER PRIMARY KEY CHECK(id = 1), video_id TEXT NOT NULL, started_at INTEGER NOT NULL, duration REAL NOT NULL, current_time REAL NOT NULL, playing INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+        // Enable only after the track-progress schema migration is verified.
+        if (env.RADIO_TELEMETRY_SCHEMA_READY !== "true") {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_track_progress (id INTEGER PRIMARY KEY CHECK(id = 1), video_id TEXT NOT NULL, started_at INTEGER NOT NULL, duration REAL NOT NULL, current_time REAL NOT NULL, playing INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+        }
         await env.DB.prepare(
           "INSERT INTO radio_plugin_track_progress (id, video_id, started_at, duration, current_time, playing, updated_at) VALUES (1, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET video_id = excluded.video_id, started_at = excluded.started_at, duration = excluded.duration, current_time = excluded.current_time, playing = excluded.playing, updated_at = excluded.updated_at"
         ).bind(videoId, startedAt, duration, currentTime, playing ? 1 : 0, Date.now()).run();
@@ -37,7 +40,10 @@ export async function handleRadioTelemetry(request,env,url){
     // Mennica Radio RuneLite: current track title and live playback progress.
     if (url.pathname === "/api/radio/plugin/current-track" && request.method === "GET") {
       try {
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_track_progress (id INTEGER PRIMARY KEY CHECK(id = 1), video_id TEXT NOT NULL, started_at INTEGER NOT NULL, duration REAL NOT NULL, current_time REAL NOT NULL, playing INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+        // Enable only after the track-progress schema migration is verified.
+        if (env.RADIO_TELEMETRY_SCHEMA_READY !== "true") {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_track_progress (id INTEGER PRIMARY KEY CHECK(id = 1), video_id TEXT NOT NULL, started_at INTEGER NOT NULL, duration REAL NOT NULL, current_time REAL NOT NULL, playing INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+        }
         const current = await env.DB.prepare(
           "SELECT s.video_id AS videoId, s.started_at AS startedAt, q.title AS title, p.duration AS duration, p.current_time AS currentTime, p.playing AS playing, p.updated_at AS progressUpdatedAt FROM radio_state s LEFT JOIN radio_queue q ON q.id = s.current_queue_id LEFT JOIN radio_plugin_track_progress p ON p.id = 1 AND p.video_id = s.video_id AND p.started_at = s.started_at WHERE s.id = 1"
         ).first();
