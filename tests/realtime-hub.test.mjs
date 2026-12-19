@@ -84,3 +84,49 @@ test("upgrade forwards only a recognized explicit radio scope under server flag"
  await connectRealtime(req('private'),env);
  assert.deepEqual(received,['https://realtime.internal/connect','https://realtime.internal/connect?scope=radio','https://realtime.internal/connect']);
 });
+
+test("hibernation tags avoid attachment decoding, preserve mixed sockets and rollback",()=>{
+ for(const size of [1,10,25,50,100]){
+  let reads=0,enumerations=0;
+  const make=(radioOnly,tagged=true)=>Object.assign(socket(),{
+   tags:tagged?["scope-v1",...(radioOnly?[]:["scope-all-v1"])]:[],
+   deserializeAttachment(){reads++;return {radioOnly};}
+  });
+  const radio=Array.from({length:size},()=>make(true));
+  const all=Array.from({length:size},()=>make(false));
+  const sockets=[...radio,...all];
+  const ctx={getWebSockets(tag){enumerations++;return tag?sockets.filter(s=>s.tags.includes(tag)):sockets.slice();}};
+  const env={REALTIME_RADIO_SCOPE_ENABLED:"true",REALTIME_SCOPE_TAGS_ENABLED:"false"};
+  const topics=["chat","header-announcements","boss-week","discord-events"];
+  let hub=new RealtimeHub(ctx,env);
+  for(const topic of topics)assert.equal(hub.publish(topic),size);
+  const before=reads,beforeEnumerations=enumerations;
+  assert.equal(before,8*size);
+  env.REALTIME_SCOPE_TAGS_ENABLED="true";
+  hub=new RealtimeHub(ctx,env); // reconstruction, no cached routing state
+  for(const topic of topics)assert.equal(hub.publish(topic),size);
+  const after=reads-before,afterEnumerations=enumerations-beforeEnumerations;
+  assert.equal(after,0);
+  assert.equal(hub.publish("radio"),2*size);
+  assert.equal(hub.publishTelemetryLease("abcdefghijk",123,10000),2*size);
+  assert.ok(radio.every(s=>s.messages.length===2));
+  assert.ok(all.every(s=>s.messages.length===10));
+  const legacy=make(false,false),legacyRadio=make(true,false);
+  sockets.push(legacy,legacyRadio);
+  assert.equal(hub.publish("chat"),size+1);
+  assert.equal(legacy.messages.length,1);
+  assert.equal(legacyRadio.messages.length,0);
+  sockets.splice(-2);
+  env.REALTIME_SCOPE_TAGS_ENABLED="false";
+  const rollbackStart=reads;
+  for(const topic of topics)assert.equal(hub.publish(topic),size);
+  assert.equal(reads-rollbackStart,before);
+  env.REALTIME_SCOPE_TAGS_ENABLED="true";
+  env.REALTIME_RADIO_SCOPE_ENABLED="false";
+  assert.equal(hub.publish("chat"),2*size);
+  console.log("SCOPE_TAG_LOCAL_AUDIT "+JSON.stringify({size,connections:2*size,attachmentBefore:before,attachmentAfter:after,attachmentRollback:before,enumerationsBefore:beforeEnumerations,enumerationsAfter:afterEnumerations}));
+ }
+ const broken=Object.assign(socket(),{deserializeAttachment:()=>({radioOnly:false})});
+ const hub=new RealtimeHub({getWebSockets(tag){if(tag)throw Error("unsupported");return [broken];}},{REALTIME_SCOPE_TAGS_ENABLED:"true",REALTIME_RADIO_SCOPE_ENABLED:"true"});
+ assert.equal(hub.publish("chat"),1);
+});

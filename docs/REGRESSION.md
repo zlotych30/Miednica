@@ -85,3 +85,6 @@ Run the dedicated long-session workflow only on optimization/request-reduction. 
 
 ### Stable radio snapshot read
 `tests/radio-ws-public-coalesce.test.mjs`: five sizes 1/10/25/50/100, exact response including private votes/nicks, zero steady writes, two fewer SQL statements per snapshot, existing public coalescing, flag rollback, 45s boundary, drift and empty-party queue cleanup. Native load marker `NATIVE_STEADY_SNAPSHOT_AUDIT`: compare actual HTTP + DO D1 metadata with baseline, standalone flag, combined flag and rollback; no production deployment or real billing.
+
+### Hibernation tag routing (opt-in)
+`SCOPE_TAG_LOCAL_AUDIT` measures attachment reads and list calls for four unrelated invalidations across N radio-only and N all-topic connections (N=1,10,25,50,100), including hub reconstruction, mixed legacy sockets and flag rollback. Fully tagged populations eliminate 8*N attachment reads but use 12 rather than 4 list calls; this is not a CPU, duration or billing benchmark. `NATIVE_SCOPE_TAG_AUDIT` exercises real Workerd socket tags and verifies unchanged delivery with flag off/on/off on the same connections. No new D1 operations or extra messages.

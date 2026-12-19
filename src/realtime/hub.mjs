@@ -2,6 +2,10 @@ import { createInvalidation, createTelemetryLease, parsePresenceRefresh } from "
 import { handleRadioListeners } from "../routes/radio-listeners.mjs";
 import { readPublicRadioSnapshot } from "../storage/radio-public-read.mjs";
 
+// Versioned, non-sensitive hibernation tags. Older sockets have no tags.
+const SCOPE_TAG = "scope-v1";
+const ALL_TOPICS_TAG = "scope-all-v1";
+
 // Internal binding only. Do not expose fetch directly to public routing.
 // A future Worker adapter must authenticate/validate upgrades and authorize publishing.
 export class RealtimeHub {
@@ -28,9 +32,11 @@ export class RealtimeHub {
       });
     }
     const pair = new WebSocketPair();
-    this.ctx.acceptWebSocket(pair[1]);
     const presence=this.presenceEnabled();
     const radioOnly=this.env?.REALTIME_RADIO_SCOPE_ENABLED==="true"&&url.searchParams.get("scope")==="radio";
+    if(this.env?.REALTIME_SCOPE_TAGS_ENABLED==="true"&&this.env?.REALTIME_RADIO_SCOPE_ENABLED==="true"){
+      this.ctx.acceptWebSocket(pair[1],radioOnly?[SCOPE_TAG]:[SCOPE_TAG,ALL_TOPICS_TAG]);
+    }else this.ctx.acceptWebSocket(pair[1]);
     if(presence||radioOnly)pair[1].serializeAttachment({presence,lastAt:0,clientId:null,...(radioOnly?{radioOnly:true}:{})});
     if(presence){
       pair[1].send(JSON.stringify({version:1,type:"presence-ready"}));
@@ -48,12 +54,25 @@ export class RealtimeHub {
   // Called only by the two validated internal RPC methods.
   broadcast(message,topic) {
     let delivered = 0;
-    for (const socket of this.ctx.getWebSockets()) {
+    let sockets=this.ctx.getWebSockets();
+    let filterAttachments=this.env?.REALTIME_RADIO_SCOPE_ENABLED==="true"&&topic!=="radio";
+    if(filterAttachments&&this.env?.REALTIME_SCOPE_TAGS_ENABLED==="true"&&sockets.length){
+      try{
+        // Only use tag routing when every currently accepted socket was
+        // tagged by this version. Mixed or legacy populations use the old
+        // attachment path; no in-memory index, timers or migration.
+        if(this.ctx.getWebSockets(SCOPE_TAG).length===sockets.length){
+          sockets=this.ctx.getWebSockets(ALL_TOPICS_TAG);
+          filterAttachments=false;
+        }
+      }catch{} // Runtime without tag support: preserve legacy routing.
+    }
+    for (const socket of sockets) {
       try {
         // Old/unscoped sockets still receive all public messages. Missing or
         // unreadable attachments fail open; no timers or persisted topic list.
         let radioOnly=false;
-        if(this.env?.REALTIME_RADIO_SCOPE_ENABLED==="true"&&topic!=="radio"){
+        if(filterAttachments){
           try{radioOnly=socket.deserializeAttachment?.()?.radioOnly===true;}catch{}
         }
         if(radioOnly)continue;

@@ -39,6 +39,12 @@ export class RealtimeHub extends ProductionHub {
     super(ctx,{...env,DB:measure(env.DB,totals)});
     this.totals=totals;
   }
+  // Test-only RPC: flip routing without reconnecting existing tagged sockets.
+  scopeTags(enabled){
+    this.core.env.REALTIME_SCOPE_TAGS_ENABLED=String(enabled);
+    const ctx=this.core.ctx;
+    return {all:ctx.getWebSockets().length,tagged:ctx.getWebSockets("scope-v1").length,allTopics:ctx.getWebSockets("scope-all-v1").length};
+  }
   takeMetrics(){const result={...this.totals};Object.assign(this.totals,{read:0,written:0,statements:0});return result;}
 }
 export default {
@@ -55,6 +61,11 @@ export default {
         return totals;
       };
       return Response.json({size:rows.length,before:await run(false),after:await run(true),renewal:await run(true,1),rollback:await run(false,1)});
+    }
+    if(path==='/__local-meter-scope-tags'&&request.method==='POST'){
+      const {enabled}=await request.json();
+      const hub=env.REALTIME_HUB.get(env.REALTIME_HUB.idFromName('public-v1'));
+      return Response.json(await hub.scopeTags(enabled===true));
     }
     if(path==='/__local-meter-publish'&&request.method==='POST'){
       const {topic}=await request.json();
