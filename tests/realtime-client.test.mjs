@@ -43,3 +43,13 @@ test("stop closes active socket and ignores stale callbacks",()=>{
  f.client.stop();ws.onopen();ws.onmessage({data:'{"version":1,"type":"invalidate","topic":"radio"}'});
  assert.equal(ws.closed,true);assert.equal(f.changes.length,0);assert.equal(f.timers.size,0);
 });
+
+test("stalled handshake closes socket and schedules retry",()=>{
+ const f=fixture();f.client.start();const old=f.sockets[0];
+ const [id,t]=f.timers.entries().next().value;assert.equal(t.delay,10000);
+ f.timers.delete(id);t.fn();assert.equal(old.closed,true);assert.equal(f.timers.size,1);
+ old.onopen();assert.equal(f.client.isAvailable(),false);
+ const [next,retry]=f.timers.entries().next().value;f.timers.delete(next);retry.fn();
+ f.sockets[1].onopen();assert.equal(f.client.isAvailable(),true);assert.equal(f.timers.size,0);
+ f.client.stop();
+});
