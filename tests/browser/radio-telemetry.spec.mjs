@@ -70,3 +70,20 @@ test('shared telemetry deduplicates matching samples across real tabs and recove
  expect(await report(b,15000,51)).toBe(0);
  await b.close();
 });
+
+test('adaptive telemetry timeout aborts stalled request and allows retry',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/radio-banned.html');
+ await page.addScriptTag({url:'/js/radio-telemetry.js'});
+ await page.clock.install();
+ await page.evaluate(()=>{
+  window.OSRS_ADAPTIVE_TELEMETRY_ENABLED=true;
+  window.telemetryCalls=0;
+  window.telemetryAborted=false;
+  window.reportTestTelemetry=()=>OSRS_RADIO_TELEMETRY.report({player:{getVideoData:()=>({video_id:'v'}),getDuration:()=>100,getCurrentTime:()=>20,getPlayerState:()=>1},track:{video_id:'v',started_at:123},playingState:()=>1,send:(_,init)=>{window.telemetryCalls++;init.signal.addEventListener('abort',()=>{window.telemetryAborted=true;});return new Promise(()=>{});}});
+  window.reportTestTelemetry();
+ });
+ await page.clock.runFor(8100);
+ expect(await page.evaluate(()=>window.telemetryAborted)).toBe(true);
+ await page.evaluate(()=>window.reportTestTelemetry());
+ expect(await page.evaluate(()=>window.telemetryCalls)).toBe(2);
+});
