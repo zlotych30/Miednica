@@ -191,7 +191,7 @@
  }
 
  function paintListenerStatus(count){const n=Math.max(0,Number(count)||0);if(listenerCount)listenerCount.textContent=String(n);paintDancers(n);if(onlineStatus){const online=n>0;onlineStatus.textContent=online?'Radio Online':'Radio Offline';onlineStatus.dataset.state=online?'online':'offline';onlineStatus.setAttribute('aria-label',online?'Radio online — aktywni słuchacze: '+n:'Radio offline — brak aktywnych słuchaczy');}} const sharedHeartbeatKey='mennicaRadioHeartbeat:'+listenerClientId;
- function invalidateSharedHeartbeat(){try{localStorage.removeItem(sharedHeartbeatKey);}catch(_){}}
+ function invalidateSharedHeartbeat(){try{localStorage.setItem(sharedHeartbeatKey+':generation',Date.now()+':'+Math.random());localStorage.removeItem(sharedHeartbeatKey);}catch(_){}}
  async function reportListenerPresence(periodic=false){try{
  const browserEnabled=updateBrowserTabPresence(userEnabled);
  const send=async enabled=>{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled}),cache:'no-store'});if(!r.ok)throw Error('Presence request failed');return r.json();};
