@@ -5,6 +5,8 @@ import { createInvalidation } from "./protocol.mjs";
 export class RealtimeHub {
   constructor(ctx, env) {
     this.ctx = ctx;
+    const configured = Number(env?.REALTIME_MAX_CONNECTIONS ?? 500);
+    this.maxConnections = Number.isSafeInteger(configured) && configured > 0 && configured <= 5000 ? configured : 500;
   }
   async fetch(request) {
     const path = new URL(request.url).pathname;
@@ -13,6 +15,13 @@ export class RealtimeHub {
     }
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("WebSocket required", { status: 426 });
+    }
+    // Count accepted sockets, including hibernating connections.
+    // Reject before allocating another pair; clients retain HTTP fallback.
+    if (this.ctx.getWebSockets().length >= this.maxConnections) {
+      return new Response("Realtime capacity reached", {
+        status: 503, headers: { "Retry-After": "30", "Cache-Control": "no-store" }
+      });
     }
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
