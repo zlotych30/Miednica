@@ -134,3 +134,31 @@ test('measure successful telemetry HTTP traffic over sixty simulated playback se
  for(const sample of after)expect(sample).toMatchObject({videoId:'abcdefghijk',startedAt:123,duration:180,playing:true});
  console.log('TELEMETRY_HTTP_AUDIT '+JSON.stringify({before:before.length,after:after.length,simulatedSeconds:60,lastPosition:after.at(-1).currentTime}));
 });
+
+test('measure shared telemetry across one two five and ten tabs',async({context})=>{
+ test.setTimeout(120000);
+ const pages=[];
+ try{
+ for(let i=0;i<10;i++){
+  const page=await context.newPage();pages.push(page);
+  await page.goto('http://127.0.0.1:4173/radio-banned.html');
+  await page.addScriptTag({url:'/js/radio-telemetry.js'});
+ }
+ const results=[];
+ for(const n of [1,2,5,10]){
+  await pages[0].evaluate(()=>localStorage.removeItem('mennicaRadioTelemetry:v1'));
+  let after=0;
+  for(let second=0;second<60;second++){
+   const counts=await Promise.all(pages.slice(0,n).map(page=>page.evaluate(async second=>{
+    let calls=0;
+    await reportSharedRadioTelemetry({id:'abcdefghijk',startedAt:123,playing:true,duration:180,currentTime:second,at:100000+second*1000},async()=>{calls++;return {ok:true};});
+    return calls;
+   },second)));
+   after+=counts.reduce((a,b)=>a+b,0);
+  }
+  expect(after).toBe(20);
+  results.push({tabs:n,legacyExpected:60*n,sharedMeasured:after});
+ }
+ console.log('MULTITAB_TELEMETRY_AUDIT '+JSON.stringify(results));
+ }finally{await Promise.all(pages.map(page=>page.close()));}
+});
