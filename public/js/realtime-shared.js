@@ -5,17 +5,18 @@
  function createClient({onInvalidate=()=>{},onAvailability=()=>{}}={}){
   const direct=()=>global.OSRS_REALTIME.createClient({onInvalidate,onAvailability});
   if(!global.navigator?.locks||!global.BroadcastChannel)return direct();
-  let active=false,available=false,channel=null,leader=null,release=null,controller=null,timer=null,lastSeen=0;
+  let active=false,available=false,channel=null,leader=null,release=null,controller=null,timer=null,lastSeen=0,fallback=null;
   function report(v){if(v!==available){available=v;try{onAvailability(v);}catch{}}}
   function invalidate(topic){if(topics.has(topic)){try{onInvalidate(topic);}catch{}}}
   function send(m){try{channel?.postMessage(m);}catch{}}
+  function startFallback(){if(!active||fallback)return;fallback=direct();fallback.start();}
   function start(){
    if(active)return;active=true;
    const run=new AbortController();controller=run;
-   try{channel=new global.BroadcastChannel("mennica-realtime-v1");}catch{active=false;return;}
+   try{channel=new global.BroadcastChannel("mennica-realtime-v1");}catch{startFallback();return;}
    channel.onmessage=({data:m})=>{
     if(!active||controller!==run||!m||leader)return;
-    if(m.type==="status"&&typeof m.available==="boolean"){lastSeen=Date.now();report(m.available);}
+    if(m.type==="status"&&typeof m.available==="boolean"){lastSeen=Date.now();const recovered=m.available&&!available;report(m.available);if(recovered)for(const topic of topics)invalidate(topic);}
     if(m.type==="invalidate"&&topics.has(m.topic))invalidate(m.topic);
    };
    timer=global.setInterval(()=>{
@@ -32,11 +33,12 @@
      });
      leader.start();
     });
-   }).catch(()=>{if(controller===run)report(false);});
+   }).catch(()=>{if(controller===run&&active){if(timer!==null){global.clearInterval(timer);timer=null;}channel?.close();channel=null;report(false);startFallback();}});
   }
   function stop(){
    active=false;controller?.abort();controller=null;
    if(timer!==null){global.clearInterval(timer);timer=null;}
+   fallback?.stop();fallback=null;
    leader?.stop();leader=null;release?.();release=null;
    channel?.close();channel=null;report(false);
   }
