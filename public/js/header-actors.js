@@ -68,18 +68,19 @@
     } catch (_) { /* Keep last successfully loaded announcements during brief network failures. */ }
     finally { loading = false; if (pending) { pending = false; loadAnnouncements(); } }
   }
-  loadAnnouncements();
-  let realtimeAvailable = false;
-  let lastPoll = Date.now();
-  window.setInterval(() => {
-    if (document.hidden || Date.now() - lastPoll < 300000) return;
-    lastPoll = Date.now(); loadAnnouncements();
-  }, 300000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastPoll = Date.now(); loadAnnouncements(); } });
+  let pollTimer;
+  function refreshAnnouncements() {
+    clearTimeout(pollTimer);
+    if (document.hidden) return;
+    loadAnnouncements();
+    pollTimer = setTimeout(refreshAnnouncements, 300000);
+  }
+  refreshAnnouncements();
+  document.addEventListener('visibilitychange', refreshAnnouncements);
   if (window.OSRS_REALTIME_ANNOUNCEMENTS_ENABLED === true) {
     const factory = window.OSRS_REALTIME_SHARED || window.OSRS_REALTIME;
     if (factory) factory.createClient({
-      onInvalidate(topic) { if (topic === 'header-announcements') { lastPoll = Date.now(); loadAnnouncements(); } },
+      onInvalidate(topic) { if (topic === 'header-announcements') { refreshAnnouncements(); } },
       onAvailability(value) { realtimeAvailable = value; lastPoll = Date.now(); loadAnnouncements(); }
     }).start();
   }
