@@ -9,15 +9,30 @@ export async function handleRadioListeners(request,env,url,ctx){
           return Response.json({ error: "Nieprawidłowy identyfikator słuchacza." }, { status: 400 });
         }
         const now = Date.now();
-        if (body.enabled === true) {
-          await env.DB.prepare(
-            "INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen"
-          ).bind(clientId, now).run();
+        let row;
+        if (env.RADIO_EXACT_COUNT_BATCH === "true") {
+          // D1 batch is atomic: no other writer can insert an expired row
+          // between cleanup and the unfiltered SQLite COUNT fast path.
+          const mutation = body.enabled === true
+            ? env.DB.prepare("INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen").bind(clientId, now)
+            : env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId);
+          const results = await env.DB.batch([
+            mutation,
+            env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000),
+            env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners")
+          ]);
+          row = results[2].results[0];
         } else {
-          await env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId).run();
+          if (body.enabled === true) {
+            await env.DB.prepare(
+              "INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen"
+            ).bind(clientId, now).run();
+          } else {
+            await env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId).run();
+          }
+          await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
+          row = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
         }
-        await env.DB.prepare("DELETE FROM radio_listeners WHERE last_seen < ?").bind(now - 45000).run();
-        const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
         const count = Number(row?.count || 0);
 
         // Mennica Radio RuneLite: publikuj tylko anonimowe komunikaty o progach liczby słuchaczy.

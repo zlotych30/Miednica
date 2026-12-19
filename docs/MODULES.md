@@ -41,3 +41,8 @@ Record exact DOM IDs, public globals, event payloads, localStorage keys, endpoin
 
 ## Staging realtime profile
 `scripts/build-staging.mjs` builds to `dist/staging-public`; `off` retains ordinary HTML, `radio-chat` injects only radio/chat public invalidation flags and their dependencies before existing modules. Production build and source HTML are unchanged. The actual Worker local rehearsal uses synthetic D1 via `wrangler.staging.local.jsonc`; never deploy this configuration.
+
+## Exact heartbeat count (experimental, opt-in)
+- `src/routes/radio-listeners.mjs`: `RADIO_EXACT_COUNT_BATCH="true"` atomically performs the existing presence mutation, deletes rows older than the existing 45-second cutoff, then counts every remaining row with unfiltered COUNT(*). This avoids a filtered index scan if native D1 reports a fast-path saving. No cached counter, special schema, trigger or migration. The existing listener table is the only source of truth; an atomic batch prevents another request writing between cleanup and count. Other readers and all announcement/queue logic are unchanged.
+- Flag absent/false uses the exact previous SQL sequence, including its filtered COUNT. No deployment configuration changes or activation. Rollback requires only setting the flag false (or reverting the code); no records need rebuilding.
+- `tests/d1-local/heartbeat-audit.mjs` compares native metadata (not billing), ready on/off, exact on/off/rollback, joins, duplicates, expiry, last listener, concurrent mutations above the plugin cap. Production enablement requires real D1 measurement and unchanged RuneLite/YouTube staging tests. No assertion that WRITE usage improves: indexed timestamp writes remain.

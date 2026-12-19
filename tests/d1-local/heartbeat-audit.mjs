@@ -16,6 +16,7 @@ function measure(db, metrics) {
   }
   function wrap(sql, stmt) {
     return {
+      sql, stmt,
       bind(...args) { return wrap(sql, stmt.bind(...args)); },
       async run() { return record(sql, await stmt.run()); },
       async first(column) {
@@ -24,7 +25,13 @@ function measure(db, metrics) {
       }
     };
   }
-  return { prepare(sql) { return wrap(sql, db.prepare(sql)); } };
+  return {
+    prepare(sql) { return wrap(sql, db.prepare(sql)); },
+    async batch(items) {
+      const results = await db.batch(items.map(item => item.stmt));
+      return results.map((result, index) => record(items[index].sql, result));
+    }
+  };
 }
 
 export async function auditHeartbeat(env) {
@@ -33,7 +40,11 @@ export async function auditHeartbeat(env) {
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_radio_listeners_last_seen ON radio_listeners(last_seen)').run();
   const report = [];
   for (const size of sizes) {
-    for (const ready of ['false', 'true', 'false']) {
+    for (const [ready, exact, profile] of [
+      ['false', 'false', 'legacy'], ['true', 'false', 'ready'],
+      ['true', 'true', 'exact'], ['true', 'false', 'rollback'],
+      ['false', 'false', 'legacy-rollback']
+    ]) {
       const now = Date.now();
       await db.prepare('DELETE FROM radio_listeners').run();
       await db.batch(Array.from({ length: size }, (_, i) =>
@@ -46,7 +57,7 @@ export async function auditHeartbeat(env) {
         body: JSON.stringify({ clientId: client(0), enabled: true })
       });
       const response = await handleRadioListeners(request, {
-        ...env, DB: measure(db, metrics), RADIO_HEARTBEAT_SCHEMA_READY: ready, REALTIME_ENABLED: 'false'
+        ...env, DB: measure(db, metrics), RADIO_HEARTBEAT_SCHEMA_READY: ready, RADIO_EXACT_COUNT_BATCH: exact, REALTIME_ENABLED: 'false'
       }, new URL(request.url));
       const body = await response.json();
       const updated = await db.prepare('SELECT last_seen FROM radio_listeners WHERE client_id=?').bind(client(0)).first();
@@ -55,14 +66,73 @@ export async function auditHeartbeat(env) {
         throw new Error('Heartbeat response/state mismatch: ' + JSON.stringify({size, ready, body, updated}));
       }
       const total = metrics.reduce((t, m) => ({read:t.read+m.read, written:t.written+m.written}), {read:0,written:0});
-      report.push({size,ready,statements:metrics.length,...total,metrics});
+      report.push({size,ready,exact,profile,statements:metrics.length,...total,metrics});
     }
-    const [legacy, optimized, rollback] = report.slice(-3);
-    if (legacy.statements !== rollback.statements || legacy.read !== rollback.read ||
-        legacy.written !== rollback.written || legacy.statements - optimized.statements !== 6) {
-      throw new Error('Unexpected heartbeat comparison: ' + JSON.stringify([legacy, optimized, rollback]));
+    const [legacy, optimized, exact, rollback, legacyRollback] = report.slice(-5);
+    const same = (a,b) => ['statements','read','written'].every(k => a[k] === b[k]);
+    if (!same(legacy,legacyRollback) || !same(optimized,rollback) ||
+        legacy.statements - optimized.statements !== 6 ||
+        exact.written !== optimized.written || exact.read > optimized.read) {
+      throw new Error('Unexpected heartbeat comparison: ' + JSON.stringify(report.slice(-5)));
     }
   }
   console.log('D1_LOCAL_HEARTBEAT_ROUTE_AUDIT', JSON.stringify(report));
+  await auditTransitions(env);
   return Response.json(report);
+}
+
+async function auditTransitions(env) {
+  const db = env.DB;
+  const assert = (condition, message) => { if (!condition) throw Error(message); };
+  const count = async () => (await db.prepare('SELECT COUNT(*) AS count FROM radio_listeners').first()).count;
+  async function send(exact, id, enabled) {
+    const url = new URL('https://example.test/api/radio/listeners');
+    const req = new Request(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({clientId:id,enabled})});
+    const res = await handleRadioListeners(req, {...env,RADIO_HEARTBEAT_SCHEMA_READY:'true',RADIO_EXACT_COUNT_BATCH:exact,REALTIME_ENABLED:'false'},url);
+    const body = await res.json();
+    assert(res.status === 200 && body.success === true && res.headers.get('Cache-Control') === 'no-store', JSON.stringify(body));
+    return body.count;
+  }
+  async function seed(size, previous) {
+    await db.prepare('DELETE FROM radio_listeners').run();
+    await db.prepare('DELETE FROM radio_plugin_listener_events').run();
+    await db.prepare('DELETE FROM radio_plugin_events').run();
+    await db.prepare('UPDATE radio_plugin_status SET listener_count=? WHERE id=1').bind(previous).run();
+    await db.prepare('UPDATE radio_listener_status SET has_listeners=1 WHERE id=1').run();
+    if (size) await db.batch(Array.from({length:size}, (_,i) => db.prepare('INSERT INTO radio_listeners VALUES (?,?)').bind(client(i),Date.now())));
+  }
+  const transitions = [];
+  for (const exact of ['false','true','false']) {
+    await seed(1,1);
+    // Expired entries must be removed, an active client refreshed, repeated
+    // heartbeat idempotent and explicit departure immediately reflected.
+    await db.prepare('INSERT INTO radio_listeners VALUES (?,?)').bind(client(99),Date.now()-60000).run();
+    const counts = [await send(exact,client(0),true),await send(exact,client(1),true),await send(exact,client(1),true),await send(exact,client(0),false)];
+    assert(JSON.stringify(counts)==='[1,2,2,1]' && await count()===1,'Join, expiry or leave mismatch');
+    await db.prepare('DELETE FROM radio_queue').run();
+    await db.prepare("INSERT INTO radio_queue(id,video_id,status,queue_position,title) VALUES (1,'abcdefghijk','playing',1,'Track')").run();
+    await db.prepare("UPDATE radio_state SET current_queue_id=1,video_id='abcdefghijk',started_at=123 WHERE id=1").run();
+    assert(await send(exact,client(1),false)===0,'Last listener mismatch');
+    assert(await send(exact,client(1),false)===0,'Duplicate leave mismatch');
+    const state=await db.prepare('SELECT current_queue_id,video_id,started_at FROM radio_state WHERE id=1').first();
+    const queue=await db.prepare('SELECT COUNT(*) AS count FROM radio_queue').first();
+    const events=(await db.prepare('SELECT message FROM radio_plugin_events ORDER BY id').all()).results;
+    const joins=(await db.prepare('SELECT message FROM radio_plugin_listener_events ORDER BY id').all()).results;
+    assert(queue.count===0 && state.current_queue_id===null && state.video_id===null && state.started_at===null && events.length===1 && joins.length===1,'Queue/event transition mismatch');
+    transitions.push({counts,state,events,joins});
+    await seed(50,50);
+    // At the plugin announcement cap, simultaneous joins and leaves must
+    // still give exact website counts without producing plugin events.
+    const joinsConcurrent=await Promise.all(Array.from({length:10},(_,i)=>send(exact,client(50+i),true)));
+    assert(await count()===60,'Concurrent joins lost');
+    if(exact==='true') assert(JSON.stringify([...joinsConcurrent].sort((a,b)=>a-b))===JSON.stringify(Array.from({length:10},(_,i)=>51+i)),'Non-atomic count');
+    const leavesConcurrent=await Promise.all(Array.from({length:10},(_,i)=>send(exact,client(50+i),false)));
+    assert(await count()===50,'Concurrent leaves lost');
+    if(exact==='true') assert(JSON.stringify([...leavesConcurrent].sort((a,b)=>a-b))===JSON.stringify(Array.from({length:10},(_,i)=>50+i)),'Non-atomic leave count');
+    const status=await db.prepare('SELECT listener_count FROM radio_plugin_status WHERE id=1').first();
+    const announcements=await db.prepare('SELECT COUNT(*) AS count FROM radio_plugin_listener_events').first();
+    assert(status.listener_count===50 && announcements.count===0,'RuneLite cap mismatch');
+  }
+  assert(transitions.every(t=>JSON.stringify(t)===JSON.stringify(transitions[0])),'Rollback transition mismatch');
+  console.log('D1_LOCAL_EXACT_COUNT_TRANSITIONS',JSON.stringify({profiles:3,expiry:true,duplicate:true,lastListener:true,concurrent:true,pluginCap:true,rollback:true}));
 }
