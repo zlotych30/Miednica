@@ -68,7 +68,9 @@ export async function handleRadioTelemetry(request,env,url){
     // Mennica Radio RuneLite: opt-in stream of per-listener count announcements.
     if (url.pathname === "/api/radio/plugin/listener-events" && request.method === "GET") {
       try {
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_listener_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        if (env.RADIO_HEARTBEAT_SCHEMA_READY !== "true") {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_plugin_listener_events (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        }
         const rawAfter = Number(url.searchParams.get("after") || 0);
         if (rawAfter === -1) {
           const latest = await env.DB.prepare("SELECT COALESCE(MAX(id), 0) AS cursor FROM radio_plugin_listener_events").first();
