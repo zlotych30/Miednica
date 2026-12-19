@@ -48,3 +48,25 @@ test('adaptive telemetry prevents overlapping sends and recovers after rejection
  OSRS_RADIO_TELEMETRY.report(opts);return {pending,recovered:calls};
  })).toEqual({pending:1,recovered:2});
 });
+
+test('shared telemetry deduplicates matching samples across real tabs and recovers after close',async({context})=>{
+ const a=await context.newPage(),b=await context.newPage();
+ for(const page of [a,b]){
+  await page.goto('http://127.0.0.1:4173/radio-banned.html');
+  await page.addScriptTag({url:'/js/radio-telemetry.js'});
+ }
+ await a.evaluate(()=>localStorage.removeItem('mennicaRadioTelemetry:v1'));
+ const report=(page,at,currentTime,ok=true)=>page.evaluate(async({at,currentTime,ok})=>{
+  let calls=0;
+  await reportSharedRadioTelemetry({id:'abcdefghijk',startedAt:123,playing:true,duration:180,currentTime,at},async()=>{calls++;return {ok};});
+  return calls;
+ },{at,currentTime,ok});
+ expect(await report(a,10000,20)).toBe(1);
+ expect(await report(b,11000,21)).toBe(0);
+ await a.close();
+ expect(await report(b,13000,23)).toBe(1);
+ expect(await report(b,14000,50,false)).toBe(1);
+ expect(await report(b,14000,50)).toBe(1);
+ expect(await report(b,15000,51)).toBe(0);
+ await b.close();
+});
