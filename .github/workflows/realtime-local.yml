@@ -47,6 +47,22 @@ jobs:
             ws.send('unauthorized');
             assert.equal(await closed,1008);
           }
+          const clients=await Promise.all([connect(base),connect(base),connect(base)]);
+          try {
+            const received=clients.map(ws=>new Promise((resolve,reject)=>{
+              const timer=setTimeout(()=>reject(new Error('Broadcast timeout')),5000);
+              ws.once('message',data=>{clearTimeout(timer);resolve(JSON.parse(data.toString()));});
+            }));
+            const published=await fetch(base+'/__test/publish?topic=radio',{method:'POST'});
+            assert.equal(published.status,204);
+            for(const message of await Promise.all(received)){
+              assert.deepEqual(message,{version:1,type:'invalidate',topic:'radio'});
+            }
+            assert.equal((await fetch(base+'/__test/publish?topic=private',{method:'POST'})).status,400);
+            console.log('Broadcast to three clients and invalid topic rejection passed');
+          } finally {
+            for(const ws of clients)ws.terminate();
+          }
           console.log('Local upgrade, origin rejection, read-only policy and reconnect passed');
           JS
       - uses: actions/upload-artifact@v4
