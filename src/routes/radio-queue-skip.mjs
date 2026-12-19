@@ -1,4 +1,5 @@
-export async function handleQueueSkip(request,env,url){
+import { notifyRealtime } from "../realtime/adapter.mjs";
+export async function handleQueueSkip(request,env,url,ctx){
     // Mennica Radio: unanimous vote to remove one queued track without interrupting playback.
     if (url.pathname === "/api/radio/queue-skip" && request.method === "POST") {
       try {
@@ -26,6 +27,9 @@ export async function handleQueueSkip(request,env,url){
             await env.DB.prepare("DELETE FROM radio_queue_skip_votes WHERE queue_id = ?").bind(queueId).run();
             removed = true;
           }
+        }
+        if(ctx&&env.REALTIME_ENABLED==="true"&&env.REALTIME_HUB&&typeof ctx.waitUntil==="function"){
+          try{ctx.waitUntil(notifyRealtime(env,"radio"));}catch{}
         }
         return Response.json({ success: true, votes, listeners, removed }, { headers: { "Cache-Control": "no-store" } });
       } catch (err) {
