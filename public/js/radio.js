@@ -194,7 +194,7 @@
  function invalidateSharedHeartbeat(){try{localStorage.setItem(sharedHeartbeatKey+':generation',Date.now()+':'+Math.random());localStorage.removeItem(sharedHeartbeatKey);}catch(_){}}
  async function reportListenerPresence(periodic=false){try{
  const browserEnabled=updateBrowserTabPresence(userEnabled);
- const send=async enabled=>{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled}),cache:'no-store'});if(!r.ok)throw Error('Presence request failed');return r.json();};
+ const send=async enabled=>{const r=await fetch('/api/radio/listeners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:listenerClientId,enabled}),cache:'no-store',...(window.OSRS_SHARED_HEARTBEAT_ENABLED===true?{signal:AbortSignal.timeout(8000)}:{})});if(!r.ok)throw Error('Presence request failed');return r.json();};
  let d;
  if(periodic===true&&window.OSRS_SHARED_HEARTBEAT_ENABLED===true&&typeof OSRS_RADIO_PRESENCE.reportSharedHeartbeat==='function'){
  d=await OSRS_RADIO_PRESENCE.reportSharedHeartbeat({storage:localStorage,locks:navigator.locks,key:sharedHeartbeatKey,clock:Date.now,readEnabled:()=>updateBrowserTabPresence(userEnabled),send});
