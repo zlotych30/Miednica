@@ -52,8 +52,10 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           const now = Date.now();
           const listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
           const listenerCount = Number(listeners?.count || 0);
-          await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_listener_status (id INTEGER PRIMARY KEY CHECK(id = 1), has_listeners INTEGER NOT NULL DEFAULT 1)").run();
-          await env.DB.prepare("INSERT OR IGNORE INTO radio_listener_status (id, has_listeners) VALUES (1, 1)").run();
+          if (env.RADIO_HEARTBEAT_SCHEMA_READY !== "true") {
+            await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_listener_status (id INTEGER PRIMARY KEY CHECK(id = 1), has_listeners INTEGER NOT NULL DEFAULT 1)").run();
+            await env.DB.prepare("INSERT OR IGNORE INTO radio_listener_status (id, has_listeners) VALUES (1, 1)").run();
+          }
           const previous = await env.DB.prepare("SELECT has_listeners FROM radio_listener_status WHERE id = 1").first();
           if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
             await env.DB.batch([
