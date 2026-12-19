@@ -13,7 +13,7 @@ export class RealtimeHub {
     this.maxConnections = Number.isSafeInteger(configured) && configured > 0 && configured <= 5000 ? configured : 500;
   }
   async fetch(request) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url), path = url.pathname;
     if (path !== "/connect" || request.method !== "GET") {
       return new Response("Not found", { status: 404 });
     }
@@ -29,8 +29,10 @@ export class RealtimeHub {
     }
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    if(this.presenceEnabled()){
-      pair[1].serializeAttachment({presence:true,lastAt:0,clientId:null});
+    const presence=this.presenceEnabled();
+    const radioOnly=this.env?.REALTIME_RADIO_SCOPE_ENABLED==="true"&&url.searchParams.get("scope")==="radio";
+    if(presence||radioOnly)pair[1].serializeAttachment({presence,lastAt:0,clientId:null,...(radioOnly?{radioOnly:true}:{})});
+    if(presence){
       pair[1].send(JSON.stringify({version:1,type:"presence-ready"}));
     }
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -38,16 +40,23 @@ export class RealtimeHub {
   // Internal RPC only; clients cannot publish through a socket.
   publish(topic) {
     if(topic==="radio")this.publicRead=null;
-    return this.broadcast(createInvalidation(topic));
+    return this.broadcast(createInvalidation(topic),topic);
   }
   publishTelemetryLease(videoId,startedAt,expiresAt) {
-    return this.broadcast(createTelemetryLease(videoId,startedAt,expiresAt));
+    return this.broadcast(createTelemetryLease(videoId,startedAt,expiresAt),"radio");
   }
   // Called only by the two validated internal RPC methods.
-  broadcast(message) {
+  broadcast(message,topic) {
     let delivered = 0;
     for (const socket of this.ctx.getWebSockets()) {
       try {
+        // Old/unscoped sockets still receive all public messages. Missing or
+        // unreadable attachments fail open; no timers or persisted topic list.
+        let radioOnly=false;
+        if(this.env?.REALTIME_RADIO_SCOPE_ENABLED==="true"&&topic!=="radio"){
+          try{radioOnly=socket.deserializeAttachment?.()?.radioOnly===true;}catch{}
+        }
+        if(radioOnly)continue;
         socket.send(message);
         delivered++;
       } catch {
@@ -77,7 +86,7 @@ export class RealtimeHub {
     const now=Date.now();
     // Attachment survives hibernation. Set rate state before the first await.
     if(a.lastAt&&now-a.lastAt<10000){socket.send(JSON.stringify({version:1,type:"presence-ack",requestId:m.requestId,success:false}));return;}
-    socket.serializeAttachment({presence:true,lastAt:now,clientId:m.clientId});
+    socket.serializeAttachment({presence:true,lastAt:now,clientId:m.clientId,...(a.radioOnly===true?{radioOnly:true}:{})});
     let data=null;
     try{
       const url=new URL("https://realtime.internal/api/radio/listeners");
@@ -93,3 +102,4 @@ export class RealtimeHub {
     try { socket.close(1011, "Connection error"); } catch {}
   }
 }
+

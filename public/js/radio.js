@@ -337,7 +337,7 @@
  if(window.OSRS_REALTIME_RADIO_ENABLED===true&&window.OSRS_REALTIME&&window.OSRS_REALTIME_POLLING){
   const polling=window.OSRS_REALTIME_POLLING.create({refresh,fallbackMs:3000,healthyMs:15000});
   const realtime=window.OSRS_PRESENCE_WS_ENABLED===true?window.OSRS_REALTIME:(window.OSRS_REALTIME_SHARED||window.OSRS_REALTIME);
-  const client=realtime.createClient({onInvalidate(topic){if(topic==="radio")polling.invalidate();},onAvailability(value){polling.setAvailable(value);if(!value)OSRS_RADIO_TELEMETRY.clearLease();},onTelemetryLease(message){OSRS_RADIO_TELEMETRY.observeLease(message,state.state,Number.isFinite(bestRtt)?Date.now()+clockOffset:NaN);}});
+  const client=realtime.createClient({radioOnly:realtime===window.OSRS_REALTIME&&window.OSRS_REALTIME_RADIO_SCOPE_ENABLED===true,onInvalidate(topic){if(topic==="radio")polling.invalidate();},onAvailability(value){polling.setAvailable(value);if(!value)OSRS_RADIO_TELEMETRY.clearLease();},onTelemetryLease(message){OSRS_RADIO_TELEMETRY.observeLease(message,state.state,Number.isFinite(bestRtt)?Date.now()+clockOffset:NaN);}});
   radioRealtime=client;
   polling.start();client.start();
  }else{setInterval(refresh,3000);}
@@ -352,3 +352,4 @@
  setInterval(()=>syncPlayback(),2000);
  setInterval(()=>OSRS_RADIO_TELEMETRY.report({player,track:state.state,playingState:()=>YT.PlayerState.PLAYING,send:fetch,reporterId:listenerTabId,enabled:userEnabled}),1000);
 })();
+

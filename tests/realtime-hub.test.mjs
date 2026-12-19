@@ -47,3 +47,40 @@ test("telemetry hint is a public bounded schema and socket remains read only",()
  assert.throws(()=>hub.publishTelemetryLease("invalid",123,10000),TypeError);
  hub.webSocketMessage(a,a.messages[0]);assert.equal(a.closed[0][0],1008);assert.equal(b.messages.length,1);
 });
+
+
+test("radio scope filters only unrelated fanout, survives reconstruction and rolls back",()=>{
+ for(const size of [1,10,25,50,100]){
+  const scoped=Array.from({length:size},()=>Object.assign(socket(),{deserializeAttachment:()=>({radioOnly:true,presence:true})}));
+  const legacy=Array.from({length:size},()=>socket());
+  const env={REALTIME_RADIO_SCOPE_ENABLED:"false"},ctx={getWebSockets:()=>[...scoped,...legacy]};
+  let hub=new RealtimeHub(ctx,env);
+  assert.equal(hub.publish("chat"),2*size);
+  env.REALTIME_RADIO_SCOPE_ENABLED="true";
+  hub=new RealtimeHub(ctx,env);
+  for(const topic of ["chat","header-announcements","boss-week","discord-events"])assert.equal(hub.publish(topic),size);
+  assert.equal(hub.publish("radio"),2*size);
+  assert.equal(hub.publishTelemetryLease("abcdefghijk",123,10000),2*size);
+  assert.ok(scoped.every(s=>s.messages.length===3&&JSON.parse(s.messages[1]).topic==="radio"));
+  assert.ok(legacy.every(s=>s.messages.length===7));
+  env.REALTIME_RADIO_SCOPE_ENABLED="false";
+  assert.equal(hub.publish("chat"),2*size);
+  console.log("RADIO_SCOPE_LOCAL_AUDIT "+JSON.stringify({size,unrelatedBefore:4*size,unrelatedAfter:0,radioAndTelemetryDelivered:2*size}));
+ }
+ const broken=Object.assign(socket(),{deserializeAttachment(){throw Error("bad attachment");}});
+ const hub=new RealtimeHub({getWebSockets:()=>[broken]},{REALTIME_RADIO_SCOPE_ENABLED:"true"});
+ assert.equal(hub.publish("chat"),1);
+});
+
+test("upgrade forwards only a recognized explicit radio scope under server flag",async()=>{
+ const {connectRealtime}=await import('../src/realtime/adapter.mjs');
+ const received=[];
+ const env={REALTIME_ENABLED:"true",REALTIME_CONNECT_LIMITER:{limit:async()=>({success:true})},
+ REALTIME_HUB:{idFromName:()=>1,get:()=>({fetch(req){received.push(req.url);return new Response('mock');}})}};
+ const req=scope=>new Request('https://example.test/api/realtime?scope='+scope,{headers:{Upgrade:'websocket',Origin:'https://example.test','CF-Connecting-IP':'127.0.0.1'}});
+ await connectRealtime(req('radio'),env);
+ env.REALTIME_RADIO_SCOPE_ENABLED='true';
+ await connectRealtime(req('radio'),env);
+ await connectRealtime(req('private'),env);
+ assert.deepEqual(received,['https://realtime.internal/connect','https://realtime.internal/connect?scope=radio','https://realtime.internal/connect']);
+});

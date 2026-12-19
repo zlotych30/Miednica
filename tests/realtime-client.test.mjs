@@ -78,3 +78,20 @@ test("presence uses confirmed socket capability, correlates ack and falls back o
  assert.equal(await f.client.refreshPresence('test-client-0001'),null);
  f.client.stop();
 });
+
+
+test("radio-only direct client requests restricted scope and ignores unrelated events even on legacy server",()=>{
+ const sockets=[],changes=[],leases=[];
+ class WS{constructor(url){this.url=url;sockets.push(this);}close(){}}
+ const window={location:{href:"https://example.test/"},WebSocket:WS,setTimeout,clearTimeout};
+ vm.runInNewContext(source,{window,URL});
+ const client=window.OSRS_REALTIME.createClient({radioOnly:true,onInvalidate:t=>changes.push(t),onTelemetryLease:m=>leases.push(m)});
+ client.start();const ws=sockets[0];
+ assert.equal(ws.url,"wss://example.test/api/realtime?scope=radio");
+ ws.onopen();
+ ws.onmessage({data:'{"version":1,"type":"invalidate","topic":"chat"}'});
+ ws.onmessage({data:'{"version":1,"type":"invalidate","topic":"radio"}'});
+ ws.onmessage({data:'{"version":1,"type":"telemetry-lease","videoId":"abcdefghijk","startedAt":123,"expiresAt":10000}'});
+ assert.deepEqual(changes,["radio","radio"]);assert.equal(leases.length,1);
+ client.stop();
+});

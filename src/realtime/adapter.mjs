@@ -30,7 +30,9 @@ export async function connectRealtime(request, env) {
     }
     const target = hub(env);
     if (!target) return new Response("Unavailable", {status:503});
-    return await target.fetch(new Request("https://realtime.internal/connect", {
+    const internalUrl=new URL("https://realtime.internal/connect");
+    if(env.REALTIME_RADIO_SCOPE_ENABLED==="true"&&url.searchParams.get("scope")==="radio")internalUrl.searchParams.set("scope","radio");
+    return await target.fetch(new Request(internalUrl, {
       headers: {"Upgrade":"websocket"}
     }));
   } catch {
@@ -66,3 +68,4 @@ export async function coalesceRadioPublic(env){
   if(env?.RADIO_PUBLIC_COALESCE_ENABLED!=="true"||env?.RADIO_SKIP_SCHEMA_READY!=="true"||env?.REALTIME_ENABLED!=="true")return null;
   try{const target=hub(env);return target?await target.readRadioPublic():null;}catch{return null;}
 }
+

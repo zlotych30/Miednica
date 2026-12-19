@@ -192,7 +192,29 @@ try{
  assert.ok(afterDO.statements>0,'coalesced public read reached DO');
  const publicComparison={before:{http:size,d1:sum([...publicBefore.map(r=>r.d1),beforeDO])},after:{http:size,d1:sum([...publicAfter.map(r=>r.d1),afterDO])},do:afterDO};
  console.log('NATIVE_PUBLIC_COALESCE_AUDIT '+JSON.stringify({size,...publicComparison}));
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ // Use real D1 metadata for identical timestamp upserts via shared SQL helper.
+ const duplicateComparison=await fetch(base+'/__local-meter-dedup',{method:'POST'}).then(r=>r.json());
+ assert.equal(duplicateComparison.size,size);
+ assert.equal(duplicateComparison.after.written,0);
+ assert.equal(duplicateComparison.renewal.written,size);
+ assert.equal(duplicateComparison.rollback.written,duplicateComparison.before.written);
+ console.log('NATIVE_DUPLICATE_PRESENCE_AUDIT '+JSON.stringify(duplicateComparison));
+ // Baseline unscoped sockets coexist with explicitly scoped actual upgrades.
+ // The radio frame is an ordered sentinel following the unrelated frames.
+ phase='scope-comparison';
+ const scoped=Array.from({length:size},()=>({ws:new NativeSocket(base.replace('http:','ws:')+'/api/realtime?scope=radio'),frames:[]}));
+ for(const c of scoped)c.ws.on('message',raw=>c.frames.push(JSON.parse(raw.toString())));
+ await until(()=>scoped.every(c=>c.ws.readyState===WebSocket.OPEN&&c.frames.some(m=>m.type==='presence-ready')),'all scoped native sockets ready');
+ const publish=topic=>fetch(base+'/__local-meter-publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic})}).then(r=>r.json());
+ const unrelated=['chat','header-announcements','boss-week','discord-events'];
+ for(const topic of unrelated)assert.equal((await publish(topic)).delivered,size);
+ assert.equal((await publish('radio')).delivered,2*size);
+ await until(()=>scoped.every(c=>c.frames.some(m=>m.type==='invalidate'&&m.topic==='radio')),'radio invalidation received by scoped native sockets');
+ assert.ok(scoped.every(c=>!c.frames.some(m=>m.type==='invalidate'&&unrelated.includes(m.topic))));
+ const scopeComparison={size,unrelatedBefore:4*size,unrelatedAfter:0,radioDelivered:2*size};
+ console.log('NATIVE_RADIO_SCOPE_AUDIT '+JSON.stringify(scopeComparison));
+ for(const c of scoped)c.ws.terminate();
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,duplicateComparison,scopeComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));

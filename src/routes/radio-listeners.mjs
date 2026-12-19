@@ -1,5 +1,11 @@
 import { listenerCleanupStatements } from "../storage/radio-listener-expiry.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
+// Only skip an UPDATE that would store precisely the same value.
+export function listenerUpsert(env,clientId,now){
+  const guard=env.RADIO_PRESENCE_DEDUP_ENABLED==="true"
+    ? " WHERE radio_listeners.last_seen IS NOT excluded.last_seen" : "";
+  return env.DB.prepare("INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen"+guard).bind(clientId,now);
+}
 export async function handleRadioListeners(request,env,url,ctx,transport=null){
     // Mennica Radio: obecność słuchaczy (heartbeat); wpis wygasa po 45 sekundach.
     if (url.pathname === "/api/radio/listeners" && request.method === "POST") {
@@ -24,7 +30,7 @@ export async function handleRadioListeners(request,env,url,ctx,transport=null){
           const mutation = refreshOnly
             ? env.DB.prepare("UPDATE radio_listeners SET last_seen = MAX(last_seen, ?) WHERE client_id = ? AND last_seen >= ?").bind(now,clientId,now-45000)
             : body.enabled === true
-            ? env.DB.prepare("INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen").bind(clientId, now)
+            ? listenerUpsert(env,clientId,now)
             : env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId);
           const results = await env.DB.batch([
             mutation,
@@ -45,9 +51,7 @@ export async function handleRadioListeners(request,env,url,ctx,transport=null){
           }
         } else {
           if (body.enabled === true) {
-            await env.DB.prepare(
-              "INSERT INTO radio_listeners (client_id, last_seen) VALUES (?, ?) ON CONFLICT(client_id) DO UPDATE SET last_seen = excluded.last_seen"
-            ).bind(clientId, now).run();
+            await listenerUpsert(env,clientId,now).run();
           } else {
             await env.DB.prepare("DELETE FROM radio_listeners WHERE client_id = ?").bind(clientId).run();
           }

@@ -137,3 +137,57 @@ test('steady presence still reconciles expiry, joins, status drift, and last dep
  assert.equal(f.db.prepare('SELECT listener_count FROM radio_plugin_status').get().listener_count,0);
  f.db.close();
 });
+
+test('identical HTTP timestamp upserts are skipped, real renewals and expiry retain exact semantics',async()=>{
+ const realNow=Date.now;let now=1000000;Date.now=()=>now;
+ try{
+  for(const size of [1,10,25,50,100]){
+   now=1000000;
+   const f=fixture(size);
+   f.env.RADIO_PRESENCE_STEADY_READY='true';
+   const a=f.metrics();
+   for(let i=0;i<size;i++)assert.equal((await post(f,i)).count,size);
+   const b=f.metrics();
+   f.env.RADIO_PRESENCE_DEDUP_ENABLED='true';
+   for(let i=0;i<size;i++)assert.equal((await post(f,i)).count,size);
+   const c=f.metrics();
+   assert.equal(delta(a,b).writes,size);
+   assert.equal(delta(b,c).writes,0);
+   now+=15000;
+   for(let i=0;i<size;i++)assert.equal((await post(f,i)).count,size);
+   const d=f.metrics();
+   assert.equal(delta(c,d).writes,size);
+   assert.equal(f.db.prepare('SELECT MIN(last_seen) AS t FROM radio_listeners').get().t,now);
+   f.env.RADIO_PRESENCE_DEDUP_ENABLED='false';
+   for(let i=0;i<size;i++)assert.equal((await post(f,i)).count,size);
+   const e=f.metrics();
+   assert.equal(delta(d,e).writes,size);
+   console.log('PRESENCE_DUPLICATE_LOCAL_AUDIT '+JSON.stringify({size,before:delta(a,b),after:delta(b,c),realRenewal:delta(c,d),rollback:delta(d,e)}));
+   // Equality at the exact 45s boundary is active, one ms later expires.
+   f.env.RADIO_PRESENCE_DEDUP_ENABLED='true';
+   now+=45000;
+   assert.equal((await get(f,0)).listenerCount,size);
+   now++;
+   assert.equal((await get(f,0)).listenerCount,0);
+   assert.equal((await post(f,0)).count,1);
+   assert.equal((await post(f,0,false)).count,0);
+   assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_queue').get().n,0);
+   f.db.close();
+  }
+ }finally{Date.now=realNow;}
+});
+
+test('radio-scoped attachment survives a real renewal and hub recreation',async()=>{
+ const f=fixture(1),s=socket();
+ s.serializeAttachment({presence:true,lastAt:0,clientId:null,radioOnly:true});
+ f.env.REALTIME_RADIO_SCOPE_ENABLED='true';
+ await f.hub.webSocketMessage(s,msg(0));
+ assert.equal(s.messages.at(-1).success,true);
+ assert.equal(s.deserializeAttachment().radioOnly,true);
+ const revived=new RealtimeHub({getWebSockets:()=>[s]},f.env);
+ assert.equal(revived.publish('chat'),0);
+ assert.equal(revived.publish('radio'),1);
+ f.env.REALTIME_RADIO_SCOPE_ENABLED='false';
+ assert.equal(revived.publish('chat'),1);
+ f.db.close();
+});

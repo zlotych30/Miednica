@@ -1,5 +1,6 @@
 // Local-only metered Worker. Never deploy this test entrypoint.
 import worker from '../../worker.js';
+import {listenerUpsert} from '../../src/routes/radio-listeners.mjs';
 import { RealtimeHub as ProductionHub } from '../../src/realtime/durable-object.mjs';
 import { telemetryReporterSchema } from '../../scripts/radio-telemetry-reporter-schema.mjs';
 import { exactListenerCountSchema } from '../../scripts/radio-exact-count-schema.mjs';
@@ -43,6 +44,23 @@ export class RealtimeHub extends ProductionHub {
 export default {
   async fetch(request,env,ctx){
     const path=new URL(request.url).pathname;
+    // Test-only exact duplicate benchmark uses the real production upsert
+    // helper with the already persisted millisecond, not browser clock guesses.
+    if(path==='/__local-meter-dedup'&&request.method==='POST'){
+      const rows=(await env.DB.prepare("SELECT client_id,last_seen FROM radio_listeners ORDER BY client_id").all()).results;
+      const run=async(flag,advance=0)=>{
+        const totals={read:0,written:0,statements:0};
+        const measured={...env,DB:measure(env.DB,totals),RADIO_PRESENCE_DEDUP_ENABLED:String(flag)};
+        for(let i=0;i<rows.length;i+=25)await measured.DB.batch(rows.slice(i,i+25).map(r=>listenerUpsert(measured,r.client_id,r.last_seen+advance)));
+        return totals;
+      };
+      return Response.json({size:rows.length,before:await run(false),after:await run(true),renewal:await run(true,1),rollback:await run(false,1)});
+    }
+    if(path==='/__local-meter-publish'&&request.method==='POST'){
+      const {topic}=await request.json();
+      const hub=env.REALTIME_HUB.get(env.REALTIME_HUB.idFromName('public-v1'));
+      return Response.json({delivered:await hub.publish(topic)});
+    }
     if(path==='/__local-meter-do'&&request.method==='POST'){
       const hub=env.REALTIME_HUB.get(env.REALTIME_HUB.idFromName('public-v1'));
       return Response.json(await hub.takeMetrics());
