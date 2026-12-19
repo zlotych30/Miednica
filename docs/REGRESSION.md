@@ -79,3 +79,6 @@ Baseline dfb78045e3badd445ff230bb7efeaecdcbfce14c; previous [native 5-size audit
 
 ### Full opt-in browser profile audit
 Successful isolated empty-site responses, idle/active presence with no actual player, mocked WS presence acknowledgements and disconnected HTTP fallback. Counts separated by scenario and unknown endpoints; existing failure fixture retained. No production/external requests. Profile test asserts default and previous staging profile unchanged and new profile explicitly gated. See docs/REQUEST-REDUCTION-AUDIT.md for measured previous native/browsers and remaining coverage gaps.
+
+### Long-session gate (isolated)
+Run the dedicated long-session workflow only on optimization/request-reduction. Four jobs independently execute the same 16-minute wall-clock scenario (off/full profile, desktop/mobile); compare totals and per-endpoint counts only after all pass. Slow modules must issue >=3 steady reads (5-minute modules), >=1 (10/15-minute modules); active presence cannot expire; manual refresh and explicit enable/disable must work. First full-profile short audit was red at 1 WS renewal/33 s on both projects; revised audit measures real gaps and exact TTL in addition to counts. No production config or application code is changed.
