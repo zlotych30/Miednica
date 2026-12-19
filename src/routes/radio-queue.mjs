@@ -62,11 +62,17 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
           queue=results;
           }
           let now, listeners;
+          const steadySnapshot = env.RADIO_SNAPSHOT_STEADY_READY === "true" &&
+            env.RADIO_HEARTBEAT_SCHEMA_READY === "true" &&
+            env.RADIO_SNAPSHOT_EXACT_COUNT_READY === "true" &&
+            env.RADIO_EXACT_COUNT_SCHEMA_READY === "true";
           if (env.RADIO_SNAPSHOT_EXACT_COUNT_READY === "true" && env.RADIO_EXACT_COUNT_SCHEMA_READY === "true") {
             now = Date.now();
             const results = await env.DB.batch([
               ...listenerCleanupStatements(env, now - 45000),
-              env.DB.prepare("SELECT count FROM radio_listener_exact_count WHERE id = 1")
+              env.DB.prepare(steadySnapshot
+                ? "SELECT count, (SELECT has_listeners FROM radio_listener_status WHERE id=1) AS has_listeners FROM radio_listener_exact_count WHERE id=1"
+                : "SELECT count FROM radio_listener_exact_count WHERE id = 1")
             ]);
             listeners = results.at(-1).results[0];
             if (!Number.isSafeInteger(listeners?.count) || listeners.count < 0) throw new Error("Exact listener count schema not initialized");
@@ -76,26 +82,31 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
             listeners = await env.DB.prepare("SELECT COUNT(*) AS count FROM radio_listeners WHERE last_seen >= ?").bind(now - 45000).first();
           }
           const listenerCount = Number(listeners?.count || 0);
-          if (env.RADIO_HEARTBEAT_SCHEMA_READY !== "true") {
-            await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_listener_status (id INTEGER PRIMARY KEY CHECK(id = 1), has_listeners INTEGER NOT NULL DEFAULT 1)").run();
-            await env.DB.prepare("INSERT OR IGNORE INTO radio_listener_status (id, has_listeners) VALUES (1, 1)").run();
-          }
-          const previous = await env.DB.prepare("SELECT has_listeners FROM radio_listener_status WHERE id = 1").first();
-          if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
-            await env.DB.batch([
-              env.DB.prepare("DELETE FROM radio_queue"),
-              env.DB.prepare("UPDATE radio_state SET current_queue_id = NULL, video_id = NULL, started_at = NULL, updated_at = ? WHERE id = 1").bind(now)
-            ]);
-            await env.DB.prepare("DELETE FROM radio_skip_votes").run().catch(() => {});
-            await env.DB.prepare("DELETE FROM radio_queue_skip_votes").run().catch(() => {});
-          }
-          // Keep the update atomic, but avoid rewriting an unchanged status.
-          await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1 AND has_listeners IS NOT ?").bind(listenerCount > 0 ? 1 : 0, listenerCount > 0 ? 1 : 0).run();
-          if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
-            publishRadio();
-            return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, ...(identity.nick?{pairedNick:identity.nick}:{}), serverNow: now }, {
-              headers: responseHeaders
-            });
+          // The exact count and party status were already consistent in the
+          // same atomic cleanup/read transaction. Only stable nonempty state
+          // may bypass the otherwise redundant read and no-op UPDATE.
+          if (!(steadySnapshot && listenerCount > 0 && listeners.has_listeners === 1)) {
+            if (env.RADIO_HEARTBEAT_SCHEMA_READY !== "true") {
+              await env.DB.prepare("CREATE TABLE IF NOT EXISTS radio_listener_status (id INTEGER PRIMARY KEY CHECK(id = 1), has_listeners INTEGER NOT NULL DEFAULT 1)").run();
+              await env.DB.prepare("INSERT OR IGNORE INTO radio_listener_status (id, has_listeners) VALUES (1, 1)").run();
+            }
+            const previous = await env.DB.prepare("SELECT has_listeners FROM radio_listener_status WHERE id = 1").first();
+            if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
+              await env.DB.batch([
+                env.DB.prepare("DELETE FROM radio_queue"),
+                env.DB.prepare("UPDATE radio_state SET current_queue_id = NULL, video_id = NULL, started_at = NULL, updated_at = ? WHERE id = 1").bind(now)
+              ]);
+              await env.DB.prepare("DELETE FROM radio_skip_votes").run().catch(() => {});
+              await env.DB.prepare("DELETE FROM radio_queue_skip_votes").run().catch(() => {});
+            }
+            // Keep the update atomic, but avoid rewriting an unchanged status.
+            await env.DB.prepare("UPDATE radio_listener_status SET has_listeners = ? WHERE id = 1 AND has_listeners IS NOT ?").bind(listenerCount > 0 ? 1 : 0, listenerCount > 0 ? 1 : 0).run();
+            if (listenerCount === 0 && Number(previous?.has_listeners ?? 1) === 1) {
+              publishRadio();
+              return Response.json({ state: null, queue: [], listenerCount: 0, skipVoteCount: 0, skipVotedByMe: false, clueSkipBalance, clueStandardSkipBalance, clueHardSkipBalance, ...(identity.nick?{pairedNick:identity.nick}:{}), serverNow: now }, {
+                headers: responseHeaders
+              });
+            }
           }
           let skipVotes = null, ownVote = null;
           try {
@@ -200,3 +211,4 @@ export async function handleRadioQueue(request,env,url,ensureRadioBanTables,fetc
 
   return null;
 }
+

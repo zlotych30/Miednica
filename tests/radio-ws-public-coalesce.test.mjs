@@ -191,3 +191,48 @@ test('radio-scoped attachment survives a real renewal and hub recreation',async(
  assert.equal(revived.publish('chat'),1);
  f.db.close();
 });
+
+test('stable snapshot omits redundant status checks, preserves private response and rollback at five sizes',async()=>{
+ for(const size of [1,10,25,50,100]){
+  const f=fixture(size);
+  const clients=Array.from({length:size},(_,i)=>i);
+  f.env.RADIO_PUBLIC_COALESCE_ENABLED='false';
+  await get(f,0); // warm the fixture and clear SQLite's previous mutation metadata for no-op DDL.
+  const a=f.metrics(),baseline=await Promise.all(clients.map(i=>get(f,i))),b=f.metrics();
+  f.env.RADIO_SNAPSHOT_STEADY_READY='true';
+  const after=await Promise.all(clients.map(i=>get(f,i))),c=f.metrics();
+  assert.deepEqual(after,baseline);
+  assert.equal(delta(b,c).statements,delta(a,b).statements-2*size);
+  assert.equal(delta(b,c).writes,0);
+  f.env.RADIO_PUBLIC_COALESCE_ENABLED='true';
+  const combined=await Promise.all(clients.map(i=>get(f,i))),d=f.metrics();
+  assert.deepEqual(combined,baseline);
+  f.env.RADIO_SNAPSHOT_STEADY_READY='false';
+  f.env.RADIO_PUBLIC_COALESCE_ENABLED='false';
+  assert.deepEqual(await Promise.all(clients.map(i=>get(f,i))),baseline);
+  const e=f.metrics();
+  assert.deepEqual(delta(d,e),delta(a,b));
+  console.log('STEADY_SNAPSHOT_LOCAL_AUDIT '+JSON.stringify({size,before:delta(a,b),steady:delta(b,c),combined:delta(c,d),rollback:delta(d,e)}));
+  f.db.close();
+ }
+});
+
+test('stable snapshot reconciles drift and preserves exact expiry and final queue clearing',async()=>{
+ const realNow=Date.now;let now=1000000;Date.now=()=>now;
+ try{
+  const f=fixture(2);
+  f.env.RADIO_SNAPSHOT_STEADY_READY='true';
+  f.db.exec('UPDATE radio_listener_status SET has_listeners=0');
+  assert.equal((await get(f,0)).listenerCount,2);
+  assert.equal(f.db.prepare('SELECT has_listeners FROM radio_listener_status').get().has_listeners,1);
+  now+=45000;
+  assert.equal((await get(f,0)).listenerCount,2);
+  now++;
+  const empty=await get(f,0);assert.equal(empty.listenerCount,0);assert.equal(empty.state,null);assert.deepEqual(empty.queue,[]);
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_queue').get().n,0);
+  assert.equal(f.db.prepare('SELECT has_listeners FROM radio_listener_status').get().has_listeners,0);
+  assert.equal((await post(f,0)).count,1);
+  assert.equal((await get(f,0)).listenerCount,1);
+  f.db.close();
+ }finally{Date.now=realNow;}
+});

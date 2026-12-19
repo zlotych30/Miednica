@@ -192,6 +192,27 @@ try{
  assert.ok(afterDO.statements>0,'coalesced public read reached DO');
  const publicComparison={before:{http:size,d1:sum([...publicBefore.map(r=>r.d1),beforeDO])},after:{http:size,d1:sum([...publicAfter.map(r=>r.d1),afterDO])},do:afterDO};
  console.log('NATIVE_PUBLIC_COALESCE_AUDIT '+JSON.stringify({size,...publicComparison}));
+ // Same exact active population: steady snapshot path independently and with
+ // public singleflight. Count all D1 work in HTTP and Durable Object.
+ const steadyOnly=await Promise.all(clients.map(c=>request('/api/radio?clientId='+c.id,undefined,'radio',c,{'X-Local-Snapshot-Steady':'true'})));
+ const steadyDO=await metrics();
+ const combinedSnapshots=await Promise.all(clients.map(c=>request('/api/radio?clientId='+c.id,undefined,'radio',c,{'X-Local-Snapshot-Steady':'true','X-Local-Public-Coalesce':'true'})));
+ const combinedDO=await metrics();
+ const restoredSnapshots=await Promise.all(clients.map(c=>request('/api/radio?clientId='+c.id,undefined,'radio',c)));
+ const restoredDO=await metrics();
+ for(let i=0;i<size;i++){
+  const {serverNow:baseTime,...baseline}=publicBefore[i].data;
+  for(const sample of [steadyOnly[i],combinedSnapshots[i],restoredSnapshots[i]]){
+   const {serverNow:sampleTime,...data}=sample.data;assert.deepEqual(data,baseline);
+  }
+ }
+ const steadySnapshotComparison={before:publicComparison.before.d1,steady:sum([...steadyOnly.map(r=>r.d1),steadyDO]),combined:sum([...combinedSnapshots.map(r=>r.d1),combinedDO]),rollback:sum([...restoredSnapshots.map(r=>r.d1),restoredDO])};
+ assert.equal(steadySnapshotComparison.steady.statements,steadySnapshotComparison.before.statements-2*size);
+ assert.equal(steadySnapshotComparison.rollback.statements,steadySnapshotComparison.before.statements);
+ assert.ok(combinedDO.statements>0,'combined snapshot used DO public read');
+ for(const d1 of Object.values(steadySnapshotComparison))assert.equal(d1.written,0);
+ console.log('NATIVE_STEADY_SNAPSHOT_AUDIT '+JSON.stringify({size,...steadySnapshotComparison}));
+
  // Use real D1 metadata for identical timestamp upserts via shared SQL helper.
  const duplicateComparison=await fetch(base+'/__local-meter-dedup',{method:'POST'}).then(r=>r.json());
  assert.equal(duplicateComparison.size,size);
@@ -214,7 +235,7 @@ try{
  const scopeComparison={size,unrelatedBefore:4*size,unrelatedAfter:0,radioDelivered:2*size};
  console.log('NATIVE_RADIO_SCOPE_AUDIT '+JSON.stringify(scopeComparison));
  for(const c of scoped)c.ws.terminate();
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,duplicateComparison,scopeComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,steadySnapshotComparison,duplicateComparison,scopeComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));
