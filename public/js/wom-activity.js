@@ -63,7 +63,7 @@
         const response = await fetch(url, {
           method: "GET",
           headers: { "Accept": "application/json" },
-          cache: "no-store"
+          cache: "no-store", signal: AbortSignal.timeout(10000)
         });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
@@ -90,14 +90,17 @@
   }
 
   const refreshMs = 900000;
-  let lastRefresh = 0, refreshPending = false;
+  let lastRefresh = -Infinity, refreshPending = false, refreshTimer;
+  function schedule() {
+    clearTimeout(refreshTimer);
+    if (!document.hidden && !refreshPending) refreshTimer = setTimeout(refreshIfDue, Math.max(0, refreshMs - (Date.now() - lastRefresh)));
+  }
   async function refreshIfDue() {
-    if (document.hidden || refreshPending || Date.now() - lastRefresh < refreshMs) return;
+    if (document.hidden || refreshPending || Date.now() - lastRefresh < refreshMs) { schedule(); return; }
     refreshPending = true;
     lastRefresh = Date.now();
-    try { await load(); } finally { refreshPending = false; }
+    try { await load(); } finally { refreshPending = false; schedule(); }
   }
   refreshIfDue();
-  window.setInterval(refreshIfDue, refreshMs);
   document.addEventListener("visibilitychange", refreshIfDue);
 })();
