@@ -3,7 +3,7 @@
   "use strict";
   const topics = new Set(["radio","chat","header-announcements","boss-week","discord-events"]);
   function createClient({onInvalidate=()=>{},onAvailability=()=>{}}={}){
-    let socket=null,timer=null,active=false,attempt=0,available=false;
+    let socket=null,timer=null,connectTimer=null,active=false,attempt=0,available=false;
     function report(value){
       if(available===value)return;
       available=value;
@@ -14,6 +14,7 @@
       const delay=Math.min(30000,1000*2**Math.min(attempt++,5));
       timer=global.setTimeout(()=>{timer=null;connect();},delay*(0.8+Math.random()*0.2));
     }
+    function clearConnectTimer(){if(connectTimer!==null){global.clearTimeout(connectTimer);connectTimer=null;}}
     function connect(){
       if(!active||socket)return;
       try{
@@ -21,8 +22,10 @@
         url.protocol=url.protocol==="https:"?"wss:":"ws:";
         const current=new global.WebSocket(url.href);
         socket=current;
+        connectTimer=global.setTimeout(()=>{if(socket!==current)return;connectTimer=null;socket=null;try{current.close();}catch{}report(false);retry();},10000);
         current.onopen=()=>{
           if(socket!==current||!active)return;
+          clearConnectTimer();
           report(true);
           // Reconcile changes missed while disconnected.
           for(const topic of topics){try{onInvalidate(topic);}catch{}}
@@ -39,14 +42,14 @@
         };
         current.onclose=()=>{
           if(socket!==current)return;
-          socket=null;report(false);retry();
+          clearConnectTimer();socket=null;report(false);retry();
         };
-        current.onerror=()=>{if(socket===current){try{current.close();}catch{}}};
+        current.onerror=()=>{if(socket===current){clearConnectTimer();socket=null;try{current.close();}catch{}report(false);retry();}};
       }catch{report(false);retry();}
     }
     return {
       start(){if(active)return;active=true;attempt=0;connect();},
-      stop(){active=false;if(timer!==null){global.clearTimeout(timer);timer=null;}
+      stop(){active=false;clearConnectTimer();if(timer!==null){global.clearTimeout(timer);timer=null;}
         const old=socket;socket=null;report(false);if(old){try{old.close();}catch{}}},
       isAvailable(){return available;}
     };
