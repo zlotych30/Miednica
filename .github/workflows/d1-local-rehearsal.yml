@@ -26,3 +26,17 @@ jobs:
           npm exec --yes --package=wrangler@4.50.0 -- wrangler d1 migrations apply DB --local --config wrangler.jsonc --persist-to "$RUNNER_TEMP/mennica-d1"
           npm exec --yes --package=wrangler@4.50.0 -- wrangler d1 execute DB --local --config wrangler.jsonc --persist-to "$RUNNER_TEMP/mennica-d1" --json --command "SELECT (SELECT COUNT(*) FROM radio_plugin_status WHERE id=1) AS heartbeat, (SELECT COUNT(*) FROM radio_listener_status WHERE id=1) AS listener, (SELECT COUNT(*) FROM radio_banned_tracks) AS bans, (SELECT COUNT(*) FROM radio_ban_history) AS history, (SELECT COUNT(*) FROM radio_skip_votes) AS votes, (SELECT COUNT(*) FROM radio_plugin_pairings) AS pairings, (SELECT COUNT(*) FROM radio_plugin_nicks) AS nicks, (SELECT COUNT(*) FROM radio_plugin_revocations) AS revocations, (SELECT COUNT(hard_balance) FROM clue_skip_balances) AS wallets, (SELECT COUNT(*) FROM radio_plugin_events) AS events, (SELECT COUNT(*) FROM radio_plugin_listener_events) AS listener_events;" > "$RUNNER_TEMP/d1-check.json"
           node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))[0]; const expected={heartbeat:1,listener:1,bans:0,history:0,votes:0,pairings:0,nicks:0,revocations:0,wallets:0,events:0,listener_events:0}; require("assert").deepStrictEqual(r.results[0],expected); console.log("D1_LOCAL_SCHEMA_AUDIT",JSON.stringify(r.results[0]));' "$RUNNER_TEMP/d1-check.json"
+      - name: Verify migration preserves legacy data
+        working-directory: tests/d1-local
+        run: |
+          set -euo pipefail
+          d1() { npm exec --yes --package=wrangler@4.50.0 -- wrangler d1 "$@" --local --config wrangler.jsonc --persist-to "$RUNNER_TEMP/mennica-d1-legacy"; }
+          d1 execute DB --file legacy-fixture.sql
+          query="SELECT (SELECT queue_position FROM radio_queue WHERE id=1) AS queue_position, (SELECT balance FROM clue_skip_balances WHERE token_hash='wallet-test') AS balance, (SELECT updated_at FROM clue_skip_balances WHERE token_hash='wallet-test') AS updated_at, (SELECT client_id FROM radio_plugin_pairings WHERE token_hash='hash-test') AS client_id, (SELECT nick FROM radio_plugin_nicks WHERE token_hash='hash-test') AS nick, (SELECT voted_at FROM radio_skip_votes WHERE client_id='client-test-123') AS voted_at, (SELECT action FROM radio_ban_history WHERE id=1) AS action;"
+          d1 execute DB --json --command "$query" > "$RUNNER_TEMP/legacy-before.json"
+          d1 migrations apply DB
+          d1 execute DB --command "ALTER TABLE clue_skip_balances ADD COLUMN hard_balance INTEGER NOT NULL DEFAULT 0;"
+          d1 migrations apply DB
+          d1 execute DB --json --command "$query" > "$RUNNER_TEMP/legacy-after.json"
+          d1 execute DB --json --command "SELECT hard_balance FROM clue_skip_balances WHERE token_hash='wallet-test';" > "$RUNNER_TEMP/legacy-wallet.json"
+          node -e 'const fs=require("fs"),assert=require("assert/strict");const read=p=>JSON.parse(fs.readFileSync(p,"utf8"))[0].results;const [before,after,wallet]=process.argv.slice(1).map(read);assert.deepEqual(before,[{queue_position:42,balance:3,updated_at:100,client_id:"client-test-123",nick:"Player One",voted_at:101,action:"ban"}]);assert.deepEqual(after,before);assert.deepEqual(wallet,[{hard_balance:0}]);console.log("D1_LOCAL_LEGACY_AUDIT",JSON.stringify({dataPreserved:true,fields:7,hardBalance:0}));' "$RUNNER_TEMP/legacy-before.json" "$RUNNER_TEMP/legacy-after.json" "$RUNNER_TEMP/legacy-wallet.json"
