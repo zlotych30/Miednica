@@ -52,9 +52,13 @@
     };
     speakNext();
   }
+  let loading = false, pending = false;
   async function loadAnnouncements() {
+    if (document.hidden) return;
+    if (loading) { pending = true; return; }
+    loading = true;
     try {
-      const response = await fetch('/api/header-announcements', { credentials: 'same-origin', cache: 'no-store' });
+      const response = await fetch('/api/header-announcements', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
       if (!response.ok) return;
       const result = await response.json(), next = result.announcements || {};
       const normalized = { left: normalize(next.left), dragon: normalize(next.dragon), rune: normalize(next.rune) };
@@ -62,7 +66,21 @@
       if (version === state.version) return;
       state.version = version; state.announcements = normalized; startSequence();
     } catch (_) { /* Keep last successfully loaded announcements during brief network failures. */ }
+    finally { loading = false; if (pending) { pending = false; loadAnnouncements(); } }
   }
   loadAnnouncements();
-  window.setInterval(loadAnnouncements, 12000);
+  let realtimeAvailable = false;
+  let lastPoll = Date.now();
+  window.setInterval(() => {
+    if (document.hidden || Date.now() - lastPoll < (realtimeAvailable ? 60000 : 12000)) return;
+    lastPoll = Date.now(); loadAnnouncements();
+  }, 12000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastPoll = Date.now(); loadAnnouncements(); } });
+  if (window.OSRS_REALTIME_ANNOUNCEMENTS_ENABLED === true) {
+    const factory = window.OSRS_REALTIME_SHARED || window.OSRS_REALTIME;
+    if (factory) factory.createClient({
+      onInvalidate(topic) { if (topic === 'header-announcements') { lastPoll = Date.now(); loadAnnouncements(); } },
+      onAvailability(value) { realtimeAvailable = value; lastPoll = Date.now(); loadAnnouncements(); }
+    }).start();
+  }
 })();
