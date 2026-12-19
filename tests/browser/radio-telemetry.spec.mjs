@@ -87,3 +87,15 @@ test('adaptive telemetry timeout aborts stalled request and allows retry',async(
  await page.evaluate(()=>window.reportTestTelemetry());
  expect(await page.evaluate(()=>window.telemetryCalls)).toBe(2);
 });
+
+test('shared telemetry skips busy lock and retries after release',async({context})=>{
+ const a=await context.newPage(),b=await context.newPage();
+ for(const page of [a,b]){await page.goto('http://127.0.0.1:4173/radio-banned.html');await page.addScriptTag({url:'/js/radio-telemetry.js'});}
+ await a.evaluate(()=>{localStorage.removeItem('mennicaRadioTelemetry:v1');window.lockHeld=false;window.lockTask=navigator.locks.request('mennicaRadioTelemetry:v1',async()=>{window.lockHeld=true;await new Promise(resolve=>{window.releaseTelemetryLock=resolve;});});});
+ await expect.poll(()=>a.evaluate(()=>window.lockHeld)).toBe(true);
+ const report=()=>b.evaluate(async()=>{let calls=0;await reportSharedRadioTelemetry({id:'abcdefghijk',startedAt:123,playing:true,duration:180,currentTime:20,at:10000},async()=>{calls++;return {ok:true};});return calls;});
+ expect(await report()).toBe(0);
+ await a.evaluate(async()=>{window.releaseTelemetryLock();await window.lockTask;});
+ expect(await report()).toBe(1);
+ await a.close();await b.close();
+});
