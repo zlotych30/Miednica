@@ -293,3 +293,41 @@ test('atomic public snapshot matches legacy for no state, stopped track, changed
  f.env.REALTIME_HUB=hub;
  f.db.close();
 });
+
+test('RuneLite skip-status uses atomic exact listener count: five sizes, private votes and rollback',async()=>{
+ const {handleRadioSkip}=await import('../src/routes/radio-skip.mjs');
+ const {sha256}=await import('../src/auth.mjs');
+ const token=i=>'plugin-test-token-'+String(i).padStart(24,'0');
+ for(const size of [1,10,25,50,100]){
+  const f=fixture(size);
+  const clients=Array.from({length:size},(_,i)=>i);
+  for(const i of clients)f.db.prepare('UPDATE radio_plugin_pairings SET token_hash=? WHERE client_id=?').run(await sha256(token(i)),id(i));
+  const status=async(i,videoId='abcdefghijk',startedAt=123)=>{
+   const url=new URL('https://example.test/api/radio/plugin/skip-status');
+   const r=await handleRadioSkip(new Request(url,{method:'POST',body:JSON.stringify({token:token(i),videoId,startedAt})}),f.env,url,()=>{});
+   assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');return r.json();
+  };
+  await status(0); // settle SQLite mutation metadata before counting no-op cleanup
+  const a=f.metrics(),before=await Promise.all(clients.map(i=>status(i))),b=f.metrics();
+  f.env.RADIO_SKIP_STATUS_EXACT_READY='true';
+  const after=await Promise.all(clients.map(i=>status(i))),c=f.metrics();
+  assert.deepEqual(after,before);
+  for(const i of clients)assert.deepEqual(after[i],{active:true,votes:Math.ceil(size/2),listeners:size,voted:i%2===0});
+  assert.equal(delta(a,b).statements,6*size);
+  assert.equal(delta(b,c).statements,4*size);
+  assert.equal(delta(a,b).writes,0);assert.equal(delta(b,c).writes,0);
+  f.env.RADIO_SKIP_STATUS_EXACT_READY='false';
+  const rollback=await Promise.all(clients.map(i=>status(i))),d=f.metrics();
+  assert.deepEqual(rollback,before);assert.deepEqual(delta(c,d),delta(a,b));
+  console.log('SKIP_STATUS_EXACT_LOCAL_AUDIT '+JSON.stringify({size,before:delta(a,b),after:delta(b,c),rollback:delta(c,d)}));
+  f.env.RADIO_SKIP_STATUS_EXACT_READY='true';
+  assert.deepEqual(await status(size+1),{active:false,votes:0,listeners:0,voted:false});
+  assert.deepEqual(await status(0,'lmnopqrstuv',456),{active:true,votes:0,listeners:0,voted:false,trackChanged:true});
+  f.db.prepare('UPDATE radio_listeners SET last_seen=? WHERE client_id=?').run(Date.now()-46000,id(0));
+  assert.deepEqual(await status(0),{active:false,votes:0,listeners:0,voted:false});
+  if(size>1)assert.equal((await status(1)).listeners,size-1);
+  f.env.RADIO_SKIP_STATUS_EXACT_READY='false';
+  assert.deepEqual(await status(0),{active:false,votes:0,listeners:0,voted:false});
+  f.db.close();
+ }
+});

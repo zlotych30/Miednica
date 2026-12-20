@@ -1,4 +1,4 @@
-import { cleanupRadioListeners } from "../storage/radio-listener-expiry.mjs";
+import { cleanupRadioListeners, listenerCleanupStatements } from "../storage/radio-listener-expiry.mjs";
 import { notifyRealtime } from "../realtime/adapter.mjs";
 import { sha256 } from "../auth.mjs";
 export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
@@ -21,6 +21,24 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
         const pairing = await env.DB.prepare("SELECT client_id FROM radio_plugin_pairings WHERE token_hash = ?").bind(tokenHash).first();
         if (!pairing) return Response.json({ active: false, votes: 0, listeners: 0, voted: false }, { headers: { "Cache-Control": "no-store" } });
         const clientId = String(pairing.client_id || "");
+        if (env.RADIO_SKIP_STATUS_EXACT_READY === "true" &&
+            env.RADIO_EXACT_COUNT_SCHEMA_READY === "true" &&
+            env.RADIO_SKIP_SCHEMA_READY === "true") {
+          // Pairing is still resolved before cleanup. Read presence, current
+          // track and exact post-expiry count in one atomic D1 batch.
+          const results = await env.DB.batch([
+            ...listenerCleanupStatements(env, now - 45000),
+            env.DB.prepare("SELECT s.video_id, s.started_at, (SELECT count FROM radio_listener_exact_count WHERE id=1) AS listeners, (SELECT COUNT(*) FROM radio_skip_votes v WHERE v.video_id=s.video_id AND v.started_at=s.started_at) AS votes, EXISTS(SELECT 1 FROM radio_skip_votes v WHERE v.client_id=l.client_id AND v.video_id=s.video_id AND v.started_at=s.started_at) AS own_vote FROM radio_listeners l LEFT JOIN radio_state s ON s.id=1 WHERE l.client_id=? AND l.last_seen>=?").bind(clientId, now - 45000)
+          ]);
+          const row = results.at(-1).results[0];
+          const headers = { "Cache-Control": "no-store" };
+          if (!row) return Response.json({ active: false, votes: 0, listeners: 0, voted: false }, { headers });
+          if (!row.video_id || row.video_id !== videoId || Number(row.started_at) !== startedAt) {
+            return Response.json({ active: true, votes: 0, listeners: 0, voted: false, trackChanged: true }, { headers });
+          }
+          if (!Number.isSafeInteger(row.listeners) || row.listeners < 1) throw new Error("Exact listener count schema not initialized");
+          return Response.json({ active: true, votes: Number(row.votes || 0), listeners: row.listeners, voted: Number(row.own_vote || 0) > 0 }, { headers });
+        }
         await cleanupRadioListeners(env, now - 45000);
         const listener = await env.DB.prepare("SELECT client_id FROM radio_listeners WHERE client_id = ? AND last_seen >= ?").bind(clientId, now - 45000).first();
         if (!listener) return Response.json({ active: false, votes: 0, listeners: 0, voted: false }, { headers: { "Cache-Control": "no-store" } });
@@ -146,3 +164,4 @@ export async function handleRadioSkip(request,env,url,ensureRadioBanTables,ctx){
 
   return null;
 }
+

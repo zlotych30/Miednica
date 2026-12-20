@@ -232,6 +232,23 @@ try{
  assert.equal(duplicateComparison.renewal.written,size);
  assert.equal(duplicateComparison.rollback.written,duplicateComparison.before.written);
  console.log('NATIVE_DUPLICATE_PRESENCE_AUDIT '+JSON.stringify(duplicateComparison));
+ // Isolated synthetic RuneLite pairings, no real plugin or user account.
+ await Promise.all(clients.map(c=>request('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c,{'X-Local-Presence-Steady':'true'})));
+ assert.equal((await fetch(base+'/__local-meter-skip-pairings',{method:'POST'}).then(r=>r.json())).size,size);
+ const statusBurst=enabled=>Promise.all(clients.map(c=>request('/api/radio/plugin/skip-status',{token:'local-rune-lite-token-'+c.id+'-0000000000',videoId:track.state.video_id,startedAt:track.state.started_at},'skip-status',c,{'X-Local-Skip-Status-Exact':String(enabled)})));
+ const priorStatus=await statusBurst(false),exactStatus=await statusBurst(true),rollbackStatus=await statusBurst(false);
+ for(let i=0;i<size;i++){
+  assert.equal(priorStatus[i].data.active,true);
+  assert.equal(priorStatus[i].data.listeners,size);
+  assert.deepEqual(exactStatus[i].data,priorStatus[i].data);
+  assert.deepEqual(rollbackStatus[i].data,priorStatus[i].data);
+ }
+ const skipStatusComparison={size,before:sum(priorStatus.map(r=>r.d1)),after:sum(exactStatus.map(r=>r.d1)),rollback:sum(rollbackStatus.map(r=>r.d1))};
+ assert.equal(skipStatusComparison.before.statements,6*size);
+ assert.equal(skipStatusComparison.after.statements,4*size);
+ assert.equal(skipStatusComparison.rollback.statements,6*size);
+ for(const d1 of [skipStatusComparison.before,skipStatusComparison.after,skipStatusComparison.rollback])assert.equal(d1.written,0);
+ console.log('NATIVE_SKIP_STATUS_EXACT_AUDIT '+JSON.stringify(skipStatusComparison));
  // Baseline unscoped sockets coexist with explicitly scoped actual upgrades.
  // The radio frame is an ordered sentinel following the unrelated frames.
  phase='scope-comparison';
@@ -264,7 +281,7 @@ try{
  const scopeComparison={size,unrelatedBefore:4*size,unrelatedAfter:0,radioDelivered:2*size};
  console.log('NATIVE_RADIO_SCOPE_AUDIT '+JSON.stringify(scopeComparison));
  for(const c of scoped)c.ws.terminate();
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,steadySnapshotComparison,atomicPublicComparison,duplicateComparison,scopeComparison,scopeTagComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,steadySnapshotComparison,atomicPublicComparison,duplicateComparison,skipStatusComparison,scopeComparison,scopeTagComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));

@@ -91,3 +91,6 @@ Run the dedicated long-session workflow only on optimization/request-reduction. 
 
 ### Atomic public radio read (opt-in)
 `ATOMIC_PUBLIC_LOCAL_AUDIT`: 1/10/25/50/100 parallel snapshots, SQLite five-size parity including private votes/pairing, zero writes, rollback, stopped/missing state and unavailable DO fallback. A coalesced active public read uses 2 SQL statements in 1 batch vs 3 individual statements; the entire parallel burst saves only 1 statement in the controlled singleflight fixture, not 1 per user. `NATIVE_ATOMIC_PUBLIC_AUDIT` compares exact public responses and native D1 metadata on the same isolated DO off/on/off. CI had failed to provide logs or steps on previous attempts; do not claim native PASS until confirmed. No hosted cost or latency claim.
+
+### Exact RuneLite skip-status (opt-in)
+`SKIP_STATUS_EXACT_LOCAL_AUDIT`: synthetic hashed pairings, five sizes: 6→4 SQL per active status request, no writes in stable state, same API fields including per-listener own vote, unknown token, expiry, changed track and rollback. `NATIVE_SKIP_STATUS_EXACT_AUDIT` creates synthetic pairings only on the disposable local Workerd D1 and compares measured D1 metadata off/on/off with current track. Native CI currently lacks logs on previous failures; no claim of native or actual plugin PASS until executable evidence. No changes to vote mutation endpoints.
