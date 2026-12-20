@@ -69,6 +69,13 @@ export default {
       };
       return Response.json({size:rows.length,before:await run(false),after:await run(true),renewal:await run(true,1),rollback:await run(false,1)});
     }
+    if(path==='/__local-meter-queue-vote-seed'&&request.method==='POST'){
+      const {variant}=await request.json();
+      if(![0,1,2].includes(variant))return new Response('invalid variant',{status:400});
+      const videoId=['queueTest01','queueTest02','queueTest03'][variant];
+      const row=await env.DB.prepare("INSERT INTO radio_queue(video_id,title,thumbnail_url,requested_by,status,created_at) VALUES(?,?,NULL,?,'queued',?) RETURNING id").bind(videoId,'Synthetic vote fixture','Fixture',Date.now()).first();
+      return Response.json({queueId:row.id});
+    }
     if(path==='/__local-meter-skip-pairings'&&request.method==='POST'){
       const rows=(await env.DB.prepare("SELECT client_id FROM radio_listeners ORDER BY client_id").all()).results;
       for(let i=0;i<rows.length;i+=25){
@@ -107,7 +114,7 @@ export default {
     if(request.headers.get('Upgrade')?.toLowerCase()==='websocket')return worker.fetch(request,env,ctx);
     const guarded=request.headers.get('X-Local-Guarded')==='true';
     const totals={read:0,written:0,statements:0};
-    const response=await worker.fetch(request,{...env,DB:measure(env.DB,totals),RADIO_EXACT_COUNT_SCHEMA_READY:guarded?'true':'false',RADIO_EXPIRY_SCAN_GUARD_READY:guarded?'true':'false',RADIO_TELEMETRY_WS_ENABLED:request.headers.get('X-Local-Telemetry-WS')==='true'?'true':'false',RADIO_TELEMETRY_REPORTER_READY:request.headers.get('X-Local-Telemetry-Lease')==='true'?'true':'false',RADIO_PRESENCE_STEADY_READY:request.headers.get('X-Local-Presence-Steady')==='true'?'true':'false',RADIO_PUBLIC_COALESCE_ENABLED:request.headers.get('X-Local-Public-Coalesce')==='true'?'true':'false',RADIO_SKIP_STATUS_EXACT_READY:request.headers.get('X-Local-Skip-Status-Exact')==='true'?'true':'false',RADIO_SNAPSHOT_STEADY_READY:request.headers.get('X-Local-Snapshot-Steady')==='true'?'true':'false',RADIO_SNAPSHOT_EXACT_COUNT_READY:request.headers.get('X-Local-Snapshot-Exact')==='false'?'false':guarded?'true':'false'},ctx);
+    const response=await worker.fetch(request,{...env,DB:measure(env.DB,totals),RADIO_EXACT_COUNT_SCHEMA_READY:guarded?'true':'false',RADIO_EXPIRY_SCAN_GUARD_READY:guarded?'true':'false',RADIO_TELEMETRY_WS_ENABLED:request.headers.get('X-Local-Telemetry-WS')==='true'?'true':'false',RADIO_TELEMETRY_REPORTER_READY:request.headers.get('X-Local-Telemetry-Lease')==='true'?'true':'false',RADIO_PRESENCE_STEADY_READY:request.headers.get('X-Local-Presence-Steady')==='true'?'true':'false',RADIO_PUBLIC_COALESCE_ENABLED:request.headers.get('X-Local-Public-Coalesce')==='true'?'true':'false',RADIO_QUEUE_SKIP_SCHEMA_READY:request.headers.get('X-Local-Queue-Skip-Schema')==='true'?'true':'false',RADIO_SKIP_STATUS_EXACT_READY:request.headers.get('X-Local-Skip-Status-Exact')==='true'?'true':'false',RADIO_SNAPSHOT_STEADY_READY:request.headers.get('X-Local-Snapshot-Steady')==='true'?'true':'false',RADIO_SNAPSHOT_EXACT_COUNT_READY:request.headers.get('X-Local-Snapshot-Exact')==='false'?'false':guarded?'true':'false'},ctx);
     const headers=new Headers(response.headers);
     headers.set('X-Local-D1-Reads',String(totals.read));headers.set('X-Local-D1-Writes',String(totals.written));headers.set('X-Local-D1-SQL',String(totals.statements));
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});

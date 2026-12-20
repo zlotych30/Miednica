@@ -281,7 +281,26 @@ try{
  const scopeComparison={size,unrelatedBefore:4*size,unrelatedAfter:0,radioDelivered:2*size};
  console.log('NATIVE_RADIO_SCOPE_AUDIT '+JSON.stringify(scopeComparison));
  for(const c of scoped)c.ws.terminate();
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,steadySnapshotComparison,atomicPublicComparison,duplicateComparison,skipStatusComparison,scopeComparison,scopeTagComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ // Sequential unanimous queue vote probes use a fresh synthetic track per
+ // variant; refresh listeners regularly outside the measured vote requests.
+ const queueVoteBurst=async(variant,enabled)=>{
+  const seeded=await fetch(base+'/__local-meter-queue-vote-seed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({variant})}).then(r=>r.json());
+  assert.ok(Number.isSafeInteger(seeded.queueId)&&seeded.queueId>0);
+  const responses=[];
+  for(let i=0;i<size;i++){
+   if(i%25===0)await Promise.all(clients.map(c=>request('/api/radio/listeners',{clientId:c.id,enabled:true},'heartbeat',c,{'X-Local-Presence-Steady':'true'})));
+   const c=clients[i],r=await request('/api/radio/queue-skip',{clientId:c.id,queueId:seeded.queueId},'queue-skip',c,{'X-Local-Queue-Skip-Schema':String(enabled)});
+   assert.deepEqual(r.data,{success:true,votes:i+1,listeners:size,removed:i===size-1});
+   responses.push(r);
+  }
+  return sum(responses.map(r=>r.d1));
+ };
+ const queueSkipComparison={size,before:await queueVoteBurst(0,false),after:await queueVoteBurst(1,true),rollback:await queueVoteBurst(2,false)};
+ assert.equal(queueSkipComparison.before.statements,9*size+2);
+ assert.equal(queueSkipComparison.after.statements,7*size+2);
+ assert.equal(queueSkipComparison.rollback.statements,9*size+2);
+ console.log('NATIVE_QUEUE_SKIP_SCHEMA_AUDIT '+JSON.stringify(queueSkipComparison));
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,steadySnapshotComparison,atomicPublicComparison,duplicateComparison,skipStatusComparison,scopeComparison,scopeTagComparison,queueSkipComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));

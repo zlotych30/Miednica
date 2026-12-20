@@ -17,7 +17,9 @@ function fixture(size){
  CREATE TABLE radio_state(id INTEGER PRIMARY KEY,current_queue_id INTEGER,video_id TEXT,started_at INTEGER,updated_at INTEGER);
  CREATE TABLE radio_queue(id INTEGER PRIMARY KEY,video_id TEXT,title TEXT,thumbnail_url TEXT,requested_by TEXT,created_at INTEGER,status TEXT,queue_position INTEGER);
  CREATE TABLE radio_queue_skip_votes(client_id TEXT,queue_id INTEGER,voted_at INTEGER,PRIMARY KEY(client_id,queue_id));
- CREATE TABLE radio_skip_votes(client_id TEXT,video_id TEXT,started_at INTEGER);
+ CREATE TABLE radio_skip_votes(client_id TEXT NOT NULL,video_id TEXT NOT NULL,started_at INTEGER NOT NULL,voted_at INTEGER NOT NULL,PRIMARY KEY(client_id,video_id,started_at));
+ CREATE INDEX idx_radio_queue_skip_votes_queue ON radio_queue_skip_votes(queue_id);
+ CREATE INDEX idx_radio_skip_votes_track ON radio_skip_votes(video_id,started_at);
  CREATE TABLE radio_banned_tracks(video_id TEXT);
  CREATE TABLE radio_plugin_pairings(token_hash TEXT,client_id TEXT,created_at INTEGER);
  CREATE TABLE radio_plugin_nicks(token_hash TEXT,nick TEXT);
@@ -31,7 +33,7 @@ function fixture(size){
   db.prepare('INSERT INTO radio_listeners VALUES(?,?)').run(id(i),now);
   db.prepare('INSERT INTO radio_plugin_pairings VALUES(?,?,?)').run('pair'+i,id(i),now);
   db.prepare('INSERT INTO radio_plugin_nicks VALUES(?,?)').run('pair'+i,'Nick'+i);
-  if(i%2===0){db.prepare('INSERT INTO radio_queue_skip_votes VALUES(?,?,?)').run(id(i),2,now);db.prepare('INSERT INTO radio_skip_votes VALUES(?,?,?)').run(id(i),'abcdefghijk',123);}
+  if(i%2===0){db.prepare('INSERT INTO radio_queue_skip_votes VALUES(?,?,?)').run(id(i),2,now);db.prepare('INSERT INTO radio_skip_votes VALUES(?,?,?,?)').run(id(i),'abcdefghijk',123,now);}
  }
  for(const sql of [...exactListenerCountSchema,...expiryGuardSchema])db.exec(sql);
  let statements=0,writes=0;
@@ -330,4 +332,101 @@ test('RuneLite skip-status uses atomic exact listener count: five sizes, private
   assert.deepEqual(await status(0),{active:false,votes:0,listeners:0,voted:false});
   f.db.close();
  }
+});
+
+test('queue skip bootstrap opt-in preserves unanimous removal, duplicate vote, expired listener and rollback for five sizes',async()=>{
+ const {handleQueueSkip}=await import('../src/routes/radio-queue-skip.mjs');
+ for(const size of [1,10,25,50,100]){
+  const run=async(flag)=>{
+   const f=fixture(size);
+   f.env.RADIO_QUEUE_SKIP_SCHEMA_READY=String(flag);
+   f.db.exec('DELETE FROM radio_queue_skip_votes');
+   const vote=async i=>{
+    const url=new URL('https://example.test/api/radio/queue-skip');
+    const r=await handleQueueSkip(new Request(url,{method:'POST',body:JSON.stringify({clientId:id(i),queueId:2})}),f.env,url);
+    return {status:r.status,body:await r.json()};
+   };
+   const a=f.metrics(),responses=[];
+   for(let i=0;i<size;i++)responses.push(await vote(i));
+   const b=f.metrics();
+   for(let i=0;i<size;i++)assert.deepEqual(responses[i],{status:200,body:{success:true,votes:i+1,listeners:size,removed:i===size-1}});
+   assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_queue WHERE id=2').get().n,0);
+   assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_queue_skip_votes').get().n,0);
+   assert.equal(f.db.prepare('SELECT video_id FROM radio_state WHERE id=1').get().video_id,'abcdefghijk');
+   assert.equal((await vote(0)).status,409);
+   f.db.exec("INSERT INTO radio_queue VALUES(2,'lmnopqrstuv','Queued',NULL,'Public',124,'queued',2)");
+   if(size>1){assert.equal((await vote(0)).body.votes,1);assert.equal((await vote(0)).body.votes,1);}
+   f.db.prepare('UPDATE radio_listeners SET last_seen=? WHERE client_id=?').run(Date.now()-46000,id(0));
+   assert.equal((await vote(0)).status,403);
+   f.db.close();
+   return {statements:delta(a,b).statements,responses};
+  };
+  const old=await run(false),optimized=await run(true),rollback=await run(false);
+  assert.deepEqual(optimized.responses,old.responses);
+  assert.deepEqual(rollback,old);
+  assert.equal(optimized.statements,old.statements-2*size);
+  console.log('QUEUE_SKIP_SCHEMA_LOCAL_AUDIT '+JSON.stringify({size,before:old.statements,after:optimized.statements,rollback:rollback.statements}));
+ }
+ // Empty legacy table/index remains self-bootstrap capable when readiness
+ // is off or its parent skip schema is not ready.
+ const f=fixture(1);
+ f.env.RADIO_QUEUE_SKIP_SCHEMA_READY='true';f.env.RADIO_SKIP_SCHEMA_READY='false';
+ f.db.exec('DROP TABLE radio_queue_skip_votes');
+ const url=new URL('https://example.test/api/radio/queue-skip');
+ const r=await handleQueueSkip(new Request(url,{method:'POST',body:JSON.stringify({clientId:id(0),queueId:2})}),f.env,url);
+ assert.deepEqual(await r.json(),{success:true,votes:1,listeners:1,removed:true});
+ assert.ok(f.db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_radio_queue_skip_votes_queue'").get());
+ f.db.close();
+});
+
+test('website and synthetic RuneLite votes share one unanimous track transition; auto-advance and rollback',async()=>{
+ const {handleRadioSkip}=await import('../src/routes/radio-skip.mjs');
+ const {sha256}=await import('../src/auth.mjs');
+ const previous=Date.now; Date.now=()=>2000000;
+ try{
+  for(const size of [1,10,25,50,100]){
+   const run=async(optimized)=>{
+    const f=fixture(size);
+    f.env.RADIO_PUBLIC_ATOMIC_READY=String(optimized);
+    f.env.RADIO_SKIP_STATUS_EXACT_READY=String(optimized);
+    f.env.RADIO_SNAPSHOT_STEADY_READY=String(optimized);
+    f.db.exec("DELETE FROM radio_skip_votes; INSERT INTO radio_queue VALUES(3,'12345678901','Next',NULL,'Public',125,'queued',3)");
+    const token=i=>'plugin-test-token-'+String(i).padStart(24,'0');
+    for(let i=0;i<size;i++)f.db.prepare('UPDATE radio_plugin_pairings SET token_hash=? WHERE client_id=?').run(await sha256(token(i)),id(i));
+    const call=async(path,body)=>{
+     const url=new URL('https://example.test'+path),request=new Request(url,{method:'POST',body:JSON.stringify(body)});
+     const r=path==='/api/radio/advance'?await handleRadioQueue(request,f.env,url,async()=>{}):await handleRadioSkip(request,f.env,url,async()=>{});
+     return {status:r.status,body:await r.json()};
+    };
+    const track={videoId:'abcdefghijk',startedAt:123},results=[];
+    const pluginStatus=i=>call('/api/radio/plugin/skip-status',{token:token(i),...track});
+    assert.deepEqual((await pluginStatus(0)).body,{active:true,votes:0,listeners:size,voted:false});
+    for(let i=0;i<size;i++){
+     const r=i%2===0?await call('/api/radio/plugin/skip',{token:token(i),...track}):await call('/api/radio/skip',{clientId:id(i),...track});
+     assert.deepEqual(r,{status:200,body:{success:true,votes:i+1,listeners:size,skipped:i===size-1}});
+     results.push(r);
+     if(i<size-1){
+      assert.equal((await pluginStatus(i)).body.voted,true);
+      assert.equal((await pluginStatus(size-1)).body.voted,false);
+      assert.equal((await get(f,i)).skipVoteCount,i+1);
+     }
+    }
+    const current=await get(f,0);
+    assert.equal(current.state.video_id,'lmnopqrstuv');assert.equal(current.skipVoteCount,0);
+    assert.equal((await pluginStatus(0)).body.trackChanged,true);
+    assert.equal((await call('/api/radio/plugin/skip',{token:token(0),...track})).status,409);
+    assert.equal((await call('/api/radio/advance',track)).status,409);
+    assert.deepEqual(await call('/api/radio/advance',{videoId:current.state.video_id,startedAt:current.state.started_at}),{status:200,body:{success:true}});
+    assert.equal((await get(f,0)).state.video_id,'12345678901');
+    assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM radio_queue WHERE status='playing'").get().n,1);
+    assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_skip_votes').get().n,0);
+    for(let i=0;i<size;i++)assert.equal((await post(f,i,false)).count,size-i-1);
+    assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM radio_queue').get().n,0);
+    f.db.close();
+    return results;
+   };
+   assert.deepEqual(await run(true),await run(false));
+   console.log('RADIO_VOTE_TRANSITION_LOCAL_AUDIT '+JSON.stringify({size,webAndPluginVotes:size,unanimousTransition:true,staleRejected:true,autoAdvance:true,lastLeaveCleared:true,rollbackParity:true}));
+  }
+ }finally{Date.now=previous;}
 });
