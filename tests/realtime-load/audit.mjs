@@ -213,6 +213,18 @@ try{
  for(const d1 of Object.values(steadySnapshotComparison))assert.equal(d1.written,0);
  console.log('NATIVE_STEADY_SNAPSHOT_AUDIT '+JSON.stringify({size,...steadySnapshotComparison}));
 
+ // Test both public read paths on the same live isolated DO and exact data.
+ const atomicProbe=enabled=>fetch(base+'/__local-meter-public-atomic',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled})}).then(r=>r.json());
+ const publicSequential=await atomicProbe(false),publicAtomic=await atomicProbe(true),publicAtomicRollback=await atomicProbe(false);
+ assert.deepEqual(publicAtomic.snapshot,publicSequential.snapshot);
+ assert.deepEqual(publicAtomicRollback.snapshot,publicSequential.snapshot);
+ assert.equal(publicSequential.d1.statements,3);
+ assert.equal(publicAtomic.d1.statements,2);
+ assert.equal(publicAtomicRollback.d1.statements,3);
+ for(const sample of [publicSequential,publicAtomic,publicAtomicRollback])assert.equal(sample.d1.written,0);
+ const atomicPublicComparison={size,before:publicSequential.d1,after:publicAtomic.d1,rollback:publicAtomicRollback.d1};
+ console.log('NATIVE_ATOMIC_PUBLIC_AUDIT '+JSON.stringify(atomicPublicComparison));
+
  // Use real D1 metadata for identical timestamp upserts via shared SQL helper.
  const duplicateComparison=await fetch(base+'/__local-meter-dedup',{method:'POST'}).then(r=>r.json());
  assert.equal(duplicateComparison.size,size);
@@ -252,7 +264,7 @@ try{
  const scopeComparison={size,unrelatedBefore:4*size,unrelatedAfter:0,radioDelivered:2*size};
  console.log('NATIVE_RADIO_SCOPE_AUDIT '+JSON.stringify(scopeComparison));
  for(const c of scoped)c.ws.terminate();
- const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,steadySnapshotComparison,duplicateComparison,scopeComparison,scopeTagComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
+ const report={size,scope:'local Workerd + migrated D1; fallback with original indexed listener count vs healthy WebSocket plus exact count/guard; measured D1 meta per actual request, first via all; synthetic active radio state and heartbeats; steady windows exclude DOM, YouTube, admin, telemetry and real RuneLite; separate telemetry burst measures actual D1',before,after,snapshotComparison,telemetryComparison,presenceComparison,steadyComparison,publicComparison,steadySnapshotComparison,atomicPublicComparison,duplicateComparison,scopeComparison,scopeTagComparison,reduction:1-(after.totalHttp/after.elapsedMs)/(before.totalHttp/before.elapsedMs),outage,outageMs,reconnectMs,fanoutMs,allRecovered:true,ws:{attempts:transport.filter(x=>x.event==='attempt').length,opened:transport.filter(x=>x.event==='open').length,blockedAttempts:transport.filter(x=>x.event==='attempt'&&x.blocked).length},errors:records.filter(r=>!r.ok)};
  assert.deepEqual(report.errors,[]);
  console.log('REALTIME_NATIVE_LOAD_AUDIT '+JSON.stringify(report));
  writeFileSync('realtime-load-report.json',JSON.stringify(report,null,2));

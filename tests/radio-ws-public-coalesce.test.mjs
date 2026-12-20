@@ -236,3 +236,60 @@ test('stable snapshot reconciles drift and preserves exact expiry and final queu
   f.db.close();
  }finally{Date.now=realNow;}
 });
+
+test('atomic public snapshot batches state, queue and track votes in a single transaction; five sizes and rollback',async()=>{
+ for(const size of [1,10,25,50,100]){
+  const f=fixture(size);
+  const clients=Array.from({length:size},(_,i)=>i);
+  f.env.RADIO_SNAPSHOT_STEADY_READY='true';
+  await get(f,0);
+  const beforeMetrics=f.metrics();
+  const before=await Promise.all(clients.map(i=>get(f,i)));
+  const afterBaseline=f.metrics();
+  f.env.RADIO_PUBLIC_ATOMIC_READY='true';
+  const after=await Promise.all(clients.map(i=>get(f,i)));
+  const afterAtomic=f.metrics();
+  assert.deepEqual(after,before);
+  assert.deepEqual(delta(afterBaseline,afterAtomic),{statements:delta(beforeMetrics,afterBaseline).statements-1,writes:0});
+  // Direct public read has two statements in one batch, rather than three
+  // separate invocations. Verify private fields are absent from this object.
+  const source=f.env.DB;
+  let batches=0;
+  f.env.DB={prepare:source.prepare,batch(items){batches++;return source.batch(items);}};
+  const m=f.metrics(),publicOnly=await f.hub.readRadioPublic(),n=f.metrics();
+  assert.equal(batches,1);
+  assert.equal(delta(m,n).statements,2);
+  assert.deepEqual(Object.keys(publicOnly).sort(),['queue','skipVotes','state']);
+  assert.ok(!('public_skip_count' in publicOnly.state));
+  assert.ok(!('skipVotedByMe' in publicOnly.queue[0]));
+  f.env.DB=source;
+  f.env.RADIO_PUBLIC_ATOMIC_READY='false';
+  const rolled=await Promise.all(clients.map(i=>get(f,i)));
+  const end=f.metrics();
+  assert.deepEqual(rolled,before);
+  assert.deepEqual(delta(n,end),delta(beforeMetrics,afterBaseline));
+  console.log('ATOMIC_PUBLIC_LOCAL_AUDIT '+JSON.stringify({size,before:delta(beforeMetrics,afterBaseline),after:delta(afterBaseline,afterAtomic),rollback:delta(n,end),publicCallsBefore:3,publicCallsAfter:1}));
+  f.db.close();
+ }
+});
+
+test('atomic public snapshot matches legacy for no state, stopped track, changed queue and hub failure',async()=>{
+ const f=fixture(2);
+ for(const sql of [
+  "UPDATE radio_state SET video_id=NULL,current_queue_id=NULL,started_at=NULL",
+  "DELETE FROM radio_state",
+  "INSERT INTO radio_state VALUES(1,2,'lmnopqrstuv',456,456); UPDATE radio_queue SET title='New' WHERE id=2"
+ ]){
+  f.db.exec(sql);
+  f.env.RADIO_PUBLIC_ATOMIC_READY='false';
+  const old=await f.hub.readRadioPublic();
+  f.env.RADIO_PUBLIC_ATOMIC_READY='true';
+  assert.deepEqual(JSON.parse(JSON.stringify(await f.hub.readRadioPublic())),JSON.parse(JSON.stringify(old)));
+ }
+ const expected=await get(f,0);
+ const hub=f.env.REALTIME_HUB;
+ f.env.REALTIME_HUB={idFromName:()=>1,get:()=>({readRadioPublic(){throw Error('DO unavailable');}})};
+ assert.deepEqual(await get(f,0),expected);
+ f.env.REALTIME_HUB=hub;
+ f.db.close();
+});

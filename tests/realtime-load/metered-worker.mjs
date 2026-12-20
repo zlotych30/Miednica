@@ -45,6 +45,12 @@ export class RealtimeHub extends ProductionHub {
     const ctx=this.core.ctx;
     return {all:ctx.getWebSockets().length,tagged:ctx.getWebSockets("scope-v1").length,allTopics:ctx.getWebSockets("scope-all-v1").length};
   }
+  async publicAtomic(enabled){
+    this.core.env.RADIO_PUBLIC_ATOMIC_READY=String(enabled);
+    this.takeMetrics();
+    const snapshot=await this.core.readRadioPublic();
+    return {snapshot,d1:this.takeMetrics()};
+  }
   takeMetrics(){const result={...this.totals};Object.assign(this.totals,{read:0,written:0,statements:0});return result;}
 }
 export default {
@@ -61,6 +67,11 @@ export default {
         return totals;
       };
       return Response.json({size:rows.length,before:await run(false),after:await run(true),renewal:await run(true,1),rollback:await run(false,1)});
+    }
+    if(path==='/__local-meter-public-atomic'&&request.method==='POST'){
+      const {enabled}=await request.json();
+      const hub=env.REALTIME_HUB.get(env.REALTIME_HUB.idFromName('public-v1'));
+      return Response.json(await hub.publicAtomic(enabled===true));
     }
     if(path==='/__local-meter-scope-tags'&&request.method==='POST'){
       const {enabled}=await request.json();

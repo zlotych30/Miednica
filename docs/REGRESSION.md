@@ -88,3 +88,6 @@ Run the dedicated long-session workflow only on optimization/request-reduction. 
 
 ### Hibernation tag routing (opt-in)
 `SCOPE_TAG_LOCAL_AUDIT` measures attachment reads and list calls for four unrelated invalidations across N radio-only and N all-topic connections (N=1,10,25,50,100), including hub reconstruction, mixed legacy sockets and flag rollback. Fully tagged populations eliminate 8*N attachment reads but use 12 rather than 4 list calls; this is not a CPU, duration or billing benchmark. `NATIVE_SCOPE_TAG_AUDIT` exercises real Workerd socket tags and verifies unchanged delivery with flag off/on/off on the same connections. No new D1 operations or extra messages.
+
+### Atomic public radio read (opt-in)
+`ATOMIC_PUBLIC_LOCAL_AUDIT`: 1/10/25/50/100 parallel snapshots, SQLite five-size parity including private votes/pairing, zero writes, rollback, stopped/missing state and unavailable DO fallback. A coalesced active public read uses 2 SQL statements in 1 batch vs 3 individual statements; the entire parallel burst saves only 1 statement in the controlled singleflight fixture, not 1 per user. `NATIVE_ATOMIC_PUBLIC_AUDIT` compares exact public responses and native D1 metadata on the same isolated DO off/on/off. CI had failed to provide logs or steps on previous attempts; do not claim native PASS until confirmed. No hosted cost or latency claim.

@@ -90,7 +90,7 @@ export class RealtimeHub {
   readRadioPublic(){
     if(this.env?.RADIO_PUBLIC_COALESCE_ENABLED!=="true"||this.env?.RADIO_SKIP_SCHEMA_READY!=="true")return null;
     if(this.publicRead)return this.publicRead;
-    const pending=readPublicRadioSnapshot(this.env.DB);
+    const pending=readPublicRadioSnapshot(this.env.DB,this.env?.RADIO_PUBLIC_ATOMIC_READY==="true");
     this.publicRead=pending;
     const clear=()=>{if(this.publicRead===pending)this.publicRead=null;};
     pending.then(clear,clear);
